@@ -49,7 +49,30 @@ function noiSizzle(ctx,dest,noise,t,level,pan){ airBurst(ctx,dest,noise,t,'highp
 function noiGavel(ctx,dest,noise,t,level,pan){ for(const [at,k] of [[0,.6],[.42,.7],[1.05,1]]){ airBurst(ctx,dest,noise,t+at,'bandpass',950,1.8,level*k,.001,.05,pan); noiStrike(ctx,noiPan(ctx,dest,pan),t+at,310,level*k*.7,[[1,1,.06],[2.3,.4,.03]]); } }
 function noiGallery(ctx,dest,noise,t,level,pan){ const n=1+Math.floor(4*Math.random()); let a=t; for(let i=0;i<n;i++){ airBurst(ctx,dest,noise,a,'bandpass',1700,.7,level,.001,.045,pan); if(Math.random()<.55) noiStrike(ctx,noiPan(ctx,dest,pan),a+.06,1250+600*Math.random(),level*.5,[[1,1,.35],[2.7,.5,.2],[4.1,.25,.1]]); a+=.5+.8*Math.random(); } }
 function noiDoor(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan); for(let i=0;i<4;i++) noiStrike(ctx,out,t+i*.075+.02*Math.random(),2350+60*(i&1),level*(1-.18*i),[[1,1,.5],[2.4,.4,.25]]); }
-function noiArcade(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan), n=5+Math.floor(9*Math.random()), up=Math.random()<.5; for(let i=0;i<n;i++){ const o=ctx.createOscillator(), g=ctx.createGain(), a=t+i*.07; o.type='square'; o.frequency.setValueAtTime(260+(up?i:n-i)*70+400*Math.random(),a); g.gain.setValueAtTime(level*.5,a); g.gain.setTargetAtTime(0,a+.03,.015); o.connect(g); g.connect(out); o.start(a); o.stop(a+.09); } }
+// The arcade floor, one machine at a time. 1987: a game's shots, its munching, a blast, its little fanfare; the pinball's bumpers,
+// bells and flippers; a quarter down the slot; a ball up the alley. Today: fewer of them, and tickets ratcheting out. The old
+// years: the cards of a picture machine flapping past, a ball up the alley, the strength tester's mallet and gong, a penny.
+// (No tune in any of it: every note falls where it likes, so it is nobody's game.)
+function noiTone(ctx,out,type,t,f0,f1,len,level){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(Math.max(20,f0),t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level,t+.004); g.gain.setValueAtTime(level*.8,t+len*.6); g.gain.linearRampToValueAtTime(0,t+len); o.connect(g); g.connect(out); o.start(t); o.stop(t+len+.02); }
+const NOI_FLOOR={
+  shot(c,o,n,t,l){ const k=2+Math.floor(4*Math.random()), hz=1300+900*Math.random(); for(let i=0;i<k;i++) noiTone(c,o,'square',t+i*.15,hz,hz*.16,.12,l*.42); },
+  munch(c,o,n,t,l){ const hz=230+180*Math.random(); for(let i=0;i<9;i++) noiTone(c,o,'triangle',t+i*.105,i&1?hz*2.1:hz,i&1?hz:hz*2.1,.075,l*.95); },
+  blast(c,o,n,t,l){ airBurst(c,o,n,t,'lowpass',1500,.7,l*2.4,.004,.5); for(let i=0;i<7;i++) noiTone(c,o,'square',t+i*.05,330-34*i+60*Math.random(),90,.05,l*.4); },
+  fanfare(c,o,n,t,l){ const root=[392,440,523,587][Math.floor(4*Math.random())], up=[1,1.26,1.5,2,1.5,2,2.52]; let a=t; for(let i=0;i<4+Math.floor(4*Math.random());i++){ noiTone(c,o,'square',a,root*up[Math.floor(up.length*Math.random())],root*up[i%7],.085,l*.42); a+=.095; } },
+  drone(c,o,n,t,l){ for(let i=0;i<8;i++) noiTone(c,o,'sawtooth',t+i*.19,i&1?74:98,i&1?70:92,.15,l*.6); },
+  bumper(c,o,n,t,l){ let a=t; for(let i=0;i<4+Math.floor(7*Math.random());i++){ airBurst(c,o,n,a,'bandpass',900,1.2,l*1.3,.001,.03); noiStrike(c,o,a+.004,[1180,1480,1760][Math.floor(3*Math.random())],l*.5,[[1,1,.32],[2.76,.35,.14],[5.4,.16,.05]]); a+=.09+.2*Math.random(); } },
+  flipper(c,o,n,t,l){ for(const k of [0,.31,.42]){ airBurst(c,o,n,t+k,'lowpass',420,1,l*2.6,.001,.05); airBurst(c,o,n,t+k+.09,'bandpass',1500,1.4,l*.6,.001,.02); } },
+  coin(c,o,n,t,l){ for(const [k,h] of [[0,3900],[.07,3300],[.13,4200],[.24,2500]]) noiStrike(c,o,t+k,h+300*Math.random(),l*.5,[[1,1,.09],[1.62,.6,.06],[2.3,.4,.04]]); airBurst(c,o,n,t+.33,'lowpass',620,1,l*1.5,.001,.05); },
+  alley(c,o,n,t,l){ airBurst(c,o,n,t,'lowpass',230,1.3,l*3.4,.3,1.0); airBurst(c,o,n,t+1.25,'bandpass',480,1,l*2.2,.001,.08); if(Math.random()<.7) noiStrike(c,o,t+1.5,1560,l*.55,[[1,1,.6],[2.76,.4,.25]]); },
+  tickets(c,o,n,t,l){ const k=8+Math.floor(18*Math.random()); for(let i=0;i<k;i++) airBurst(c,o,n,t+i*.055,'bandpass',2600+300*(i&1),2.2,l*1.1,.001,.018); },
+  claw(c,o,n,t,l){ noiTone(c,o,'sawtooth',t,112,126,.9,l*.5); noiTone(c,o,'sawtooth',t+1.05,124,84,.8,l*.5); airBurst(c,o,n,t+1.9,'lowpass',500,1,l*1.6,.001,.07); },
+  reel(c,o,n,t,l){ const k=16+Math.floor(20*Math.random()); let a=t; for(let i=0;i<k;i++){ airBurst(c,o,n,a,'bandpass',1900+500*Math.random(),1.1,l*(.6+.5*Math.random()),.002,.022); a+=.052+.02*Math.sin(i*.5); } },
+  gong(c,o,n,t,l){ airBurst(c,o,n,t,'lowpass',210,1.2,l*4,.001,.1); for(let i=0;i<5;i++) airBurst(c,o,n,t+.08+i*.045,'bandpass',1300+190*i,3,l*.7,.001,.015); if(Math.random()<.55) noiStrike(c,o,t+.33,1240,l*1.1,[[1,1,1.1],[2.76,.5,.5],[5.4,.2,.2]]); },
+  zuzu(c,o,n,t,l){ for(const k of [0,.5,1.02]) noiStrike(c,o,t+k,620+90*Math.random(),l*.4,[[1,1,.7],[2.4,.4,.4]]); for(let i=0;i<9;i++) airBurst(c,o,n,t+.2+i*.13,'bandpass',760,4,l*.6,.002,.03); },
+  tilt(c,o,n,t,l){ NOI_FLOOR.bumper(c,o,n,t,l*1.3); NOI_FLOOR.bumper(c,o,n,t+.4,l*1.2); for(let i=0;i<3;i++) noiTone(c,o,'square',t+1.5+i*.3,196,147,.24,l*.8); },
+  over(c,o,n,t,l){ [523,466,392,311,196].forEach((h,i)=>noiTone(c,o,'square',t+i*.15,h,h*.94,.14,l*.55)); } };
+const NOI_ARK={old:['reel','reel','reel','coin','alley','gong','zuzu','reel'], 1987:['shot','munch','blast','fanfare','drone','bumper','bumper','flipper','flipper','coin','alley','claw','shot','fanfare'], now:['shot','fanfare','tickets','tickets','claw','bumper','alley','coin','munch']};
+function noiFloor(ctx,dest,noise,t,level,pan,era,what){ const L=NOI_ARK[era]||NOI_ARK.old, k=what||L[Math.floor(L.length*Math.random())]; NOI_FLOOR[k](ctx,noiPan(ctx,dest,pan),noise,t,level); return k; }
 // A shop opening or shutting for the night: the slats of its shutter, and the bar dropped. A broom on the boards in the morning.
 function noiShutter(ctx,dest,noise,t,level,pan){ for(let i=0;i<22;i++) airBurst(ctx,dest,noise,t+i*.05*(1-.012*i),'bandpass',1500+260*(i%3),1.6,level*(.5+.5*Math.random()),.002,.03,pan); airBurst(ctx,dest,noise,t+1.05,'lowpass',380,.8,level*1.6,.003,.12,pan); }
 function noiBroom(ctx,dest,noise,t,level,pan){ const n=3+Math.floor(4*Math.random()); for(let i=0;i<n;i++) airBurst(ctx,dest,noise,t+i*.62,'bandpass',2600+500*(i&1),.6,level,.13,.2,pan); }
@@ -125,7 +148,8 @@ const acNoise=(()=>{
     {id:'kitchen', of:'the lunch counters and frying stands', at:()=>shopsAt('LUNCHEONETTE','HOT FRANKFURTERS 5¢','DOUGHNUTS','OYSTER BAR','CLAMS • CHOWDER','CHEESESTEAKS','FUNNEL CAKES','FRESH-CUT FRIES','HOT DOGS','TACOS','CRAB SHACK'), when:h=>day(8,23,h), every:[1.8,5], R:230, lv:.055, go:(d,t,l,p)=>noiSizzle(actx,d,A.nb,t,l,p)},
     {id:'gavel', of:'the auction rooms', eras:['1927','1929','1932'], at:()=>shopsAt('AUCTION TODAY'), when:h=>day(11,22,h), every:[14,34], R:300, lv:.1, go:(d,t,l,p)=>noiGavel(actx,d,A.nb,t,l,p)},
     {id:'gallery', of:'the shooting galleries', eras:['1927','1929','1932'], at:()=>shopsAt('SHOOTING GALLERY'), when:h=>day(11,23,h), every:[4,12], R:420, lv:.07, go:(d,t,l,p)=>noiGallery(actx,d,A.nb,t,l,p)},
-    {id:'arcade', of:'the arcades', eras:['1987','now'], at:()=>shopsAt('VIDEO ARCADE','PINBALL','ARCADE','PRIZE ARCADE','VR ARCADE'), when:h=>day(10,24,h), every:[1.6,5], R:300, lv:.022, go:(d,t,l,p)=>noiArcade(actx,d,t,l,p)},
+    {id:'arcade', of:'the arcades', at:()=>W.arkAt ? W.arkAt() : [], when:h=>day(9.5,24,h)+day(0,1,h), every:[.35,1.5], R:520, lv:.05, thin:.35, go:(d,t,l,p)=>noiFloor(actx,d,A.nb,t,l,p+(Math.random()-.5)*.5,W.era)},
+    {id:'games', of:'the arcades, a second machine over the first', at:()=>W.arkAt && !TODAY() ? W.arkAt() : [], when:h=>day(12,24,h), every:[.6,2.2], R:360, lv:.034, thin:.3, go:(d,t,l,p)=>noiFloor(actx,d,A.nb,t,l,p+(Math.random()-.5)*.8,W.era)},
     {id:'doorbell', of:'the shops’ doors', at:()=>shopsAt('CIGARS','TEA ROOM','SOUVENIRS','CANDY KITCHEN','LINENS','GIFT SHOP','FUDGE','SALT WATER TAFFY'), when:h=>day(9,21,h), every:[9,26], R:220, lv:.035, go:(d,t,l,p)=>noiDoor(actx,d,t,l,p)},
     {id:'shutter', of:'the shop fronts, opening and shutting', at:lots, when:h=>day(7.6,9.2,h)+day(22.4,24,h), every:[4,12], R:420, lv:.06, go:(d,t,l,p)=>noiShutter(actx,d,A.nb,t,l,p)},
     {id:'broom', of:'the shop fronts, swept in the morning', at:lots, when:h=>dry()*day(5.6,9,h), every:[5,14], R:260, lv:.05, go:(d,t,l,p)=>noiBroom(actx,d,A.nb,t,l,p)},
@@ -172,7 +196,16 @@ const acNoise=(()=>{
       if(crowded>1.1){ T_[i]=R1(.4,1.2); continue; }
       const hit=nearest(m.at(r),r,m.R); if(!hit){ T_[i]=R1(1.5,3); continue; }
       const [p,d]=hit, lv=m.lv*(m.far ? noiFall(d,m.R) : airGain(d*.62)*(1-sm(m.R*.7,m.R,d))); T_[i]=R1(m.every[0],m.every[1])/Math.min(1,rate);
-      if(lv<.0012) continue; m.go(A.bus,t+.03+.1*Math.random(),lv,panAt(p[0]-r.x,p[1]-r.y,p[2]-r.z,d),700+4500*Math.pow(clamp(1-d/m.R,0,1),2)); stat[m.id]=(stat[m.id]||0)+1; crowded+=.6; } }
-  function stop(){ for(const L of LOOPS){ if(L.on) try{ L.on.s.stop(); }catch(_){} L.on=null; } try{ A && A.bus.disconnect(); }catch(_){} A=null; era=''; acPlace.stop(); }
-  return {tick, stop, MAKERS, LOOPS, STRIKE, fall:noiFall, get status(){ return Object.assign({place:acPlace.status, going:LOOPS.filter(L=>L.on).map(L=>L.id)}, stat); }};
+      if(lv<.0012) continue; m.go(A.bus,t+.03+.1*Math.random(),lv,panAt(p[0]-r.x,p[1]-r.y,p[2]-r.z,d),700+4500*Math.pow(clamp(1-d/m.R,0,1),2)); stat[m.id]=(stat[m.id]||0)+1; crowded+=m.thin||.6; } }
+  // inside the arcade: the machines all round, and its tune, both stepping back while anybody talks
+  let ark=null; const arkOff=()=>{ if(!ark) return; const a=ark; ark=null; try{ a.g.gain.setTargetAtTime(0,actx.currentTime,.12); setTimeout(()=>{ try{ if(a.s) a.s.stop(); a.g.disconnect(); }catch(_){} },700); }catch(_){} };
+  function arcade(R,dt,what){ if(!W.au || !actx || acSpeech.mode==null) return; init(); if(!A) return; const t=actx.currentTime;
+    if(!ark){ ark={g:actx.createGain(), m:actx.createGain(), s:null, in:.1, idle:0}; ark.g.gain.value=1; ark.m.gain.value=0; ark.m.connect(ark.g); ark.g.connect(W.au.out); ark.chk=setInterval(()=>{ const a=ark; if(!a || IN.room!==R){ clearInterval(a && a.chk); arkOff(); } },300); }
+    ark.g.gain.setTargetAtTime(acSpeech.duck<.99 ? .34 : 1,t,.18);
+    if(!ark.s){ const p=old() ? 'arcade27' : 'arcade87', b=acMusic.need(p); if(b){ const s=ark.s=actx.createBufferSource(); s.buffer=b; s.loop=true; s.loopStart=.5; s.loopEnd=.5+acMusic.length(p); s.connect(ark.m); s.start(t+.05,.5); } }
+    ark.m.gain.setTargetAtTime((typeof musicOn==='undefined' || musicOn) ? (TODAY() ? .1 : .2) : 0,t,.3);
+    if(what){ noiFloor(actx,ark.g,A.nb,t+.02,.07,0,W.era,old() ? (what==='tilt' ? 'gong' : 'reel') : what); ark.in=1.6; return; }
+    if((ark.in-=dt)>0) return; ark.in=(TODAY() ? 1.1 : old() ? .5 : .24)*(.4+1.3*Math.random()); const near=.25+.75*Math.random(); noiFloor(actx,ark.g,A.nb,t+.02,.05*near,(Math.random()-.5)*1.5,W.era); }
+  function stop(){ arkOff(); for(const L of LOOPS){ if(L.on) try{ L.on.s.stop(); }catch(_){} L.on=null; } try{ A && A.bus.disconnect(); }catch(_){} A=null; era=''; acPlace.stop(); }
+  return {tick, stop, arcade, MAKERS, LOOPS, STRIKE, fall:noiFall, get status(){ return Object.assign({place:acPlace.status, going:LOOPS.filter(L=>L.on).map(L=>L.id)}, stat); }};
 })();

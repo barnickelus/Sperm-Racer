@@ -23,6 +23,12 @@ file's bytes, so a changed piece is a new name and browsers never keep an old on
 | venue | the club on the boards (a rock band) | today |
 | popnow | the karaoke bar, and the casinos still open | today |
 
+### The game's own theme (`score…`, added 2026-12-27)
+
+One waltz, set five ways: `score27` (1927), `score29` (1929 after the crash), `score32`, `score87`, `scorenow`. Each comes as two files of the same length that run together:
+`…bed`, soft chords with a dip left where voices are, and `…tune`, the melody. `g_score.js` brings the tune out when the birds fly far, and takes it away and lowers the bed whenever
+somebody talks or a place has music of its own. The tune is also what Tony sings (`cadence.py`). Written and played by `tools/atlantic-city/music/score.py`; mono, 32 and 40 kbps.
+
 ## Old records (`pd/`)
 
 Twenty-four American 78 rpm records of 1920 to 1925 (dance bands, jazz, a march, Hawaiian guitars and waltzes), in the public domain in the United States (a record first published before

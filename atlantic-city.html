@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='b7f7a29d';window.ACW_CAST='bbd49893';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='348426f8';window.ACW_CAST='b74a1ae7';</script>
 <style>
   /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
@@ -2423,7 +2423,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; b7f7a29d</small>
+    <small class="ed">Version of 23 December 2026 &middot; 348426f8</small>
   </div>
 </div>
 <script>
@@ -128109,8 +128109,23 @@ const ACW=(function(){
     PACIFIC:-640, ATLANTIC:-1320, ARCTIC:-1960, AVE_W:130, STREET:420, CEIL:2600 };
   // the shoreline: where the sand goes under (z, by x)
   const shoreZ=x=>1150+40*Math.sin(x*0.0011)+18*Math.sin(x*0.0047+1.3);
+  // how far out from the land's edge a place is (less than nothing: on the land): along the beach that is the way out to sea; at the
+  // Inlet the edge goes round a point and up to the sea wall at the town's end, and the water follows it (the steward's picture of
+  // 27 December 2026: there the sand was cut off with a knife and the shallows ended at a ruled line). The same in the drawing: COAST_GLSL.
+  const COAST_X=5900, COAST_R=380;
+  const inletX=z=>MAP.INLET_X+2+(z>0 ? sm(0,220,z)*(20*Math.sin(z*0.0083)+9*Math.sin(z*0.023+1)) : 0);
+  function coastOff(x,z){ const b=z-shoreZ(x); if(x<COAST_X) return b; const i=x-inletX(z), R=COAST_R; return Math.min(Math.max(b,i)+R,0)+Math.hypot(Math.max(b+R,0),Math.max(i+R,0))-R; }
+  const COAST_GLSL=`
+#ifndef ACW_COAST
+#define ACW_COAST
+  float acwCoast(vec2 p){ float b=p.y-(1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3)); if(p.x<${COAST_X.toFixed(1)}) return b;
+    float i=p.x-${(MAP.INLET_X+2).toFixed(1)}-smoothstep(0.0,220.0,p.y)*(20.0*sin(p.y*0.0083)+9.0*sin(p.y*0.023+1.0)); vec2 q=vec2(b,i)+${COAST_R.toFixed(1)};
+    return min(max(q.x,q.y),0.0)+length(max(q,0.0))-${COAST_R.toFixed(1)}; }
+#endif
+`;
   // the beach: the sand's height by z, from the boardwalk's edge down into the surf
-  function sandY(x,z){ const s=shoreZ(x); if(z<MAP.BW_Z1) return 16; if(z>s+120) return -14;
+  function sandY(x,z){ if(x>COAST_X+300 && z>0){ const o=coastOff(x,z), y=sandY0(x,z); return Math.min(y, o>0 ? 2-16*Math.min(1,o/120) : 16-14*Math.pow(1-Math.min(1,-o/430),1.4)); } return sandY0(x,z); }
+  function sandY0(x,z){ const s=shoreZ(x); if(z<MAP.BW_Z1) return 16; if(z>s+120) return -14;
     const t=(z-MAP.BW_Z1)/(s-MAP.BW_Z1); return z<=s ? 16-14*Math.pow(t,1.4)+1.2*Math.sin(x*0.013+z*0.02)*(1-t) : 2-16*Math.min(1,(z-s)/120); }
   const BENCH_H=9.2;   // (the seat of a bench over the boards: the height of a knee)
   const PIERS=[
@@ -128233,7 +128248,7 @@ const ACW=(function(){
     if(x>=MAP.BW_X0 && x<=MAP.BW_X1 && z>=MAP.BW_Z0 && z<=MAP.BW_Z1){ B.y=MAP.DECK_Y; B.k='deck'; return B; }
     if(onPier(x,z)){ B.y=MAP.DECK_Y; B.k='deck'; return B; }
     // (where the town's own ground gives way to the sea, the land around may have ground of its own: g8_land)
-    if(x>MAP.INLET_X+120*Math.sin(z*0.002) || x<MAP.X0+300){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; return B; }
+    if(x>MAP.INLET_X+(z>0?60:2) || x<MAP.X0+300){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; return B; }
     if(z>=MAP.BW_Z1-40 || (z>=MAP.BW_Z0 && (x<MAP.BW_X0 || x>MAP.BW_X1))){ const y=sandY(x,Math.max(z,MAP.BW_Z1)); if(y<=0.5){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; } else { B.y=y; B.k='sand'; } return B; }
     if(z<MAP.BAY_Z+60*Math.sin(x*0.0013)){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; return B; }
     B.y=MAP.TOWN_Y; B.k='town'; return B;
@@ -128761,6 +128776,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     dot8:['Same hat! Same coat! FORTY years! That’s commitment!','She looks the same in every year. I look bad in all of ’em.'],
     dot11:['Same hat! Same coat! It’s somebody we KNOW, Vin!','She looks the same. Everything else looks like me.'],
     dot9:['HER? How’d SHE get here?','Of course she’s here. Of course she is.'],
+    cor1:['ME. Obviously. Look at the shoulders.','It’s a slow field, lady.'], cor2:['She likes me, Vin. Be cool. Be COOL.','Don’t let him start. He’ll sell you a pier.'],
+    cor3:['See, that’s my kinda guy. Confidence!','I know the guy. I AM the guy.'], cor4:['I ain’t LOUD! Vin! Tell her I ain’t LOUD!','Hey. We usually do that to other people.'],
+    cor5:['She’s good, Vin. We should hire her.','I feel seen. I hate it.'], cor6:['...They CLAPPED?','People’ll clap for anything with a bang in it.'],
+    cor7:['My lips are sealed. I ain’t even GOT lips. That’s how sealed.','Who’d we tell? Nobody listens to us on purpose.'], cor8:['He shoulda held out LONGER!','That’s your whole plan, Tony. That’s the plan, with a house in it.'],
+    cor9:['I’d ride a divin’ horse. I’d ride it UP!','Smart horse. Got out at the top.'],
     dot10:['Homesick? ME? I got somethin’ in my eye. It’s the whole boardwalk.','I was homesick at home. This is just extra.'],
     aug1:['What KINDA ham?','So far, I’m on the ham’s side.'], aug2:['How’s a ham get two YEARS old in an HOUR?','I did that once. In one summer.'],
     aug3:['Two YEARS? We just got IN!','Two years. It felt like a minute. Most of mine do.'],
@@ -128797,6 +128817,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     fund3:['So we spend what this year spends. Got it. We got none of that.','Keep it in the sock. It’s good up in the cold. It’s barely good up in the cold.'],
     glass:['A spyglass! Now I can see lunch comin’!','Shiny AND old. My two favorite things. And I’m neither.'], spoon:['A little spoon with an elephant on it. Classy. Like me, but smaller.','Silver. With an elephant. Somebody’s gonna want this.'],
     disc:['A record! It’s like a tape, only you can sit on it!','Music. Good. Maybe it’ll cover you up, Tony.'],
+    // the arcades (g9h_arcade.js)
+    ark1:['I got a button. Is a button a penny?','No penny. We’re here for the ambience.'], ark2:['Don’t ask her, Vin. She’s gonna say you shed.','A wax lady with a perfect record. And I trust her more than Tony.'],
+    ark3:['I like the left side. I’m a left side guy.','Broke, or out of paper. That’s my whole family.'], ark4:['We were HERE for that, Vin! It was the best noise in the world!','I remember that noise. I complained about it. I’d like it back.'],
+    ark5:['Hey, I’m a payin’ customer! In a minute! Vin, gimme a quarter.','He sheds when he’s excited. I’ll keep him off the glass.'], ark6:['A FREE game! Vin! What’s the catch?','Twelve casinos, and this guy’s the only gambler with a heart.'],
+    ark7:['I’m WINNIN’! I’m winnin’ with my FEET!','I sat on it, and it gave me ten thousand points. Best day I’ve had all year.'], ark8:['Move your head, kid! I’m WORKIN’ here!','I think I just lost some kid his last life. I know the feelin’.'],
     lob1:['Beautiful work, Tony. I’m a natural.','Art. Real art. Nobody understood it. That’s how you know.'] };
   const birdTxt=(o, B)=>{ const v=o[B && !B.gull ? 1 : 0]; return Array.isArray(v) ? FRESH.pick(v) : v; };
   const bl=k=>birdTxt(BIRD_STORY[k], me()), bm=k=>birdTxt(BIRD_STORY[k], mate() || me());
@@ -128857,7 +128882,31 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       {id:'plan4', L:[['v','How much we got saved up? For buyin’ the city?'],['t','Eleven bucks and a BUTTON.'],['v','What’s a city go for?'],['t','It’s a NICE button, Vin.']]},
       {id:'plan5', L:[['t','I’m gonna name the streets after people we KNOW. Carmine Avenue!'],['v','What’s on Carmine Avenue?'],['t','Nothin’. He owes EVERYBODY.']]},
       {id:'plan6', L:[['v','Why the whole city, Tony? Why not just one nice lamp?'],['t','’Cause they TAKE the lamp, Vin. They always take the lamp. You gotta own what it’s BOLTED to.'],['v','Huh. I never thought of that.']]},
-      {id:'plan7', w:c=>c.fN, L:[['v','You still wanna own it? After what we saw? In the cold one?'],['t','NOW I wanna own it. Look what happens when nobody DOES.'],['v','Put that on the statue.']]} ] };
+      {id:'plan7', w:c=>c.fN, L:[['v','You still wanna own it? After what we saw? In the cold one?'],['t','NOW I wanna own it. Look what happens when nobody DOES.'],['v','Put that on the statue.']]} ],
+    // what they have been up to since, and how they got to 1987 ("maybe some talk about their situations and what they've been up to to get to 87", the steward, 2026-12-27)
+    jobs:[
+      {id:'jobs1', L:[['t','In ’84 we had the TOUR, Vin! “See Atlantic City with the guys who KNOW it!”'],['v','We got one lady. She wanted the bathroom.'],['t','And we FOUND it for her!']]},
+      {id:'jobs2', L:[['v','’85, you were in the fight game.'],['t','A hundred and forty-two shows that year! And I was in the CORNER!'],['v','You were on the bucket.'],['t','The bucket’s IN the corner, Vin!']]},
+      {id:'jobs3', L:[['t','Last summer they put a million yards of sand on this beach. And who SUPERVISED?'],['v','A guy with a clipboard.'],['t','And who was SITTIN’ on the clipboard?']]},
+      {id:'jobs4', L:[['v','Then you sold the sand.'],['t','By the BAG! “Genuine Inlet sand!” To people standin’ ON it!'],['v','We sold two.'],['t','We sold ONE. I know it was you, Vin.']]},
+      {id:'jobs5', L:[['v','That was some winter, after. We split a french fry for Christmas.'],['t','You gave me the end with the SALT.'],['v','You were shakin’. I figured it’d fall off anyway.']]},
+      {id:'jobs6', L:[['t','And this spring I got us a CAR!'],['v','It was a shoppin’ cart, Tony.'],['t','It had WHEELS!'],['v','It had three.']]},
+      {id:'jobs7', L:[['v','So that’s the last four years. A lady, a bucket, some sand and a cart.'],['t','That’s called EXPERIENCE, Vin. You can’t BUY that!'],['v','Nobody’s tryin’ to.']]} ],
+    home:[
+      {id:'home1', L:[['t','You still in that AWNIN’, Vin?'],['v','It’s a nice awnin’. It’s got a stripe.'],['t','What do you do when they roll it UP?'],['v','I get thin.']]},
+      {id:'home2', L:[['v','How’s the lamp?'],['t','Ocean view. Third from the stairs. HEATED!'],['v','It’s a bulb, Tony.'],['t','It’s heated by a BULB!']]},
+      {id:'home3', L:[['v','Your bulb went out in March. You moved in with me for a week.'],['t','I was CHECKIN’ on ya!'],['v','You kick.'],['t','It’s a small AWNIN’!']]},
+      {id:'home4', L:[['t','My ma calls me every mornin’. From MARGATE!'],['v','I know. She don’t use a phone.'],['t','“ANTHONY! You EATIN’?”'],['v','I started answerin’ her. It’s faster.']]},
+      {id:'home5', L:[['v','My ma wants to know when I’m gettin’ a tree.'],['t','So what do you TELL her?'],['v','I said they made ’em all into parkin’.'],['t','What’d she SAY?'],['v','She said, “Then get a car.”']]},
+      {id:'home6', L:[['t','You ever think we shoulda LEFT? My brother Richie left. He’s in PHILLY.'],['v','How’s he doin’?'],['t','He’s on a COURTHOUSE!'],['v','On it, or in it?'],['t','...I didn’t ASK.']]},
+      {id:'home7', L:[['v','Thirty-four years old, and what’ve I got? A scarf and a stripe.'],['t','You got ME, Vin!'],['v','I was gettin’ to that. I was goin’ from good to bad.']]} ],
+    ways:[
+      {id:'ways1', L:[['v','Why do you fix your hair before you hit the wall?'],['t','’Cause AFTER’S too late, Vin!']]},
+      {id:'ways2', L:[['t','You COUNT things. At night. I HEAR you.'],['v','One, two, three, four. Then I know the lamps are all there.'],['t','And if you only get THREE?'],['v','Then I come and check on you.']]},
+      {id:'ways3', L:[['t','There’s one lamp I don’t LAND on, and I don’t TALK about it.'],['v','Which one?'],['t','Vin! I just SAID!']]},
+      {id:'ways4', L:[['v','You give names to your french fries.'],['t','Only the BIG ones.'],['v','And then you feel bad.'],['t','I feel bad AND full, Vin. It’s complicated.']]},
+      {id:'ways5', L:[['t','How many doorknobs you got NOW?'],['v','Nineteen.'],['t','You don’t got a DOOR, Vin!'],['v','I’m workin’ up to it.']]},
+      {id:'ways6', L:[['v','You know you sing when you fly?'],['t','It’s a GIFT, Vin!'],['v','I know. I been lookin’ for the receipt.']]} ] };
 
   const NEWS_87=[
     {id:'n_dirty', L:[['t','That dance movie, Vin! The guy lifts the girl right over his HEAD!'],['v','You tried that at the pool.'],['t','She was HEAVIER than she looked.'],['v','She was a pelican, Tony.']]},
@@ -128891,7 +128940,15 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     {id:'n_home',   L:[['v','Thirty-three million people come here every year. You know how many live here?'],['t','How many?'],['v','Thirty-eight thousand.'],['t','So who’s HOME?'],['v','That’s what I been sayin’.']]},
     {id:'n_organ',  L:[['v','The biggest pipe organ in the world’s in the Hall. Thirty-three thousand pipes.'],['t','What’s it PLAY?'],['v','Nothin’. It’s broke.'],['t','So it’s YOU, Vin.'],['v','It’s taller.']]},
     {id:'n_beatle', L:[['t','The Beatles played this town in ’64! My ma heard the whole thing from the ROOF!'],['v','What’d she think?'],['t','She said, “Turn it DOWN.”']]},
-    {id:'n_miss',   L:[['t','Every September, fifty girls ride right past my LAMP, Vin. WAVIN’!'],['v','They wave at everybody.'],['t','There’s a LOOK, Vin. You wouldn’t know.']]} ];
+    {id:'n_miss',   L:[['t','Every September, fifty girls ride right past my LAMP, Vin. WAVIN’!'],['v','They wave at everybody.'],['t','There’s a LOOK, Vin. You wouldn’t know.']]},
+    // (more of the town as it was that year: research/ TOP-054, FUN-055, MAP-040, BRD-036, BRD-037, TRN-048, TRN-051)
+    {id:'n_shoobie',L:[['v','What’s a shoobie, anyhow?'],['t','Somebody from outta town! Brings his lunch in a SHOE box!'],['v','So he’s got lunch.'],['t','...I LOVE them people, Vin!']]},
+    {id:'n_pier',   L:[['v','They’re fixin’ up that big pier. It’s been shut since the seventies, all but the front.'],['t','What’s in the BACK?'],['v','They keep stuff in it.'],['t','Ocean on three SIDES, Vin! And it’s a CLOSET!']]},
+    {id:'n_copter', L:[['v','They land helicopters on that old pier now. For the big gamblers.'],['t','I been landin’ out there for YEARS!'],['v','Nobody runs out with a carpet.'],['t','They run out with a BROOM, Vin. It’s a START.']]},
+    {id:'n_billion',L:[['t','Five BILLION in jackpots, Vin! It’s on the BILLBOARD!'],['v','It don’t say what they put in to get it.'],['t','What’d they put IN?'],['v','I don’t know. They ran outta billboard.']]},
+    {id:'n_hands',  L:[['t','All the stars put their hands in the cement out front of that casino! I’m in there TOO!'],['v','You landed in it.'],['t','I made an IMPRESSION, Vin!'],['v','It was your face.']]},
+    {id:'n_tram',   L:[['t','They got a little yellow BUS on the boards now! I RACED it, Vin!'],['v','I saw. A lady with a cane beat you both.']]},
+    {id:'n_cab',    L:[['v','You know how to read a cab? If the light’s on, there’s nobody in there.'],['t','So it’s the opposite of YOU!'],['v','...That was good, Tony.'],['t','I KNOW! Did anybody HEAR it?']]} ];
 
   // y: the years it is said in. st: a cross street, by its old name (the mark hangs over its signpost); at: somewhere else;
   // here: said of the boards they are over, wherever that is. r: from how far off.
@@ -129324,7 +129381,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     lh:{now:['t','Two hundred and twenty-eight steps, Vin! ...We’re birds. Why are we walkin’?'], old:['v','Two hundred and twenty-eight steps. I got wings, and I’m still tired.']},
     lucy:{now:['v','We’re inside an elephant. I’ve been in worse places. I’ve been in better ones, too. Not many.'], old:['t','We’re INSIDE an elephant, Vin! Don’t make her laugh!']},
     sultana:{now:['t','Slot machines! In the LOBBY! They let you lose before you even check IN!'], old:['v','Swanky. Wipe your feet, Tony. Wipe everythin’.']},
-    pawn:{now:['v','Old, she says. I been feelin’ old all day. What do I get?'], old:['t','She don’t want YOU, Vin.']} };
+    pawn:{now:['v','Old, she says. I been feelin’ old all day. What do I get?'], old:['t','She don’t want YOU, Vin.']},
+    arcade:{now:['v','Half of ’em are dead, and the other half are talkin’ to each other.'], old:['t','A whole picture show in a CAN, Vin! For a PENNY!'], 1987:['t','LISTEN to it, Vin! It sounds like the inside of my HEAD!']} };
 
   // What the two people of the road say (g7b_road.js): Dottie, who feeds the birds and is in every year in the same hat; and
   // Ray, who held the door of the Sultana Palace in 1987 and sleeps rough by 2027, and talks about doors. People walk past
@@ -129340,6 +129398,16 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     dotBack:[['dot','So? Was it cold? I told you it was cold.'],['me','dot6']],
     dotIdle:['Gerald. GERALD. We talked about this.','Bread! It’s bread! What do you want, a menu?','Not you. You had some.','One at a time. You’re not at the casino.'],
     dotIdle87:['You see that hair? You could land on it.'],
+    // 1987: Cora, off till eight, who does to them what they do to everybody (g_cora.js)
+    coraCall:'Don’t swoop. I’m not eating anything.',
+    coraMeet:[['cora','A gull and a crow. That’s new. Which one of you is the brains?'],['me','cor1'],['cora','I carry drinks at the Sultana. Nights. After that, two birds talking is nothing.'],['mate','cor2'],
+      ['cora','I’ve got a guy at table nine who thinks he’s winning.'],['me','cor3'],['cora','You’re the loud one. You talk big so nobody asks. And you, you let him. It saves you the trouble.'],['mate','cor4'],
+      ['cora','Relax. I do it all night. It’s how I get tips.'],['me','cor5']],
+    coraStill:[[['cora','Everybody goes home Labor Day. That’s when the water gets good. Don’t tell anybody.'],['me','cor7']],
+      [['cora','I was twelve when they blew up the big hotel. My mother had cleaned every room in it. People clapped.'],['me','cor6']],
+      [['cora','They offered my father good money for the house. He held out for more. Now it’s the only house on the block. And I mean the only one.'],['mate','cor8']],
+      [['cora','I wanted to ride the diving horse. My mother said over her dead body. Then the horse retired.'],['me','cor9']]],
+    coraIdle:['Twenty minutes. That’s all I want. Twenty minutes with no bells.','The water’s warmer than the air. And look at them all, going home.','I can still hear the slots. I’m on a beach, and I can hear the slots.','If my feet could talk, I’d have to slap them.','Shift starts at eight. Don’t look at me like that.'],
     // the winter of 2027
     dotNow:[['dot','Don’t stand there. Keep moving, or you’ll stick.'],['me','dot8'],['dot','Six dollars a loaf! You see? You SEE?'],['do','bread'],['dot','You want out? Ask the fellow who talks about doors. Nobody else does.']],
     // 1927; 1929, before and after; 1932
@@ -129671,9 +129739,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
 
   // ---------- THE SEA: the kit's two blues and its cartoon wave marks, the surf in three foam lines, the sun's road ----------
   // (the sea's colour at a place, off units out from the sand: the strip of breakers along the beach wears the same, g_surf.js)
-  const SEA_GLSL=`vec3 acwSea(vec2 p, float off, float D){ float bay=step(p.y,-2000.0);
+  const SEA_GLSL=COAST_GLSL+`vec3 acwSea(vec2 p, float off, float D){ float bay=1.0-smoothstep(-2700.0,-1300.0,p.y+160.0*sin(p.x*0.004)), side=smoothstep(6350.0,6800.0,p.x); off=acwCoast(p);
       vec3 deep=mix(${bwG3(0x2a8a9c)}, ${bwG3(0x1a3466)}, uNight), shal=mix(${bwG3(0x5ec6b6)}, ${bwG3(0x2a6488)}, uNight);
-      deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, 520.0, off))*(1.0-bay)*step(p.x,${(MAP.INLET_X+500).toFixed(1)}));   // (the shallows off this island's beach; past the Inlet, the open sea)
+      deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, mix(520.0,330.0,side), off+side*26.0*(bwN(p*0.012)-0.5)*2.0))*(1.0-bay));   // (the shallows off this island's beach, round the point and along the sea wall; past them the Inlet's channel and the open sea)
       c=mix(c, mix(${bwG3(0x5a9a8a)}, ${bwG3(0x22405a)}, uNight), bay*0.7);                    // (the bay: greener, stiller)
       vec2 cs=p/80.0, ci=floor(cs), f=fract(cs)-0.5; float r=bwH(ci);
       f+=(vec2(bwH(ci+3.1),bwH(ci+7.7))-0.5)*0.45; f.y+=0.07*sin(uT*2.2+r*6.28);
@@ -129681,6 +129749,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       float mk=(1.0-smoothstep(0.022,0.05,arc))*step(-0.04,f.y)*step(r,0.45)*(1.0-smoothstep(1400.0,4200.0,D));
       mk*=mix(1.0, step(fract((p.x+p.y*0.7)/exp2(floor(log2(max(D,8.0))))*26.0),0.5), smoothstep(500.0,1200.0,D));
       c=mix(c, mix(${bwG3(0xeaf4ea)}, ${bwG3(0x9ab4d8)}, uNight), mk*0.8);
+      // at the Inlet, out of the swell: small water that laps up the edge and draws back, a pale band, and a thread or two of foam behind it
+      if(side>0.001 && off<90.0 && off>-20.0){ float a=p.x*0.6-p.y, w=3.0*sin(a*0.031+uT*0.35)+2.0*sin(a*0.083-uT*0.5)+1.4*abs(sin(a*0.12)), o=off-3.0-3.5*sin(uT*0.55+a*0.004)-w, k=side*(1.0-bay);
+        c=mix(c, mix(${bwG3(0x9adcca)}, ${bwG3(0x3a6a8c)}, uNight), (1.0-smoothstep(4.0,48.0,o))*0.55*k);
+        float z1=16.0+22.0*fract(uT*0.05), fm=max(1.0-smoothstep(1.6,3.2,abs(o)), (1.0-smoothstep(0.8,2.0,abs(o-z1+w*0.6)))*step(0.42,bwN(vec2(a*0.03,z1*0.1)))*(1.0-smoothstep(26.0,38.0,z1)));
+        c=mix(c, mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), fm*k); }
       return c; }
 `;
   function buildSea(){
@@ -129688,7 +129761,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL+SEA_GLSL, frag:`{
       vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
       float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
-      float bay=step(p.y,-2000.0);
+      float bay=max(step(p.y,-2000.0), smoothstep(6350.0,6750.0,p.x));   // (no surf in the bay, nor inside the Inlet)
       vec3 c=acwSea(p, off, D);
       // the surf where it is too far along the beach to be drawn in the round (g_surf.js): foam lines running in, a lip at the edge (none in the bay)
       float sc=4.0*abs(sin(p.x*0.05)), sh=sz+6.0*sin(p.x*0.013+uT*0.9);
@@ -129711,14 +129784,13 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function buildSand(){
     const x0=MAP.X0+300, x1=MAP.INLET_X+200, z0=MAP.BW_Z0-40, z1=1500, nx=260, nz=44;
     const g=new T.PlaneGeometry(x1-x0, z1-z0, nx, nz); g.rotateX(-Math.PI/2); g.translate((x0+x1)/2, 0, (z0+z1)/2);
-    const p=g.attributes.position;
-    for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i); let y=sandY(x,Math.max(z,MAP.BW_Z1));
-      if(x>MAP.INLET_X-250) y-=(x-(MAP.INLET_X-250))*0.09; p.setY(i, Math.max(-16,y)); }   // (at the Inlet the sand goes under; past Lucy the beach runs on: g8_land)
+    const p=g.attributes.position, XF=6150, UF=1-60/nx;   // (the last sixty columns stand closer together: the point at the Inlet is round)
+    for(let i=0;i<p.count;i++){ const u=(p.getX(i)-x0)/(x1-x0), z=p.getZ(i), x=u<UF ? x0+(XF-x0)*u/UF : XF+(x1-XF)*(u-UF)/(1-UF); p.setX(i,x); p.setY(i, Math.max(-16,sandY(x,x>XF ? Math.max(z,1) : Math.max(z,MAP.BW_Z1)))); }   // (at the Inlet the sand goes under; past Lucy the beach runs on: g8_land)
     g.computeVertexNormals();
     const P=PIERS.map(q=>`step(abs(p.x-(${q.x.toFixed(1)})),${(q.w/2+10).toFixed(1)})*step(p.y,${q.z1.toFixed(1)})`).join('+');
-    const m=new T.Mesh(g, mat({key:'sand', frag:`{
+    const m=new T.Mesh(g, mat({key:'sand', fdecl:COAST_GLSL, frag:`{
       vec2 p=vSW.xz; vec3 c=${bwG3(BW.SAND)};
-      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3);
+      float sz=p.y-acwCoast(p);
       c=mix(c, ${bwG3(BW.SANDD)}, smoothstep(sz-110.0, sz-40.0, p.y));                                   // the wet sand
       float rp=sin(p.y*0.21+sin(p.x*0.03)*2.2+bwN(p*0.025)*3.0); c=mix(c, ${bwG3(0xc49a64)}, smoothstep(0.93,0.99,rp)*0.5*step(p.y,sz-60.0)*bwRange(p.x));
       c*=0.955+0.05*bwN(p*0.11);                                                                       // (the sheet's own tone: paper, not tiles)
@@ -129870,7 +129942,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     const m=new T.Mesh(g, mat({key:'surf', cel:false, side:T.DoubleSide, uniforms:Object.assign({}, SKYU, SURFU),
       vdecl:'uniform vec2 uSg; varying vec4 vSf; varying vec4 vSh;\n'+SURF_GLSL+`
   float acwSand0(float x, float z){ float t=clamp((z-300.0)/(acwShoreZ(x)-300.0),0.0,1.0); return 16.0-14.0*pow(t,1.4)+1.2*sin(x*0.013+z*0.02)*(1.0-t); }\n`,
-      vtx:`{ float s=bp.z, x=bp.x+uSg.x, zz=acwShoreZ(x)+s, edge=(1.0-smoothstep(5600.0,6900.0,abs(bp.x)))*(1.0-smoothstep(700.0,900.0,s));
+      vtx:`{ float s=bp.z, x=bp.x+uSg.x, zz=acwShoreZ(x)+s, edge=(1.0-smoothstep(5600.0,6900.0,abs(bp.x)))*(1.0-smoothstep(700.0,900.0,s))*(1.0-smoothstep(6250.0,6750.0,x));   // (the swell goes past the point: it does not turn in at the Inlet)
         vec4 v=acwSurf(x,s); float g=v.x/max(v.w,0.01), c=smoothstep(0.64,0.84,v.z)*(1.0-smoothstep(1.0,1.2,v.z));
         // the sheet that runs up the sand after each one, and draws back
         float p0=uSf.x+0.16*sin(x*0.0021+uSf.x*0.15)+0.07*sin(x*0.0083-uSf.x*0.3)-0.5, tau=fract(p0), nn=floor(p0);
@@ -129880,14 +129952,14 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         else y=acwSand0(x,zz)+0.5+0.9*clamp(1.0+s/max(run,1.0),0.0,1.0);
         bp.y=y; vSf=vec4(g*edge, v.y, v.z, v.w); vSh=vec4(x, s, run, c); }`,
       fdecl:SKY_DECL+'varying vec4 vSf; varying vec4 vSh;\n'+SEA_GLSL,
-      frag:`{ float x=vSh.x, s=vSh.y, g=vSf.x, e=vSf.y, b=vSf.z, D=length(vSW-cameraPosition), n=floor(x*0.0031);
+      frag:`{ float x=vSh.x, s=vSh.y, E=1.0-smoothstep(6250.0,6750.0,x+60.0*(bwN(vSh.xy*0.02)-0.5)), g=vSf.x, e=vSf.y, b=vSf.z, D=length(vSW-cameraPosition), n=floor(x*0.0031);
         vec3 white=mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), ink=mix(${bwG3(0x1d3a5a)}, ${bwG3(0x0c1430)}, uNight);
         vec3 c;
-        if(s<0.0){ float sc=5.0*abs(sin(x*0.043))+3.0*sin(x*0.017), edge=vSh.z+sc-(-s); if(edge<0.0 || vSh.z<2.0) discard;
+        if(s<0.0){ float sc=5.0*abs(sin(x*0.043))+3.0*sin(x*0.017), edge=vSh.z*E+sc*E+s; if(edge<0.0 || vSh.z*E<2.0) discard;
           vec3 wet=mix(${bwG3(BW.SANDD)}, ${bwG3(0x3a4a6a)}, uNight*0.7), sh=mix(${bwG3(0x9adcca)}, ${bwG3(0x3a6a8c)}, uNight);
           c=mix(sh, wet, 0.62*smoothstep(0.0,0.9,-s/max(vSh.z,1.0))); float la=bwN(vec2(x*0.09, s*0.16)+vec2(0.0,uT*0.4)); c=mix(c, white, step(0.62,la)*0.75);
           c=mix(c, white, 1.0-smoothstep(2.2,3.6,edge)); }
-        else { c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), acwSea(vSW.xz, s, D), smoothstep(-6.0,46.0,s));
+        else { vec3 sea=acwSea(vSW.xz, s, D); c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), sea, max(1.0-E,smoothstep(-6.0,46.0,s)));
           float q=1.0-smoothstep(1.0,1.7,b), br=1.0-smoothstep(0.6,0.96,b), up=smoothstep(0.1,0.5,g)*step(e,0.25);
           // the face: ribs of a second blue running up it and leaning over with the crest; the light comes through near the top
           vec3 f0=mix(${bwG3(0x2f8f9e)}, ${bwG3(0x1c3f6e)}, uNight), f1=mix(${bwG3(0x1f6c86)}, ${bwG3(0x142f58)}, uNight), f2=mix(${bwG3(0x9fe6cc)}, ${bwG3(0x4a86ae)}, uNight);
@@ -129904,7 +129976,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
           c=mix(c, foam, cap);
           float back=step(0.0,e)*(1.0-cap)*smoothstep(0.02,0.4,br+0.5*step(b,0.7))*(1.0-smoothstep(1.0,9.0,e)), lace=bwN(vec2(x*0.045,s*0.075)+3.1);
           c=mix(c, white, back*step(0.52+0.05*e,lace)*0.9);
-          float wash=(1.0-smoothstep(10.0,110.0,s))*step(0.6,bwN(vec2(x*0.06,s*0.1-uT*0.7))); c=mix(c, white, wash*0.7);
+          float wash=(1.0-smoothstep(10.0,110.0,s))*step(0.6,bwN(vec2(x*0.06,s*0.1-uT*0.7))); c=mix(c, white, wash*0.7); c=mix(sea, c, E);
           c+=uGlow*0.16*smoothstep(0.6,1.0,g)*step(e,0.0)*(1.0-uNight)*(1.0-cap);
           c=mix(c, uFogC, smoothstep(3000.0, 14000.0, D)*0.85); }
         diffuseColor.rgb=c; }`}));
@@ -130783,14 +130855,14 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     const x0=A.X0+400, x1=A.INLET_X, hsh=v=>Math.abs(Math.sin(v*0.01931+0.77)*43758.5453)%1;
     const skip=(x,z)=>hallHides(x,z) || (!now && x>BRIGHT.x0-60 && x<BRIGHT.x1+60 && z>-560);
     const stone=v=>PICK_H([0xc8c4bc,0xbcb8b2,0xd0ccc4,0xb4b0aa], v);
-    for(let k=Math.floor(x0/A.STREET); k*A.STREET<x1; k++){ const xa=k*A.STREET+42, xb=(k+1)*A.STREET-42;
+    for(let k=Math.floor(x0/A.STREET); k*A.STREET<x1; k++){ const xa=k*A.STREET+42, xb=Math.min((k+1)*A.STREET-42, x1-6);   // (none out past the sea wall)
       if(xb<x0+40 || xa>x1-40) continue;
       // along the avenues, both sides
       for(const av of AV) for(const s of [-1,1]){ k0.push({x:(xa+xb)/2, y:Y, z:av+s*(half+1.5), s:xb-xa, sy:3.6, sz:3, c:stone(xa+av*s)});
         if(hsh(xa*3+av+s)<0.45){ const hx=hsh(xa+av*s)<0.5 ? xa+16 : xb-16; hy.push({x:hx, y:Y, z:av+s*(half+7), s:1, c:now ? (TODAY()?0xd8b030:0xc8302a) : 0xa8302a, ry:hsh(hx)*6}); } }
       // along the streets, between the avenues, and from Pacific down to the boards' walk
       const bands=[[A.ARCTIC-half, A.BAY_Z+80], [A.ATLANTIC-half, A.ARCTIC+half], [A.PACIFIC-half, A.ATLANTIC+half], [A.BW_Z0-70, A.PACIFIC+half]];
-      for(const xs of [xa, xb]) for(const [za,zb] of bands){ const zc=(za+zb)/2; if(skip(xs, zc)) continue;
+      for(const xs of xb<x1-7 ? [xa, xb] : [xa]) for(const [za,zb] of bands){ const zc=(za+zb)/2; if(skip(xs, zc)) continue;
         k0.push({x:xs-Math.sign(xs-k*A.STREET-A.STREET/2)*1.5, y:Y, z:zc, s:3, sy:3.6, sz:Math.abs(za-zb), c:stone(xs+zc)}); } }
     batch(bwGeo('box'), k0, {key:'kerb', ink:false, chunk:9000});   // (no ink: the ground's own line at the road's edge draws it)
     // the hydrant: a squat iron post, a dome cap, a nozzle each side (2½ feet: STR-049 gives none of its looks; these are ours)
@@ -130803,8 +130875,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // ---------- the jetties: dark rock groins straight out across the beach into the surf, in 1987 and today (STR-030, STR-032,
   // MAP-035: nine of them, of wood and stone, most 500 to 600 feet; here from the boards' edge to past the waterline) ----------
   function buildGroins(){ W.groinX=[];
-    if(!NOW()) return;
     const A=MAP, rocks=[], piles=[], h=v=>Math.abs(Math.sin(v*12.9898+78.233)*43758.5453)%1;
+    // (tumbled stone at the foot of the sea wall, at the Inlet, thinning out where the sand of the point begins: in every year)
+    { const wall=[]; for(let z=A.BAY_Z-60, i=0; z<130; z+=9.5, i++) for(let k=0;k<2;k++){ const q=z*1.7+k*31, r=(8+7*h(q))*(k?0.75:1)*(z>40?0.7:1); if(z>20 && h(q+9)<z/150) continue;
+        wall.push({x:A.INLET_X+3+k*(9+6*h(q+1))+4*h(q+2), y:z>0 ? Math.max(sandY(A.INLET_X+6,z),-4)+r*0.1 : k ? -1.5+r*0.1 : 3+r*0.3, z:z+5*h(q+3), s:r, sy:r*(0.6+0.3*h(q+4)), sz:r*(0.8+0.5*h(q+5)), ry:h(q+6)*6, rx:h(q+7)*0.7, c:PICK_H([0x5a5458,0x6a6262,0x4c474c,0x746c68], q), gy:0}); }
+      batch(new T.IcosahedronGeometry(1,0), wall, {key:'groin', inkW:0.8, chunk:6000}); }
+    if(!NOW()) return;
     // (each one where the beach is clear: not through a lifeguard's stand or his boat, an umbrella, a pair of chairs, a sand sculpture, a pier or the pipe)
     const busy=[...(W.guards||[]).flatMap(g=>[[g[0],90],[g[0]+60,60]]), ...(W.umbrellas||[]).map(u=>[u[0],40]), ...(W.sculpts||[]).map(u=>[u[0],50]), ...(W.bchairs||[]).map(c=>[c.x,27]), ...PIERS.map(p=>[p.x,p.w/2+50]), ...STAIRS.map(x=>[x,60]), [PORT.x,110]];
     const clear=x=>{ for(let k=0;k<140;k++){ const xx=x+(k%2?1:-1)*Math.ceil(k/2)*10; if(busy.every(([bx,r])=>Math.abs(bx-xx)>r)) return xx; } return x; };
@@ -134543,8 +134619,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     const near=(p)=>p ? clamp(1-Math.hypot(p[0]-r.x,p[1]-r.y,p[2]-r.z)/1400,0,1) : 0;
     acRadio.tick(dt);   // the radios in doorways and on the sand, and the town's machines (g_radio.js)
     acNoise.tick(dt);   // the noises of the place, and how the place throws a sound back (g_noise.js)
+    acScore.tick(dt);   // the music under everything (g_score.js)
     acMusic.tick(dt);   // out of doors the music comes from its places (g_music.js); the old band only if those files cannot be had
-    let bandK=(typeof musicOn==='undefined'||musicOn) && !acMusic.placed ? Math.max(0.16, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
+    let bandK=(typeof musicOn==='undefined'||musicOn) && !acMusic.placed ? Math.max(0, near(W.ballroom)*1.0, near(W.hipp)*0.7, near(W.carouselAt)*0.8)*(0.7+0.3*W.night) : 0;
     if(IN.room) bandK=(typeof musicOn==='undefined'||musicOn) ? IN.room.band(IN.room) : 0;
     bandK*=acSpeech.duck;
     if(NOW()){ A.band.gain.setTargetAtTime(0, t, 0.3); if(bandK>0.001) bandNowTick(0.42*bandK); else if(A.beat) A.beat.gain.setTargetAtTime(0, t, 0.3); }
@@ -134565,7 +134642,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function sfxWhistle(){ if(!sfxOK()) return; note(W.au.out,'sine',2300,actx.currentTime,0.35,0.05,{vib:true}); }
   function sfxChime(){ if(!sfxOK()) return; const t=actx.currentTime; [0,4,7,12].forEach((s,i)=>note(W.au.out,'triangle',hz(s+12),t+i*0.08,0.6,0.08)); }
   function sfxBoom(){ if(!sfxOK()) return; const t=actx.currentTime+0.4; hit(W.au.out, t, 0.9, 0.12, 180, 'lowpass'); for(let i=0;i<8;i++) hit(W.au.out, t+0.3+Math.random()*0.5, 0.08, 0.03, 4000); }
-  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); acRadio.stop(); acNoise.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
+  function audStop(){ acSpeech.stop(); acAir.stop(); acMusic.stop(); acRadio.stop(); acNoise.stop(); acScore.stop(); const A=W.au; if(!A) return; try{ A.out.gain.setTargetAtTime(0, actx.currentTime, 0.05); for(const s of A.srcs) s.stop(actx.currentTime+0.3); setTimeout(()=>{ try{ A.out.disconnect(); }catch(_){} }, 500); }catch(_){} W.au=null; }
 
   // ---------- THE FINDS: food for Tony, money for Vinny, dropped all along the shore ----------
   // Frankfurters, taffy, fries and the like on the boards, the sand and the piers; nickels to silver dollars underfoot;
@@ -137751,17 +137828,17 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function sfxBin(k){ if(!sfxOK()) return; const t=actx.currentTime, now=TODAY(); hit(W.au.out,t,0.3,0.16*k,now ? 420 : 300,'bandpass'); note(W.au.out,'triangle',now ? 148 : 96,t,now ? 0.9 : 0.25,0.1*k,{slide:now ? 139 : 70}); if(now) note(W.au.out,'sine',311,t,1.1,0.035*k); hit(W.au.out,t+0.09,0.12,0.07*k,900,'bandpass'); }
 
   // ---- all of it, for this year ----
-  function buildRoad(){ const Q=W.road={ dot:null, ray:null, ry:null, emil:null, dump:null, talk:null, find:null, map:()=>{ const L=[]; if(Q.dot) L.push([Q.dot.x,Q.dot.z,'The bread lady','#6a3a78']); if(Q.ray && ROAD.rayMet) L.push([Q.ray.x,Q.ray.z,'Ray','#6e4a42']); if(Q.dump && ROAD.ray && TODAY()) L.push([DUMP.x,DUMP.z,'Ray’s door','#c8803a']); if(Q.emil && ROAD.met.emil) L.push([Q.emil.x,Q.emil.z,'Mr. Vogel','#7a4e2c']); return L; } };
+  function buildRoad(){ const Q=W.road={ dot:null, ray:null, ry:null, emil:null, cora:null, dump:null, talk:null, find:null, map:()=>{ const L=[]; if(Q.dot) L.push([Q.dot.x,Q.dot.z,'The bread lady','#6a3a78']); if(Q.ray && ROAD.rayMet) L.push([Q.ray.x,Q.ray.z,'Ray','#6e4a42']); if(Q.dump && ROAD.ray && TODAY()) L.push([DUMP.x,DUMP.z,'Ray’s door','#c8803a']); if(Q.cora && !Q.cora.gone && ROAD.met.cora) L.push([Q.cora.x,Q.cora.z,'Cora','#9a1c34']); if(Q.emil && ROAD.met.emil) L.push([Q.emil.x,Q.emil.z,'Mr. Vogel','#7a4e2c']); return L; } };
     ROAD_Q.length=0; const root=Q.root=new T.Group(); root.name='acw-road'; add(root);
     const put=(fig, x, z, hd, key, bank)=>{ const y=groundAt(x,z); fig.root.position.set(x,y,z); fig.root.rotation.y=hd; root.add(fig.root); const P={fig, x, y, z, hd, key, bank, speaking:false, called:0, idleT:8, near:false, still:0, ph:0, v:0, pin:()=>[P.x, P.y+54, P.z]}; return P; };
     Q.dot=put(makeDot(), DOTP.x, DOTP.z, Math.PI, 'road:dot', 'dot');
     if(TODAY()){ const at=ROAD.ray ? [DUMP.x+34, DUMP.z+40, 2.2] : [RAYP.x, RAYP.z, 0.3]; Q.ray=put(makeRay(false), at[0], at[1], at[2], 'road:ray', 'ray'); Q.ray.st=ROAD.ray ? 'hold' : 'stand'; Q.ray.wp=0; }
     if(Y87()){ const h=HOTELS.find(q=>q.id==='sultana'); Q.ry=put(makeRay(true), (h ? h.cx : 300)-54, h ? Math.min(18, (h.z1||-10)+40) : 14, 0.15, 'road:ry', 'rayb'); }
     if(Y32()) Q.emil=put(makeEmil(), EMP.x, EMP.z, 0.1, 'road:emil', 'emil');
-    Q.dump=buildDump(); }
+    Q.cora=buildCora(root); Q.dump=buildDump(); }
 
   // ---- talking ----
-  const ROAD_WHO=['dot','ray','ry','emil'], roadAt=who=>{ const Q=W.road; return ROAD_WHO.includes(who) ? Q[who] : null; };
+  const ROAD_WHO=['dot','ray','ry','emil','cora'], roadAt=who=>{ const Q=W.road; return ROAD_WHO.includes(who) ? Q[who] : null; };
   function roadBread(n){ const D=W.road.dot; for(let i=0;i<(n||1);i++) mindLater(i*0.35, ()=>foodDrop(BREAD, D.x, D.y, D.z, 27, null, 'bread')); D.throwT=W.t; }
   const ROAD_DO={ bread:()=>roadBread(2), told:()=>{ if(ROAD.told) return; ROAD.told=1; roadSave(); hudJob(true); mindLater(3.6, ()=>{ if(W.on && Y87()) toast('★ There’s a tunnel under the boards','Where it hums. She gets her bread there. Six dollars a loaf.'); }); },
     clue:()=>{ if(ROAD.clue.dot) return; ROAD.clue.dot=1; roadSave(); hudJob(true); }, wind:()=>{ if(ROAD.clue.wind) return; ROAD.clue.wind=1; roadSave(); hudJob(true); mindLater(3.4, ()=>{ if(W.on && Y32() && !ROAD.organ) toast('★ It wants wind','Get down by the mouth of the big pipe and beat your wings.'); }); },
@@ -137784,7 +137861,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   function roadFolkTick(dt){ const Q=W.road; if(!Q) return; const B=me(), r=B.r, t=W.t, D=Q.dot, R=Q.ray, Y=Q.ry;
     dumpTick(dt); if(GATE.ph || IN.room){ if(Q.talk) Q.talk=null; return; } roadTalkTick(dt);
     const busy=!!(W.don && W.don.talk) || !!(W.finch && (W.finch.talk || W.finch.panel)) || !!TL.talk || TL.panel || W.cover, ground=B.mode==='ground' && !W.cover;
-    if(Q.talk && !Q.talk.walk){ const P=roadAt(Q.talk.who); if(P && (B.mode==='air' || Math.hypot(r.x-P.x,r.z-P.z)>170)){ Q.talk=null; for(const w of [D,R,Y,Q.emil]) if(w) w.speaking=false; }
+    if(Q.talk && !Q.talk.walk){ const P=roadAt(Q.talk.who); if(P && (B.mode==='air' || Math.hypot(r.x-P.x,r.z-P.z)>170)){ Q.talk=null; for(const w of [D,R,Y,Q.emil,Q.cora]) if(w) w.speaking=false; }
       else if(P){ if(ground){ W.camFocus=[P.x, P.y+22, P.z]; if(Math.abs(B.v)<1) r.head=wrapA(r.head+clamp(wrapA(Math.atan2(P.x-r.x, P.z-r.z)-r.head),-1,1)*2.2*dt); } } }
     { // Dottie: a crumb for somebody every few seconds
       const d=roadFig(D, dt, r), f=D.fig, a=f.arms[1], th=D.throwT!=null ? t-D.throwT : 9, near=ground && d<88, e=ERA();
@@ -137797,7 +137874,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       if(!near && d>150) D.near=false;
       if(!Q.talk && !busy && d<520 && r.y<D.y+320 && !birdsBusy() && !acSpeech.busy){ if(Y87() && !ROAD.told && !D.called && t>5){ D.called=1; roadSay(D, ROAD_TALK.dotCall[0][1], 4); D.idleT=t+14; }
         else if(t>D.idleT && d<300){ D.idleT=t+17+12*Math.random(); roadSay(D, FRESH.pick(Y87() ? ROAD_TALK.dotIdle.concat(ROAD_TALK.dotIdle87) : ROAD_TALK.dotIdle), 3); } } }
-    if(R) rayTick(dt, r, R, ground, busy); if(Q.emil) emilTick(dt, r, Q.emil, ground, busy);
+    if(R) rayTick(dt, r, R, ground, busy); if(Q.emil) emilTick(dt, r, Q.emil, ground, busy); if(Q.cora) coraTick(dt, r, Q.cora, ground, busy);
     if(Y){ const d=roadFig(Y, dt, r), f=Y.fig, near=ground && d<88; f.arms[1].rotation.x=Y.speaking ? -1.0+Math.sin(t*4)*0.2 : -0.15; f.arms[0].rotation.x=Y.speaking ? 0 : -0.15; f.arms[1].rotation.z=Y.speaking ? 0.4 : 0;
       if(near && !Y.near && !Q.talk && !busy && t>Y.still){ const m=ROAD.met, k=ROAD.rayMet && !m.ryKnow ? 'ryKnow' : !m.ryMeet && !ROAD.rayMet ? 'ryMeet' : null; Y.near=true; Y.still=t+20; if(k){ m[k]=1; roadSave(); roadTalk(ROAD_TALK[k], {who:'ry'}); } else roadTalk([['ry', FRESH.pick(ROAD_TALK.ryIdle)]], {who:'ry'}); }
       if(!near && d>150) Y.near=false; if(!Q.talk && !busy && d<260 && t>Y.idleT && !birdsBusy() && !acSpeech.busy){ Y.idleT=t+24+16*Math.random(); roadSay(Y, FRESH.pick(ROAD_TALK.ryIdle), 2.6); } } }
@@ -137848,6 +137925,90 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     if(Q.st==='told'){ if(!roadFound()) roadFind(W.era); Q.st='after'; Q.next=6; Q.hush=false; return; }
     if(Q.st==='after'){ birdsSay(FRESH_OF(Q.F.after.filter(L=>!L.k || knows(L.k)).map(L=>L.L||L))); W.road.find=null; BT.t=Math.max(BT.t,14); if(W.era==='now' && !ROAD.seen.shut){ ROAD.seen.shut=1; roadSave(); birdsWhen(ROAD_SAY.pipeShut,12); } } }
   const FRESH_OF=L=>L[Math.floor(Math.random()*L.length)];
+  // ---------- CORA: a figure of the steward's own (assets/cora-in-ink, 26 December 2026), on the sand at home in 1987 ----------
+  // She carries drinks at the Sultana Palace at night and has the afternoons to herself: she walks along above the water, between the
+  // strollers and the umbrellas, stops, and looks at the water. She sizes the two of them up as they do everybody else. What she says
+  // is in g_events_lines.js (ROAD_TALK.cora...). Her figure, skeleton, movements and painted picture come as they are, in one file
+  // fetched when the summer of 1987 is built (pack-cora.mjs). Her light and her line are those of her own shader (CoraInk.mjs):
+  // the line round her falls to a hair where the sun is on her and grows in the shade. Here the sun is the town's, and so are
+  // the night, the buildings' shade and the shadow she throws. One person: 3,527 faces near to, 1,915 and 1,102 further off.
+  const CORA={ file:'ac-people/cora-96cd7c33.bin', S:25.3, a:735, b:1145, out:95, pack:null, ask:null, mats:null };
+  function coraLoad(){ if(CORA.ask) return CORA.ask; return CORA.ask=fetch(CORA.file).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b=>{
+      const n=new DataView(b).getUint32(0,true), H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))), o=4+n, A=(C,p)=>new C(b, o+p[0], p[1]), P={ up:H.up, rest:H.rest, ibm:A(Float32Array,H.ibm), clips:{}, tiers:[], at:{} }; H.joints.forEach((k,i)=>P.at[k]=i);
+      for(const k in H.clips){ const c=H.clips[k]; P.clips[k]={ n:c.frames, dur:c.dur, q:A(Int16Array,c.q), h:A(Float32Array,c.hips) }; }
+      for(const t of H.tiers){ const g=new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(Float32Array.from(A(Int16Array,t.pos), v=>v/32767*t.S),3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(A(Int8Array,t.nor), v=>v/127),3));
+        g.setAttribute('uv', new T.BufferAttribute(A(Uint16Array,t.uv),2,true)); g.setAttribute('aJ', new T.BufferAttribute(Float32Array.from(A(Uint8Array,t.j)),4)); g.setAttribute('aW', new T.BufferAttribute(A(Uint8Array,t.w),4,true)); g.setIndex(new T.BufferAttribute(A(Uint16Array,t.ix),1)); g.boundingSphere=new T.Sphere(new T.Vector3(0,0.86,0),1.25); P.tiers.push(g); }
+      const url=URL.createObjectURL(new Blob([A(Uint8Array,H.img)],{type:'image/jpeg'})), im=new Image(); return new Promise((ok,no)=>{ im.onload=ok; im.onerror=no; im.src=url; }).then(()=>{ URL.revokeObjectURL(url); const t=P.map=new T.Texture(im); t.flipY=false; t.encoding=T.sRGBEncoding; t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); t.needsUpdate=true; return CORA.pack=P; }); })
+    .catch(e=>{ CORA.ask=null; throw e; }); }
+  // ---- how she is drawn: bent by her own bones, then lit and lined ----
+  const CORA_VD=`attribute vec4 aJ; attribute vec4 aW; uniform vec4 uB[81]; varying vec2 vCo;\n`;
+  const CORA_VX=`{ vec4 q=vec4(bp,1.0); vec3 P=vec3(0.0), M=vec3(0.0); for(int k=0;k<4;k++){ float w=aW[k]; if(w<0.001) continue; int j=int(aJ[k]+0.5)*3; vec4 a=uB[j], b=uB[j+1], c=uB[j+2]; P+=w*vec3(dot(a,q),dot(b,q),dot(c,q)); M+=w*vec3(dot(a.xyz,hn),dot(b.xyz,hn),dot(c.xyz,hn)); } bp=P; hn=normalize(M); vCo=vec2(position.y,0.0); }\n`;
+  // (the line, in her own measure: metres. uEye, uSl: the lens and the sun as she sees them)
+  const CORA_HULL=CORA_VX+`{ vec3 V=uEye-bp; float far=length(V); V/=far; float il=smoothstep(-0.68,0.64,dot(hn,uSl)); vCo.y=il;
+      float face=step(0.624,uv.x)*(1.0-step(0.5,uv.y)), hand=smoothstep(0.374,0.445,abs(position.x)); vCuv=uv; vCn=dot(hn,V);
+      bp+=(hn-V*vCn)*0.0061*mix(1.47,0.105,pow(il,0.87))*(1.0-0.31*face-0.53*hand)*min(1.0,1.85*far*uLens); bp-=V*0.0028; }\n`;
+  const CORA_FD=`uniform float uBlink; varying vec2 vCo;\n`;
+  const CORA_FR=`{ vec3 N=normalize(vSN), V=normalize(acwCam-vSW); vec2 st=vUv; float f=step(0.624,st.x)*(1.0-step(0.5,st.y)), h=step(0.624,st.x)*step(0.62,st.y); vec3 al=diffuseColor.rgb;
+      if(f>0.5 && st.y>0.172 && st.y<0.23 && uBlink>0.001){ vec3 up=mapTexelToLinear(texture2D(map,vec2(st.x,clamp(0.204+(st.y-0.204)/(1.0-0.72*uBlink),0.174,0.23)))).rgb, shut=mapTexelToLinear(texture2D(map,st+vec2(0.0,0.34))).rgb;
+        al=mix(al,mix(up,shut,smoothstep(0.52,0.93,uBlink)),smoothstep(0.172,0.183,st.y)*(1.0-smoothstep(0.213,0.23,st.y))); }
+      float nl=dot(N,BW_L), nv=max(0.0,dot(N,V)), sun=1.0-acwShade(vSW,N), key=smoothstep(-0.11,0.005,nl)*sun, hf=smoothstep(0.38,0.76,nl)*sun, day=1.0-uNight;
+      vec3 lo=vec3(0.48,0.305,0.365)*(0.90+0.18*nl)+vec3(0.033,0.014,0.029)+vec3(0.29,0.17,0.145)*smoothstep(-0.72,-0.18,nl)*(1.0-key), hi=vec3(0.86,0.75,0.715)+vec3(0.285,0.27,0.23)*hf;
+      vec3 c=al*mix(mix(lo,hi,key), mix(vec3(0.3,0.3,0.58),vec3(0.56,0.58,0.88),key), uNight);
+      float rim=1.0-smoothstep(0.07,0.39,nv), sk=dot(N,normalize(V+BW_L)); c+=day*rim*(0.12+0.48*smoothstep(0.04,0.78,nl)*sun)*vec3(0.45,0.24,0.113)*(0.72-0.37*f);
+      c+=day*sun*vec3(0.045,0.019,0.009)*smoothstep(0.78,0.99,sk)*smoothstep(0.64,0.73,st.y)*(1.0-smoothstep(0.765,0.81,st.y))*h; c+=day*sun*vec3(0.064,0.037,0.021)*smoothstep(0.965,0.986,sk)*(1.0-f)*(1.0-h);
+      c=mix(c,vec3(0.032,0.012,0.031),0.69*(1.0-smoothstep(0.016,0.15,nv))*(1.0-smoothstep(-0.32,0.17,nl)));
+      if(st.x<0.624) c*=mix(vec3(1.0),vec3(0.56,0.37,0.4),smoothstep(1.43,1.48,vCo.x)*step(vCo.x,1.521)); diffuseColor.rgb=c; }`;
+  function coraMats(){ const P=CORA.pack, u={ uB:{value:new Float32Array(324)}, uBlink:{value:0}, uEye:{value:new T.Vector3()}, uSl:{value:new T.Vector3(0,1,0)}, uLens:{value:1}, uGy:{value:0} };
+    const fill=mat({key:'ppl-cora', cel:false, map:P.map, uniforms:u, vdecl:CORA_VD, vtx:CORA_VX, fdecl:CORA_FD, frag:CORA_FR});
+    const ink=inkMat({key:'ppl-cora', uniforms:u, vdecl:CORA_VD+'uniform vec3 uEye, uSl; uniform float uLens; varying vec2 vCuv; varying float vCn;\n', vtx:CORA_HULL, inkW:1, ink:1e-6, inkMax:1e-6, inkMin:1e-6}), f=ink.onBeforeCompile;
+    // (her ink: near black in the shade, a warm brown in the light; none within the hair)
+    ink.onBeforeCompile=(sh,r)=>{ f.call(ink,sh,r); sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vCo, vCuv; varying float vCn;\n').replace('#include <color_fragment>','#include <color_fragment>\n if(vCuv.x>0.624 && vCuv.y>0.62 && vCn>0.055) discard; diffuseColor.rgb=mix(vec3(0.018,0.007,0.023),vec3(0.19,0.052,0.04),vCo.y*vCo.y*(1.0-uNight));\n'); };
+    const cast=sunCastMat('cora', {uniforms:u, vdecl:CORA_VD+'uniform float uGy;\n', vtx:CORA_VX, castGround:'uGy'});
+    const fk={value:1}, foot=mat({key:'corafoot', cel:false, transparent:true, depthWrite:false, uniforms:{acwFk:fk}, vdecl:'varying vec2 vFt;\n', vtx:'vFt=position.xz;', fdecl:'varying vec2 vFt; uniform float acwFk;\n', frag:`{ float r=length(vFt); diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.25,1.0,r))*0.36+(1.0-smoothstep(0.05,0.6,r))*0.24)*acwFk); }`});
+    foot.polygonOffset=true; foot.polygonOffsetFactor=-2; foot.polygonOffsetUnits=-2; return {u, fill, ink, cast, foot, fk}; }
+  // ---- how she moves: one movement flowing into the next, and the head, the jaw and the lids on top ----
+  const _coQ=new Float32Array(108), _coR=new Float32Array(108), _coG=new Float32Array(27*12);
+  function coraClip(c, t, Q, H){ const f=(((t/c.dur)%1+1)%1)*(c.n-1), i=Math.floor(f), k=f-i, a=i*108, b=Math.min(c.n-1,i+1)*108; for(let q=0;q<108;q+=4){ const s=c.q[a+q]*c.q[b+q]+c.q[a+q+1]*c.q[b+q+1]+c.q[a+q+2]*c.q[b+q+2]+c.q[a+q+3]*c.q[b+q+3]<0 ? -1 : 1; for(let m=q;m<q+4;m++) Q[m]=(c.q[a+m]*(1-k)+s*c.q[b+m]*k)/32767; }
+    for(let m=0;m<3;m++) H[m]=c.h[i*3+m]*(1-k)+c.h[Math.min(c.n-1,i+1)*3+m]*k; }
+  const _coH=[0,0,0], _coI=[0,0,0], coraTurn=(Q,j,x,y)=>{ const o=j*4, a=Q[o], b=Q[o+1], c=Q[o+2], d=Q[o+3], sx=Math.sin(x/2), cx=Math.cos(x/2), sy=Math.sin(y/2), cy=Math.cos(y/2), X=cy*sx, Y=sy*cx, Z=-sy*sx, W4=cy*cx; Q[o]=W4*a+X*d+Y*c-Z*b; Q[o+1]=W4*b-X*c+Y*d+Z*a; Q[o+2]=W4*c+X*b-Y*a+Z*d; Q[o+3]=W4*d-X*a-Y*b-Z*c; };
+  function coraPose(C){ const P=CORA.pack, U=C.m.u.uB.value, Q=_coQ, R=_coR, k=C.mix; coraClip(P.clips[C.clip], C.t, Q, _coH);
+    if(k<1){ coraClip(P.clips[C.was], C.wt, R, _coI); const e=k*k*(3-2*k); for(let q=0;q<108;q+=4){ const s=Q[q]*R[q]+Q[q+1]*R[q+1]+Q[q+2]*R[q+2]+Q[q+3]*R[q+3]<0 ? -1 : 1; for(let m=q;m<q+4;m++) Q[m]=Q[m]*e+s*R[m]*(1-e); } for(let m=0;m<3;m++) _coH[m]=_coH[m]*e+_coI[m]*(1-e); }
+    coraTurn(Q,P.at.Neck,C.nod*0.4,C.yaw*0.4); coraTurn(Q,P.at.Head,C.nod*0.6,C.yaw*0.6); coraTurn(Q,P.at.Jaw,C.jaw*0.2,0);
+    const G=_coG, I=P.ibm; for(let j=0;j<27;j++){ const o=j*4, l=1/Math.hypot(Q[o],Q[o+1],Q[o+2],Q[o+3]), x=Q[o]*l, y=Q[o+1]*l, z=Q[o+2]*l, w=Q[o+3]*l, t=j ? P.rest[j] : _coH, u=P.up[j]*12, g=j*12;
+      const a=1-2*(y*y+z*z), b=2*(x*y-z*w), c=2*(x*z+y*w), d=2*(x*y+z*w), e=1-2*(x*x+z*z), f=2*(y*z-x*w), h=2*(x*z-y*w), i=2*(y*z+x*w), n=1-2*(x*x+y*y);
+      if(u<0){ G[g]=a; G[g+1]=b; G[g+2]=c; G[g+3]=t[0]; G[g+4]=d; G[g+5]=e; G[g+6]=f; G[g+7]=t[1]; G[g+8]=h; G[g+9]=i; G[g+10]=n; G[g+11]=t[2]; }
+      else for(let r=0;r<12;r+=4){ const p=G[u+r], q=G[u+r+1], s=G[u+r+2]; G[g+r]=p*a+q*d+s*h; G[g+r+1]=p*b+q*e+s*i; G[g+r+2]=p*c+q*f+s*n; G[g+r+3]=p*t[0]+q*t[1]+s*t[2]+G[u+r+3]; }
+      const v=j*16; for(let r=0;r<12;r+=4){ const p=G[g+r], q=G[g+r+1], s=G[g+r+2]; U[g+r]=p*I[v]+q*I[v+1]+s*I[v+2]; U[g+r+1]=p*I[v+4]+q*I[v+5]+s*I[v+6]; U[g+r+2]=p*I[v+8]+q*I[v+9]+s*I[v+10]; U[g+r+3]=p*I[v+12]+q*I[v+13]+s*I[v+14]+G[g+r+3]; } } }
+  const coraPlay=(C,k,t)=>{ if(C.clip===k) return; C.was=C.clip; C.wt=C.t; C.clip=k; C.t=t||0; C.mix=0; };
+  // ---- her afternoon ----
+  const coraZ=x=>shoreZ(x)-CORA.out;
+  function buildCora(root){ if(!Y87()) return null; const x=CORA.a+70, z=coraZ(x), C={ x, z, y:sandY(x,z), hd:0.3, key:'road:cora', bank:'cora', speaking:false, near:false, still:0, idleT:16, called:0, sti:0, G:null, m:null, clip:'Look', was:'Look', t:0, wt:0, mix:1, yaw:0, nod:0, jaw:0, blinkT:2, to:1, st:'look', stT:9, v:0, gone:false, pin:()=>[C.x, C.y+54, C.z] };
+    const make=()=>{ if(!W.on || !W.road || W.road.cora!==C || C.G) return; const P=CORA.pack, M=C.m=coraMats(), G=C.G=new T.Group(); G.name='acw-cora'; C.L=P.tiers.map((g,i)=>{ const a=new T.Mesh(g,M.fill), b=new T.Mesh(g,M.ink); a.name='ppl-cora'; b.name='ink'; const L=new T.Group(); L.add(a,b); L.visible=false; G.add(L); return L; });
+      C.sh=new T.Mesh(P.tiers[2],M.cast); C.sh.frustumCulled=false; G.add(C.sh); sunCastAdd(C.sh); G.scale.setScalar(CORA.S); const f=C.ft=new T.Mesh(new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),M.foot); f.name='acw-cora-foot'; f.scale.set(8.5,1,10); root.add(G,f); };
+    if(CORA.pack) setTimeout(make,0); else coraLoad().then(make).catch(()=>{}); return C; }
+  function coraWalk(C, x, z, dt, v){ const dx=x-C.x, dz=z-C.z, d=Math.hypot(dx,dz); if(d<3){ C.v=0; return true; } const h=Math.atan2(dx,dz), off=wrapA(h-C.hd); C.hd=wrapA(C.hd+clamp(off,-1,1)*Math.min(1,3*dt)); C.v+=((Math.abs(off)>1 ? 0 : v)-C.v)*Math.min(1,4*dt); C.x+=Math.sin(C.hd)*C.v*dt; C.z+=Math.cos(C.hd)*C.v*dt; coraPlay(C,'Walk'); return false; }
+  function coraTick(dt, r, C, ground, busy){ const Q=W.road, t=W.t, L=ROAD_TALK, m=ROAD.met, d=Math.hypot(r.x-C.x,r.z-C.z), cx=camera.position.x-C.x, cz=camera.position.z-C.z, cd=Math.hypot(cx,camera.position.y-C.y,cz), talk=Q.talk && Q.talk.who==='cora', near=ground && d<92 && !C.gone;
+    // evenings, and when it rains, she is not here: along the water to where the sand is clear, straight up to the boards, and off to
+    // work (the jetty and the pier shut her stretch in on both sides; she is gone when nobody is looking)
+    const home=W.night>0.45 || WX.rain>0.3; if(home && !talk && C.st!=='gone' && C.st!=='off') C.st='off';
+    if(C.st==='off' && !talk){ const top=Math.abs(C.x-CORA.a)<6; if(coraWalk(C, CORA.a, top ? MAP.BW_Z1+62 : coraZ(CORA.a), dt, 26) && top){ coraPlay(C,'Idle'); const e=camera.matrixWorld.elements; if(cd>900 || cx*e[8]+cz*e[10]<-20){ C.st='gone'; C.gone=true; } } }
+    else if(C.st==='gone'){ if(!home && cd>700){ C.gone=false; C.st='look'; C.stT=8; C.x=(CORA.a+CORA.b)/2; C.z=coraZ(C.x); } }
+    else if(talk || near){ C.v=0; C.hd=wrapA(C.hd+clamp(wrapA(Math.atan2(r.x-C.x,r.z-C.z)-C.hd),-1,1)*Math.min(1,2.6*dt)); if(C.clip!=='Greet' || C.t>2.75) coraPlay(C,'Idle'); C.st='look'; C.stT=5; }
+    else if(C.st==='walk'){ const x=C.to>0 ? CORA.b : CORA.a, e=clamp(C.x+C.to*30,CORA.a,CORA.b); if(Math.abs(x-C.x)<4){ C.st='look'; C.stT=9+8*Math.random(); C.to=-C.to; } else coraWalk(C, e, coraZ(e), dt, 21); }
+    else { C.v=0; C.hd=wrapA(C.hd+clamp(wrapA(0.25*C.to-C.hd),-1,1)*Math.min(1,1.8*dt)); coraPlay(C, C.stT>3 ? 'Look' : 'Idle'); C.stT-=dt; if(C.stT<0) C.st='walk'; }
+    C.y=sandY(C.x,C.z);
+    // the head to the bird, the jaw to the words, the lids of themselves
+    const see=d<260 && !C.gone, wy=see ? clamp(wrapA(Math.atan2(r.x-C.x,r.z-C.z)-C.hd),-1,1) : 0, wn=see ? clamp(Math.atan2(C.y+38-r.y,Math.max(24,d)),-0.5,0.6) : 0, k=Math.min(1,4*dt); C.yaw+=((Math.abs(wy)>0.98 && !near ? 0 : wy)-C.yaw)*k; C.nod+=(wn-C.nod)*k;
+    const ex=acSpeech.expression('cora'); C.jaw+=((ex ? clamp(ex.jaw*3.7,0,1) : C.speaking ? 0.5*Math.abs(Math.sin(t*12)) : 0)-C.jaw)*Math.min(1,22*dt); C.blinkT-=dt; if(C.blinkT<-0.16) C.blinkT=2+3.6*Math.random();
+    if(!C.gone){ if(near && !C.near && !Q.talk && !busy && t>C.still){ let l; if(!m.cora){ m.cora=1; roadSave(); l=L.coraMeet; coraPlay(C,'Greet'); } else l=L.coraStill[C.sti++%L.coraStill.length]; roadTalk(l,{who:'cora'}); C.still=t+18; C.near=true; } if(!near && d>150) C.near=false;
+      if(!Q.talk && !busy && d<420 && r.y<C.y+260 && !birdsBusy() && !acSpeech.busy){ if(!m.cora && !C.called && t>8){ C.called=1; roadSay(C,L.coraCall,3); C.idleT=t+15; } else if(t>C.idleT && d<280 && !home){ C.idleT=t+20+14*Math.random(); roadSay(C,FRESH.pick(L.coraIdle),3.2); } } }
+    // drawn: which of her three figures, and where the sun and the lens are
+    if(!C.G) return; const on=!C.gone && cd<2600; C.G.visible=on; C.ft.visible=on && cd<1200; if(!on) return;
+    C.lv=cd<(C.lv===0 ? 250 : 220) ? 0 : cd<(C.lv===1 ? 760 : 680) ? 1 : 2; C.L.forEach((o,i)=>o.visible=i===C.lv); C.sh.visible=SUN.castOn && cd<900;
+    C.t+=C.clip==='Walk' ? dt*C.v/(1.16*CORA.S)*CORA.pack.clips.Walk.dur : dt; C.wt+=C.was==='Walk' ? 0 : dt; C.mix=Math.min(1,C.mix+dt/0.35); coraPose(C);
+    const u=C.m.u, s=Math.sin(C.hd), c=Math.cos(C.hd), S=SKYU.uSun.value; const l=SUNU.acwL ? SUNU.acwL.value : S; u.uEye.value.set((cx*c-cz*s)/CORA.S,(camera.position.y-C.y)/CORA.S,(cx*s+cz*c)/CORA.S); u.uSl.value.set(l.x*c-l.z*s,l.y,l.x*s+l.z*c).normalize(); u.uLens.value=1/camera.projectionMatrix.elements[5];
+    u.uBlink.value=C.blinkT<0 ? Math.sin(-C.blinkT/0.16*Math.PI) : 0; u.uGy.value=-1000+C.y; C.m.fk.value=(1-0.4*W.night)*(1-0.4*SUN.kc);
+    C.G.position.set(C.x,C.y,C.z); C.G.rotation.y=C.hd; C.ft.position.set(C.x,C.y+0.45,C.z); C.ft.rotation.y=C.hd; }
   // ---------- THE LAND AROUND: the rest of the island, the meadows and the bay, Brigantine, the mainland (machine-made; remake it with make_land.py) ----------
   // Map data (c) OpenStreetMap contributors. This block of data is a derivative of the OpenStreetMap database and is
   // available under the Open Database License 1.0 (opendatacommons.org/licenses/odbl/1-0/). It is in the game's own units,
@@ -137905,7 +138066,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // ---------- the cells: what the ground is, cell by cell (painted on a canvas and read back), and the distance to water ----------
   function landCells(){
     const A=ACLAND, C=LAND.C, dec=L=>L.map(p=>p.map(ldRing));
-    const P=LAND.polys={ dry:dec(A.dry), beach:dec(A.beach), marsh:dec(A.marsh), wood:dec(A.wood) };
+    const wall=L=>{ for(const p of L) for(const r of p) for(let i=0;i<r.length;i+=2) if(r[i]>MAP.INLET_X && r[i]<7110 && r[i+1]>-1600 && r[i+1]<0) r[i]=MAP.INLET_X; return L; };   // (the slivers of the map's ground in front of the sea wall: the water comes up to it)
+    const P=LAND.polys={ dry:wall(dec(A.dry)), beach:dec(A.beach).filter(p=>!p.every(r=>r.every((v,i)=>i%2 ? v>-1600 && v<0 : v>MAP.INLET_X-1 && v<7110))), marsh:dec(A.marsh), wood:dec(A.wood) };
     // Bader Field: the city's flying field on the meadows behind Chelsea (opened 1919; closed 2006), on its own made ground
     const bd=A.spots.bader; if(bd){ const bx0=bd[0]-780, bx1=bd[0]+900, bz0=-4700, bz1=MAP.BAY_Z-126; P.dry.push([[bx0,bz0, bx1,bz0, bx1,bz1, bx0,bz1]]); LAND.bader=[(bx0+bx1)/2,(bz0+bz1)/2]; LAND.baderBox=[bx0,bx1,bz0,bz1]; }
     let x0=1e9, x1=-1e9, z0=1e9, z1=-1e9;
@@ -138691,7 +138853,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       const e=R.ents[IN.ent]||R.ents[0]; inPlace(B, e.x, e.y, e.z, e.hd);
       if(O) inPlace(O, e.x-Math.sin(e.hd)*16+Math.cos(e.hd)*12, e.y, e.z-Math.cos(e.hd)*16-Math.sin(e.hd)*12, e.hd);
       IN.coolT=W.t+1.2;
-      if(!R.said){ R.said=1; const q=ROOM_SAY[R.id] && ROOM_SAY[R.id][NOW() ? 'now' : 'old']; if(q) setTimeout(()=>{ if(IN.room===R){ const Bq=W.birds.find(b=>b.gull===(q[0]==='t')); if(Bq) say(Bq, q[1], 2.8); } }, 900); }
+      if(!R.said){ R.said=1; const q=ROOM_SAY[R.id] && (ROOM_SAY[R.id][W.era] || ROOM_SAY[R.id][NOW() ? 'now' : 'old']); if(q) setTimeout(()=>{ if(IN.room===R){ const Bq=W.birds.find(b=>b.gull===(q[0]==='t')); if(Bq) say(Bq, q[1], 2.8); } }, 900); }
     } else { const X=IN.exit, R=IN.room;
       for(const o of IN.keep) W.root.add(o); IN.keep=[];
       if(IN.grp) IN.grp.visible=false; W.root.visible=true; if(IN.bg) scene.background.copy(IN.bg); for(const b of W.birds) b.o.visible=true;
@@ -138744,7 +138906,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     let near=null;
     for(const R of IN.rooms) for(const d of R.doors){ const dx=r.x-d.x, dz=r.z-d.z, dist=Math.hypot(dx,dz), f=r.y-HOVER_H;
       if(dist<190 && f<d.y+260 && f>d.y-80 && (!near || dist<near.dist)) near={d, dist};
-      if(dist<d.r && f>d.y-10 && f<d.y+d.h){ const tw=-(Math.sin(r.head)*Math.sin(d.hd)+Math.cos(r.head)*Math.cos(d.hd)); if(tw>0.2 && (B.mode==='air' || Math.abs(B.v)>2)) return inGo(R, d.ent); } }
+      if(dist<d.r && f>d.y-10 && f<d.y+d.h){ const tw=-(Math.sin(r.head)*Math.sin(d.hd)+Math.cos(r.head)*Math.cos(d.hd)); if(tw>0.2 && (B.mode==='air' || Math.abs(B.v)>2)){ IN.via=d; return inGo(R, d.ent); } } }
     if(near && W.t-IN.hintT>11){ IN.hintT=W.t; hint(near.d.hint()); } }
 
   // ---------- LOW TIDE PAWN & COIN: today, a pawn shop on the boards right over the pipe ----------
@@ -139320,6 +139482,160 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     R.doors=[{x, z:-44, y:Y, hd:0, r:14, h:70, ent:0, hint:()=>'The Marigold’s doors, under the arcade. Walk in.'}];
     R.mx=-3600; R.mz=-200; };
   SIGHTS_1927.push({id:'inmarigold', inside:1, name:'The Marigold’s Marble', at:()=>MGR.stairAt, r:180, note:'All the standing marble is verde antique, the dark green, lightened by panels of a paler marble. The floor tiles are laid with their veins at right angles; there are palms and figs, a fountain, and a broad stair, severe in line but richly massive.'});
+  // ---------- THE ARCADES: open fronts on the boards and on the Ocean Pier, and one long room behind them ----------
+  // 1927, the summer of 1929 and 1932: a penny arcade, picture machines cranked by hand, a strength tester, a fortune teller under
+  // glass. 1987: the dark, the carpet, the screens and the pinball. 2027: the same room, half its machines switched off. Every
+  // machine, picture and name on them is the game's own. The noises are in g_noise.js (noiFloor), the tunes in g_music.js.
+  // The room's plan and the people in it are invented; what the records say of arcades here, and where they are silent, is in
+  // HISTORY.md, "The arcades".
+  const ARK={ GAMES:['STAR GULLS','PINCER PANIC','TURBO PIER','BRICK DAY','KICK KNIGHTS','SUB SQUAD','MOLE PATROL','LASER LOBSTER'], TABLES:['STORM GLASS','SHORE THING','ROULETTE ROCKET','MERMAID’S LUCK'],
+    CARDS:['THE BATHER’S SURPRISE','A TRIP DOWN THE PIER','THE TALL MAN’S HAT','DIVE FOR LIFE','THE JEALOUS BARBER','WILD MULE','HER FIRST CIGAR','THE BIG FIRE'] };
+  const arkShut=()=>Y29() && FALL(), arkOld=()=>!NOW(), arkShops=()=>acMusic.shops(arkOld() ? 'PENNY ARCADE' : 'VIDEO ARCADE',0,0).concat(arkOld() ? [] : ['PINBALL','ARCADE','PRIZE ARCADE','VR ARCADE'].flatMap(t=>acMusic.shops(t,0,0)));
+  // the pictures on the machines, one sheet: four moments of eight screens, the tables' playing fields and their glasses, the
+  // names; (2027: the last three screens are dead, a sheet of paper taped over each)
+  function arkSheet(){ const k=TODAY() ? 'now' : arkOld() ? 'old' : '87'; return tex('ark:'+k, 1024, 1024, (g,W2,H2)=>{ const S=128; g.fillStyle='#07060c'; g.fillRect(0,0,W2,H2); g.textAlign='center'; g.textBaseline='middle';
+      const px=(c,x,y,w,h)=>{ g.fillStyle=c; g.fillRect(Math.round(x),Math.round(y),w,h); };
+      if(arkOld()){   // (the cards over the picture machines, and the fortune teller, the dial and the piano's front)
+        ARK.CARDS.forEach((t,i)=>{ const x=i*S; g.fillStyle=['#f3e3c0','#e8c8a0','#d8e0c8','#f0d0c0'][i%4]; g.fillRect(x+3,3,S-6,S-6); g.strokeStyle='#a3301f'; g.lineWidth=4; g.strokeRect(x+8,8,S-16,S-16);
+          g.fillStyle='#a3301f'; g.font='700 15px "Bodoni Moda", Georgia, serif'; const w=t.split(' '), L=[]; for(const q of w){ if(L.length && (L[L.length-1]+' '+q).length<12) L[L.length-1]+=' '+q; else L.push(q); } L.forEach((l,j)=>g.fillText(l,x+S/2,30+j*18));
+          g.fillStyle='#2c3a6b'; g.font='900 26px "Bodoni Moda", Georgia, serif'; g.fillText('1¢',x+S/2,102); });
+        { const x=0,y=S,s=g.createRadialGradient(64,y+60,8,64,y+60,80); s.addColorStop(0,'#ffe2a0'); s.addColorStop(1,'#5a1a2a'); g.fillStyle=s; g.fillRect(x,y,S,S); g.fillStyle='#2c3a6b'; g.beginPath(); g.moveTo(20,y+S); g.quadraticCurveTo(24,y+70,64,y+66); g.quadraticCurveTo(104,y+70,108,y+S); g.fill();
+          g.fillStyle='#e8b890'; g.beginPath(); g.ellipse(64,y+48,16,20,0,0,7); g.fill(); g.fillStyle='#a3301f'; g.beginPath(); g.ellipse(64,y+34,22,12,0,0,7); g.fill(); g.fillStyle='#f0c050'; g.beginPath(); g.arc(64,y+30,4,0,7); g.fill(); g.beginPath(); g.arc(45,y+56,4,0,7); g.arc(83,y+56,4,0,7); g.fill();
+          g.strokeStyle='#141016'; g.lineWidth=2.5; g.beginPath(); g.moveTo(55,y+47); g.lineTo(61,y+47); g.moveTo(67,y+47); g.lineTo(73,y+47); g.moveTo(58,y+59); g.quadraticCurveTo(64,y+62,70,y+59); g.stroke(); g.fillStyle='rgba(190,230,250,.85)'; g.beginPath(); g.arc(64,y+100,15,0,7); g.fill(); }
+        { const x=S,y=S; g.fillStyle='#f3e3c0'; g.beginPath(); g.arc(x+64,y+64,58,0,7); g.fill(); g.strokeStyle='#141016'; g.lineWidth=5; g.stroke(); g.font='700 11px Georgia, serif'; g.fillStyle='#a3301f'; ['LAMB','CLERK','SAILOR','OX','HERO'].forEach((t,i)=>{ const a=-2.6+i*.52; g.fillText(t,x+64+Math.cos(a)*42,y+70+Math.sin(a)*42); }); g.strokeStyle='#d6452f'; g.lineWidth=5; g.beginPath(); g.moveTo(x+64,y+76); g.lineTo(x+40,y+38); g.stroke(); }
+        { const x=2*S,y=S; g.fillStyle='#4a2414'; g.fillRect(x,y,S,S); for(let j=0;j<3;j++){ g.fillStyle=['#e6a83a','#d6452f','#2fa08a'][j]; g.beginPath(); g.moveTo(x+18+j*32,y+80); g.lineTo(x+18+j*32,y+30); g.arc(x+32+j*32,y+30,14,Math.PI,0); g.lineTo(x+46+j*32,y+80); g.fill(); } g.fillStyle='#f6eee0'; g.fillRect(x+8,y+94,S-16,20); g.fillStyle='#141016'; for(let j=0;j<18;j++) if(j%7!==2&&j%7!==6) g.fillRect(x+12+j*6,y+94,3,12); }
+        return; }
+      for(let f=0;f<4;f++) for(let i=0;i<8;i++){ const x=i*S, y=f*S; g.save(); g.beginPath(); g.rect(x,y,S,S); g.clip();
+        if(TODAY() && i>4){ g.fillStyle='#15141a'; g.fillRect(x,y,S,S); g.save(); g.translate(x+64,y+60); g.rotate([-.06,.05,-.03][i-5]); g.fillStyle='#e8e4d8'; g.fillRect(-42,-30,84,58); g.fillStyle='#1c1a22'; g.font='700 '+(i===7 ? 14 : 17)+'px "Barlow Condensed", Arial, sans-serif'; [['OUT OF','ORDER'],['ASK FOR','GARY'],['BACK IN','THE SPRING']][i-5].forEach((t,j)=>g.fillText(t,0,-11+j*22)); g.fillStyle='rgba(200,190,120,.8)'; g.fillRect(-14,-37,28,11); g.restore(); g.restore(); continue; }
+        const m=(a,b)=>((a%b)+b)%b;
+        if(i===0){ px('#050618',x,y,S,S); for(let j=0;j<26;j++) px(j%3?'#8a9af0':'#ffffff',x+(j*47)%S,y+m(j*31+f*14,S),2,2); for(let r=0;r<3;r++) for(let c=0;c<6;c++) if((r*7+c*3)%5){ const cx=x+16+c*18+(f&1?3:-3), cy=y+16+r*16; px(['#ff5ab0','#f0e040','#50e0ff'][r],cx-6,cy+(f&1?-2:0),5,3); px(['#ff5ab0','#f0e040','#50e0ff'][r],cx+3,cy+(f&1?-2:0),5,3); px('#ffffff',cx-2,cy,6,5); } px('#60ff80',x+56+f*5,y+108,16,6); px('#60ff80',x+62+f*5,y+102,4,6); px('#ffffff',x+63+f*5,y+92-f*22,2,10); }
+        else if(i===1){ px('#0a2a4a',x,y,S,S); px('#e6c27a',x,y+100,S,28); for(let j=0;j<4;j++){ const cx=x+m(j*36+f*9,S), cy=y+86-j%2*30; px('#ff5a3a',cx,cy,16,9); px('#ff5a3a',cx-5,cy-(f&1?7:3),5,6); px('#ff5a3a',cx+16,cy-(f&1?3:7),5,6); px('#fff',cx+4,cy-3,3,3); px('#fff',cx+10,cy-3,3,3); } px('#f0e040',x+58,y+22+f*4,10,10); }
+        else if(i===2){ const s=g.createLinearGradient(0,y,0,y+60); s.addColorStop(0,'#2a1a5a'); s.addColorStop(1,'#ff7a5a'); g.fillStyle=s; g.fillRect(x,y,S,60); g.fillStyle='#ffe070'; g.beginPath(); g.arc(x+64,y+56,18,Math.PI,0); g.fill(); px('#2f8a4a',x,y+58,S,70); g.fillStyle='#3a3a44'; g.beginPath(); g.moveTo(x+58,y+58); g.lineTo(x+70,y+58); g.lineTo(x+122,y+128); g.lineTo(x+6,y+128); g.fill(); for(let j=0;j<5;j++){ const t=m(j/5+f/20,1), yy=y+58+70*t*t; px('#ffffff',x+63-t*2,yy,2+4*t,3+7*t); } px('#e8303a',x+44+(f&2?5:0),y+102,30,12); px('#1a1a22',x+42+(f&2?5:0),y+112,8,7); px('#1a1a22',x+68+(f&2?5:0),y+112,8,7); }
+        else if(i===3){ px('#101028',x,y,S,S); for(let r=0;r<5;r++) for(let c=0;c<8;c++) if((r*5+c*7+(r>3?f:0))%9) px(['#ff4a4a','#ff9a3a','#f0e040','#50d060','#50a0ff'][r],x+3+c*15.5,y+12+r*10,14,8); px('#ffffff',x+30+f*18,y+76+(f&1?10:0),5,5); px('#e0e0f0',x+26+f*16,y+112,28,5); }
+        else if(i===4){ px('#4a2a6a',x,y,S,S); px('#c86a4a',x,y+92,S,36); px('#f0c8a0',x+80,y+16,26,26); for(const [bx,c,d] of [[36,'#f6f4ee',1],[84,'#e8303a',-1]]){ const h=f&1&&d>0||f===2&&d<0; px('#e8b890',x+bx-5,y+48,10,10); px(c,x+bx-7,y+58,14,20); px(c,x+bx-8,y+78,6,16); if(h) px(c,x+bx+(d>0?6:-24),y+74,18,6); else px(c,x+bx+2,y+78,6,16); px('#e8b890',x+bx+(d>0?7:-15),y+60,9,5); } px('#f0e040',x+6,y+6,48-f*6,6); px('#f0e040',x+74+f*2,y+6,48-f*2,6); }
+        else if(i===5){ px('#062a3a',x,y,S,S); for(let j=0;j<6;j++) px('#0f4a5a',x,y+j*22+f*2,S,3); px('#f0c040',x+20+f*6,y+60,30,11); px('#f0c040',x+30+f*6,y+53,9,8); px('#fff',x+54+f*18,y+64,8,3); px('#e84a6a',x+104-f*4,y+30,16,9); px('#e84a6a',x+92-f*3,y+92,16,9); }
+        else if(i===6){ px('#2a1808',x,y,S,S); for(let r=0;r<4;r++) for(let c=0;c<4;c++) px('#6a4420',x+6+c*31,y+12+r*30,24,18); px('#000',x+6,y+40,118,9); const q=[1,6,11,12][f]; px('#b08a60',x+12+(q%4)*31,y+12+(q>>2)*30,13,13); px('#ff8a8a',x+16+(q%4)*31,y+16+(q>>2)*30,5,4); px('#f0e040',x+60,y+42+f*3,9,9); }
+        else { px('#1a0620',x,y,S,S); g.strokeStyle='#7a2a9a'; g.lineWidth=1; for(let j=0;j<8;j++){ g.beginPath(); g.moveTo(x+j*18,y+S); g.lineTo(x+64,y+50); g.stroke(); } px('#ff4a4a',x+46,y+40-(f&1)*4,36,16); px('#ff4a4a',x+34,y+30,10,14); px('#ff4a4a',x+84,y+30,10,14); px(f&1?'#60f0ff':'#ffffff',x+20,y+70+f*4,3,40); px(f&1?'#60f0ff':'#ffffff',x+104,y+76-f*4,3,40); }
+        g.fillStyle='#ffffff'; g.font='700 9px "Courier New", monospace'; g.fillText((f===3&&i%2)?'INSERT COIN':String(10200+i*1370),x+S/2,y+8);
+        g.restore(); }
+      for(let i=0;i<8;i++){ const j=i%4, x=i*S, C=[['#1a2a6a','#60d0ff'],['#0f6a5a','#ffe070'],['#7a1420','#ffb040'],['#4a1a6a','#ff8ad0']][j];   // (row 4: the playing field; row 5: the lit glass at its head)
+        const s=g.createLinearGradient(0,4*S,0,5*S); s.addColorStop(0,C[0]); s.addColorStop(1,'#141016'); g.fillStyle=s; g.fillRect(x,4*S,S,S); g.strokeStyle=C[1]; g.lineWidth=3; g.beginPath(); g.arc(x+64,4*S+40,46,Math.PI,0); g.stroke();
+        for(const [a,b] of [[42,34],[84,34],[63,58]]){ g.fillStyle='#f6eee0'; g.beginPath(); g.arc(x+a,4*S+b,11,0,7); g.fill(); g.fillStyle=C[1]; g.beginPath(); g.arc(x+a,4*S+b,7,0,7); g.fill(); } for(let k=0;k<12;k++){ g.fillStyle=k%2?'#ff5a4a':'#ffe070'; g.beginPath(); g.arc(x+18+(k*37)%94,4*S+76+(k*17)%26,3,0,7); g.fill(); } g.strokeStyle='#f6eee0'; g.lineWidth=5; g.beginPath(); g.moveTo(x+36,4*S+108); g.lineTo(x+56,4*S+118); g.moveTo(x+92,4*S+108); g.lineTo(x+72,4*S+118); g.stroke();
+        g.fillStyle=C[0]; g.fillRect(x,5*S,S,S); const q=g.createRadialGradient(x+64,5*S+50,6,x+64,5*S+50,74); q.addColorStop(0,C[1]); q.addColorStop(1,C[0]); g.fillStyle=q; g.fillRect(x,5*S,S,S*.72); g.fillStyle='#f6eee0'; g.font='400 21px Anton, Impact, sans-serif'; const w=ARK.TABLES[j].split(' '); w.forEach((t,n)=>g.fillText(t,x+64,5*S+36+n*24)); g.fillStyle='#120608'; g.fillRect(x+8,5*S+94,S-16,26); g.fillStyle='#ff7a30'; g.font='700 19px "Courier New", monospace'; g.fillText(String(1284300+j*77110),x+64,5*S+108); }
+      ARK.GAMES.forEach((t,i)=>{ const x=i*S, y=6*S; const s=g.createLinearGradient(x,0,x+S,0), C=[['#2a1a8a','#ff4ab0'],['#c83020','#ffb030'],['#1a6ac0','#ffe040'],['#0f8a6a','#e0f060'],['#7a1420','#ff8a30'],['#0a5a7a','#60e0f0'],['#6a4420','#f0c050'],['#5a1a8a','#60f0c0']][i]; s.addColorStop(0,C[0]); s.addColorStop(1,C[1]); g.fillStyle=s; g.fillRect(x,y,S,S/2); g.fillStyle='#fff'; g.strokeStyle='#141016'; g.lineWidth=5; g.font='400 23px Anton, Impact, sans-serif'; g.strokeText(t,x+64,y+33,116); g.fillText(t,x+64,y+33,116); });
+    }, {clamp:true}); }
+  // a flat piece of the sheet, col c, row r (rows as wide as they are high, h of one), on a quad given by its foot, its head and its width
+  function arkQuad(Q, M, w, z0,y0, z1,y1, c, r, h){ const a=[[-w/2,y0,z0],[w/2,y0,z0],[w/2,y1,z1],[-w/2,y1,z1]].map(p=>new T.Vector3(...p).applyMatrix4(M)), u0=(c+.02)/8, u1=(c+.98)/8, v1=1-(r+.02)/8, v0=1-(r+(h||1)-.02)/8;
+    const n=a[1].clone().sub(a[0]).cross(a[3].clone().sub(a[0])).normalize(); for(const [i,u,v] of [[0,u0,v0],[1,u1,v0],[2,u1,v1],[0,u0,v0],[2,u1,v1],[3,u0,v1]]){ Q.p.push(a[i].x,a[i].y,a[i].z); Q.n.push(n.x,n.y,n.z); Q.u.push(u,v); } }
+  const arkQs=()=>({p:[],n:[],u:[]});
+  function arkMesh(Q, live){ if(!Q.p.length) return null; const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(Q.p,3)); g.setAttribute('normal',new T.Float32BufferAttribute(Q.n,3)); g.setAttribute('uv',new T.Float32BufferAttribute(Q.u,2));
+    // (live: the sheet's four moments one after another, each game at its own pace, and the tube's lines; otherwise lamps that come and go)
+    return new T.Mesh(g, mat({key:'ark-'+(live?'scr':'lit')+(arkOld()?'o':''), map:arkSheet(), cel:false, fog:false, frag:live ? `{ float c=floor(vUv.x*8.0); vec2 q=vUv-vec2(0.0,floor(mod(uT*(2.4+mod(c*1.7,2.3))+c*1.3,4.0))/8.0); diffuseColor=mapTexelToLinear(texture2D(map,q)); diffuseColor.rgb*=1.12-0.16*step(0.5,fract(vUv.y*256.0)); }`
+      : arkOld() ? null : `{ vec2 k=floor(vUv*vec2(72.0,72.0)); float t=floor(uT*5.0), h=fract(sin(dot(k,vec2(12.9,78.2))+t*3.7)*43758.5); float top=step(0.25,vUv.y); diffuseColor.rgb*=1.0+0.55*step(0.86,h)*top+0.12*sin(uT*3.0+floor(vUv.x*8.0)*1.9); }`})); }
+  // the machines. Each puts its solid parts in F and its lit ones in S (screens) or L (lamps), at M; front to +z
+  const arkBox=(F,M,w,h,d,x,y,z,c,rx)=>F.push({g:new T.BoxGeometry(w,h,d), m:M.clone().multiply(bwM(x,y,z,1,1,1,rx||0,0,0)), c});
+  function arkCab(F,S,L,M,i,dead){ const k=i%8, C=[0x2a2a8a,0xb8382a,0x1c5a9a,0x147a5a,0x7a1a26,0x0f5a72,0x6a4824,0x4a2080][k], P=[[-10,0],[-10,45],[7,45],[8,39],[4.5,37.5],[7,23.5],[12,20.5],[11.5,17.5],[8,15.5],[8,0]], sh=new T.Shape(); P.forEach((p,j)=>j ? sh.lineTo(-p[0],p[1]) : sh.moveTo(-p[0],p[1])); sh.closePath();
+    const g=new T.ExtrudeGeometry(sh,{depth:17,bevelEnabled:false}); g.rotateY(Math.PI/2); g.translate(-8.5,0,0); F.push({g, m:M.clone(), c:C}); arkBox(F,M,13,9,.6,0,7,8.2,0x1a1820); for(const s of [-1,1]) arkBox(F,M,2.2,1.4,.5,s*3,8.6,8.6,dead?0x3a2a2a:0xff4a3a);
+    arkBox(F,M,14.6,.8,5,0,22.3,9.6,0x1c1a24,.55); F.push({g:new T.CylinderGeometry(.35,.35,3.2,5), m:M.clone().multiply(bwM(-3.6,24,9.4,1)), c:0x141016}, {g:new T.SphereGeometry(1.1,7,5), m:M.clone().multiply(bwM(-3.6,25.8,9.4,1)), c:0xe8303a}); for(const [bx,c] of [[1.8,0xf0e040],[4.6,0x50d0ff]]) F.push({g:new T.CylinderGeometry(.9,.9,.8,8), m:M.clone().multiply(bwM(bx,23,9.8,1,1,1,.55,0,0)), c});
+    arkQuad(S,M,13.6, 7.35,24, 4.95,37.3, dead ? 5+i%3 : TODAY() ? i%5 : k, 0); arkQuad(L,M,15.6, 8.2,39.3, 7.25,44.7, k, 6, .5); }
+  function arkPin(F,S,L,M,i){ const C=[0x1a2a6a,0x0f6a5a,0x7a1420,0x4a1a6a][i%4]; arkBox(F,M,15,7,30,0,22,-2,C,.09); for(const [a,b] of [[-6.6,10.5],[6.6,10.5],[-6.6,-14.5],[6.6,-14.5]]) arkBox(F,M,1.3,20,1.3,a,10,b,0xb8bcc4); arkBox(F,M,17,19,5,0,36,-15.5,C); arkBox(F,M,15.6,1,30.4,0,25.9,-2,0xc8ccd4,.09);
+    arkQuad(L,M,13.4, 12.2,25.4, -14.6,28.1, i%8, 4); arkQuad(L,M,15.4, -12.8,28.2, -12.8,44.6, i%8, 5); }
+  function arkReel(F,L,M,i){ const G=0x2f5a46, B=0xc89030;   // (a picture machine: an iron foot, a drum with a hood to look in at, a crank, its card above)
+    F.push({g:new T.CylinderGeometry(6.5,8,3,10), m:M.clone().multiply(bwM(0,1.5,0,1)), c:G}, {g:new T.CylinderGeometry(2.6,4.6,17,9), m:M.clone().multiply(bwM(0,11,0,1)), c:G}, {g:new T.CylinderGeometry(8.4,8.4,9,16), m:M.clone().multiply(bwM(0,27,-1,1,1,1,0,0,Math.PI/2)), c:i%3?0x8a2f2a:0x2c3a6b}, {g:new T.CylinderGeometry(3.4,2.6,6,10), m:M.clone().multiply(bwM(0,33,6,1,1,1,1.0,0,0)), c:0x1c1626}, {g:new T.CylinderGeometry(3,3,9.8,12), m:M.clone().multiply(bwM(0,27,-1,1,1,1,0,0,Math.PI/2)), c:B},
+      {g:new T.CylinderGeometry(.4,.4,4,5), m:M.clone().multiply(bwM(6.6,24,0,1,1,1,0,0,Math.PI/2)), c:B}, {g:new T.SphereGeometry(1.2,7,5), m:M.clone().multiply(bwM(9,22,0,1)), c:0x5a2e1a}, {g:new T.BoxGeometry(1,9,1), m:M.clone().multiply(bwM(0,39,-5,1)), c:G}); arkBox(F,M,14,14,1,0,48,-5.6,0x5a2e1a); arkQuad(L,M,13, -5,41.6, -5,54.4, i%8, 0); }
+  function arkZuzu(F,L,M){ arkBox(F,M,24,22,20,0,11,0,0x5a2e1a); arkBox(F,M,24,4,20,0,54,0,0x8a2f2a); for(const s of [-1,1]) for(const z of [-9,9]) arkBox(F,M,1.6,30,1.6,s*11,37,z,0xc89030); arkQuad(L,M,21, 8,22.5, 8,51.8, 0, 1); }
+  function arkTower(F,L,M){ arkBox(F,M,18,20,16,0,10,0,0xa3301f); arkBox(F,M,7,22,7,0,30,-2,0xf0c050); arkBox(F,M,21,21,3,0,50,-2,0x2c3a6b); arkQuad(L,M,18.4, 0,40.6, 0,59.2, 1, 1); for(const s of [-1,1]) F.push({g:new T.CylinderGeometry(.9,.9,7,6), m:M.clone().multiply(bwM(s*5,22,9,1,1,1,Math.PI/2,0,0)), c:0xb8bcc4}); }
+  function arkPiano(F,L,M){ arkBox(F,M,42,46,14,0,23,-3,0x5a2e1a); arkBox(F,M,42,3,8,0,19,7,0x4a2414); arkQuad(L,M,40, 4.6,22, 4.6,45, 2, 1); arkQuad(L,M,40, 10.8,20.8, 3.2,20.9, 2, 1.72, .18); }
+  function arkClaw(F,S,L,M){ arkBox(F,M,24,19,22,0,9.5,0,0xe84a8a); arkBox(F,M,24,6,22,0,49,0,0x7a3ad8); for(const s of [-1,1]) for(const z of [-10,10]) arkBox(F,M,1.4,28,1.4,s*11,33,z,0xf6f4ee); F.push({g:new T.CylinderGeometry(.4,.4,12,5), m:M.clone().multiply(bwM(2,40,0,1)), c:0xb8bcc4}); for(let k=0;k<3;k++) arkBox(F,M,.8,5,.8,2+Math.sin(k*2.1)*2,32.5,Math.cos(k*2.1)*2,0xb8bcc4); for(let k=0;k<14;k++) F.push({g:new T.SphereGeometry(3.3,8,6), m:M.clone().multiply(bwM(-8+(k*5.3)%16,21+(k%3)*2.6,-7+(k*3.7)%14,1)), c:[0xf0c040,0x50c0e0,0xff7ab0,0x7ad060,0xf6eee0][k%5]}); }
+  // an alley: a sloping lane, a lip, and three rings to roll a ball into
+  function arkAlley(F,L,M,old){ arkBox(F,M,20,12,64,0,6,-6,old?0x8a5a30:0x2a48c8); arkBox(F,M,16,1,56,0,12.6,-2,0xd8a860); arkBox(F,M,16,22,20,0,20,-40,old?0x6a3a20:0x141a3a,-.6); for(let k=0;k<3;k++) F.push({g:new T.TorusGeometry(6.4-k*1.7,.7,5,16), m:M.clone().multiply(bwM(0,21+k*4,-28.4-k*2.6,1,1,1,-.6,0,0)), c:[0xf6eee0,0xf0c050,0xd6452f][k]}); for(const s of [-1,1]) arkBox(F,M,1.6,24,70,s*10,12,-10,old?0x5a2e1a:0xf0e040); }
+
+  // ---- the open fronts ----
+  // what is seen going back into the dark, painted once for the year; the machines nearest the boards are real and stand in the opening
+  function arkDeep(){ return tex('arkdeep:'+(arkOld()?'old':TODAY()?'now':'87'), 512, 256, (g,w,h)=>{ const old=arkOld(), s=g.createLinearGradient(0,0,0,h); if(old){ s.addColorStop(0,'#5a3418'); s.addColorStop(.45,'#c88a48'); s.addColorStop(1,'#7a4a28'); } else { s.addColorStop(0,'#0c0820'); s.addColorStop(.5,'#2a1450'); s.addColorStop(1,'#10081c'); } g.fillStyle=s; g.fillRect(0,0,w,h);
+      const vx=w/2, vy=h*.42, at=(X,Y2,Z)=>{ const k=1/(1+Z); return [vx+X*w*.5*k, vy+Y2*h*.58*k, k]; }, quad=(P,c)=>{ g.fillStyle=c; g.beginPath(); P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); g.fill(); };
+      const dead=i=>TODAY() && (i*7)%5>1, hue=['#ff4ab0','#50e0ff','#f0e040','#60ff90','#ff7a3a','#a070ff'];
+      for(let z=5;z>=0;z--){ const a=at(-1,1,z*.45), b=at(1,1,z*.45), c=at(1,1,z*.45+.45), d=at(-1,1,z*.45+.45); quad([a,b,c,d], old ? (z%2?'#8a5a30':'#9a6838') : z%2?'#2a1850':'#1c1040'); }
+      if(!old) for(let k=0;k<40;k++){ const p=at(Math.sin(k*7.3)*.9,1,(k*.37)%2.4); g.fillStyle=hue[k%6]; g.fillRect(p[0],p[1],7*p[2],2.4*p[2]); }
+      for(let i=6;i>=0;i--) for(const sd of [-1,1]){ const z=.12+i*.36, x=sd*.78, p=at(x,1,z), k=p[2], W2=62*k, H=h*.58*k*(old?1.02:1.12), n=i*2+(sd>0?1:0), X=p[0]-W2/2, Yb=p[1]; g.fillStyle=old ? (n%3?'#5a2e1a':'#2f5a46') : ['#2a2a8a','#8a2a20','#1c5a9a','#147a5a'][n%4]; g.fillRect(X,Yb-H,W2,H); g.fillStyle=old ? '#f3e3c0' : dead(n)?'#17161c':hue[n%6]; g.fillRect(X+W2*.13,Yb-H*.78,W2*.74,H*.3); if(!old && !dead(n)){ g.fillStyle='rgba(8,6,20,.62)'; g.fillRect(X+W2*.2,Yb-H*.74,W2*.6,H*.22); g.fillStyle='#fff'; for(let q=0;q<5;q++) g.fillRect(X+W2*(.25+((q*37)%50)/100),Yb-H*(.72-((q*23)%18)/100),3*k+1,3*k+1); g.fillStyle=hue[(n+2)%6]; g.fillRect(X+W2*.08,Yb-H*.98,W2*.84,H*.13); } g.strokeStyle='#120c14'; g.lineWidth=2.4*k+.8; g.strokeRect(X,Yb-H,W2,H); }
+      for(let i=4;i>=0;i--){ const p=at(0,-.92,.1+i*.45), k=p[2]; if(old) for(const q of [-.5,0,.5]){ const c=at(q,-.8,.1+i*.45); g.fillStyle='rgba(255,226,150,.35)'; g.beginPath(); g.arc(c[0],c[1],17*k,0,7); g.fill(); g.fillStyle='#fff4cc'; g.beginPath(); g.arc(c[0],c[1],5*k+1,0,7); g.fill(); } else { g.strokeStyle=TODAY() && i%2 ? '#3a2a4a' : hue[i%6]; g.lineWidth=5*k; g.beginPath(); g.moveTo(vx-w*.36*k,p[1]); g.lineTo(vx+w*.36*k,p[1]); g.stroke(); } }
+      g.strokeStyle='#141016'; g.lineWidth=9; g.strokeRect(0,0,w,h+8); }, {clamp:true}); }
+  function arkFronts(){ const out=[], Y=MAP.TOWN_Y; if(arkShut()) return out;
+    for(const p of arkShops()){ const L=(W.lots||[]).find(l=>Math.abs((l.x0+l.x1)/2-p[0])<1); if(L) out.push({x:p[0], y:Y, z:-14, ry:0, w:Math.min(L.x1-L.x0-14,150), h:60}); }
+    // (and on the Ocean Pier, the first two booths either side are the arcade)
+    { const q=PIER('wheel'); if(q && !(TODAY())) for(const s of [-1,1]) for(const z of [420,500]) out.push({x:q.x+s*60, y:MAP.DECK_Y, z, ry:-s*Math.PI/2, w:66, h:46, pier:1, sign:z===420}); }
+    return out; }
+  W.arkAt=()=>arkFronts().map(f=>[f.x,f.y+24,f.z]);
+  function arkBuild(){ const Fr=arkFronts(), F=[], S=arkQs(), L=arkQs(), old=arkOld(); if(!Fr.length) return; let n=3;
+    const deep=[], pool=[];
+    for(const f of Fr){ const M=new T.Matrix4().compose(new T.Vector3(f.x,f.y,f.z), new T.Quaternion().setFromEuler(new T.Euler(0,f.ry,0)), new T.Vector3(1,1,1)), hw=f.w/2, N=(x,z,r)=>M.clone().multiply(bwM(x,0,z,1,1,1,0,r||0,0));
+      deep.push({g:new T.PlaneGeometry(f.w,f.h), m:M.clone().multiply(bwM(0,f.h/2,1.6,1)), c:0xffffff}); for(const s of [-1,1]) arkBox(F,M,4,f.h,5,s*(hw+1),f.h/2,1.5,old?0x8a2f2a:0x1a1430); arkBox(F,M,f.w+6,4,5,0,f.h+1,1.5,old?0xf0c050:0xff3aa0);
+      pool.push({g:new T.PlaneGeometry(f.w*1.15,64), m:M.clone().multiply(bwM(0,(f.pier?1.3:MAP.DECK_Y-MAP.TOWN_Y+1.3),46,1,1,1,-Math.PI/2,0,0)), c:0xffffff});
+      // (a way is left open in the middle; the pier's booths are narrow, so theirs is at one side)
+      const sp=f.pier ? [-22,-2] : hw>58 ? [-hw+13,-hw+33,hw-33,hw-13] : [-hw+13,hw-13];
+      sp.forEach((x,j)=>{ const i=n++; if(old){ if(j===0 && !f.pier) arkZuzu(F,L,N(x,4)); else if(j===1 && f.pier) arkTower(F,L,N(x+4,4)); else arkReel(F,L,N(x,5),i); } else if(j===sp.length-1 && !f.pier) arkClaw(F,S,L,N(x,3)); else if(j===1 && f.pier) arkPin(F,S,L,N(x+3,1),i); else arkCab(F,S,L,N(x,4),i,TODAY() && i%2);
+        const a=new T.Vector3(x,0,6).applyMatrix4(M); hfBox(a.x-9,a.x+9,a.z-8,a.z+8,f.y+44,1,true); });
+      if(f.sign) SIGN_ROWS.push({x:f.x-Math.sin(-f.ry)*2, y:f.y+f.h+14, z:f.z+40, w:120, h:20, ry:f.ry, slot:signSlot(old?'PENNY ARCADE':'VIDEO • PINBALL', old?{bg:'#2c3a6b',fg:'#f3e3c0'}:{bg:'#141016',fg:'#50e0ff',font:'Anton'}), bulbs:1}); }
+    const noHF=W.noHF; W.noHF=true; add(things(F,'arkfront')); W.noHF=noHF; const s=arkMesh(S,true), l=arkMesh(L,false); if(s) add(s); if(l) add(l);
+    add(new T.Mesh(bwMerge(deep), mat({key:'ark-deep'+(old?'o':''), map:arkDeep(), cel:false, fog:false, frag:old ? `{ diffuseColor.rgb*=0.86+0.2*uNight; }` : `{ vec2 k=floor(vUv*vec2(26.0,15.0)); float h=fract(sin(dot(k,vec2(12.9,78.2))+floor(uT*4.0)*3.7)*43758.5); float l=dot(diffuseColor.rgb,vec3(0.33)); diffuseColor.rgb*=1.0+smoothstep(0.12,0.4,l)*(0.7*step(0.8,h)-0.15); }`})));
+    // the light that falls out over the boards after dark, changing as the screens do
+    const pm=mat({key:'ark-pool'+(old?'o':''), cel:false, fog:false, transparent:true, depthWrite:false, frag:`{ vec2 q=vec2(vUv.x*2.0-1.0, 1.0-vUv.y); float a=(1.0-smoothstep(0.35,1.0,abs(q.x)+q.y*0.25))*(1.0-smoothstep(0.0,1.0,q.y))*uNight; vec3 c=${old ? 'vec3(1.0,0.72,0.34)' : 'mix(vec3(0.9,0.2,0.75), vec3(0.2,0.75,1.0), 0.5+0.5*sin(uT*2.3+vSW.x*0.05))'}; diffuseColor=vec4(c*a*${old?'0.5':'(0.42+0.12*step(0.5,fract(sin(floor(uT*6.0)*12.9)*43758.5)))'}, 1.0); }`, map:arkDeep()}); pm.blending=T.AdditiveBlending; const pg=new T.Mesh(bwMerge(pool), pm); pg.renderOrder=2; add(pg); }
+
+  // ---- the room ----
+  const ARR=inRoom('arcade', 12000, -40000, { title:()=>arkOld() ? 'The Penny Arcade' : TODAY() ? 'The Arcade' : 'The Video Arcade', line:()=>arkOld() ? 'One cent, one look' : TODAY() ? 'Some of it still works' : 'Four plays for a dollar', cam:0.6, vk:0.5 });
+  ARR.make=function(R){
+    const G=R.grp, old=arkOld(), now=TODAY(), HW=132, LZ=400, H=92, F=[], S=arkQs(), L=arkQs(), figs=[]; R.fog=old ? [0xc89458,300,1900] : now ? [0x1c1a28,240,1500] : [0x180c30,260,1600]; R.bg=R.fog[0];
+    rv(R, ibox(0,LZ/2,HW,LZ/2,-2,H)); rs(R, ibox(0,LZ/2,HW+4,LZ/2+4,-10,0));
+    const P=(w,h,x,y,z,rx,ry)=>({g:new T.PlaneGeometry(w,h), m:bwM(x,y,z,1,1,1,rx||0,ry||0,0), c:0xffffff});
+    G.add(solid(bwMerge([P(2*HW,LZ,0,0,LZ/2,-Math.PI/2), P(2*HW,LZ,0,H,LZ/2,Math.PI/2), P(LZ,H,-HW,H/2,LZ/2,0,Math.PI/2), P(LZ,H,HW,H/2,LZ/2,0,-Math.PI/2), P(2*HW,H,0,H/2,0), P(2*HW,H,0,H/2,LZ,0,Math.PI)]), 0xffffff, {key:'in-arkwall'+(old?'o':now?'n':''), ink:false, frag:old ? `{ vec3 Q=vSW;
+        if(vSN.y>0.5) diffuseColor.rgb=mix(vec3(0.5,0.3,0.15),vec3(0.58,0.37,0.19),step(0.5,fract(floor(Q.x/9.0)*0.37)))*(1.0-0.4*bwLine(fract(Q.x/9.0)-0.5,0.03))*(0.9+0.2*bwN(vec2(Q.x*0.3,Q.z*0.02)));
+        else if(vSN.y<-0.5) diffuseColor.rgb=vec3(0.72,0.6,0.42)*(1.0-0.25*bwLine(fract(Q.x/24.0)-0.5,0.03)-0.25*bwLine(fract(Q.z/24.0)-0.5,0.03));
+        else { float s=Q.x+Q.z; diffuseColor.rgb=Q.y<30.0 ? vec3(0.32,0.14,0.08)*(1.0-0.4*bwLine(fract(s/8.0)-0.5,0.05)) : mix(vec3(0.72,0.2,0.16),vec3(0.85,0.62,0.3),step(0.5,fract(s/22.0))); diffuseColor.rgb*=1.0-0.6*bwLine(Q.y-30.0,1.1); } }` : `{ vec3 Q=vSW; float dim=${now?'0.62':'1.0'};
+        if(vSN.y>0.5){ vec2 q=Q.xz/26.0, c=floor(q), f=fract(q)-0.5; float h=fract(sin(dot(c,vec2(12.9,78.2)))*43758.5); f+=vec2(h-0.5,fract(h*7.0)-0.5)*0.5; float a=h*6.28, l=abs(f.x*sin(a)+f.y*cos(a)+0.05*sin(f.x*30.0)), r=length(f); vec3 k=h<0.33 ? vec3(0.95,0.16,0.6) : h<0.66 ? vec3(0.1,0.75,0.9) : vec3(0.95,0.85,0.2); diffuseColor.rgb=mix(vec3(0.07,0.04,0.16), k*dim, fract(h*13.0)<0.5 ? (1.0-step(0.035,l))*(1.0-step(0.22,r)) : (1.0-step(0.03,abs(r-0.13)))); }
+        else if(vSN.y<-0.5) diffuseColor.rgb=vec3(0.03,0.025,0.06);
+        else { float s=Q.x+Q.z; vec2 q=vec2(s,Q.y)/9.0, c=floor(q); float h=fract(sin(dot(c,vec2(41.3,17.9)))*43758.5), st=step(0.93,h)*(1.0-step(0.09,length(fract(q)-0.5))); diffuseColor.rgb=vec3(0.075,0.04,0.17)+vec3(0.7,0.7,1.0)*st*dim; float w=bwLine(Q.y-62.0-5.0*sin(s*0.035),1.5), v=bwLine(Q.y-54.0-5.0*sin(s*0.035+0.5),1.5); diffuseColor.rgb+=vec3(1.0,0.16,0.62)*w*dim+vec3(0.1,0.8,1.0)*v*dim${now?'*step(0.35,fract(s*0.004))':''}; } }`}));
+    // the machines, a wall of them each side and an island up the middle; every one is solid, and a bird may stand on it
+    R.tables=[]; const put=(fn,x,z,ry,i,hx,hz,top,k,dead)=>{ const M=bwM(x,0,z,1,1,1,0,ry,0); fn(M,i,dead); rs(R, ibox(x,z,hx,hz,0,top)); if(k) R.tables.push([x+R.ox,z+R.oz,hx+5,hz+5,top,k]); };
+    const cab=(M,i,d)=>arkCab(F,S,L,M,i,d), pin=(M,i)=>arkPin(F,S,L,M,i), reel=(M,i)=>arkReel(F,L,M,i), RT=Math.PI/2;
+    const who=(i,x,z,hd,o)=>figs.push(folkAt(folk(i,!old,o), x,0,z,hd,'play'));
+    if(old){
+      for(let i=0;i<9;i++) put(reel,-HW+12,56+i*27,RT,i,9,9,34); for(let i=0;i<5;i++) put(reel,HW-12,56+i*27,-RT,i+4,9,9,34);
+      for(let i=0;i<4;i++){ put(reel,-10,120+i*30,-RT,i+2,9,9,34); put(reel,10,120+i*30,RT,i+5,9,9,34); }
+      put(M=>arkZuzu(F,L,M),HW-14,214,-RT,0,11,13,56); put(M=>arkTower(F,L,M),HW-14,252,-RT,0,10,11,60); put(M=>arkPiano(F,L,M),-HW+12,330,RT,0,9,23,47); for(const x of [44,72]) put(M=>arkAlley(F,L,M,true),x,344,Math.PI,0,11,34,13,0);
+      who(61,-HW+34,83,-RT,{woman:true}); who(62,-HW+34,164,-RT,{woman:false}); who(63,HW-36,252,RT,{woman:false}); who(64,-32,150,RT,{woman:false}); who(65,34,180,-RT,{woman:true}); if(!Y32()) who(66,HW-34,110,RT,{woman:true}); }
+    else { const D=i=>now && (i*7)%5>1;
+      for(let i=0;i<11;i++) put(cab,-HW+11,50+i*22,RT,i,11,9,45,'v',D(i)); for(let i=0;i<8;i++){ put(cab,-11,104+i*22,-RT,i+3,11,9,45,'v',D(i+3)); put(cab,11,104+i*22,RT,i+6,11,9,45,'v',D(i+6)); }
+      for(let i=0;i<7;i++) put(pin,HW-19,54+i*24,-RT,i,17,8.5,27,'p'); put(M=>arkClaw(F,S,L,M),HW-15,238,-RT,0,11,12,52); for(const x of [58,86]) put(M=>arkAlley(F,L,M,false),x,344,Math.PI,0,11,34,13,0); put(M=>arkClaw(F,S,L,M),-HW+15,320,RT,0,11,12,52);
+      if(now){ who(71,-HW+34,116,-RT,{woman:false}); who(72,HW-46,102,RT,{woman:true}); }
+      else { who(71,-HW+34,72,-RT,{woman:false}); who(72,-HW+34,138,-RT,{woman:true}); who(73,-HW+34,226,-RT,{woman:false}); who(74,34,126,-RT,{woman:false}); who(75,-34,170,RT,{woman:true}); who(76,HW-46,78,RT,{woman:false}); who(77,HW-46,150,RT,{woman:false}); who(78,34,214,-RT,{woman:true}); } }
+    G.add(things(F,'ark')); const a=arkMesh(S,true), b=arkMesh(L,false); if(a) G.add(a); if(b) G.add(b); if(figs.length) castCrowd(G,figs);
+    // the counter across the back, prizes on the wall behind it, and who minds it
+    const C=[], cz=LZ-34; C.push({g:new T.BoxGeometry(108,24,14), m:bwM(-66,12,cz,1), c:old?0x5a2e1a:0x2a2050}, {g:new T.BoxGeometry(112,2,17), m:bwM(-66,25,cz,1), c:old?0xc89030:now?0x8a8a92:0xff3aa0}); rs(R, ibox(-66,cz,57,9,0,26));
+    C.push({g:new T.BoxGeometry(12,9,9), m:bwM(-30,30.5,cz,1), c:old?0xc89030:0xb8bcc4}); G.add(things(C,'arkc'));
+    pic(G, 118, 50, tex('arkprize:'+(old?'o':now?'n':'8'),512,220,(g,w,h)=>{ g.fillStyle=old?'#6a2a20':'#1a1040'; g.fillRect(0,0,w,h); for(let r=0;r<3;r++){ g.fillStyle=old?'#c89030':'#50e0ff'; g.fillRect(0,64+r*66,w,5); for(let i=0;i<13;i++){ if(now && (i*5+r*3)%4<2) continue; const x=24+i*39, y=64+r*66, c=['#f0c040','#ff7ab0','#50c0e0','#7ad060','#f6eee0','#d6452f'][(i*5+r*2)%6]; g.fillStyle=c; g.strokeStyle='#141016'; g.lineWidth=2.5; if((i+r)%3===0){ g.beginPath(); g.arc(x,y-14,13,0,7); g.fill(); g.stroke(); g.beginPath(); g.arc(x,y-33,9,0,7); g.fill(); g.stroke(); for(const s of [-1,1]){ g.beginPath(); g.arc(x+s*8,y-41,4,0,7); g.fill(); g.stroke(); } } else if((i+r)%3===1){ g.fillRect(x-12,y-26,24,25); g.strokeRect(x-12,y-26,24,25); } else { g.beginPath(); g.arc(x,y-14,13,0,7); g.fill(); g.stroke(); } } } g.strokeStyle='#141016'; g.lineWidth=8; g.strokeRect(0,0,w,h); }, {clamp:true}), -66, 58, LZ-.8, Math.PI);
+    pic(G, 36, 60, doorTex('ark'+(old?'o':''), old?'#f3e3c0':'#a8d8f0'), 0, 30, 0.8, 0, true);
+    R.lamps=[]; if(old) for(let i=0;i<6;i++) for(const x of [-70,0,70]) R.lamps.push(glow(G,x,H-12,46+i*62,30,.5)); else for(let i=0;i<5;i++) R.lamps.push(glow(G,(i%2?1:-1)*66,46,70+i*62,150,now?.1:.22));
+    const f=makeFolk({as: old ? {k:'suit', c1:0x8a2f2a, c2:0x3a3440, c3:0xe6a83a, hr:0x2e2018, sk:0xf0c8a8, style:2, age:2, vig:3, who:'barker'} : now ? {k:'jersey', c1:0x4a4a52, c2:0x2a2a32, c3:0xf6f4ee, hr:0x9a9490, sk:0xd8a27c, age:2, vig:1, who:'change'} : {k:'nsen', c1:0xd6452f, c2:0x2a2a32, c3:0xf6f4ee, hr:0x1c1410, sk:0xb87e5a, age:1, vig:2, who:'change'}});
+    f.root.position.set(-58,0,cz+16); f.root.rotation.y=Math.PI; G.add(f.root);
+    R.npcs=[{ id:'change', fig:f, x:-58+R.ox, y:0, z:cz+16+R.oz, hd:Math.PI, r:96, lines:()=>old ? [
+        ['npc','Step up, step up! One cent, one look! Pictures that move, ladies and gents!'], ['npc','...And birds. A penny’s a penny, birds. You got a penny?'], ['me', bl('ark1')], ['npc','Madame Zuzu knows your future. She’s made of wax and she’s never been wrong.'], ['mate', bm('ark2')] ]
+      : now ? [ ['npc','We’re open. Sort of. The heat’s on the left side.'], ['npc','If it’s got a paper on it, it’s broke. If it’s got no paper, I ran out of paper.'], ['me', bl('ark3')], ['npc','My father had this place in the eighties. You couldn’t hear yourself think. Now that’s all I hear.'], ['mate', bm('ark4')] ]
+      : [ ['npc','Change! Four quarters, one dollar! Don’t lean on the glass!'], ['npc','...Is that a seagull? Hey. No feathers in the coin slots.'], ['me', bl('ark5')], ['npc','The kid on the end’s been on one quarter since noon. His mother thinks he’s at the beach.'], ['npc','Twelve casinos on the boards, and I’m the only guy in town that gives you a free game.'], ['mate', bm('ark6')] ] }];
+    R.ents=[{x:R.ox, y:0, z:R.oz+36, hd:0}];
+    R.exits=[{x:R.ox, y:0, z:R.oz+10, r:22, h:60, dir:Math.PI, to:()=>{ const d=IN.via && R.doors.includes(IN.via) ? IN.via : R.doors[0]; return [d.x+Math.sin(d.hd)*34, d.z+Math.cos(d.hd)*34, d.hd]; }}];
+    R.floorAt=rp(R,0,40,170); R.stood=0; R.beepT=.4; };
+  ARR.tick=function(R,dt){ const n=arkOld(); if(R.lamps) R.lamps.forEach((l,i)=>{ l.material.opacity=n ? .42 : (TODAY() ? .07 : .17)+.07*Math.sin(W.t*2.1+i*1.7); }); acNoise.arcade(R,dt);
+    // a bird that comes down on a table's glass, or on a game somebody is playing
+    const B=me(), r=B.r; if(B.mode!=='ground' || IN.talk || !R.tables) return; const f=r.y-HOVER_H, t=R.tables.find(q=>Math.abs(r.x-q[0])<q[2] && Math.abs(r.z-q[1])<q[3] && Math.abs(f-q[4])<7); if(!t){ R.on=null; return; } if(R.on===t) return; R.on=t;
+    acNoise.arcade(R,0,t[5]==='p' ? 'tilt' : 'over'); if(R.stood<2){ R.stood++; say(B, bl(t[5]==='p' ? 'ark7' : 'ark8'), 3); } };
+  ARR.band=()=>0;
+  ARR.doorsMake=function(R){ R.doors=[]; arkBuild(); const hint=()=>arkOld() ? 'A penny arcade, open to the boards. Walk in.' : TODAY() ? 'The arcade. The lights are on, some of them. Walk in.' : 'A video arcade, wide open and loud. Walk in.';
+    for(const f of arkFronts()){ const o=f.pier ? 20 : 0; R.doors.push({x:f.x+Math.cos(f.ry)*o+Math.sin(f.ry)*4, z:f.z-Math.sin(f.ry)*o+Math.cos(f.ry)*4, y:f.y, hd:f.ry, r:f.pier?11:15, h:f.h, ent:0, hint}); }
+    if(R.doors[0]){ R.mx=R.doors[0].x; R.mz=-54; } };
+  SIGHTS_87.push({id:'yinark', inside:1, name:'The Video Arcade', at:()=>ARR.floorAt, r:180, note:'Dark at noon, loud all night. The carpet glows, the pinball rings, and nobody in here knows what the weather is.'});
+  SIGHTS_NOW.push({id:'ninark', inside:1, name:'The Arcade, in Winter', at:()=>ARR.floorAt, r:180, note:'A sheet of paper taped to every other screen. The ones that work still light up when you walk by.'});
+  SIGHTS_1927.push({id:'inark', inside:1, name:'The Penny Arcade', at:()=>ARR.floorAt, r:180, note:'Drop a cent, turn the crank, and a drum of cards flips past your nose: a moving picture for one.'});
+
   // ---------- THE TRADE: cheap things from today, marvels in 1927 ----------
   // Money belongs to its year (g2_finds), so what is made over here is no good back there. What does travel is things.
   // Low Tide Pawn sells odds and ends for a few of today's dollars: a pocket radio, a solar calculator, a quartz watch,
@@ -140624,9 +140940,9 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     const set=(U,x,z,hd,L)=>{ for(const r of U.m){ if(!r.h0) r.h0=[r.x,r.z,r.off?r.off[1]:0,r.y]; r.x=x; r.z=z; r.hd=hd; r.L=L; if(!(L>0.5) && r.pose===1){ r.pose=0; if(r.grp) r.grp.still=true; } if(r.where==='shore') r.y=sandY(x,z); roomPut(r); moved.add(r); } if(U.chair) Object.assign(U.chair,{x,z,hd,L}); };
     for(const U of units){ S.tried++; const r=U.m[0], alongX=Math.abs(Math.sin(r.hd))>0.5, dir=alongX ? Math.sign(Math.sin(r.hd)) : Math.sign(Math.cos(r.hd)), p0=alongX?r.x:r.z, c0=alongX?r.z:r.x;
       const wide=()=>U.chair ? 6+17 : 0.5+Math.max(...U.m.map(q=>Math.hypot(q.off[0],Math.abs(q.off[1])+6)+4.8*(q.sc||1))), long=()=>U.chair ? 42 : Math.max(...U.m.map(q=>Math.max(6+Math.abs(q.off[0]), Math.hypot(q.off[0],Math.abs(q.off[1])+6)-3)));   // (they turn in a half circle, and whoever is on the outside swings wide)
-      let w=wide(), e=long();
+      let w=wide(), e=long(); const pp=U.where==='pier' ? onPier(r.x,Math.max(r.z,A.BW_Z1+5)) : null;   // (whose pier it is: beside it nothing is marked, and nothing is there to stand on)
       // (the lanes of the little trams: people step out of a tram's way (tramPart), a rolling chair cannot)
-      const lane=(c,x0)=>{ if(U.chair && TR && c>81 && c<223 && x0+r.L>TR.x0-90 && x0-r.L<TR.x0+TR.L+90) return null; const a=dir>0?x0:x0-r.L, runs=roomRuns(alongX, a-e, a+r.L+e, c, w, U.where==='shore'); let best=null; for(const q of runs) if(!best || q[1]-q[0]>best[1]-best[0]) best=q; return best && best[1]-best[0]-2*e>0 ? [best[0]+e, best[1]-e] : null; };
+      const lane=(c,x0)=>{ if(U.chair && TR && c>81 && c<223 && x0+r.L>TR.x0-90 && x0-r.L<TR.x0+TR.L+90) return null; const a=dir>0?x0:x0-r.L, lo=pp ? (alongX ? pp.x-pp.w/2+6 : A.BW_Z1+4) : -1e9, hi=pp ? (alongX ? pp.x+pp.w/2-6 : pp.z1-6) : 1e9; if(pp && (alongX ? c-w<A.BW_Z1+4 || c+w>pp.z1-6 : Math.abs(c-pp.x)+w>pp.w/2-6)) return null; const runs=roomRuns(alongX, Math.max(lo,a-e), Math.min(hi,a+r.L+e), c, w, U.where==='shore'); let best=null; for(const q of runs) if(!best || q[1]-q[0]>best[1]-best[0]) best=q; return best && best[1]-best[0]-2*e>0 ? [best[0]+e, best[1]-e] : null; };
       const swing=(c,q)=>{ if(!U.chair) return q; const ok=E=>{ const n=roomRuns(alongX,E-50,E+50,c,47); return n.length===1 && n[0][1]-n[0][0]>=99; }; let [a,b]=q, k=0; while(b-a>160 && k++<14 && !ok(a+9)) a+=20; k=0; while(b-a>160 && k++<14 && !ok(b-9)) b-=20; return [a,b]; };
       const take=(c,q)=>{ q=swing(c,q); const L=Math.min(r.L, q[1]-q[0]), s=dir>0 ? clamp(p0,q[0],q[1]-L) : clamp(p0,q[0]+L,q[1]); set(U, alongX?s:c, alongX?c:s, r.hd, L); };
       const own=lane(c0,p0), full=q=>q && q[1]-q[0]>=r.L-1; if(full(own)){ if(U.chair) take(c0,own); continue; }
@@ -140641,15 +140957,15 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       let done=false; const pr=onPier(r.x,Math.max(r.z,A.BW_Z1+5)), pier=U.where==='pier' && pr;
       for(let k=0;k<140 && !done;k++){ const ax=U.where==='pier' ? rnd()<0.5 : alongX, L=Math.max(70, r.L*(1-k/140)*R1(0.4,1)), st=U.where==='town' && !alongX;   // (st: up a side street, another one near by)
         const x=pier ? pier.x+R1(-pier.w/2+16,pier.w/2-16) : st ? (Math.round(r.x/A.STREET)+RI(-3,3))*A.STREET+(rnd()<0.5?-1:1)*R1(48,64) : r.x+R1(-700,700), z=pier ? R1(A.BW_Z1+16,pier.z1-30) : B ? R1(B[0],B[1]) : st ? R1(A.ARCTIC+80,-180) : U.where==='shore' ? shoreZ(x)-shoreZ(r.x)+r.z : U.where==='town' ? r.z+R1(-6,14)*Math.sign(r.z-[A.PACIFIC,A.ATLANTIC,A.ARCTIC].reduce((p,q)=>Math.abs(q-r.z)<Math.abs(p-r.z)?q:p)) : r.z;
-        if(pier && Math.floor(x/2600)!==Math.floor(r.x/2600)) continue; const a=ax?x:z, runs=roomRuns(ax, a-e, a+L+e, ax?z:x, w, U.where==='shore'); if(runs.length!==1 || runs[0][1]-runs[0][0]<L+2*e-1) continue; if(!pier && !B && U.where!=='shore' && roomY(x,z)!==roomY(r.x,r.z)) continue;
+        if(pier && (Math.floor(x/2600)!==Math.floor(r.x/2600) || (ax ? x-e<pier.x-pier.w/2+6 || x+L+e>pier.x+pier.w/2-6 : Math.abs(x-pier.x)+w>pier.w/2-6))) continue; const a=ax?x:z, runs=roomRuns(ax, a-e, a+L+e, ax?z:x, w, U.where==='shore'); if(runs.length!==1 || runs[0][1]-runs[0][0]<L+2*e-1) continue; if(!pier && !B && U.where!=='shore' && roomY(x,z)!==roomY(r.x,r.z)) continue;
         const back=rnd()<0.5; set(U, ax&&back?x+L:x, !ax&&back?z+L:z, ax ? (back?-Math.PI/2:Math.PI/2) : (back?Math.PI:0), L); done=true; S.moved++; }
       if(done || U.chair){ if(!done) S.left++; continue; }
       for(let k=0;k<160 && !done;k++){ const x=pier ? pier.x+R1(-pier.w/2+14,pier.w/2-14) : r.x+R1(-60,60)*(1+k/20), z=pier ? R1(A.BW_Z1+14,pier.z1-20) : r.z+(B?R1(-60,60):R1(-14,14)), hd=pier||B ? R1(-0.6,0.6) : r.z<0 ? Math.PI*R1(-1,1) : r.hd; if(pier && Math.floor(x/2600)!==Math.floor(r.x/2600) || roomY(x,z)!==roomY(r.x,r.z)) continue;
-        if(U.m.every(q=>roomFor(x+Math.sin(hd)*q.off[0]+Math.cos(hd)*q.off[1], z+Math.cos(hd)*q.off[0]-Math.sin(hd)*q.off[1], k<120 ? 9 : 5.5))){ set(U,x,z,hd,0); done=true; S.stood++; } }
+        if(U.m.every(q=>(!pier || Math.abs(x+Math.sin(hd)*q.off[0]+Math.cos(hd)*q.off[1]-pier.x)<pier.w/2-8) && roomFor(x+Math.sin(hd)*q.off[0]+Math.cos(hd)*q.off[1], z+Math.cos(hd)*q.off[0]-Math.sin(hd)*q.off[1], k<120 ? 9 : 5.5))){ set(U,x,z,hd,0); done=true; S.stood++; } }
       if(!done) S.left++; }
     // those who stand: a step or two to where there is room
     for(const r of PPL.rec){ if(r.L>0.5 || !r.gA || moved.has(r) || r.pose===2 || r.pose===4 || r.pose===6 || r.where==='stand' || r.where==='chair' || r.where==='ride') continue; const R=r.pose===7 ? 4 : 5; if(roomFor(r.x,r.z,R)) continue; const y=roomY(r.x,r.z); let best=null;
-      for(let d=4;d<=80 && !best;d+=4) for(let k=0;k<12 && !best;k++){ const a=r.where==='rail' ? (k%2 ? 0 : Math.PI) : r.ph*6.28+k*0.5236, x=r.x+Math.cos(a)*d, z=r.z+Math.sin(a)*d; if(r.where==='rail' && k>1) break; if(Math.abs(roomY(x,z)-y)<4 && roomFor(x,z,R)) best=[x,z]; }
+      for(let d=4;d<=80 && !best;d+=4) for(let k=0;k<12 && !best;k++){ const a=r.where==='rail' ? (k%2 ? 0 : Math.PI) : r.ph*6.28+k*0.5236, x=r.x+Math.cos(a)*d, z=r.z+Math.sin(a)*d; if(r.where==='rail' && k>1) break; if(Math.abs(roomY(x,z)-y)<4 && !(r.where==='pier' && !onPier(x,z)) && roomFor(x,z,R)) best=[x,z]; }
       if(!best){ S.left++; continue; } r.h0=[r.x,r.z,r.off[1],r.y]; if(r.where==='beach' || r.where==='surf') r.y+=roomY(best[0],best[1])-y; r.x=best[0]; r.z=best[1]; roomPut(r); moved.add(r); S.nudged++; }
     // and two who stand do not stand in one another: one of them goes a step or two along
     { const C=40, H=new Map(), at=(x,z)=>H.get(Math.floor(x/C)+','+Math.floor(z/C)), o={}, put=(r,x,z)=>{ const k=Math.floor(x/C)+','+Math.floor(z/C); (H.get(k)||(H.set(k,[]),H.get(k))).push([r,x,z]); }, near=(r,x,z,d)=>{ for(let i=-1;i<2;i++) for(let j=-1;j<2;j++) for(const q of at(x+i*C,z+j*C)||[]) if(q[0]!==r && !(r.grp && q[0].grp===r.grp) && Math.hypot(q[1]-x,q[2]-z)<d*0.5*((r.sc||1)+(q[0].sc||1))) return true; return false; };
@@ -140862,7 +141178,7 @@ function voiceHold(x,sr,want){
 // The usual pitch of each recorded voice in hertz (median over its takes), and
 // whether it is a woman's (a third number: how high that voice may go, where it is not the usual). measure-voices.mjs prints
 // this table from the packs.
-const VOICE_HZ={tony:[166,0,190],vinny:[121,0],dot:[166,1],ray:[118,0],rayb:[137,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],mac:[124,0],dee:[158,1],wren:[208,1],robin:[206,1],walter:[126,0],guide:[110,0],host:[138,0],keeper:[141,0],barker:[131,0],clerk:[139,0],agent:[151,0],boy:[185,0],emil:[127,0],broker:[119,0],
+const VOICE_HZ={tony:[172,0,195],cora:[190,1],vinny:[121,0],dot:[166,1],ray:[118,0],rayb:[137,0],don:[106,0],sal:[118,0],nicky:[131,0],augie:[126,0],skuaboss:[120,0],crew:[123,0],pgn_a:[143,0],pgn_b:[200,1],finch:[108,0],pawn:[204,1],mac:[124,0],dee:[158,1],wren:[208,1],robin:[206,1],walter:[126,0],guide:[110,0],host:[138,0],keeper:[141,0],barker:[131,0],clerk:[139,0],agent:[151,0],boy:[185,0],emil:[127,0],broker:[119,0],
   local_m:[121,0],pier0:[128,0],pier2:[126,0],pier4:[138,0],local_f:[210,1],pier1:[170,1],pier3:[186,1],pier5:[180,1]};
 // Where the words are: the takes carry 0.10 to 0.73 s of silence at the ends.
 function voiceSpan(x,sr){
@@ -140970,7 +141286,7 @@ function voiceOver(p,noise){
 // How clear each recorded voice is, against its own middle (300 to 1200 Hz), in decibels: the chest (80 to 300), the edge that
 // carries the words (2 to 5 kHz) and the air (5 to 9 kHz). measure-voices.mjs --clear prints this table from the packs. Some of
 // the blends are dark: on a tablet's small speaker, which gives nothing back under about 300 Hz, there was hardly a voice there.
-const VOICE_CLEAR={pawn:[3,-15,-12],finch:[1,-15,-10],local_m:[-1,-11,-13],local_f:[1,-11,-11],pier2:[1,-14,-14],pier5:[-3,-15,-17],pier0:[2,-10,-11],pier3:[-2,-9,-11],pier1:[1,-18,-15],pier4:[-2,-13,-14],tony:[-1,-12,-16],vinny:[0,-11,-12],pgn_a:[-2,-15,-13],pgn_b:[-2,-13,-16],
+const VOICE_CLEAR={pawn:[3,-15,-12],finch:[1,-15,-10],local_m:[-1,-11,-13],local_f:[1,-11,-11],pier2:[1,-14,-14],pier5:[-3,-15,-17],pier0:[2,-10,-11],pier3:[-2,-9,-11],pier1:[1,-18,-15],pier4:[-2,-13,-14],tony:[-2,-10,-15],cora:[-3,-12,-14],vinny:[0,-11,-12],pgn_a:[-2,-15,-13],pgn_b:[-2,-13,-16],
   don:[2,-14,-17],nicky:[-3,-13,-16],sal:[-1,-13,-14],augie:[2,-11,-17],skuaboss:[-1,-10,-16],crew:[-1,-13,-11],dee:[0,-17,-16],mac:[-4,-15,-19],
   wren:[1,-10,-10],robin:[-1,-11,-12],walter:[1,-10,-12],guide:[1,-14,-11],host:[3,-9,-13],keeper:[-3,-11,-18],barker:[-2,-12,-11],clerk:[3,-11,-13],agent:[-3,-13,-17],boy:[-3,-11,-15],dot:[0,-14,-13],ray:[-3,-13,-15],rayb:[2,-9,-14],emil:[0,-12,-10],broker:[-2,-13,-15]};
 // Every voice is brought most of the way to the same clearness, and a heavy chest is lightened.
@@ -141257,10 +141573,10 @@ async function voiceTake(raw,sr,p,valid,text){
  const [a,b]=voiceSpan(raw,sr);
  let x=raw.slice(a,b);
  const tract=p.tract||1;
- x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1,p.grain||0,p.creak||0,p.seed||1);
+ // (a line that is sung, p.sung, has its notes and its beat in the recording: neither is touched)
+ if(!p.sung) x=await voicePitch(x,sr,p.pitch/tract,voiceContour(p),valid,p.hz,p.spread||1,p.grain||0,p.creak||0,p.seed||1);
  if(!x) return null;
- x=voicePauses(x,sr,p.rest||1);
- x=voiceGasps(x,sr,p.gasp||0,p.seed||1);
+ if(!p.sung){ x=voicePauses(x,sr,p.rest||1); x=voiceGasps(x,sr,p.gasp||0,p.seed||1); }
  let pace=p.stretch;
  if(syllables>=4){
   // Between 2.8 and 6.4 syllables a second once played, when the line allows.
@@ -141269,7 +141585,7 @@ async function voiceTake(raw,sr,p,valid,text){
  }
  // Playing at the tract rate changes the length as well: give that back here,
  // so the pace heard is the pace asked for and no longer follows the pitch.
- const pcm=await phraseSpeed(x,sr,pace/tract,valid);
+ const pcm=await phraseSpeed(x,sr,p.sung ? 1 : pace/tract,valid);
  if(!pcm) return null;
  voicePunch(pcm,sr,p.punch||1);
  voiceHusk(pcm,sr,p.husk||0,p.seed||1);
@@ -141676,12 +141992,12 @@ async function phraseSpeed(x,sr,speed,valid){
     // (build, face, age; and how far the voice is moved from its recording, in semitones: it keeps them apart from each other)
     const sizes={tony:[96,96,29],vinny:[99,100,33],augie:[88,112,52,2.6],don:[126,110,64,-1.2],skuaboss:[122,124,50,-2.4],nicky:[92,92,28,-.2],
                  sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
-                 mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6],dot:[86,92,63,1.5],ray:[104,110,66,-1],rayb:[100,108,28,.4],emil:[94,108,64,.6],broker:[98,96,46,-.3]};
+                 mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6],dot:[86,92,63,1.5],cora:[92,92,27],ray:[104,110,66,-1],rayb:[100,108,28,.4],emil:[94,108,64,.6],broker:[98,96,46,-.3]};
     const roles={'bird:tonyGull':'tony','bird:vinnyCorvo':'vinny','mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
                  'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew',coop:'crew',snoop:'agent','fin:leo':'finch','in:pawn':'pawn',
-                 'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent','road:dot':'dot','road:ray':'ray','road:ry':'rayb','road:emil':'emil','road:brok':'broker'};
+                 'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent','road:dot':'dot','road:ray':'ray','road:ry':'rayb','road:emil':'emil','road:cora':'cora','road:brok':'broker'};
     // (these are other people in the old years and the new: Mac on the sand then, Dee now; and who greets a bird indoors)
-    const rolesBy={'tl:mac':['mac','dee'],'in:keeper':['keeper','host'],'in:guide':['barker','guide'],'in:clerk':['clerk','host']};
+    const rolesBy={'tl:mac':['mac','dee'],'in:keeper':['keeper','host'],'in:guide':['barker','guide'],'in:clerk':['clerk','host'],'in:change':['barker','host']};
     const roleOf=key=>roles[key] || (rolesBy[key] ? rolesBy[key][NOW()?1:0] : undefined);
     // the natures of the story's people (the birds, the Don's family, the pawnbroker and Mr. Finch have theirs in g_drives.js)
     const natures={mac:{e:9,lt:'ISFP',own:[0,0,0,0,0,0,0,.15]},dee:{e:2,lt:'ESFJ',own:[0,0,.1,0,0,0,0,.15]},wren:{e:2,lt:'ENFJ',own:[0,0,0,0,.1,0,0,.1]},robin:{e:7,lt:'ENFP',own:[0,0,.1,0,.05,0,0,.1]},
@@ -141689,6 +142005,8 @@ async function phraseSpeed(x,sr,speed,valid){
       barker:{e:7,lt:'ESFP',own:[0,.1,0,0,0,0,0,0]},clerk:{e:1,lt:'ISTJ',own:[0,0,-.1,.05,0,.15,.1,-.05]},agent:{e:8,lt:'ESTJ',own:[0,0,-.1,.25,0,0,.1,-.1]},boy:{e:7,lt:'ESFP',own:[0,.1,0,0,.1,0,0,0]},
       // (Dottie means every word and is sure of all of it; Ray has been sure of one thing for a long time, and is tired and kind; at thirty he was only correct)
       dot:{e:7,lt:'ENFP',own:[0,.1,.1,0,.1,0,0,.1]},ray:{e:5,lt:'INFJ',own:[0,0,0,0,-.05,.05,0,.15]},rayb:{e:1,lt:'ISFJ',own:[0,0,0,0,0,.05,.05,.1]},
+      // (Cora has carried drinks to every kind there is: nothing is news, and she is kinder than she lets on)
+      cora:{e:8,lt:'ISTP',own:[0,0,-.1,.05,0,0,0,.05]},
       // (Mr. Vogel has listened to one thing at a time all his life, and is glad of company)
       emil:{e:4,lt:'INFP',own:[0,.05,.05,0,.1,0,0,.1]},
       // (every Crumb is sure of it today)
@@ -141702,7 +142020,7 @@ async function phraseSpeed(x,sr,speed,valid){
                 pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0},
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
                 keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2},
-                dot:{grain:.16,husk:.06,creak:.12,rest:.8,tune:2},ray:{grain:.3,husk:.14,creak:.26,rest:1.35,tune:-1},rayb:{grain:.04,rest:1,tune:0},emil:{grain:.24,husk:.12,creak:.2,rest:1.15,tune:1},broker:{grain:.12,creak:.08,rest:.75,tune:1}};
+                dot:{grain:.16,husk:.06,creak:.12,rest:.8,tune:2},cora:{grain:.04,husk:.1,creak:.08,rest:1.05,tune:-1},ray:{grain:.3,husk:.14,creak:.26,rest:1.35,tune:-1},rayb:{grain:.04,rest:1,tune:0},emil:{grain:.24,husk:.12,creak:.2,rest:1.15,tune:1},broker:{grain:.12,creak:.08,rest:.75,tune:1}};
     let mode=0, table, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
     const VOICE_UP={cast:1.2,crowd:1.15};
@@ -141886,7 +142204,7 @@ async function phraseSpeed(x,sr,speed,valid){
         // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
         p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
-      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92);
+      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92); if(text[0]==='♪') Object.assign(p,{sung:1,tract:1,breath:0,husk:0,volume:text[2]==='M' ? .62 : .92});   // (Tony singing; humming, he keeps it down: g_song.js)
       v.take=b.take={}; pending=v;
       const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?2.6:scene?1.4:.7);
       try{
@@ -147214,6 +147532,7 @@ C|Does it say where to eat?
     for(const l of W.lots||[]){ if((W.shutAt||[]).some(s=>Math.abs(s[0]-(l.x0+l.x1)/2)<4)) continue; if(W.pawnAt && W.pawnAt.x0===l.x0) continue; const mid=(l.x0+l.x1)/2; let x=Math.round((mid-35)/70)*70+35; if(x-18<l.x0+4 || x+18>l.x1-4) x=mid;
       if((W.doorAt||[]).some(p=>Math.abs(p-x)<46) || W.yards && W.yards.some(D=>x>D[0]&&x<D[1]&&D[3]>-20)) continue;
       const u=own(), v=own(), c=old ? [0x3d5a46,0x7a3028,0x5a3a24,0x2c4a5a,0xa8843c][Math.floor(u*5)] : TODAY() ? [0x8a8e94,0x2a2c30,0x6a4a3a][Math.floor(u*3)] : [0xc8ccd2,0x9a7a4a,0x3a3a40][Math.floor(u*3)];
+      if(/ARCADE$|^PINBALL$/.test(l.t) && !l.own){ own(); step.push({x, y:MAP.TOWN_Y, z:-7, s:l.x1-l.x0-10, sy:4.05, sz:14, c:0xa8a49c}); continue; }   // (an arcade has no door: its whole front stands open, g9h_arcade)
       const d={x, x0:l.x0, x1:l.x1, i:leaf.length, o:0, want:0, hook:!OFFS() && v<0.3 ? 1 : 0, side:own()<0.5?-1:1, busy:false}; d.o=d.want=d.hook; W.doors.push(d);
       frame.push({x, y:Y, z:-14, s:1, c}); hole.push({x, y:Y, z:-13.3, s:25, sy:47, sz:0.6, c:0x17131a}); step.push({x, y:MAP.TOWN_Y, z:-7, s:34, sy:4.05, sz:14, c:old?0xb8a88c:0xa8a49c}); leaf.push(Object.assign({s:1, c}, walkDoorAt(d))); }
     if(!leaf.length) return; const g=(L)=>bwMerge(L.map(q=>({g:new T.BoxGeometry(q[3],q[4],q[5]), m:bwM(q[0],q[1],q[2],1), c:q[6]}))), WHT=0xffffff, GL=old?0x56646e:0x6a8694, BR=old?0xd8a848:0xe8e8ec;
@@ -147285,6 +147604,7 @@ C|Does it say where to eat?
       P.push(o); if(walks && r.where!=='chair' && !r.wk){ const k=r.grp||r, u=units.get(k); if(u) u.push(o); else units.set(k,[o]); } }
     // (a bird on the ground is somebody too: they walk round him. Until 24 December 2026 the people's shader pushed them off him, without a step)
     for(const B of W.birds||[]) if(B.mode==='ground' && Math.abs(B.r.x-cx)<330 && Math.abs(B.r.z-cz)<330){ const v=Math.abs(B.v)>6 ? B.v : 0; P.push({r:{}, x:B.r.x, z:B.r.z, y:B.g, hd:B.r.head, sx:Math.sin(B.r.head), cx:Math.cos(B.r.head), vx:Math.sin(B.r.head)*v*0.6, vz:Math.cos(B.r.head)*v*0.6, R:13.5, go:0}); }
+    { const C=W.road && W.road.cora; if(C && !C.gone && Math.abs(C.x-cx)<330 && Math.abs(C.z-cz)<330){ const s=Math.sin(C.hd), c=Math.cos(C.hd); P.push({r:{}, x:C.x, z:C.z, y:C.y, hd:C.hd, sx:s, cx:c, vx:s*C.v, vz:c*C.v, R:7.5, go:0}); } }   // (and Cora, who is not of the crowd: g_cora.js)
     asideGive(P);
     for(const [key,m] of units){ const sd=m[0].r.sd||0, U=A.U.get(key), near=[];
       for(const p of m) for(const q of P){ if(q===p || p.r.grp && q.r.grp===p.r.grp || Math.abs(q.y-p.y)>20) continue; const dx=q.x-p.x, dz=q.z-p.z; if(dx*dx+dz*dz<130*130) near.push(p,q); }
@@ -148583,7 +148903,7 @@ const acFocus=(()=>{
   // THE SNOW, in the winter of 2027 only: on whatever faces up and is out of doors. Thin, it lies in patches with the ground
   // showing; deep, it covers. Where people walk and cars drive it is trodden and ploughed away: a grey track down the middle
   // of the boards, the wheel lanes of the avenues; and the sea has taken it off the wet sand. (acwSnow.x: how much lies.)
-  const SUN_SNOW=()=>{ const A=MAP, S2=(A.STREET/2).toFixed(1); return `uniform vec4 acwSnow;
+  const SUN_SNOW=()=>{ const A=MAP, S2=(A.STREET/2).toFixed(1); return COAST_GLSL+`uniform vec4 acwSnow;
   // (its own noise: the kit's is not yet known where this is put in)
   float acwSH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
   float acwSN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(acwSH(i),acwSH(i+vec2(1.0,0.0)),f.x), mix(acwSH(i+vec2(0.0,1.0)),acwSH(i+vec2(1.0,1.0)),f.x), f.y); }
@@ -148593,7 +148913,7 @@ const acFocus=(()=>{
       w=0.85*smoothstep(0.16,0.42,u+0.16*(n-0.5)); slush=w; }
     else if(p.y<=${(A.BW_Z0-4).toFixed(1)} && abs(y-${A.TOWN_Y.toFixed(1)})<3.0){ float av=min(min(abs(p.y-(${A.PACIFIC.toFixed(1)})),abs(p.y-(${A.ATLANTIC.toFixed(1)}))),abs(p.y-(${A.ARCTIC.toFixed(1)}))), st=abs(mod(p.x+${S2},${A.STREET.toFixed(1)})-${S2});
       w=0.95*max(1.0-smoothstep(${(A.AVE_W/2-14).toFixed(1)},${(A.AVE_W/2-3).toFixed(1)},av+6.0*(n-0.5)), 1.0-smoothstep(28.0,38.0,st+6.0*(n-0.5))); slush=w; }
-    else if(y<20.0 && p.y>${A.BW_Z1.toFixed(1)}){ float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3); w=smoothstep(sz-240.0,sz-150.0,p.y+70.0*(n-0.5)); }
+    else if(y<20.0 && (p.y>${A.BW_Z1.toFixed(1)} || p.x>${(A.INLET_X-420).toFixed(1)})){ float sz=p.y-acwCoast(p); w=smoothstep(sz-240.0,sz-150.0,p.y+70.0*(n-0.5)); }
     float on=smoothstep(0.0,0.035,k*1.25-w-n*0.98+0.04)*smoothstep(0.42,0.62,N.y);
     vec3 s=mix(${bwG3(0xe4eaf6)}, ${bwG3(0xfbfcff)}, smoothstep(0.35,0.62,n));
     c=mix(c, mix(c,${bwG3(0xb8b8c4)},0.45), slush*k*0.7*smoothstep(0.5,0.75,acwSN(p*0.05+9.0)));
@@ -148887,12 +149207,12 @@ const acFocus=(()=>{
       const E=acEar.ok ? acEar : me().r, now=actx.currentTime, T=W.t;
       const on=(typeof musicOn==='undefined' || musicOn) && !IN.room && !IN.ph && !GATE.ph;
       const ce=camera.matrixWorld.elements, duck=acSpeech.duck, night=W.night||0;
-      let live=0;
+      let live=0, loudest=0;
       for(const s of srcs){
         const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz); s.d=d;
         const k=on && d<s.R ? s.lvl*hourK(s.h)*fall(d,s.R)*(1+(s.night-1)*night) : 0;
         if(on && d<s.R*1.2 && hourK(s.h)>0){ wantT.set(s.piece, T); load(s.piece); }
-        if(!s.live && k>0.002 && bufs.has(s.piece)) chain(s);
+        loudest=Math.max(loudest,k); if(!s.live && k>0.002 && bufs.has(s.piece)) chain(s);
         if(!s.live) continue;
         live++;
         s.quiet=k>0.001 ? 0 : s.quiet+dt;
@@ -148902,7 +149222,7 @@ const acFocus=(()=>{
         if(s.pn.pan) s.pn.pan.setTargetAtTime(clamp((dx*ce[0]+dy*ce[1]+dz*ce[2])/Math.max(65,d),-0.8,0.8), now, 0.1);
         sched(s);
       }
-      stat.live=live;
+      stat.live=live; stat.near=loudest;   // (near: how loud the loudest of them is here, for g_score.js)
       // a decoded piece nobody has wanted for half a minute is let go (the file itself is kept, small)
       for(const [p,t] of wantT) if(T-t>30 && bufs.has(p) && !(srcs||[]).some(s=>s.live && s.piece===p)){ bufs.delete(p); wantT.delete(p); }
     }
@@ -148944,7 +149264,7 @@ const acFocus=(()=>{
         get status(){ return Object.assign({held:[...rb.keys()]}, rst); } };
     })();
     function stop(){ reset(); try{ bus && bus.disconnect(); }catch(_){} bus=null; }
-    return { tick, reset, stop, shops, hourK,
+    return { tick, reset, stop, shops, hourK, get near(){ return stat.near||0; },
       // (for the radios, g_radio.js: a piece is fetched when wanted and kept while it is)
       need(piece){ if(!PIECES[piece]) return null; wantT.set(piece, W.t); load(piece); return bufs.get(piece)||null; },
       length(piece){ return PIECES[piece] ? PIECES[piece].L : 0; },
@@ -149112,7 +149432,7 @@ const acFocus=(()=>{
       const E=acEar.ok ? acEar : me().r, t=actx.currentTime, h=W.hour||12, ce=camera.matrixWorld.elements, duck=acSpeech.duck;
       const out=!(IN.room || IN.ph || GATE.ph), wet=WX.rain>0.22;
       const panOf=(dx,dy,dz,d)=>clamp((dx*ce[0]+dy*ce[1]+dz*ce[2])/Math.max(65,d),-0.8,0.8);
-      let live=0;
+      let live=0, loudest=0;
       for(const s of spots){
         const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz), want0=out && d<s.R && !(s.beach && wet) ? s.prog(h) : null;
         const want=(want0==='station' || want0==='disc') && acMusic.rec.failed>=2 ? (want0==='station' ? 'radio29' : 'ballroom27') : want0;   // (no records to be had: the game's own tunes)
@@ -149120,13 +149440,13 @@ const acFocus=(()=>{
         s.quiet=0; if(!s.live) open(s); if(s.now!==want) tune(s, want); live++;
         // (through an open door or across the sand: loud enough to catch going by, gone a few dozen yards on; a little fading in and out, the old sets)
         const fade=s.set==='am' ? 0.82+0.18*Math.sin(W.t*0.37+s.x*0.01) : 1, k=s.lvl*airGain(d*1.9)*(1-sm(s.R*0.7,s.R,d))*fade;
-        s.vol.gain.setTargetAtTime(0.26*k*duck, t, 0.2); s.air.frequency.setTargetAtTime(airCutoff(d*1.2), t, 0.2);
+        loudest=Math.max(loudest,0.26*k); s.vol.gain.setTargetAtTime(0.26*k*duck, t, 0.2); s.air.frequency.setTargetAtTime(airCutoff(d*1.2), t, 0.2);
         if(s.pan.pan) s.pan.pan.setTargetAtTime(panOf(dx,dy,dz,d), t, 0.15);
         if(s.set==='am' && Math.random()<dt*1.6) airBurst(actx, s.vol, W.au.nb, t+0.02, 'bandpass', R1(1500,4000), 2, 0.25*Math.random(), 0.001, 0.008);   // (the static's crackle)
         if((s.now==='ball' || s.now==='foot') && s.crowd && t>s.evT) moment(s, t+0.05);
         if(s.now==='station' || s.now==='disc') spin(s, t);
       }
-      stat.live=live; acMusic.rec.tidy();
+      stat.live=live; stat.near=loudest; acMusic.rec.tidy();
       for(const m of hums){
         const dx=m.x-E.x, dy=m.y-E.y, dz=m.z-E.z, d=Math.hypot(dx,dy,dz), on=out && d<m.R && acMusic.hourK(m.h)>0.5, pn=panOf(dx,dy,dz,d);
         if(m.hum){ if(on && !m.live) humOpen(m); if(!m.live) continue;
@@ -149144,7 +149464,7 @@ const acFocus=(()=>{
       }
     }
     function stop(){ reset(); try{ A && A.bus.disconnect(); }catch(_){} A=null; M=null; era=''; }
-    return { tick, reset, stop,
+    return { tick, reset, stop, get near(){ return stat.near||0; },
       get spots(){ return (spots||[]).map(s=>({x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), set:s.set, pk:s.pk||null, now:s.now, live:s.live})); },
       get machines(){ return (hums||[]).map(m=>({kind:m.kind, x:Math.round(m.x), y:Math.round(m.y), z:Math.round(m.z)})); },
       get status(){ return Object.assign({sets:spots?spots.length:0, playing:(spots||[]).filter(s=>s.live).map(s=>s.set+' '+(s.now||'-')+(s.rid?' '+s.rid:'')), machines:(hums||[]).map(m=>m.kind), recs:acMusic.rec.status}, stat); } };
@@ -149200,7 +149520,30 @@ function noiSizzle(ctx,dest,noise,t,level,pan){ airBurst(ctx,dest,noise,t,'highp
 function noiGavel(ctx,dest,noise,t,level,pan){ for(const [at,k] of [[0,.6],[.42,.7],[1.05,1]]){ airBurst(ctx,dest,noise,t+at,'bandpass',950,1.8,level*k,.001,.05,pan); noiStrike(ctx,noiPan(ctx,dest,pan),t+at,310,level*k*.7,[[1,1,.06],[2.3,.4,.03]]); } }
 function noiGallery(ctx,dest,noise,t,level,pan){ const n=1+Math.floor(4*Math.random()); let a=t; for(let i=0;i<n;i++){ airBurst(ctx,dest,noise,a,'bandpass',1700,.7,level,.001,.045,pan); if(Math.random()<.55) noiStrike(ctx,noiPan(ctx,dest,pan),a+.06,1250+600*Math.random(),level*.5,[[1,1,.35],[2.7,.5,.2],[4.1,.25,.1]]); a+=.5+.8*Math.random(); } }
 function noiDoor(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan); for(let i=0;i<4;i++) noiStrike(ctx,out,t+i*.075+.02*Math.random(),2350+60*(i&1),level*(1-.18*i),[[1,1,.5],[2.4,.4,.25]]); }
-function noiArcade(ctx,dest,t,level,pan){ const out=noiPan(ctx,dest,pan), n=5+Math.floor(9*Math.random()), up=Math.random()<.5; for(let i=0;i<n;i++){ const o=ctx.createOscillator(), g=ctx.createGain(), a=t+i*.07; o.type='square'; o.frequency.setValueAtTime(260+(up?i:n-i)*70+400*Math.random(),a); g.gain.setValueAtTime(level*.5,a); g.gain.setTargetAtTime(0,a+.03,.015); o.connect(g); g.connect(out); o.start(a); o.stop(a+.09); } }
+// The arcade floor, one machine at a time. 1987: a game's shots, its munching, a blast, its little fanfare; the pinball's bumpers,
+// bells and flippers; a quarter down the slot; a ball up the alley. Today: fewer of them, and tickets ratcheting out. The old
+// years: the cards of a picture machine flapping past, a ball up the alley, the strength tester's mallet and gong, a penny.
+// (No tune in any of it: every note falls where it likes, so it is nobody's game.)
+function noiTone(ctx,out,type,t,f0,f1,len,level){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(Math.max(20,f0),t); o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+len); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(level,t+.004); g.gain.setValueAtTime(level*.8,t+len*.6); g.gain.linearRampToValueAtTime(0,t+len); o.connect(g); g.connect(out); o.start(t); o.stop(t+len+.02); }
+const NOI_FLOOR={
+  shot(c,o,n,t,l){ const k=2+Math.floor(4*Math.random()), hz=1300+900*Math.random(); for(let i=0;i<k;i++) noiTone(c,o,'square',t+i*.15,hz,hz*.16,.12,l*.42); },
+  munch(c,o,n,t,l){ const hz=230+180*Math.random(); for(let i=0;i<9;i++) noiTone(c,o,'triangle',t+i*.105,i&1?hz*2.1:hz,i&1?hz:hz*2.1,.075,l*.95); },
+  blast(c,o,n,t,l){ airBurst(c,o,n,t,'lowpass',1500,.7,l*2.4,.004,.5); for(let i=0;i<7;i++) noiTone(c,o,'square',t+i*.05,330-34*i+60*Math.random(),90,.05,l*.4); },
+  fanfare(c,o,n,t,l){ const root=[392,440,523,587][Math.floor(4*Math.random())], up=[1,1.26,1.5,2,1.5,2,2.52]; let a=t; for(let i=0;i<4+Math.floor(4*Math.random());i++){ noiTone(c,o,'square',a,root*up[Math.floor(up.length*Math.random())],root*up[i%7],.085,l*.42); a+=.095; } },
+  drone(c,o,n,t,l){ for(let i=0;i<8;i++) noiTone(c,o,'sawtooth',t+i*.19,i&1?74:98,i&1?70:92,.15,l*.6); },
+  bumper(c,o,n,t,l){ let a=t; for(let i=0;i<4+Math.floor(7*Math.random());i++){ airBurst(c,o,n,a,'bandpass',900,1.2,l*1.3,.001,.03); noiStrike(c,o,a+.004,[1180,1480,1760][Math.floor(3*Math.random())],l*.5,[[1,1,.32],[2.76,.35,.14],[5.4,.16,.05]]); a+=.09+.2*Math.random(); } },
+  flipper(c,o,n,t,l){ for(const k of [0,.31,.42]){ airBurst(c,o,n,t+k,'lowpass',420,1,l*2.6,.001,.05); airBurst(c,o,n,t+k+.09,'bandpass',1500,1.4,l*.6,.001,.02); } },
+  coin(c,o,n,t,l){ for(const [k,h] of [[0,3900],[.07,3300],[.13,4200],[.24,2500]]) noiStrike(c,o,t+k,h+300*Math.random(),l*.5,[[1,1,.09],[1.62,.6,.06],[2.3,.4,.04]]); airBurst(c,o,n,t+.33,'lowpass',620,1,l*1.5,.001,.05); },
+  alley(c,o,n,t,l){ airBurst(c,o,n,t,'lowpass',230,1.3,l*3.4,.3,1.0); airBurst(c,o,n,t+1.25,'bandpass',480,1,l*2.2,.001,.08); if(Math.random()<.7) noiStrike(c,o,t+1.5,1560,l*.55,[[1,1,.6],[2.76,.4,.25]]); },
+  tickets(c,o,n,t,l){ const k=8+Math.floor(18*Math.random()); for(let i=0;i<k;i++) airBurst(c,o,n,t+i*.055,'bandpass',2600+300*(i&1),2.2,l*1.1,.001,.018); },
+  claw(c,o,n,t,l){ noiTone(c,o,'sawtooth',t,112,126,.9,l*.5); noiTone(c,o,'sawtooth',t+1.05,124,84,.8,l*.5); airBurst(c,o,n,t+1.9,'lowpass',500,1,l*1.6,.001,.07); },
+  reel(c,o,n,t,l){ const k=16+Math.floor(20*Math.random()); let a=t; for(let i=0;i<k;i++){ airBurst(c,o,n,a,'bandpass',1900+500*Math.random(),1.1,l*(.6+.5*Math.random()),.002,.022); a+=.052+.02*Math.sin(i*.5); } },
+  gong(c,o,n,t,l){ airBurst(c,o,n,t,'lowpass',210,1.2,l*4,.001,.1); for(let i=0;i<5;i++) airBurst(c,o,n,t+.08+i*.045,'bandpass',1300+190*i,3,l*.7,.001,.015); if(Math.random()<.55) noiStrike(c,o,t+.33,1240,l*1.1,[[1,1,1.1],[2.76,.5,.5],[5.4,.2,.2]]); },
+  zuzu(c,o,n,t,l){ for(const k of [0,.5,1.02]) noiStrike(c,o,t+k,620+90*Math.random(),l*.4,[[1,1,.7],[2.4,.4,.4]]); for(let i=0;i<9;i++) airBurst(c,o,n,t+.2+i*.13,'bandpass',760,4,l*.6,.002,.03); },
+  tilt(c,o,n,t,l){ NOI_FLOOR.bumper(c,o,n,t,l*1.3); NOI_FLOOR.bumper(c,o,n,t+.4,l*1.2); for(let i=0;i<3;i++) noiTone(c,o,'square',t+1.5+i*.3,196,147,.24,l*.8); },
+  over(c,o,n,t,l){ [523,466,392,311,196].forEach((h,i)=>noiTone(c,o,'square',t+i*.15,h,h*.94,.14,l*.55)); } };
+const NOI_ARK={old:['reel','reel','reel','coin','alley','gong','zuzu','reel'], 1987:['shot','munch','blast','fanfare','drone','bumper','bumper','flipper','flipper','coin','alley','claw','shot','fanfare'], now:['shot','fanfare','tickets','tickets','claw','bumper','alley','coin','munch']};
+function noiFloor(ctx,dest,noise,t,level,pan,era,what){ const L=NOI_ARK[era]||NOI_ARK.old, k=what||L[Math.floor(L.length*Math.random())]; NOI_FLOOR[k](ctx,noiPan(ctx,dest,pan),noise,t,level); return k; }
 // A shop opening or shutting for the night: the slats of its shutter, and the bar dropped. A broom on the boards in the morning.
 function noiShutter(ctx,dest,noise,t,level,pan){ for(let i=0;i<22;i++) airBurst(ctx,dest,noise,t+i*.05*(1-.012*i),'bandpass',1500+260*(i%3),1.6,level*(.5+.5*Math.random()),.002,.03,pan); airBurst(ctx,dest,noise,t+1.05,'lowpass',380,.8,level*1.6,.003,.12,pan); }
 function noiBroom(ctx,dest,noise,t,level,pan){ const n=3+Math.floor(4*Math.random()); for(let i=0;i<n;i++) airBurst(ctx,dest,noise,t+i*.62,'bandpass',2600+500*(i&1),.6,level,.13,.2,pan); }
@@ -149276,7 +149619,8 @@ const acNoise=(()=>{
     {id:'kitchen', of:'the lunch counters and frying stands', at:()=>shopsAt('LUNCHEONETTE','HOT FRANKFURTERS 5¢','DOUGHNUTS','OYSTER BAR','CLAMS • CHOWDER','CHEESESTEAKS','FUNNEL CAKES','FRESH-CUT FRIES','HOT DOGS','TACOS','CRAB SHACK'), when:h=>day(8,23,h), every:[1.8,5], R:230, lv:.055, go:(d,t,l,p)=>noiSizzle(actx,d,A.nb,t,l,p)},
     {id:'gavel', of:'the auction rooms', eras:['1927','1929','1932'], at:()=>shopsAt('AUCTION TODAY'), when:h=>day(11,22,h), every:[14,34], R:300, lv:.1, go:(d,t,l,p)=>noiGavel(actx,d,A.nb,t,l,p)},
     {id:'gallery', of:'the shooting galleries', eras:['1927','1929','1932'], at:()=>shopsAt('SHOOTING GALLERY'), when:h=>day(11,23,h), every:[4,12], R:420, lv:.07, go:(d,t,l,p)=>noiGallery(actx,d,A.nb,t,l,p)},
-    {id:'arcade', of:'the arcades', eras:['1987','now'], at:()=>shopsAt('VIDEO ARCADE','PINBALL','ARCADE','PRIZE ARCADE','VR ARCADE'), when:h=>day(10,24,h), every:[1.6,5], R:300, lv:.022, go:(d,t,l,p)=>noiArcade(actx,d,t,l,p)},
+    {id:'arcade', of:'the arcades', at:()=>W.arkAt ? W.arkAt() : [], when:h=>day(9.5,24,h)+day(0,1,h), every:[.35,1.5], R:520, lv:.05, thin:.35, go:(d,t,l,p)=>noiFloor(actx,d,A.nb,t,l,p+(Math.random()-.5)*.5,W.era)},
+    {id:'games', of:'the arcades, a second machine over the first', at:()=>W.arkAt && !TODAY() ? W.arkAt() : [], when:h=>day(12,24,h), every:[.6,2.2], R:360, lv:.034, thin:.3, go:(d,t,l,p)=>noiFloor(actx,d,A.nb,t,l,p+(Math.random()-.5)*.8,W.era)},
     {id:'doorbell', of:'the shops’ doors', at:()=>shopsAt('CIGARS','TEA ROOM','SOUVENIRS','CANDY KITCHEN','LINENS','GIFT SHOP','FUDGE','SALT WATER TAFFY'), when:h=>day(9,21,h), every:[9,26], R:220, lv:.035, go:(d,t,l,p)=>noiDoor(actx,d,t,l,p)},
     {id:'shutter', of:'the shop fronts, opening and shutting', at:lots, when:h=>day(7.6,9.2,h)+day(22.4,24,h), every:[4,12], R:420, lv:.06, go:(d,t,l,p)=>noiShutter(actx,d,A.nb,t,l,p)},
     {id:'broom', of:'the shop fronts, swept in the morning', at:lots, when:h=>dry()*day(5.6,9,h), every:[5,14], R:260, lv:.05, go:(d,t,l,p)=>noiBroom(actx,d,A.nb,t,l,p)},
@@ -149323,10 +149667,94 @@ const acNoise=(()=>{
       if(crowded>1.1){ T_[i]=R1(.4,1.2); continue; }
       const hit=nearest(m.at(r),r,m.R); if(!hit){ T_[i]=R1(1.5,3); continue; }
       const [p,d]=hit, lv=m.lv*(m.far ? noiFall(d,m.R) : airGain(d*.62)*(1-sm(m.R*.7,m.R,d))); T_[i]=R1(m.every[0],m.every[1])/Math.min(1,rate);
-      if(lv<.0012) continue; m.go(A.bus,t+.03+.1*Math.random(),lv,panAt(p[0]-r.x,p[1]-r.y,p[2]-r.z,d),700+4500*Math.pow(clamp(1-d/m.R,0,1),2)); stat[m.id]=(stat[m.id]||0)+1; crowded+=.6; } }
-  function stop(){ for(const L of LOOPS){ if(L.on) try{ L.on.s.stop(); }catch(_){} L.on=null; } try{ A && A.bus.disconnect(); }catch(_){} A=null; era=''; acPlace.stop(); }
-  return {tick, stop, MAKERS, LOOPS, STRIKE, fall:noiFall, get status(){ return Object.assign({place:acPlace.status, going:LOOPS.filter(L=>L.on).map(L=>L.id)}, stat); }};
+      if(lv<.0012) continue; m.go(A.bus,t+.03+.1*Math.random(),lv,panAt(p[0]-r.x,p[1]-r.y,p[2]-r.z,d),700+4500*Math.pow(clamp(1-d/m.R,0,1),2)); stat[m.id]=(stat[m.id]||0)+1; crowded+=m.thin||.6; } }
+  // inside the arcade: the machines all round, and its tune, both stepping back while anybody talks
+  let ark=null; const arkOff=()=>{ if(!ark) return; const a=ark; ark=null; try{ a.g.gain.setTargetAtTime(0,actx.currentTime,.12); setTimeout(()=>{ try{ if(a.s) a.s.stop(); a.g.disconnect(); }catch(_){} },700); }catch(_){} };
+  function arcade(R,dt,what){ if(!W.au || !actx || acSpeech.mode==null) return; init(); if(!A) return; const t=actx.currentTime;
+    if(!ark){ ark={g:actx.createGain(), m:actx.createGain(), s:null, in:.1, idle:0}; ark.g.gain.value=1; ark.m.gain.value=0; ark.m.connect(ark.g); ark.g.connect(W.au.out); ark.chk=setInterval(()=>{ const a=ark; if(!a || IN.room!==R){ clearInterval(a && a.chk); arkOff(); } },300); }
+    ark.g.gain.setTargetAtTime(acSpeech.duck<.99 ? .34 : 1,t,.18);
+    if(!ark.s){ const p=old() ? 'arcade27' : 'arcade87', b=acMusic.need(p); if(b){ const s=ark.s=actx.createBufferSource(); s.buffer=b; s.loop=true; s.loopStart=.5; s.loopEnd=.5+acMusic.length(p); s.connect(ark.m); s.start(t+.05,.5); } }
+    ark.m.gain.setTargetAtTime((typeof musicOn==='undefined' || musicOn) ? (TODAY() ? .1 : .2) : 0,t,.3);
+    if(what){ noiFloor(actx,ark.g,A.nb,t+.02,.07,0,W.era,old() ? (what==='tilt' ? 'gong' : 'reel') : what); ark.in=1.6; return; }
+    if((ark.in-=dt)>0) return; ark.in=(TODAY() ? 1.1 : old() ? .5 : .24)*(.4+1.3*Math.random()); const near=.25+.75*Math.random(); noiFloor(actx,ark.g,A.nb,t+.02,.05*near,(Math.random()-.5)*1.5,W.era); }
+  function stop(){ arkOff(); for(const L of LOOPS){ if(L.on) try{ L.on.s.stop(); }catch(_){} L.on=null; } try{ A && A.bus.disconnect(); }catch(_){} A=null; era=''; acPlace.stop(); }
+  return {tick, stop, arcade, MAKERS, LOOPS, STRIKE, fall:noiFall, get status(){ return Object.assign({place:acPlace.status, going:LOOPS.filter(L=>L.on).map(L=>L.id)}, stat); }};
 })();
+  // ---------- TONY SINGS ----------
+  // "In areas where they're just cruising around or flying a long distance, Tony can be singing and it's kinda bad, kinda sounds like
+  // a seagull; it could annoy Vinny; a little bit later Tony forgets or can't help it and starts humming, kinda low and to himself"
+  // (the steward, 2026-12-27). The song is the game's own waltz (g_score.js), and the words are the game's own. He sings a line or
+  // two before Vinny has had enough; a minute or so on he is humming it, in his chest, and Vinny mostly lets him.
+  // Sung lines begin with a note, and are made by cadence.py (SONG there gives each syllable its note): change them in both.
+  const SONGS=[
+    ['♪ Somebody save me a fry, oh','♪ Somebody leave me the bag','♪ I been in love with a pie, oh','♪ Why don’t you love me back?'],
+    ['♪ I got a town and a tan, oh','♪ I got a pier and a view','♪ All that I’m short is a plan, oh','♪ Ten percent is for you!']];
+  const HUMS=['♪ Mm-mm-mm, mm-mm-mm, mm... mm...','♪ Mm, mm-mm-mm-mm... mmm...'];
+  const SONG_CUT=[
+    [['v','Tony.'],['t','WHAT? I’m only warmin’ UP!'],['v','Somethin’ answered you. It was a boat.']],
+    [['v','You’re scarin’ the fish.'],['t','I’m SERENADIN’ the fish!'],['v','They’re leavin’, Tony.']],
+    [['v','What key is that?'],['t','ALL of ’em, Vin!']],
+    [['v','Is somethin’ stuck in you?'],['t','That’s VIBRATO!'],['v','That’s a seagull.'],['t','I AM a seagull!']],
+    [['v','Who wrote that?'],['t','ME! Just NOW!'],['v','It shows.']],
+    [['v','I’ll give you four bucks.'],['t','For another VERSE?'],['v','No.']],
+    [['v','People are lookin’ up.'],['t','That’s called a CROWD, Vin!'],['v','A guy put up an umbrella. It’s not rainin’.']],
+    [['v','I had a headache comin’ anyway.'],['t','You’re WELCOME!']],
+    [['v','You missed a note back there.'],['t','WHICH one?'],['v','I think it got away.']] ];
+  const HUM_CUT=[
+    [['v','I can hear that.'],['t','Hear WHAT?'],['v','What you’re doin’.'],['t','That’s the WIND, Vin.']],
+    [['v','Tony.'],['t','That ain’t singin’. That’s BREATHIN’.']],
+    [['v','You’re hummin’.'],['t','I can’t HELP it! It’s stuck in there!'],['v','Can you leave it there?']],
+    [['v','Is that the same song?'],['t','It’s the second VERSE!']],
+    [['t','...Was I doin’ it AGAIN?'],['v','Yeah.'],['t','You didn’t SAY nothin’.'],['v','It was almost nice.']] ];
+  const TONY_SONG={on:false, fly:0, next:26, hum:0, n:0, k:0};
+  function songTick(dt){ const S=TONY_SONG, B=me(), O=mate(); if(!B || !O) return;
+    const G=B.gull ? B : O, both=B.mode==='air' && O.mode==='air' && Math.hypot(B.r.x-O.r.x,B.r.y-O.r.y,B.r.z-O.r.z)<260;
+    S.fly=both && B.v>90 ? S.fly+dt : Math.max(0,S.fly-dt*2); S.next-=dt; if(S.hum>0) S.hum-=dt;
+    S.on=!!(BT.play && BT.play.song); if(S.on && !both){ BT.play=null; S.on=false; return; }   // (one of them came down: that is the end of that)
+    if(!both || S.fly<9 || BT.play || CHAT.play || EV.q.length || roadGuess() || acSpeech.busy || mindTalking() || W.t-BT.end<4) return;
+    // (later, low and to himself)
+    if(S.hum<0){ S.hum=0; S.next=110+80*Math.random(); const L=[['t',HUMS[S.n%HUMS.length]]], q=S.n%2 ? [] : FRESH_OF(HUM_CUT); BT.t=Math.max(BT.t,12); birdsSay([...L,...q],{song:1}); return; }
+    if(S.next>0 || S.hum>0) return;
+    const V=SONGS[S.n%SONGS.length], two=Math.random()<.6; S.n++; S.next=1e9; S.hum=55+45*Math.random(); BT.t=Math.max(BT.t,14);
+    birdsSay([...V.slice(0, two ? 2 : 3).map(s=>['t',s]), ...FRESH_OF(SONG_CUT)],{song:1}); }
+  // ---------- THE MUSIC UNDER EVERYTHING: a theme of the game's own, that makes room ----------
+  // One waltz, played in each year by that year's instruments (music/score.py), in two parts that run together: the bed, chords and
+  // bass with the band where words live scooped out of it, and the tune. How much of each is heard is worked out all the time:
+  //   somebody near speaks  the tune stops at once and the bed sinks; it waits a breath after the last word before it comes back
+  //   a place has music     a ballroom, a carousel, a radio, a shop door: this fades right out, so two tunes never play together
+  //   it is loud here       a crowd, a street, rain: it gives way a little, it does not try to win
+  //   on the wing, high up, a long way to go: that is where the tune comes out
+  //   on the ground         the bed, low, and the tune only now and then; and some of the time nothing at all
+  // It goes with the music switch in the menu.
+  const acScore=(()=>{
+    const P={"27":{"L":57.6,"bed":"score27bed-abf08af9.mp3","tune":"score27tune-e8debbe4.mp3"},"29":{"L":76.8,"bed":"score29bed-ffb8b396.mp3","tune":"score29tune-29ae1838.mp3"},"32":{"L":72.0,"bed":"score32bed-b6d9e07c.mp3","tune":"score32tune-8bd14d92.mp3"},"87":{"L":64.0,"bed":"score87bed-e54c763b.mp3","tune":"score87tune-848502b4.mp3"},"now":{"L":80.0,"bed":"scorenowbed-1227e490.mp3","tune":"scorenowtune-315f20e7.mp3"}};
+    const LV={bed:.30, tune:.24};   // (how loud each may ever be)
+    let N=null, bad=new Set(), busy='', talkT=9, rest=0, turn=0, cruise=0, lp=0; const S={bed:0,tune:0,why:'',year:''};
+    const key=()=>W.era==='1987' ? '87' : TODAY() ? 'now' : Y32() ? '32' : Y29() && CRASH() ? '29' : '27';
+    let dec=null; const decode=ab=>{ if(dec===null) try{ dec=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,24000,24000); }catch(_){ dec=false; }
+      return dec ? new Promise((ok,no)=>{ const p=dec.decodeAudioData(ab.slice(0),ok,no); if(p && p.then) p.then(ok,no); }).catch(()=>actx.decodeAudioData(ab)) : actx.decodeAudioData(ab); };
+    const get=f=>fetch('ac-music/'+f).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(decode);
+    function drop(fast){ const n=N; N=null; S.bed=S.tune=0; if(!n) return; try{ const t=actx.currentTime; for(const k of ['bed','tune']) n[k].g.gain.setTargetAtTime(0,t,fast?.08:.7); }catch(_){} setTimeout(()=>{ for(const k of ['bed','tune']) try{ n[k].s.stop(); n[k].g.disconnect(); }catch(_){} },fast?400:3500); }
+    function open(k){ if(busy===k || bad.has(k)) return; busy=k; Promise.all([get(P[k].bed),get(P[k].tune)]).then(([a,b])=>{ busy=''; if(!W.au || !W.on || key()!==k || N) return; const t=actx.currentTime+.1, n={k, t0:t};
+        for(const [q,buf] of [['bed',a],['tune',b]]){ const s=actx.createBufferSource(), g=actx.createGain(); s.buffer=buf; s.loop=true; s.loopStart=.5; s.loopEnd=.5+P[k].L; g.gain.value=0; s.connect(g); g.connect(W.au.out); s.start(t,.5); n[q]={s,g}; } N=n; rest=6; },
+      e=>{ busy=''; bad.add(k); console.warn('acw score',k,e&&e.message||e); }); }
+    function tick(dt){ if(!W.au || !actx || !W.built) return; const on=(typeof musicOn==='undefined' || musicOn) && W.on && !W.cover, k=key(), t=actx.currentTime; S.year=k;
+      if(!on || W.mute){ if(N) drop(); return; }
+      if(N && N.k!==k){ drop(); return; } if(!N){ open(k); return; }
+      const B=me(), air=B.mode==='air', fast=air && B.v>120, high=air ? sm(120,420,B.r.y-(B.g||0)) : 0;
+      cruise=fast ? Math.min(1,cruise+dt/9) : Math.max(0,cruise-dt/5);
+      const talk=acSpeech.busy || BT.play || CHAT.play || storyTalk() || IN.talk; talkT=talk ? 0 : talkT+dt;
+      // (turn: the tune is let through for one time round, then left out for one or two; aloft it may always come)
+      const pos=(t-N.t0)/P[k].L, lap=Math.floor(pos); if(lap!==turn){ turn=lap; } const let_=cruise>.6 || lap%3===1;
+      const place=clamp((acMusic.near||0)*14+(acRadio.near||0)*8,0,1), indoors=IN.room || IN.ph || GATE.ph, loud=acPlace.loud||0;
+      let bed=.5+.35*cruise+.15*high, tune=let_ ? .35+.65*Math.max(cruise,.4*high) : 0, why=cruise>.6 ? 'aloft' : 'about';
+      if(loud){ const q=1-.35*clamp(loud,0,1); bed*=q; tune*=q; }
+      if(talk){ bed*=.42; tune=0; why='talk'; } else if(talkT<1.6){ bed*=.42+.58*talkT/1.6; tune=0; why='a breath'; }
+      if(place>.05){ bed*=1-place; tune*=1-Math.min(1,place*1.6); why='music here'; }
+      if(W.don && W.don.talk){ tune=0; } if(TONY_SONG.on){ bed*=.25; tune=0; why='Tony'; } if(indoors){ bed=IN.room && IN.room.id!=='arcade' ? bed*.5 : 0; tune=0; why='indoors'; }
+      const go=(q,v)=>{ const w=LV[q]*v, was=S[q]; S[q]=w; N[q].g.gain.setTargetAtTime(w,t,w<was ? (talk?.09:.5) : 1.4); }; go('bed',bed); go('tune',tune); S.why=why; }
+    return {tick, stop(){ drop(true); busy=''; }, get status(){ return {year:S.year, playing:!!N, bed:+S.bed.toFixed(3), tune:+S.tune.toFixed(3), why:S.why, cruise:+cruise.toFixed(2)}; }};
+  })();
 
   // ---------- THE HUD: a cream plate and a few buttons, in the period's type; a stick and three buttons on a touch screen ----------
   const CSS=`
@@ -149591,7 +150019,7 @@ const acNoise=(()=>{
     //  shadows under them stay in step. A failure skipped this once, every frame, and shadows walked off without their people)
     try{
       acFocus.tick(B.r);
-      bubTick(dt); findsTick(dt); knockTick(dt); vitalTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
+      bubTick(dt); findsTick(dt); knockTick(dt); vitalTick(dt); mindTick(dt); sceneTick(dt); townTick(dt); songTick(dt); knowTick(dt); walksTick(dt); asideTick(dt); portalTick(dt); waysTick(dt); marketTick(dt); donTick(dt); tradeTick(dt); flockTick(dt); roadSayTick(); chatterTick(dt); timeTick(dt); talesTick(dt); roadFolkTick(dt); roadTick(dt); slapTick(dt); eventsTick(dt); mapTick(dt); padLabel();
       W.sightT=(W.sightT||0)-dt; if(W.sightT<=0){ W.sightT=0.5; sightNear(B, false); }
       audTick(dt); hudClock(); earMark(); updateParticles(dt);
     } finally {

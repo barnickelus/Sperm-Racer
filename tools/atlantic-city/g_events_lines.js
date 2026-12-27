@@ -304,7 +304,8 @@
     lh:{now:['t','Two hundred and twenty-eight steps, Vin! ...We’re birds. Why are we walkin’?'], old:['v','Two hundred and twenty-eight steps. I got wings, and I’m still tired.']},
     lucy:{now:['v','We’re inside an elephant. I’ve been in worse places. I’ve been in better ones, too. Not many.'], old:['t','We’re INSIDE an elephant, Vin! Don’t make her laugh!']},
     sultana:{now:['t','Slot machines! In the LOBBY! They let you lose before you even check IN!'], old:['v','Swanky. Wipe your feet, Tony. Wipe everythin’.']},
-    pawn:{now:['v','Old, she says. I been feelin’ old all day. What do I get?'], old:['t','She don’t want YOU, Vin.']} };
+    pawn:{now:['v','Old, she says. I been feelin’ old all day. What do I get?'], old:['t','She don’t want YOU, Vin.']},
+    arcade:{now:['v','Half of ’em are dead, and the other half are talkin’ to each other.'], old:['t','A whole picture show in a CAN, Vin! For a PENNY!'], 1987:['t','LISTEN to it, Vin! It sounds like the inside of my HEAD!']} };
 
   // What the two people of the road say (g7b_road.js): Dottie, who feeds the birds and is in every year in the same hat; and
   // Ray, who held the door of the Sultana Palace in 1987 and sleeps rough by 2027, and talks about doors. People walk past
@@ -320,6 +321,16 @@
     dotBack:[['dot','So? Was it cold? I told you it was cold.'],['me','dot6']],
     dotIdle:['Gerald. GERALD. We talked about this.','Bread! It’s bread! What do you want, a menu?','Not you. You had some.','One at a time. You’re not at the casino.'],
     dotIdle87:['You see that hair? You could land on it.'],
+    // 1987: Cora, off till eight, who does to them what they do to everybody (g_cora.js)
+    coraCall:'Don’t swoop. I’m not eating anything.',
+    coraMeet:[['cora','A gull and a crow. That’s new. Which one of you is the brains?'],['me','cor1'],['cora','I carry drinks at the Sultana. Nights. After that, two birds talking is nothing.'],['mate','cor2'],
+      ['cora','I’ve got a guy at table nine who thinks he’s winning.'],['me','cor3'],['cora','You’re the loud one. You talk big so nobody asks. And you, you let him. It saves you the trouble.'],['mate','cor4'],
+      ['cora','Relax. I do it all night. It’s how I get tips.'],['me','cor5']],
+    coraStill:[[['cora','Everybody goes home Labor Day. That’s when the water gets good. Don’t tell anybody.'],['me','cor7']],
+      [['cora','I was twelve when they blew up the big hotel. My mother had cleaned every room in it. People clapped.'],['me','cor6']],
+      [['cora','They offered my father good money for the house. He held out for more. Now it’s the only house on the block. And I mean the only one.'],['mate','cor8']],
+      [['cora','I wanted to ride the diving horse. My mother said over her dead body. Then the horse retired.'],['me','cor9']]],
+    coraIdle:['Twenty minutes. That’s all I want. Twenty minutes with no bells.','The water’s warmer than the air. And look at them all, going home.','I can still hear the slots. I’m on a beach, and I can hear the slots.','If my feet could talk, I’d have to slap them.','Shift starts at eight. Don’t look at me like that.'],
     // the winter of 2027
     dotNow:[['dot','Don’t stand there. Keep moving, or you’ll stick.'],['me','dot8'],['dot','Six dollars a loaf! You see? You SEE?'],['do','bread'],['dot','You want out? Ask the fellow who talks about doors. Nobody else does.']],
     // 1927; 1929, before and after; 1932

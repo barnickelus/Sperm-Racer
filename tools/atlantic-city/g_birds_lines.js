@@ -499,6 +499,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     dot8:['Same hat! Same coat! FORTY years! That’s commitment!','She looks the same in every year. I look bad in all of ’em.'],
     dot11:['Same hat! Same coat! It’s somebody we KNOW, Vin!','She looks the same. Everything else looks like me.'],
     dot9:['HER? How’d SHE get here?','Of course she’s here. Of course she is.'],
+    cor1:['ME. Obviously. Look at the shoulders.','It’s a slow field, lady.'], cor2:['She likes me, Vin. Be cool. Be COOL.','Don’t let him start. He’ll sell you a pier.'],
+    cor3:['See, that’s my kinda guy. Confidence!','I know the guy. I AM the guy.'], cor4:['I ain’t LOUD! Vin! Tell her I ain’t LOUD!','Hey. We usually do that to other people.'],
+    cor5:['She’s good, Vin. We should hire her.','I feel seen. I hate it.'], cor6:['...They CLAPPED?','People’ll clap for anything with a bang in it.'],
+    cor7:['My lips are sealed. I ain’t even GOT lips. That’s how sealed.','Who’d we tell? Nobody listens to us on purpose.'], cor8:['He shoulda held out LONGER!','That’s your whole plan, Tony. That’s the plan, with a house in it.'],
+    cor9:['I’d ride a divin’ horse. I’d ride it UP!','Smart horse. Got out at the top.'],
     dot10:['Homesick? ME? I got somethin’ in my eye. It’s the whole boardwalk.','I was homesick at home. This is just extra.'],
     aug1:['What KINDA ham?','So far, I’m on the ham’s side.'], aug2:['How’s a ham get two YEARS old in an HOUR?','I did that once. In one summer.'],
     aug3:['Two YEARS? We just got IN!','Two years. It felt like a minute. Most of mine do.'],
@@ -535,6 +540,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     fund3:['So we spend what this year spends. Got it. We got none of that.','Keep it in the sock. It’s good up in the cold. It’s barely good up in the cold.'],
     glass:['A spyglass! Now I can see lunch comin’!','Shiny AND old. My two favorite things. And I’m neither.'], spoon:['A little spoon with an elephant on it. Classy. Like me, but smaller.','Silver. With an elephant. Somebody’s gonna want this.'],
     disc:['A record! It’s like a tape, only you can sit on it!','Music. Good. Maybe it’ll cover you up, Tony.'],
+    // the arcades (g9h_arcade.js)
+    ark1:['I got a button. Is a button a penny?','No penny. We’re here for the ambience.'], ark2:['Don’t ask her, Vin. She’s gonna say you shed.','A wax lady with a perfect record. And I trust her more than Tony.'],
+    ark3:['I like the left side. I’m a left side guy.','Broke, or out of paper. That’s my whole family.'], ark4:['We were HERE for that, Vin! It was the best noise in the world!','I remember that noise. I complained about it. I’d like it back.'],
+    ark5:['Hey, I’m a payin’ customer! In a minute! Vin, gimme a quarter.','He sheds when he’s excited. I’ll keep him off the glass.'], ark6:['A FREE game! Vin! What’s the catch?','Twelve casinos, and this guy’s the only gambler with a heart.'],
+    ark7:['I’m WINNIN’! I’m winnin’ with my FEET!','I sat on it, and it gave me ten thousand points. Best day I’ve had all year.'], ark8:['Move your head, kid! I’m WORKIN’ here!','I think I just lost some kid his last life. I know the feelin’.'],
     lob1:['Beautiful work, Tony. I’m a natural.','Art. Real art. Nobody understood it. That’s how you know.'] };
   const birdTxt=(o, B)=>{ const v=o[B && !B.gull ? 1 : 0]; return Array.isArray(v) ? FRESH.pick(v) : v; };
   const bl=k=>birdTxt(BIRD_STORY[k], me()), bm=k=>birdTxt(BIRD_STORY[k], mate() || me());

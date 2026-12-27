@@ -129,6 +129,7 @@
     for(const l of W.lots||[]){ if((W.shutAt||[]).some(s=>Math.abs(s[0]-(l.x0+l.x1)/2)<4)) continue; if(W.pawnAt && W.pawnAt.x0===l.x0) continue; const mid=(l.x0+l.x1)/2; let x=Math.round((mid-35)/70)*70+35; if(x-18<l.x0+4 || x+18>l.x1-4) x=mid;
       if((W.doorAt||[]).some(p=>Math.abs(p-x)<46) || W.yards && W.yards.some(D=>x>D[0]&&x<D[1]&&D[3]>-20)) continue;
       const u=own(), v=own(), c=old ? [0x3d5a46,0x7a3028,0x5a3a24,0x2c4a5a,0xa8843c][Math.floor(u*5)] : TODAY() ? [0x8a8e94,0x2a2c30,0x6a4a3a][Math.floor(u*3)] : [0xc8ccd2,0x9a7a4a,0x3a3a40][Math.floor(u*3)];
+      if(/ARCADE$|^PINBALL$/.test(l.t) && !l.own){ own(); step.push({x, y:MAP.TOWN_Y, z:-7, s:l.x1-l.x0-10, sy:4.05, sz:14, c:0xa8a49c}); continue; }   // (an arcade has no door: its whole front stands open, g9h_arcade)
       const d={x, x0:l.x0, x1:l.x1, i:leaf.length, o:0, want:0, hook:!OFFS() && v<0.3 ? 1 : 0, side:own()<0.5?-1:1, busy:false}; d.o=d.want=d.hook; W.doors.push(d);
       frame.push({x, y:Y, z:-14, s:1, c}); hole.push({x, y:Y, z:-13.3, s:25, sy:47, sz:0.6, c:0x17131a}); step.push({x, y:MAP.TOWN_Y, z:-7, s:34, sy:4.05, sz:14, c:old?0xb8a88c:0xa8a49c}); leaf.push(Object.assign({s:1, c}, walkDoorAt(d))); }
     if(!leaf.length) return; const g=(L)=>bwMerge(L.map(q=>({g:new T.BoxGeometry(q[3],q[4],q[5]), m:bwM(q[0],q[1],q[2],1), c:q[6]}))), WHT=0xffffff, GL=old?0x56646e:0x6a8694, BR=old?0xd8a848:0xe8e8ec;

@@ -223,7 +223,7 @@ def periodic_noise(n_loop, total, seed, color=0.0):
 
 
 REVERB = dict(live=(1.1, 0.16), organ=(0.9, 0.12), piano=(0.7, 0.12), radio=(0.5, 0.10), room=(1.5, 0.30), synth=(1.6, 0.22),
-              chip=(0.4, 0.06), venue=(1.0, 0.18))
+              chip=(0.4, 0.06), venue=(1.0, 0.18), bed=(2.2, 0.30), tune=(1.9, 0.26))
 
 
 def reverb_loop(x, sr, rt, wet, seed=3):
@@ -273,6 +273,13 @@ def process(x, sr, kind, n_loop, offset):
         x = np.tanh(x * 1.3) / 1.3
     elif kind == 'chip':
         x = fft_filter(x, sr, lo=120, hi=10000)
+    elif kind == 'bed':       # under everything, talk included: the band where words live (1 to 4 kHz) is scooped out
+        x = fft_filter(x, sr, lo=55, hi=6500)
+        X = np.fft.rfft(x)
+        f = np.maximum(np.fft.rfftfreq(len(x), 1 / sr), 1)
+        x = np.fft.irfft(X * 10 ** (-9 / 20 * np.exp(-(np.log2(f / 2000) / 0.95) ** 2)), len(x))
+    elif kind == 'tune':      # the tune over it, which stops for talk
+        x = fft_filter(x, sr, lo=110, hi=7500)
     elif kind == 'venue':     # a band inside a club, the doors open
         x = fft_filter(x, sr, lo=45, hi=10000)
         x = np.tanh(x * 1.5) / 1.5
@@ -712,6 +719,8 @@ def pop():
 
 PIECES = dict(ballroom27=foxtrot, carousel27=waltz, hipp27=march, arcade27=rag, radio29=ballad, violin29=violin,
               lounge87=lounge, arcade87=chip, records87=synthpop, venue=rock, popnow=pop)
+import score    # the theme, and the five years' music under everything
+PIECES.update(score.pieces(Song, MAJOR, MINOR, bassnote, drums))
 
 def install(out):
     import hashlib, shutil, json
@@ -736,4 +745,4 @@ if __name__ == '__main__':
     names = sys.argv[2:] or list(PIECES)
     for nm in names:
         s, kind = PIECES[nm]()
-        print(render(s, kind, out))
+        print(render(s, kind, out, kbps={'bed': 32, 'tune': 40}.get(kind, 48)))

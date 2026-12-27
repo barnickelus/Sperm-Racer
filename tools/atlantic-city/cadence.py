@@ -44,7 +44,7 @@ import numpy as np
 import warnings
 warnings.filterwarnings('ignore', category=RuntimeWarning)
 WAY = {'tony': dict(
-    how='thick',                                   # how strong the accent is (HOW, below): he chose the strongest of three, "3 is the best. Slow it down 5 %" (2026-12-23)
+    how='quick', th=.62,                           # how strong the accent is (HOW, below: 'thick' with a quick real th); he chose the strongest of three, "3 is the best. Slow it down 5 %" (2026-12-23)
     slow=1.05,                                     # ... and all of it, pauses too, 5% slower than the rest of these numbers make it
     pace=1.28,                                     # over the model's own speed
     slack=1.4,                                     # spoken this much slower and drawn together afterwards: the model slurs when hurried
@@ -79,8 +79,12 @@ END = r'(?=[+ ,.!?…]|$)'
 # Sounds the model has no letter for are made between two that it has: (the one, the other, and which of HOW says how far over)
 MIX = {'\ue000': ('ð', 'd', 'th'), '\ue001': ('ð', 'd', 'the'), '\ue002': ('θ', 't', 'th'), '\ue003': ('θ', 't', 'the'), '\ue004': ('o', 'ʊ', 'aw'), '\ue005': ('æ', 'e', 'a'),
        '\ue006': ('ɚ', 'ə', 'er'), '\ue007': ('ɹ', 'ə', 'r'), '\ue008': ('I', 'Y', 'i'), '\ue00a': ('W', 'æ', 'ow'), '\ue00c': ('ɑ', 'ɔ', 'ar'), '\ue00d': ('ɑ', 'a', 'ah'), '\ue00e': ('ə', 'ʌ', 'uh')}
+# "The Th isn't a D sound, but a sped up TH sound, and it can go high and nasally or drop lower out of the diaphragm" (the steward,
+# 2026-12-27): so in 'quick', his way now, the th is a real one with only a breath of the d or t left in it, and is passed over fast
+# (P['th']: how much of its length is kept); and a thought may be thrown up into the nose or dropped into the chest (REG, below).
 HOW = {'light': dict(th=.55, the=.30, aw=0, uh=0, a=.30, er=.40, r=.30, i=0, ow=.20, ar=0, ah=.20),
        'mid': dict(th=.80, the=.50, aw=0, uh=0, a=.50, er=.85, r=.72, i=.10, ow=.40, ar=.05, ah=.40),
+       'quick': dict(th=.16, the=.08, aw=.50, uh=.60, a=.70, er=1, r=1, i=.30, ow=.55, ar=.25, ah=.50),
        'thick': dict(th=.86, the=.55, aw=.50, uh=.60, a=.70, er=1, r=1, i=.30, ow=.55, ar=.25, ah=.50)}
 # "+" after a word: it is written in capitals
 
@@ -270,6 +274,8 @@ def lengths(ph, d, U, P):
             r[j + 1] *= P.get('glide', 1)
         elif c in 'ɑI':
             r[j + 1] *= P.get('open', 1)
+        elif c in 'ðθ':
+            r[j + 1] *= P.get('th', 1)
     at = np.repeat(np.arange(len(d)), np.maximum(1, np.round(d * 4)).astype(int))
     ahead = int(round(LEAD / .025 * 4))
     heard = r[np.concatenate([at[ahead:], np.full(ahead, len(d) - 1)])[:len(at)]]
@@ -315,6 +321,48 @@ def hush(n, en, U, P):
     return en
 
 
+# where in him a thought comes from: half steps up or down, the size of the mouth and throat (as a share), and what is lifted or cut (Hz, octaves wide, dB)
+REG = {'nose': (3.2, 1.06, [(1150, .55, 7), (620, .4, -5), (2900, .7, 4), (150, 1.0, -5)]),
+       'chest': (-4.5, .93, [(170, 1.0, 6), (420, .7, 2), (3600, 1.2, -5)])}
+
+
+def registers(ph, U):
+    """Which thoughts go up into the nose (a boast, a question, a protest) and which drop into the chest (the short last word on a thing)."""
+    import random
+    import zlib
+    rng, last = random.Random(zlib.crc32(ph.encode())), None
+    for i, u in enumerate(U):
+        if u['kind'] in CALLED:
+            u['reg'] = last  # (a name called goes with what it hangs on)
+            continue
+        hot = (u['mark'][1] in '!?' and u['mark'][1] != '') + bool(u['lean'])
+        end = i and i == len(U) - 1 and u['mark'][1] in '.…' and len(u['syl']) <= 9
+        x = rng.random()
+        u['reg'] = last = 'chest' if end and x < .55 or not hot and x < .16 else 'nose' if last != 'nose' and x > 1 - (.18, .42, .6)[hot] else None
+
+
+def placed(pcm, sr, U, ends, begs):
+    """The voice as it is, and as it sounds from the nose or the chest, one or the other by thoughts."""
+    if not any(u.get('reg') for u in U):
+        return pcm
+    import parselmouth
+    t, out, rest = np.arange(len(pcm)) / sr, 0, np.ones(len(pcm))
+    for reg, (_, size, bands) in REG.items():
+        if not any(u.get('reg') == reg for u in U):
+            continue
+        y = parselmouth.praat.call(parselmouth.Sound(pcm.astype(float), sr), 'Change gender', 70, 520, size, 0, 1, 1).values[0]
+        y = np.pad(y, (0, max(0, len(pcm) - len(y))))[:len(pcm)]
+        f = np.maximum(np.fft.rfftfreq(len(y), 1 / sr), 1)
+        y = np.fft.irfft(np.fft.rfft(y) * 10 ** (sum(g * np.exp(-.5 * (np.log2(f / c) / w) ** 2) for c, w, g in bands) / 20), len(y))
+        y *= np.sqrt(np.mean(pcm ** 2) / (np.mean(y ** 2) + 1e-12))
+        m = np.zeros(len(pcm))
+        for u in U:
+            if u.get('reg') == reg:
+                m = np.maximum(m, step(t, begs[u['words'][0][0] + 1] - .02, .008) * (1 - step(t, ends[u['words'][-1][1]] + .05, .012)))
+        out, rest = out + y * m, rest - m
+    return (out + pcm * np.maximum(rest, 0)).astype(np.float32)
+
+
 bell = lambda t, c, w: np.exp(-.5 * ((t - c) / w) ** 2)
 step = lambda t, c, w: 1 / (1 + np.exp(-(t - c) / w))
 
@@ -357,6 +405,9 @@ def melody(ph, n, f0, en, U, P):
             c = -.8 * P['fall'] + (.9 * P['ask'] * step(t, (a + b) / 2, .03) if kind == 'asked' else 1.2 * step(t, b - .05, .03))
         add += c * inside
     s = np.clip(own + add, -P['floor'], P['roof'])
+    for u in U:
+        if u.get('reg'):
+            s = s + REG[u['reg']][0] * step(t, beg[u['words'][0][0] + 1] - .02, .012) * (1 - step(t, end[u['words'][-1][1]] + .04, .012))
     k = np.hanning(5)
     s = np.convolve(np.pad(s, 2, mode='edge'), k / k.sum(), 'valid')
     return np.where(v, note * P['key'] * 2 ** (s / 12), f0)
@@ -443,6 +494,8 @@ class Speaker:
             near = np.maximum(w, .5 * np.maximum(np.r_[w[1:], 0], np.r_[0, w[:-1]]) * (w == 0))
             d, sounds, text = d + (d2 - d) * near, sounds + (sounds2 - sounds) * near, text + (text2 - text) * near
         U = plan(ph, big)
+        if P.get('th'):
+            registers(ph, U)
         n = lengths(ph, d[0], U, P)
         f0, en, laid = self.run('B', sounds, text, n[None], st)
         en = hush(n, en[0, 0], U, P)
@@ -450,11 +503,116 @@ class Speaker:
         s = strength(n, en, U, P)
         pcm = self.run('C', f[None, None].astype(np.float32), s[None, None].astype(np.float32), laid, st)[0]
         loud = np.flatnonzero(np.abs(pcm) > .005)
-        pcm = pcm[max(0, loud[0] - 960):loud[-1] + 2400]
+        cutoff = max(0, loud[0] - 960)
+        pcm = pcm[cutoff:loud[-1] + 2400]
         if P['slack'] != 1:  # drawn together wave by wave, so that the note stays
             import parselmouth
             pcm = parselmouth.praat.call(parselmouth.Sound(pcm.astype(float), 24000), 'Lengthen (overlap-add)', 70, 420, P.get('slow', 1) / P['slack']).values[0].astype(np.float32)
+        k = P.get('slow', 1) / P['slack']
+        ends = (np.cumsum(n * 2) / 80 - LEAD * P['slack'] - cutoff / 24000) * k
+        pcm = placed(pcm, 24000, U, ends, ends - n * 2 / 80 * k)
         return pcm, 24000
+
+
+    def sing(self, text, voice, seed=7):
+        """A line of SONG: each syllable given its note and its length, and then sung the way a gull with ambitions would sing it."""
+        line, low = SONG[text], text in HUMMED
+        beat, ph, at = (.40 if low else .43), '', []
+        for syl, beats, note in line:
+            a = len(ph)
+            ph += syl
+            at.append((a, len(ph), beats * beat, note + (-19 if low else -12)))
+            ph += ' ' if low else ''
+        ph = ph.strip()
+        tok = self.tokenizer.tokenize(ph)
+        assert len(tok) == len(ph), ph
+        st = voice[len(tok)]
+        d, sounds, laid0 = self.run('A', np.array([[0, *tok, 0]], np.int64), st, np.ones(1, np.float32))
+        want, f, t0 = np.maximum(d[0], 1).copy(), [], .16
+        want[0] = t0 * 40
+        for i, (a, b, secs, note) in enumerate(at):  # the consonants keep their size, the vowel is held for the rest of the note
+            hold = [j for j in range(a, b) if ph[j] in VOWEL or (low and ph[j] == 'm')] or [b - 1]
+            rest = [j for j in range(a, b) if j not in hold]
+            for j in rest:
+                want[j + 1] = min(want[j + 1], 3.2 if ph[j] != ' ' else 1)
+            left = max(3, secs * 40 - sum(want[j + 1] for j in rest) - (1 if low else 0))
+            for j in hold:
+                want[j + 1] = left / len(hold)
+            if low and b < len(ph):
+                want[b + 1] = 1
+        want[-1] = 8
+        n = np.maximum(1, np.round(want)).astype(np.int64)
+        f0, en, laid = self.run('B', sounds, laid0, n[None], st)
+        t, r = np.arange(f0.shape[-1]) / 80, np.random.default_rng(seed)
+        ends = np.cumsum(n * 2) / 80 - LEAD
+        tune = np.full(len(t), float(at[0][3]))
+        for i, (a, b, secs, note) in enumerate(at):
+            x0, x1 = ends[a], ends[b]
+            m, u = (t >= x0) & (t < x1), np.clip((t - x0) / max(.05, x1 - x0), 0, 1)
+            high, long = max(0, note - (47 if low else 60)), x1 - x0 > .7
+            off = r.normal(0, .22 if low else .5) - (.12 if low else .22) * high   # (never quite on it, and flat on the high ones)
+            c = note + off - (1.2 if low else 2.6) * np.exp(-(t - x0) / .07)       # (he slides up to every note)
+            if long and not low:   # a long one goes over into the gull: yelps that fall, faster and shorter
+                p = np.clip((u - .34) / .66, 0, 1)
+                yelp = (p * (x1 - x0) * .66 * 4.6) % 1
+                c = c + (p > 0) * (4.2 * np.exp(-3.2 * yelp) - 1.6) * (1 - .35 * p) + (p == 0) * .5 * np.sin(2 * np.pi * 6.4 * t)
+            elif low:
+                c = c + .18 * np.sin(2 * np.pi * 4.6 * t) * u
+            tune[m] = c[m]
+        k = np.hanning(7)
+        tune = np.convolve(np.pad(tune, 3, mode='edge'), k / k.sum(), 'valid')
+        hz = 440 * 2 ** ((tune - 69) / 12)
+        voiced = f0[0, 0] > 40
+        f1 = np.where(voiced, hz, f0[0, 0])
+        e1 = en[0, 0].copy()
+        for a, b, secs, note in at:  # a held note does not die away under him
+            m = (t > ends[a] + .05) & (t < ends[b] - .05) & (secs > 1)
+            e1[m], f1[m] = np.maximum(e1[m], 3.2 if low else 4.6), hz[m]
+        if low:
+            e1[(t > ends[0]) & (t < ends[-2])] = np.maximum(e1[(t > ends[0]) & (t < ends[-2])], 3.2)
+            f1 = np.where((t > ends[0] - .05) & (t < ends[-2] + .05), hz, f1)
+        pcm = self.run('C', f1[None, None].astype(np.float32), e1[None, None].astype(np.float32), laid, st)[0]
+        import parselmouth
+        F = np.maximum(np.fft.rfftfreq(len(pcm), 1 / 24000), 1)
+        shape = lambda y, bands: np.fft.irfft(np.fft.rfft(y) * 10 ** (sum(g * np.exp(-.5 * (np.log2(F / c) / w) ** 2) for c, w, g in bands) / 20), len(y))
+        if low:
+            y = shape(pcm, [(200, 1.0, 5), (3500, 1.4, -16)])
+        else:
+            y = parselmouth.praat.call(parselmouth.Sound(pcm.astype(float), 24000), 'Change gender', 90, 700, 1.07, 0, 1, 1).values[0]
+            y = np.pad(y, (0, max(0, len(pcm) - len(y))))[:len(pcm)]
+            y = shape(y, [(1250, .5, 9), (640, .4, -5), (2800, .7, 6), (160, 1.0, -7)])
+        size = np.sqrt(np.convolve(y ** 2, np.hanning(3600) / np.hanning(3600).sum(), 'same')) + 1e-4
+        y = y * np.clip((.06 / size) ** .65, 0, 4)   # (the held notes brought up to the rest)
+        if not low:
+            y = np.tanh(2.6 * y / (np.abs(y).max() + 1e-9)) * .4   # (pushed)
+        y = y * (.055 if low else .085) / (np.sqrt(np.mean(y ** 2)) + 1e-9)
+        loud = np.flatnonzero(np.abs(y) > .004)
+        return y[max(0, loud[0] - 700):loud[-1] + 2400].astype(np.float32).clip(-.97, .97), 24000
+
+
+# ------------------------------------------------------------------- his song
+# The game's own waltz (music/score.py THEME) with the game's own words: syllable, beats, note. g_song.js shows the words.
+def _song():
+    A = [(1, 67), (1, 69), (1, 67), (1, 76), (1, 74), (1, 72), (3, 69), (2.6, 67)]
+    B = [(1, 67), (1, 69), (1, 67), (1, 77), (1, 76), (1, 74), (4.6, 74)]
+    C = [(1, 67), (1, 69), (1, 71), (1, 72), (1, 74), (1, 76), (3, 77), (2.6, 74)]
+    D = [(2, 72), (1, 71), (1, 69), (1, 74), (1, 71), (4.6, 72)]
+    words = {'♪ Somebody save me a fry, oh': ('sˈʌm bə di sˈAv mi ə fɹˈI ˈO', A), '♪ Somebody leave me the bag': ('sˈʌm bə di lˈiv mi ðə bˈæɡ', B),
+             '♪ I been in love with a pie, oh': ('ˈI bɪn ɪn lˈʌv wɪð ə pˈI ˈO', C), '♪ Why don’t you love me back?': ('wˈI dOnt ju lˈʌv mi bˈæk', D),
+             '♪ I got a town and a tan, oh': ('ˈI ɡɑt ə tˈWn ænd ə tˈæn ˈO', A), '♪ I got a pier and a view': ('ˈI ɡɑt ə pˈɪɹ ænd ə vjˈu', B),
+             '♪ All that I’m short is a plan, oh': ('ˈɔl ðæt Im ʃˈɔɹt ɪz ə plˈæn ˈO', C), '♪ Ten percent is for you!': ('tˈɛn pɚ sˈɛnt ɪz fɔɹ jˈu', D)}
+    out = {}
+    for text, (ph, notes) in words.items():
+        syl = ph.split(' ')
+        assert len(syl) == len(notes), text
+        out[text] = [(s, b, p) for s, (b, p) in zip(syl, notes)]
+    out['♪ Mm-mm-mm, mm-mm-mm, mm... mm...'] = [('mˈʌm' if p else '', b, p) for b, p in A]
+    out['♪ Mm, mm-mm-mm-mm... mmm...'] = [('mˈʌm', b, p) for b, p in D]
+    return out
+
+
+SONG = _song()
+HUMMED = {t for t in SONG if t.startswith('♪ Mm')}
 
 
 if __name__ == '__main__':

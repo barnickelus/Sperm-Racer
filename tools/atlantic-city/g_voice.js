@@ -4,12 +4,12 @@
     // (build, face, age; and how far the voice is moved from its recording, in semitones: it keeps them apart from each other)
     const sizes={tony:[96,96,29],vinny:[99,100,33],augie:[88,112,52,2.6],don:[126,110,64,-1.2],skuaboss:[122,124,50,-2.4],nicky:[92,92,28,-.2],
                  sal:[90,84,38,2.9],crew:[84,92,24,1.4],pgn_a:[86,84,44,1.2],pgn_b:[88,90,40,.9],pawn:[96,90,57],finch:[87,108,61],
-                 mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6],dot:[86,92,63,1.5],ray:[104,110,66,-1],rayb:[100,108,28,.4],emil:[94,108,64,.6],broker:[98,96,46,-.3]};
+                 mac:[104,104,58,-.6],dee:[100,96,60,-1.2],wren:[86,86,33,.4],robin:[92,92,31],walter:[100,104,61,-.4],guide:[96,96,38,.4],host:[96,98,34],keeper:[96,108,66,-.5],barker:[98,96,44,.6],clerk:[92,106,49,-.3],agent:[110,104,42,-.8],boy:[68,74,14,2.6],dot:[86,92,63,1.5],cora:[92,92,27],ray:[104,110,66,-1],rayb:[100,108,28,.4],emil:[94,108,64,.6],broker:[98,96,46,-.3]};
     const roles={'bird:tonyGull':'tony','bird:vinnyCorvo':'vinny','mob:don':'don','mob:sal':'sal','mob:nicky':'nicky','mob:augie':'augie',
                  'mob:skua':'skuaboss',skua:'skuaboss','pgn:a':'pgn_a','pgn:b':'pgn_b','pgn:crew':'crew',crew:'crew',coop:'crew',snoop:'agent','fin:leo':'finch','in:pawn':'pawn',
-                 'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent','road:dot':'dot','road:ray':'ray','road:ry':'rayb','road:emil':'emil','road:brok':'broker'};
+                 'fin:wren':'wren','fin:robin':'robin','fin:walter':'walter','fin:guide':'guide','mob:agent':'agent','road:dot':'dot','road:ray':'ray','road:ry':'rayb','road:emil':'emil','road:cora':'cora','road:brok':'broker'};
     // (these are other people in the old years and the new: Mac on the sand then, Dee now; and who greets a bird indoors)
-    const rolesBy={'tl:mac':['mac','dee'],'in:keeper':['keeper','host'],'in:guide':['barker','guide'],'in:clerk':['clerk','host']};
+    const rolesBy={'tl:mac':['mac','dee'],'in:keeper':['keeper','host'],'in:guide':['barker','guide'],'in:clerk':['clerk','host'],'in:change':['barker','host']};
     const roleOf=key=>roles[key] || (rolesBy[key] ? rolesBy[key][NOW()?1:0] : undefined);
     // the natures of the story's people (the birds, the Don's family, the pawnbroker and Mr. Finch have theirs in g_drives.js)
     const natures={mac:{e:9,lt:'ISFP',own:[0,0,0,0,0,0,0,.15]},dee:{e:2,lt:'ESFJ',own:[0,0,.1,0,0,0,0,.15]},wren:{e:2,lt:'ENFJ',own:[0,0,0,0,.1,0,0,.1]},robin:{e:7,lt:'ENFP',own:[0,0,.1,0,.05,0,0,.1]},
@@ -17,6 +17,8 @@
       barker:{e:7,lt:'ESFP',own:[0,.1,0,0,0,0,0,0]},clerk:{e:1,lt:'ISTJ',own:[0,0,-.1,.05,0,.15,.1,-.05]},agent:{e:8,lt:'ESTJ',own:[0,0,-.1,.25,0,0,.1,-.1]},boy:{e:7,lt:'ESFP',own:[0,.1,0,0,.1,0,0,0]},
       // (Dottie means every word and is sure of all of it; Ray has been sure of one thing for a long time, and is tired and kind; at thirty he was only correct)
       dot:{e:7,lt:'ENFP',own:[0,.1,.1,0,.1,0,0,.1]},ray:{e:5,lt:'INFJ',own:[0,0,0,0,-.05,.05,0,.15]},rayb:{e:1,lt:'ISFJ',own:[0,0,0,0,0,.05,.05,.1]},
+      // (Cora has carried drinks to every kind there is: nothing is news, and she is kinder than she lets on)
+      cora:{e:8,lt:'ISTP',own:[0,0,-.1,.05,0,0,0,.05]},
       // (Mr. Vogel has listened to one thing at a time all his life, and is glad of company)
       emil:{e:4,lt:'INFP',own:[0,.05,.05,0,.1,0,0,.1]},
       // (every Crumb is sure of it today)
@@ -30,7 +32,7 @@
                 pawn:{grain:.22,husk:.1,rest:1.2,tune:0},finch:{grain:.18,husk:.25,creak:.15,rest:1.25,tune:0},
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
                 keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2},
-                dot:{grain:.16,husk:.06,creak:.12,rest:.8,tune:2},ray:{grain:.3,husk:.14,creak:.26,rest:1.35,tune:-1},rayb:{grain:.04,rest:1,tune:0},emil:{grain:.24,husk:.12,creak:.2,rest:1.15,tune:1},broker:{grain:.12,creak:.08,rest:.75,tune:1}};
+                dot:{grain:.16,husk:.06,creak:.12,rest:.8,tune:2},cora:{grain:.04,husk:.1,creak:.08,rest:1.05,tune:-1},ray:{grain:.3,husk:.14,creak:.26,rest:1.35,tune:-1},rayb:{grain:.04,rest:1,tune:0},emil:{grain:.24,husk:.12,creak:.2,rest:1.15,tune:1},broker:{grain:.12,creak:.08,rest:.75,tune:1}};
     let mode=0, table, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
     const VOICE_UP={cast:1.2,crowd:1.15};
@@ -214,7 +216,7 @@
         // (and their own voices: the Don's gravel and long pauses, Nicky's quick clean patter, the old men's creak)
         p=voiceRange(voiceOver(Object.assign(voiceWay(p,{age,size,own:[.4,.4,.4],text}),ways[who]),acPlace.loud),who);
       }
-      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92);
+      voiceClear(p,who); if(named) p.volume=Math.max(p.volume,.92); if(text[0]==='♪') Object.assign(p,{sung:1,tract:1,breath:0,husk:0,volume:text[2]==='M' ? .62 : .92});   // (Tony singing; humming, he keeps it down: g_song.js)
       v.take=b.take={}; pending=v;
       const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?2.6:scene?1.4:.7);
       try{

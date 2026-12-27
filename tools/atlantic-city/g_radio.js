@@ -156,7 +156,7 @@
       const E=acEar.ok ? acEar : me().r, t=actx.currentTime, h=W.hour||12, ce=camera.matrixWorld.elements, duck=acSpeech.duck;
       const out=!(IN.room || IN.ph || GATE.ph), wet=WX.rain>0.22;
       const panOf=(dx,dy,dz,d)=>clamp((dx*ce[0]+dy*ce[1]+dz*ce[2])/Math.max(65,d),-0.8,0.8);
-      let live=0;
+      let live=0, loudest=0;
       for(const s of spots){
         const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz), want0=out && d<s.R && !(s.beach && wet) ? s.prog(h) : null;
         const want=(want0==='station' || want0==='disc') && acMusic.rec.failed>=2 ? (want0==='station' ? 'radio29' : 'ballroom27') : want0;   // (no records to be had: the game's own tunes)
@@ -164,13 +164,13 @@
         s.quiet=0; if(!s.live) open(s); if(s.now!==want) tune(s, want); live++;
         // (through an open door or across the sand: loud enough to catch going by, gone a few dozen yards on; a little fading in and out, the old sets)
         const fade=s.set==='am' ? 0.82+0.18*Math.sin(W.t*0.37+s.x*0.01) : 1, k=s.lvl*airGain(d*1.9)*(1-sm(s.R*0.7,s.R,d))*fade;
-        s.vol.gain.setTargetAtTime(0.26*k*duck, t, 0.2); s.air.frequency.setTargetAtTime(airCutoff(d*1.2), t, 0.2);
+        loudest=Math.max(loudest,0.26*k); s.vol.gain.setTargetAtTime(0.26*k*duck, t, 0.2); s.air.frequency.setTargetAtTime(airCutoff(d*1.2), t, 0.2);
         if(s.pan.pan) s.pan.pan.setTargetAtTime(panOf(dx,dy,dz,d), t, 0.15);
         if(s.set==='am' && Math.random()<dt*1.6) airBurst(actx, s.vol, W.au.nb, t+0.02, 'bandpass', R1(1500,4000), 2, 0.25*Math.random(), 0.001, 0.008);   // (the static's crackle)
         if((s.now==='ball' || s.now==='foot') && s.crowd && t>s.evT) moment(s, t+0.05);
         if(s.now==='station' || s.now==='disc') spin(s, t);
       }
-      stat.live=live; acMusic.rec.tidy();
+      stat.live=live; stat.near=loudest; acMusic.rec.tidy();
       for(const m of hums){
         const dx=m.x-E.x, dy=m.y-E.y, dz=m.z-E.z, d=Math.hypot(dx,dy,dz), on=out && d<m.R && acMusic.hourK(m.h)>0.5, pn=panOf(dx,dy,dz,d);
         if(m.hum){ if(on && !m.live) humOpen(m); if(!m.live) continue;
@@ -188,7 +188,7 @@
       }
     }
     function stop(){ reset(); try{ A && A.bus.disconnect(); }catch(_){} A=null; M=null; era=''; }
-    return { tick, reset, stop,
+    return { tick, reset, stop, get near(){ return stat.near||0; },
       get spots(){ return (spots||[]).map(s=>({x:Math.round(s.x), y:Math.round(s.y), z:Math.round(s.z), set:s.set, pk:s.pk||null, now:s.now, live:s.live})); },
       get machines(){ return (hums||[]).map(m=>({kind:m.kind, x:Math.round(m.x), y:Math.round(m.y), z:Math.round(m.z)})); },
       get status(){ return Object.assign({sets:spots?spots.length:0, playing:(spots||[]).filter(s=>s.live).map(s=>s.set+' '+(s.now||'-')+(s.rid?' '+s.rid:'')), machines:(hums||[]).map(m=>m.kind), recs:acMusic.rec.status}, stat); } };

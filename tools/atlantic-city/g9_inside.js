@@ -527,7 +527,7 @@
       const e=R.ents[IN.ent]||R.ents[0]; inPlace(B, e.x, e.y, e.z, e.hd);
       if(O) inPlace(O, e.x-Math.sin(e.hd)*16+Math.cos(e.hd)*12, e.y, e.z-Math.cos(e.hd)*16-Math.sin(e.hd)*12, e.hd);
       IN.coolT=W.t+1.2;
-      if(!R.said){ R.said=1; const q=ROOM_SAY[R.id] && ROOM_SAY[R.id][NOW() ? 'now' : 'old']; if(q) setTimeout(()=>{ if(IN.room===R){ const Bq=W.birds.find(b=>b.gull===(q[0]==='t')); if(Bq) say(Bq, q[1], 2.8); } }, 900); }
+      if(!R.said){ R.said=1; const q=ROOM_SAY[R.id] && (ROOM_SAY[R.id][W.era] || ROOM_SAY[R.id][NOW() ? 'now' : 'old']); if(q) setTimeout(()=>{ if(IN.room===R){ const Bq=W.birds.find(b=>b.gull===(q[0]==='t')); if(Bq) say(Bq, q[1], 2.8); } }, 900); }
     } else { const X=IN.exit, R=IN.room;
       for(const o of IN.keep) W.root.add(o); IN.keep=[];
       if(IN.grp) IN.grp.visible=false; W.root.visible=true; if(IN.bg) scene.background.copy(IN.bg); for(const b of W.birds) b.o.visible=true;
@@ -580,5 +580,5 @@
     let near=null;
     for(const R of IN.rooms) for(const d of R.doors){ const dx=r.x-d.x, dz=r.z-d.z, dist=Math.hypot(dx,dz), f=r.y-HOVER_H;
       if(dist<190 && f<d.y+260 && f>d.y-80 && (!near || dist<near.dist)) near={d, dist};
-      if(dist<d.r && f>d.y-10 && f<d.y+d.h){ const tw=-(Math.sin(r.head)*Math.sin(d.hd)+Math.cos(r.head)*Math.cos(d.hd)); if(tw>0.2 && (B.mode==='air' || Math.abs(B.v)>2)) return inGo(R, d.ent); } }
+      if(dist<d.r && f>d.y-10 && f<d.y+d.h){ const tw=-(Math.sin(r.head)*Math.sin(d.hd)+Math.cos(r.head)*Math.cos(d.hd)); if(tw>0.2 && (B.mode==='air' || Math.abs(B.v)>2)){ IN.via=d; return inGo(R, d.ent); } } }
     if(near && W.t-IN.hintT>11){ IN.hintT=W.t; hint(near.d.hint()); } }
