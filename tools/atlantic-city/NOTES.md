@@ -64,9 +64,9 @@ Done so far:
   quick th, a little time for the "uh" a drawled vowel ends in) and leaves timing and tune to the model. Pace 0.97 to 1.04 of the model's own (`PACE` in
   `pack-scenes.py`; a line takes about as long as before, since the old way drew out the big word and the new one does not). A first try, r's dropped and no Jersey
   sounds (the put-on accent itself), was recorded and thrown away at his second message; nothing of it is in the repo. `wise` with `Speaker.say` is kept in the code
-  and still works for a job that names it. The put-on lines are as they were (`light`, .93). All 1,808 of his takes recorded again ({PACKS} packs; `ac-voices/` now
-  {FILES} files); **not one of Vinny's takes was touched** (his bank in `cast-v2.json` is the same to the letter). Measured: his usual pitch {HZ} Hz
-  (`VOICE_HZ` in `g_voice_tone.js`; the table still said 172 from an older voice), how clear {CLEAR} (`VOICE_CLEAR`). The game still adds nothing to his tune.
+  and still works for a job that names it. The put-on lines are as they were (`light`, .93). All 1,808 of his takes recorded again (111 packs; `ac-voices/` now
+  1,126 files); **not one of Vinny's takes was touched** (his bank in `cast-v2.json` is the same to the letter). Measured: his usual pitch 146 Hz
+  (`VOICE_HZ` in `g_voice_tone.js`; the table still said 172 from an older voice), how clear `[-1,-11,-15]` (`VOICE_CLEAR`). The game still adds nothing to his tune.
   **Singing**: measured, his seven 1980s songs moved within five to ten half steps, no higher than he talks. Their notes are written anew (`_song` in
   `cadence.py`), still the game's own and no nearer the records' hooks than before: they go by leaps (a fifth, an octave) and each climbs to a last line he has to
   reach for; a song now spans 15 to 24 half steps (the low even one 9). Above `ROOF` he comes in under the note, stays a little flat, shakes more, and is louder;
@@ -74,9 +74,11 @@ Done so far:
   I cannot hear: what is claimed here is measured (pitch, span, length, level), and he judges the rest from `tony-new-voice.mp3` and `tony-singing-range.mp3`.
   **Then, when he had heard it: "Give Tony's new voice vocal range 10% more range."** The model's own tune is made wider about its own middle (`wide` in `WAY`,
   used by `Speaker.own`): higher where it was high, lower where it was low. The voice follows a widened tune by about three quarters, so `wide` is 1.13 for 10% as
-  heard (a recording at 1.10 measured 1.066 over 90 lines and was thrown away). Measured on {N} lines against the takes he had heard: spread {SPREAD} times what it
-  was, low to high {SPAN} times, the middle where it was ({HZ} Hz by the game's measure). His 1,766 spoken takes recorded again; the sung and the put-on ones were
-  kept as they were ({PACKS} packs, `ac-voices/` {FILES} files). Sample: `tony-range-10-percent.mp3`.
+  heard (a recording at 1.10 measured 1.066 over 90 lines and was thrown away). Measured on 90 lines against the takes he had heard: spread 1.10 times what it
+  was, low to high 1.10 times, the middle where it was (148 Hz by the game's measure; its table of 146 still matches). His 1,766 spoken takes recorded again; the sung and the put-on ones were
+  kept as they were (111 packs, `ac-voices/` 1,126 files). Sample: `tony-range-10-percent.mp3`.
+  `check-all` passes and all eight browser tests pass on that state (commit `72491fd`; they passed on `8671ece`, the voice before the widening, too). Not live:
+  nothing after `c97d3b3` is. Going live must take `ac-voices/` along as it is now (Tony's packs are new files, the old ones are gone).
 - **Rooms that are built, not boxes** (`g9a_trim.js`, a kit; used in the Sultana, the Marigold, the pawn shop and the arcade). Until now a room was floor, walls,
   ceiling and furniture, with nothing where one surface met another. A builder covers every such joint, and that is most of what makes a room look built: a
   skirting where wall meets floor, a rail at chair-back height with a panelled dado under it, a cornice where wall meets ceiling, an architrave round every door

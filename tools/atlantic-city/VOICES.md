@@ -196,12 +196,12 @@ The two of them are locals of the Jersey shore, about 34 years old, from 1987 (1
   and the melody the model chose were bent to a quick, clipped talker), and only the put-on lines were the model left to itself. He chose that by ear. Now all his talk
   is the model's own timing and tune (`Speaker.own`), with the sounds of his accent as they were (`wise`: the quick real th, the raised "aw", the tense short a, the
   softened r, the towns said the local way) and at about the model's own pace (0.97 to 1.04; before 1.23 to 1.31 with the big word drawn out, so a line is about as
-  long as it was). Accent kind `plain` in `make-voices.py`; `wise` is kept and a job that names it still gets the rules. His usual pitch is {HZ} Hz. What went with
+  long as it was). Accent kind `plain` in `make-voices.py`; `wise` is kept and a job that names it still gets the rules. His usual pitch is 146 Hz. What went with
   the rules: the jump of the tune on the word that carries a thought, the thought thrown up into the nose or dropped into the chest, and the clipped pauses. If he
   misses any of them it can be laid on this voice one at a time.
   **10% more range** (the steward, the same day, when he had heard the new voice: "Give Tony's new voice vocal range 10% more range"): the model's tune is made wider
-  about its own middle (`wide` in `WAY`). The voice follows a widened tune by about three quarters, so 1.13 is asked for 10% heard; measured on {N} lines, spread
-  {SPREAD} and low to high {SPAN} times what they were, the middle unmoved.
+  about its own middle (`wide` in `WAY`). The voice follows a widened tune by about three quarters, so 1.13 is asked for 10% heard; measured on 90 lines, spread
+  1.10 and low to high 1.10 times what they were, the middle unmoved.
   **His singing has more range** (same message: "Tony's singing needs more range"). The seven songs of his decade were within five to ten half steps, at the height of
   his talk. Their notes, the game's own, are written anew: leaps of a fifth and an octave, and a last line he has to reach for, 15 to 24 half steps from a song's
   lowest note to its highest (`_song`). Above `ROOF` (62, the D over middle C) he comes in under the note and stays a little under it, shakes more and gets louder.
