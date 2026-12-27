@@ -338,6 +338,11 @@ says are the game's own. Behind her lines: the old domed hotel brought down in 1
 Each point of Cora's figure was found again on MakeHuman's base body, on which she was made (3.8 mm off on average), and moved as MakeHuman's own shapes for sex, age, muscle and weight move that body. Base body and shapes:
 MakeHuman, Data Collection AB, Joel Palmius and Jonas Hauquier, released as CC0 1.0. Only the resulting places of her points are in the game. The proportions were then set to the crowd's own (shoulders, hips and head; see `NOTES.md`).
 
+### The songs Tony gets wrong (`g_song.js`)
+
+The tunes: "Daisy Bell (Bicycle Built for Two)", Harry Dacre, 1892; "Take Me Out to the Ball Game", Jack Norworth and Albert Von Tilzer, 1908; "My Bonnie Lies over the Ocean" and "When the Saints Go Marching In", both traditional. From memory, not looked up for this. His words are the
+game's own; Vinny quotes a few of the right ones ("your answer, do", "take me out with the crowd", "bring back my Bonnie"). They are older than every year of the game, so nobody hears a song too early.
+
 ## The arcades (`g9h_arcade.js`; mostly invented)
 
 Added on 2026-12-27 ("There needs to be some arcades and arcade noises"). From the records: in 1987 the front of the big pier, with its arcade, was the one part of it still open
