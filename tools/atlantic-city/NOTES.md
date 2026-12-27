@@ -39,7 +39,10 @@ should use the approach used in cora's rendition".
 - `check-figure.mjs` holds the point count and the build of every kind, now in winter clothes too: `boardwalk-fixture.mjs` never dressed anybody for the winter before (`W.winter`).
 - Tested: `check-all.mjs`, `body-test.mjs`, all five years opened in tablet mode without an error (triangles 1987 916,836, live 1,007,488). Looked at standing, walking, on seats and on the sand. **Not run: the eight browser tests**, which must be before any going live.
 
-Open: his word on it. Hands at rest are flatter than the live ones, whose fingers curl; a sleeve still has a small corner at a sharply raised elbow; laces and pompoms are coarse close to; hair is heavy (#205).
+- **Hands** (his word, 27 December: "Yes fix hands. Can you show me their movements."). Two faults. `PPL_VTX` took every point of a hand for the palm (`plm` read `wA` after it had been set to 1), so no finger of the new people bent; it now reads the share from `aPS`. And Cora's fingers had no ring at the last joint and a slanting one at the middle: `fit-cora-fingers.mjs` (run once, it knows if it has been) puts rings just where the shader bends them, in all six bodies: 1,491 points became 1,556. The thumb folds over a closed fist; the thumb's painted nail is gone (it lay halfway down). In a side view the boxes beyond the first fingertip are the next fingers, a true overlap: checked by tinting each finger.
+- **His rigged model** (a Meshy figure in a maroon suit, 27 December; private, not in the repo): 9,411 points, 9,994 faces, 52 bones, two motions (walk 1.03 s a cycle, run 0.63 s). For measuring only. Its walk: thigh 37 degrees forward to 24 back, knee 9 to 75, elbow 4 to 59, shoulders turning against the hips. Its fingers have three bones each but are joined together in the mesh, so it is no guide for hands. Numbers from it may be copied into the walk; nothing has been yet.
+
+Open: his word on it. A sleeve still has a small corner at a sharply raised elbow; laces and pompoms are coarse close to; hair is heavy (#205).
 
 ## 2026-12-27, twenty-first round: Tony sings, arcades, a theme that makes room, Cora
 
