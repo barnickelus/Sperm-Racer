@@ -33,6 +33,12 @@ He asked "Still open?" and answered the open questions: women's hips and breasts
   older pair was still painted on the shirt beneath); the band of a sun hat no longer sinks into the crown. **A thing laid on another must stand 0.1 or more proud of it:
   the shrinking step moves edges by some hundredths.**
 
+- **A skirt goes as far as the leg under it** (`PPL_VTX`, "the cloth"): at a given height below the hip a leg set at an angle is out by the tangent, not the sine, and cut
+  aslant it is thicker; the cloth was pushed by nine tenths of the sine, so a thigh came through the side of a summer dress in 1987 on every long stride. When a walk is
+  looked at in a test, give the walker a long straight way (L 400): one who turns about on the spot has legs no walker has.
+- **Cost** (1927 and 1987, touch screen, drawn by the processor, against the live twenty-fourth round): 5% more triangles and some 10% more drawing calls (479 to 537 on the
+  boards, 245 to 287 on the pier), the time of a frame the same within what it varies by itself. The added calls are the shop windows near the lens, the children and the
+  bathers at play, and the counters' boards. Not measured on a real phone.
 - **City details from the records** (`d9_records.js`): the net haul on the Ocean Pier in the old years (`NET`, `netTick`; a round of 98 s, `netCast` places the three men and
   the people who look on; a bird by the tray gets one fish a round), machines that sell a drink for a nickel in 1929 and 1932 (`W.nickel`: the counters keep clear of
   them), a house number over every shop door (`doorNumber(x)`), and a licence plate at both ends of every car (`plateBits`, strokes, no picture). Sources: `HISTORY.md`,

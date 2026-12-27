@@ -1073,7 +1073,10 @@
       //  each on its own side, so a knee never comes through on a long stride; and the hem hears of a step a little late)
       //  (late in following a leg that goes away from it, that is: a leg that comes at it moves it at once)
       float lg=thA*sin(wph-0.8*hang), sL=walk>0.5 ? thM+lg : legL, sR=walk>0.5 ? thM-lg : legR, sx=smoothstep(-1.3,1.3,p.x);
-      float dzl=-hh*sin(mix(sL,sR,sx)), dzn=-hh*sin(mix(legL,legR,sx)), push=(1.0-lap)*0.9*mix(min(min(dzl,dzn),0.0),max(max(dzl,dzn),0.0),smoothstep(-1.2,1.2,p.z));
+      // (at a given height below the hip a leg set at an angle is as far out as the tangent says, not the sine, and it is thicker there, cut aslant: with
+      //  the sine a thigh came out through the side of a summer dress on every long stride, until 27 December 2026)
+      float al=mix(sL,sR,sx), an=mix(legL,legR,sx), tl=sin(al)/max(cos(al),0.6), tn=sin(an)/max(cos(an),0.6), th0=1.7*smoothstep(0.0,3.0,hh);
+      float dzl=-clamp(tl,-1.15,1.15)*(hh+th0*min(abs(tl),1.0)), dzn=-clamp(tn,-1.15,1.15)*(hh+th0*min(abs(tn),1.0)), push=(1.0-lap)*0.96*mix(min(min(dzl,dzn),0.0),max(max(dzl,dzn),0.0),smoothstep(-1.2,1.2,p.z));
       float face=dot(er,wdir), lee=smoothstep(-0.2,0.8,face), wnd=1.0-smoothstep(-0.8,0.2,face), air=wm*(1.0-0.7*lap);
       // how slack the cloth is here: drawn tight over a pushing thigh and where the wind lays it on the legs, full on the side away
       float slack=(1.0-0.85*clamp(abs(push)/2.2,0.0,1.0))*(1.0-0.7*wnd*min(air,1.0))*(1.0+0.3*lee*air), r0=length(p.xz);
