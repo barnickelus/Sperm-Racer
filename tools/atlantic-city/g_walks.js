@@ -29,8 +29,12 @@
   // is the straight way free, for somebody of ordinary width?
   function walkFree(x0,z0,x1,z1,r){ const l=Math.hypot(x1-x0,z1-z0), n=Math.ceil(l/4); for(let i=0;i<=n;i++){ const f=n?i/n:0, x=x0+(x1-x0)*f, z=z0+(z1-z0)*f; if(z<5) continue; if(l*f>7 && !roomFor(x,z,r||4.4)) return false; } return true; }
   // ---- setting out, being interrupted, and going home ----
-  function walkStart(q, steps, what){ if(q.L>0.5 && q.pose===1) steps.unshift({do(q){ const now=W.t, {dl,st}=actBegin(q); q.act={id:15, t0:now, t1:now+st+9, dl, st, tr:0, ax:0, az:0, sp:0, free:0, wk:true}; mindPut(q); q.wk.end=now+st+0.04; }});   // (they finish the step they are in)
-    q.wk={ home:{x:q.x, z:q.z, hd:q.hd, y:q.y, L:q.L, pose:q.pose, do:q.do||0}, steps, i:-1, end:0, go:false, held:false, lock:false, cell:Math.floor((q.h0 ? q.h0[0] : q.x)/2600), what }; WK.on.push(q); WK.did[what]=(WK.did[what]||0)+1; WK.last=what; walkNext(q);
+  function walkStart(q, steps, what){ const run=q.L>0.5 && q.pose===1; if(run) steps.unshift({do(q){ const now=W.t, {dl,st}=actBegin(q); q.act={id:15, t0:now, t1:now+st+9, dl, st, tr:0, ax:0, az:0, sp:0, free:0, wk:true}; mindPut(q); q.wk.end=now+st+0.04; }});   // (they finish the step they are in)
+    q.wk={ home:{x:q.x, z:q.z, hd:q.hd, y:q.y, L:q.L, pose:q.pose, do:q.do||0}, steps, i:-1, end:0, go:false, held:false, lock:false, cell:Math.floor((q.h0 ? q.h0[0] : q.x)/2600), what }; WK.on.push(q); WK.did[what]=(WK.did[what]||0)+1; WK.last=what;
+    // (one walking on, who had stepped aside for somebody, keeps the place that brought them to: the step aside is taken into where
+    //  they are, so nobody is snapped back into their lane as they set out. Home is their own lane still, and they come back to it)
+    if(run && (q.sd || q.sh)){ pplPos(q,_wp); const x0=_wp.x, z0=_wp.z; q.sd=0; q.sh=0; ASIDE.U.delete(q); pplOffPut(q); pplPos(q,_wp); q.x+=x0-_wp.x; q.z+=z0-_wp.z; roomPut(q); }
+    walkNext(q);
     if(q.sd || q.sh){ q.sd=0; q.sh=0; ASIDE.U.delete(q); pplOffPut(q); } }   // (they set out from where they are, the step aside and all)
   function walkNext(q){ const K=q.wk, s=K.steps[++K.i]; K.lock=!!(s && s.lock); if(!s){ walkDone(q); return; } s.do(q, s); }
   function walkDone(q){ const i=WK.on.indexOf(q); if(i>=0) WK.on.splice(i,1); q.wk=null; q.wkT=W.t; }
