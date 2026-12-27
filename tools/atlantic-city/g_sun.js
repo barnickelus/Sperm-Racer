@@ -54,7 +54,7 @@
   // THE SNOW, in the winter of 2027 only: on whatever faces up and is out of doors. Thin, it lies in patches with the ground
   // showing; deep, it covers. Where people walk and cars drive it is trodden and ploughed away: a grey track down the middle
   // of the boards, the wheel lanes of the avenues; and the sea has taken it off the wet sand. (acwSnow.x: how much lies.)
-  const SUN_SNOW=()=>{ const A=MAP, S2=(A.STREET/2).toFixed(1); return `uniform vec4 acwSnow;
+  const SUN_SNOW=()=>{ const A=MAP, S2=(A.STREET/2).toFixed(1); return COAST_GLSL+`uniform vec4 acwSnow;
   // (its own noise: the kit's is not yet known where this is put in)
   float acwSH(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
   float acwSN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(acwSH(i),acwSH(i+vec2(1.0,0.0)),f.x), mix(acwSH(i+vec2(0.0,1.0)),acwSH(i+vec2(1.0,1.0)),f.x), f.y); }
@@ -64,7 +64,7 @@
       w=0.85*smoothstep(0.16,0.42,u+0.16*(n-0.5)); slush=w; }
     else if(p.y<=${(A.BW_Z0-4).toFixed(1)} && abs(y-${A.TOWN_Y.toFixed(1)})<3.0){ float av=min(min(abs(p.y-(${A.PACIFIC.toFixed(1)})),abs(p.y-(${A.ATLANTIC.toFixed(1)}))),abs(p.y-(${A.ARCTIC.toFixed(1)}))), st=abs(mod(p.x+${S2},${A.STREET.toFixed(1)})-${S2});
       w=0.95*max(1.0-smoothstep(${(A.AVE_W/2-14).toFixed(1)},${(A.AVE_W/2-3).toFixed(1)},av+6.0*(n-0.5)), 1.0-smoothstep(28.0,38.0,st+6.0*(n-0.5))); slush=w; }
-    else if(y<20.0 && p.y>${A.BW_Z1.toFixed(1)}){ float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3); w=smoothstep(sz-240.0,sz-150.0,p.y+70.0*(n-0.5)); }
+    else if(y<20.0 && (p.y>${A.BW_Z1.toFixed(1)} || p.x>${(A.INLET_X-420).toFixed(1)})){ float sz=p.y-acwCoast(p); w=smoothstep(sz-240.0,sz-150.0,p.y+70.0*(n-0.5)); }
     float on=smoothstep(0.0,0.035,k*1.25-w-n*0.98+0.04)*smoothstep(0.42,0.62,N.y);
     vec3 s=mix(${bwG3(0xe4eaf6)}, ${bwG3(0xfbfcff)}, smoothstep(0.35,0.62,n));
     c=mix(c, mix(c,${bwG3(0xb8b8c4)},0.45), slush*k*0.7*smoothstep(0.5,0.75,acwSN(p*0.05+9.0)));

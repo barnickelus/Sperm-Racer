@@ -84,9 +84,9 @@
 
   // ---------- THE SEA: the kit's two blues and its cartoon wave marks, the surf in three foam lines, the sun's road ----------
   // (the sea's colour at a place, off units out from the sand: the strip of breakers along the beach wears the same, g_surf.js)
-  const SEA_GLSL=`vec3 acwSea(vec2 p, float off, float D){ float bay=step(p.y,-2000.0);
+  const SEA_GLSL=COAST_GLSL+`vec3 acwSea(vec2 p, float off, float D){ float bay=1.0-smoothstep(-2700.0,-1300.0,p.y+160.0*sin(p.x*0.004)), side=smoothstep(6350.0,6800.0,p.x); off=acwCoast(p);
       vec3 deep=mix(${bwG3(0x2a8a9c)}, ${bwG3(0x1a3466)}, uNight), shal=mix(${bwG3(0x5ec6b6)}, ${bwG3(0x2a6488)}, uNight);
-      deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, 520.0, off))*(1.0-bay)*step(p.x,${(MAP.INLET_X+500).toFixed(1)}));   // (the shallows off this island's beach; past the Inlet, the open sea)
+      deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, mix(520.0,330.0,side), off+side*26.0*(bwN(p*0.012)-0.5)*2.0))*(1.0-bay));   // (the shallows off this island's beach, round the point and along the sea wall; past them the Inlet's channel and the open sea)
       c=mix(c, mix(${bwG3(0x5a9a8a)}, ${bwG3(0x22405a)}, uNight), bay*0.7);                    // (the bay: greener, stiller)
       vec2 cs=p/80.0, ci=floor(cs), f=fract(cs)-0.5; float r=bwH(ci);
       f+=(vec2(bwH(ci+3.1),bwH(ci+7.7))-0.5)*0.45; f.y+=0.07*sin(uT*2.2+r*6.28);
@@ -94,6 +94,11 @@
       float mk=(1.0-smoothstep(0.022,0.05,arc))*step(-0.04,f.y)*step(r,0.45)*(1.0-smoothstep(1400.0,4200.0,D));
       mk*=mix(1.0, step(fract((p.x+p.y*0.7)/exp2(floor(log2(max(D,8.0))))*26.0),0.5), smoothstep(500.0,1200.0,D));
       c=mix(c, mix(${bwG3(0xeaf4ea)}, ${bwG3(0x9ab4d8)}, uNight), mk*0.8);
+      // at the Inlet, out of the swell: small water that laps up the edge and draws back, a pale band, and a thread or two of foam behind it
+      if(side>0.001 && off<90.0 && off>-20.0){ float a=p.x*0.6-p.y, w=3.0*sin(a*0.031+uT*0.35)+2.0*sin(a*0.083-uT*0.5)+1.4*abs(sin(a*0.12)), o=off-3.0-3.5*sin(uT*0.55+a*0.004)-w, k=side*(1.0-bay);
+        c=mix(c, mix(${bwG3(0x9adcca)}, ${bwG3(0x3a6a8c)}, uNight), (1.0-smoothstep(4.0,48.0,o))*0.55*k);
+        float z1=16.0+22.0*fract(uT*0.05), fm=max(1.0-smoothstep(1.6,3.2,abs(o)), (1.0-smoothstep(0.8,2.0,abs(o-z1+w*0.6)))*step(0.42,bwN(vec2(a*0.03,z1*0.1)))*(1.0-smoothstep(26.0,38.0,z1)));
+        c=mix(c, mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), fm*k); }
       return c; }
 `;
   function buildSea(){
@@ -101,7 +106,7 @@
     const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL+SEA_GLSL, frag:`{
       vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
       float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
-      float bay=step(p.y,-2000.0);
+      float bay=max(step(p.y,-2000.0), smoothstep(6350.0,6750.0,p.x));   // (no surf in the bay, nor inside the Inlet)
       vec3 c=acwSea(p, off, D);
       // the surf where it is too far along the beach to be drawn in the round (g_surf.js): foam lines running in, a lip at the edge (none in the bay)
       float sc=4.0*abs(sin(p.x*0.05)), sh=sz+6.0*sin(p.x*0.013+uT*0.9);
@@ -124,14 +129,13 @@
   function buildSand(){
     const x0=MAP.X0+300, x1=MAP.INLET_X+200, z0=MAP.BW_Z0-40, z1=1500, nx=260, nz=44;
     const g=new T.PlaneGeometry(x1-x0, z1-z0, nx, nz); g.rotateX(-Math.PI/2); g.translate((x0+x1)/2, 0, (z0+z1)/2);
-    const p=g.attributes.position;
-    for(let i=0;i<p.count;i++){ const x=p.getX(i), z=p.getZ(i); let y=sandY(x,Math.max(z,MAP.BW_Z1));
-      if(x>MAP.INLET_X-250) y-=(x-(MAP.INLET_X-250))*0.09; p.setY(i, Math.max(-16,y)); }   // (at the Inlet the sand goes under; past Lucy the beach runs on: g8_land)
+    const p=g.attributes.position, XF=6150, UF=1-60/nx;   // (the last sixty columns stand closer together: the point at the Inlet is round)
+    for(let i=0;i<p.count;i++){ const u=(p.getX(i)-x0)/(x1-x0), z=p.getZ(i), x=u<UF ? x0+(XF-x0)*u/UF : XF+(x1-XF)*(u-UF)/(1-UF); p.setX(i,x); p.setY(i, Math.max(-16,sandY(x,x>XF ? Math.max(z,1) : Math.max(z,MAP.BW_Z1)))); }   // (at the Inlet the sand goes under; past Lucy the beach runs on: g8_land)
     g.computeVertexNormals();
     const P=PIERS.map(q=>`step(abs(p.x-(${q.x.toFixed(1)})),${(q.w/2+10).toFixed(1)})*step(p.y,${q.z1.toFixed(1)})`).join('+');
-    const m=new T.Mesh(g, mat({key:'sand', frag:`{
+    const m=new T.Mesh(g, mat({key:'sand', fdecl:COAST_GLSL, frag:`{
       vec2 p=vSW.xz; vec3 c=${bwG3(BW.SAND)};
-      float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3);
+      float sz=p.y-acwCoast(p);
       c=mix(c, ${bwG3(BW.SANDD)}, smoothstep(sz-110.0, sz-40.0, p.y));                                   // the wet sand
       float rp=sin(p.y*0.21+sin(p.x*0.03)*2.2+bwN(p*0.025)*3.0); c=mix(c, ${bwG3(0xc49a64)}, smoothstep(0.93,0.99,rp)*0.5*step(p.y,sz-60.0)*bwRange(p.x));
       c*=0.955+0.05*bwN(p*0.11);                                                                       // (the sheet's own tone: paper, not tiles)

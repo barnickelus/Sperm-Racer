@@ -47,7 +47,8 @@
   // ---------- the cells: what the ground is, cell by cell (painted on a canvas and read back), and the distance to water ----------
   function landCells(){
     const A=ACLAND, C=LAND.C, dec=L=>L.map(p=>p.map(ldRing));
-    const P=LAND.polys={ dry:dec(A.dry), beach:dec(A.beach), marsh:dec(A.marsh), wood:dec(A.wood) };
+    const wall=L=>{ for(const p of L) for(const r of p) for(let i=0;i<r.length;i+=2) if(r[i]>MAP.INLET_X && r[i]<7110 && r[i+1]>-1600 && r[i+1]<0) r[i]=MAP.INLET_X; return L; };   // (the slivers of the map's ground in front of the sea wall: the water comes up to it)
+    const P=LAND.polys={ dry:wall(dec(A.dry)), beach:dec(A.beach).filter(p=>!p.every(r=>r.every((v,i)=>i%2 ? v>-1600 && v<0 : v>MAP.INLET_X-1 && v<7110))), marsh:dec(A.marsh), wood:dec(A.wood) };
     // Bader Field: the city's flying field on the meadows behind Chelsea (opened 1919; closed 2006), on its own made ground
     const bd=A.spots.bader; if(bd){ const bx0=bd[0]-780, bx1=bd[0]+900, bz0=-4700, bz1=MAP.BAY_Z-126; P.dry.push([[bx0,bz0, bx1,bz0, bx1,bz1, bx0,bz1]]); LAND.bader=[(bx0+bx1)/2,(bz0+bz1)/2]; LAND.baderBox=[bx0,bx1,bz0,bz1]; }
     let x0=1e9, x1=-1e9, z0=1e9, z1=-1e9;

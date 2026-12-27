@@ -19,8 +19,23 @@ const ACW=(function(){
     PACIFIC:-640, ATLANTIC:-1320, ARCTIC:-1960, AVE_W:130, STREET:420, CEIL:2600 };
   // the shoreline: where the sand goes under (z, by x)
   const shoreZ=x=>1150+40*Math.sin(x*0.0011)+18*Math.sin(x*0.0047+1.3);
+  // how far out from the land's edge a place is (less than nothing: on the land): along the beach that is the way out to sea; at the
+  // Inlet the edge goes round a point and up to the sea wall at the town's end, and the water follows it (the steward's picture of
+  // 27 December 2026: there the sand was cut off with a knife and the shallows ended at a ruled line). The same in the drawing: COAST_GLSL.
+  const COAST_X=5900, COAST_R=380;
+  const inletX=z=>MAP.INLET_X+2+(z>0 ? sm(0,220,z)*(20*Math.sin(z*0.0083)+9*Math.sin(z*0.023+1)) : 0);
+  function coastOff(x,z){ const b=z-shoreZ(x); if(x<COAST_X) return b; const i=x-inletX(z), R=COAST_R; return Math.min(Math.max(b,i)+R,0)+Math.hypot(Math.max(b+R,0),Math.max(i+R,0))-R; }
+  const COAST_GLSL=`
+#ifndef ACW_COAST
+#define ACW_COAST
+  float acwCoast(vec2 p){ float b=p.y-(1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3)); if(p.x<${COAST_X.toFixed(1)}) return b;
+    float i=p.x-${(MAP.INLET_X+2).toFixed(1)}-smoothstep(0.0,220.0,p.y)*(20.0*sin(p.y*0.0083)+9.0*sin(p.y*0.023+1.0)); vec2 q=vec2(b,i)+${COAST_R.toFixed(1)};
+    return min(max(q.x,q.y),0.0)+length(max(q,0.0))-${COAST_R.toFixed(1)}; }
+#endif
+`;
   // the beach: the sand's height by z, from the boardwalk's edge down into the surf
-  function sandY(x,z){ const s=shoreZ(x); if(z<MAP.BW_Z1) return 16; if(z>s+120) return -14;
+  function sandY(x,z){ if(x>COAST_X+300 && z>0){ const o=coastOff(x,z), y=sandY0(x,z); return Math.min(y, o>0 ? 2-16*Math.min(1,o/120) : 16-14*Math.pow(1-Math.min(1,-o/430),1.4)); } return sandY0(x,z); }
+  function sandY0(x,z){ const s=shoreZ(x); if(z<MAP.BW_Z1) return 16; if(z>s+120) return -14;
     const t=(z-MAP.BW_Z1)/(s-MAP.BW_Z1); return z<=s ? 16-14*Math.pow(t,1.4)+1.2*Math.sin(x*0.013+z*0.02)*(1-t) : 2-16*Math.min(1,(z-s)/120); }
   const BENCH_H=9.2;   // (the seat of a bench over the boards: the height of a knee)
   const PIERS=[
@@ -143,7 +158,7 @@ const ACW=(function(){
     if(x>=MAP.BW_X0 && x<=MAP.BW_X1 && z>=MAP.BW_Z0 && z<=MAP.BW_Z1){ B.y=MAP.DECK_Y; B.k='deck'; return B; }
     if(onPier(x,z)){ B.y=MAP.DECK_Y; B.k='deck'; return B; }
     // (where the town's own ground gives way to the sea, the land around may have ground of its own: g8_land)
-    if(x>MAP.INLET_X+120*Math.sin(z*0.002) || x<MAP.X0+300){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; return B; }
+    if(x>MAP.INLET_X+(z>0?60:2) || x<MAP.X0+300){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; return B; }
     if(z>=MAP.BW_Z1-40 || (z>=MAP.BW_Z0 && (x<MAP.BW_X0 || x>MAP.BW_X1))){ const y=sandY(x,Math.max(z,MAP.BW_Z1)); if(y<=0.5){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; } else { B.y=y; B.k='sand'; } return B; }
     if(z<MAP.BAY_Z+60*Math.sin(x*0.0013)){ if(landBase(x,z,B)) return B; B.y=0; B.k='sea'; return B; }
     B.y=MAP.TOWN_Y; B.k='town'; return B;
