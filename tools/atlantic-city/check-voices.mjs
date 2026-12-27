@@ -1,6 +1,6 @@
 // Run with node tools/atlantic-city/check-voices.mjs. No packages or network needed.
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {readFileSync,readdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {mindLines} from './mind-lines.mjs';
@@ -9,7 +9,12 @@ const assets='../../ac-voices/';
 const table=JSON.parse(read(assets+'cast-v2.json'));
 const blobs=new Map(), ends=new Map();
 let count=0;
-for (const [actor,lines] of Object.entries(table)) {
+// the accents of the old years are a list of their own (cast-old.json; accent-lines.mjs): each of its lines is a line its performer has in the first list too
+const past=existsSync(new URL(assets+'cast-old.json',import.meta.url)) ? JSON.parse(read(assets+'cast-old.json')) : {};
+const OWN={posh2:'pier2',posh3:'pier3',york0:'pier0',york1:'pier1',phil4:'pier4',phil5:'pier5'};
+assert.deepEqual(Object.keys(past).sort(),Object.keys(past).length ? Object.keys(OWN).sort() : []);
+for(const [b,lines] of Object.entries(past)) for(const k in lines) assert(table[OWN[b]][k],b+' has a line that '+OWN[b]+' has not: '+k);
+for (const [actor,lines] of [...Object.entries(table),...Object.entries(past)]) {
   for (const [line,[pack,start,n]] of Object.entries(lines)){
     assert.ok(line && /^[a-z0-9_-]+$/.test(pack));
     if (!blobs.has(pack)){
@@ -407,7 +412,8 @@ const second=await fetchLine('whole',pair[1]);
   const {VOICE_CLEAR,voiceClear}=vm.runInNewContext(tone+'\n({VOICE_CLEAR,voiceClear})',{}), lift=k=>{ const p={low:0,edge:0,air:0}; voiceClear(p,k); return p; };
   rule('Every recorded voice has been measured for how clear it is, and the dark ones are lifted where the words are.',Object.keys(table).every(k=>VOICE_CLEAR[k]) && lift('don').edge>2.5 && lift('pgn_a').edge>3 && Math.abs(lift('pier3').edge)<1);
   rule('When somebody speaks the sea and the town step back a little and never leave (as they do behind a voice that is only thinking).',+duck?.[1]>=.7 && +duck?.[2]>=.8);
-  rule('The list of recordings is asked for by its edition, and a list that lacks a line of the cast is asked for afresh.',/cast-v2\.json\?v='\+\(window\.ACW_CAST/.test(src) && /refetched=true; prime\(true\)/.test(src)); }
+  rule('The accents of the old years are fetched only in those years, and whatever is missing there is spoken as recorded in the first list.',/1927\|1929\|1932\)\$\/\.test\(W\.era\)/.test(src) && /Array\.isArray\(clip\) \? clip : table/.test(src));
+rule('The list of recordings is asked for by its edition, and a list that lacks a line of the cast is asked for afresh.',/cast-v2\.json\?v='\+\(window\.ACW_CAST/.test(src) && /refetched=true; prime\(true\)/.test(src)); }
 rule('From a server that ignores the range the line is cut from the whole pack, and the pack is kept for its other lines.',
   first.join()===String(size(pair[0])) && firstFetches===1 && second.join()===String(size(pair[1])) && fetched.length===0);
 rule('A server that sends the wrong bytes is not believed: nothing is played.',(await fetchLine('short',dons.find(text=>table.don[text][0]!==table.don[pair[0]][0] && text!==dons[0]))).length===0);

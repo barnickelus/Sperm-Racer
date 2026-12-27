@@ -46,6 +46,19 @@
       return m.cast={...a,preset,temper,mb:m.lt,e,fem:m.fem,voice,
         energy:.78+.38*mh(q,34),delay:mh(q,35)*.24,own:[mh(q,38),mh(q,39),mh(q,40)]};
     }
+    // Who speaks how in the old years (HISTORY.md, "Who spoke how"). The posh voice was learned, at a preparatory school or for the stage, and hardly anybody had it: about
+    // one in twenty here, more of those who ride in a rolling chair, half as many in 1932, and nobody behind a counter or a chair. The rest speak as where they come from did: the town and
+    // Philadelphia with their r's, New York and Newark without. People who came together speak alike. In 1987 and later everybody speaks as recorded.
+    const TONGUE_OF={pier0:'york0',pier1:'york1',pier2:'posh2',pier3:'posh3',pier4:'phil4',pier5:'phil5'};
+    function tongue(q,m){
+      if(!q || !m || m.kid || !(W.era==='1927' || W.era==='1929' || W.era==='1932')) return null;
+      if(m.tongue!==undefined) return m.tongue;
+      const lead=q.grp && q.grp.m && q.grp.m.find(r=>{const n=mindOf(r); return n && !n.kid;}) || q;
+      const bank=r=>voices[actor(r,mindOf(r)).preset][0], mine=bank(q), first=bank(lead), h=mh(lead,71), p=lead.where==='chair' && lead.pose===2 ? .6 : W.era==='1932' ? .11 : .22, u=(h-p)/(1-p);
+      const home=h<p ? q.stall || q.kind==='guard' || q.where==='chair' && q.pose!==2 ? '' : 'posh' : /^pier[01]$/.test(first) ? u<.85 ? 'york' : '' : /^pier[45]$/.test(first) ? u<.95 ? 'phil' : '' : u<.55 ? 'phil' : u<.85 ? 'york' : '';
+      const t=TONGUE_OF[mine];
+      return m.tongue=t && home && t.startsWith(home) ? t : null;
+    }
     function weight(a,act,previous){
       const mask=ranges[a.temper][1], pair=accents[act];
       const response=pair ? Number(mask[pair[0]]) : 4;
@@ -92,5 +105,5 @@
       p.volume=clamp(p.volume,.6,1.45);
       return p;
     }
-    return {voices,ranges,actor,look,weight,feeling,profile};
+    return {voices,ranges,actor,tongue,look,weight,feeling,profile};
   })();

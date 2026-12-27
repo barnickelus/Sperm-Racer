@@ -332,11 +332,18 @@ In 1927 and 1929 the radios play old records rather than the game's tunes: twent
 
 Each piece is a loop of 25 to 38 seconds, about 160 to 240 KB, fetched only when the birds come within its reach; a year's music is 0.5 to 0.9 MB in all. A piece no one has been near for half a minute is let go from memory. The pieces were written for the game by `music/compose.py`: the notes are chosen by rules from a seed over the ordinary chord changes of each style (no melody, arrangement or recording is taken from anywhere), played on the FluidR3 GM bank (MIT licence) and cut so the loop has no seam. They are a machine's tunes; real players would do better, and none has words.
 
-## The accent of the old years (not recorded yet)
+## Who speaks how in the old years
 
-An accent cannot be added to a recording afterwards. `make-voices.py` re-records lines with the same voice maker and the same blends as the table below, in four accents: `us` (as shipped), `light` (American vowels with the r dropped after a vowel and crisp t's), `mid` (the stage accent of the period: English sounds with an American "oh") and `brit`. `--lean` moves a blend toward its English voice and `--speed` sets the pace. It needs kokoro-onnx and ffmpeg, takes about a second a line, and writes 24 kHz mono MP3s.
+An accent cannot be added to a recording afterwards, so the lines are recorded again, by the same voice maker and the same blends of voices (`make-voices.py`), in the
+accents `mid` (the posh voice of the stage, leaning a little to British vowels: `lean`), `york` (New York and Newark) and `phila` (Philadelphia and the town itself). What is known of who
+spoke how is in `HISTORY.md`, "Who spoke how".
 
-Forty samples were made for the steward to choose a strength. Nothing in the game has been re-recorded: the 1927 and 1929 lines are still in the accent they shipped with. Re-recording them would be a separate set of packs for the old years, about 45 MB more in the repository, fetched line by line as now.
+- **The list:** `ac-voices/cast-old.json`, fetched only in 1927, 1929 and 1932, in six banks: `posh2` `posh3` (the performers of `pier2` `pier3`), `york0` `york1` (of `pier0` `pier1`), `phil4` `phil5` (of `pier4`
+  `pier5`). Every line in it is also in the first list, so whoever has no take there, or whose list has not come yet, speaks as recorded there (`spoken` in `g_voice.js`).
+- **Who:** `tongue(q, mind)` in `g_casting.js`, once for each person; those who came together speak alike. In 1927: 6 in 100 posh, 17 Philadelphia, 15 New York, the rest plain American; in 1932 3, 19 and 17. `check-casting.mjs` counts them.
+- **To record a line more:** `node accent-lines.mjs > want.json`; `pack-scenes.py jobs --want want.json --table cast-old.json --out jobs.json --parts 3`; `make-voices.py --jobs jobs-0.json --out takes-0 --trim --kbps 40 --threads 1` (the three side by side);
+  `pack-scenes.py pack --want want.json --table cast-old.json --takes takes-0 takes-1 takes-2`. A new line of the old years without an accent take is spoken as recorded in the first list; it is not silent.
+- In 1987 and 2027 everybody speaks as recorded. The two birds, the story's people and the boy with the papers are not touched by any of this.
 
 ## Boardwalk casting
 

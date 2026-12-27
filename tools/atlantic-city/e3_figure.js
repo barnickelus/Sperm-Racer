@@ -110,7 +110,13 @@
       R.push(r); }
     return fbTab(F,R); }
   // a collar stood round the neck: [height, how far off the neck], from its foot to its turned-in edge; lower in front
-  const nfCollar=(F,f,slot,rows)=>{ const n=F.fine?24:F.lo?8:12; F.rings((j,k)=>{ const a=k/n*2*Math.PI, [y,e]=rows[j], q=nfNeckAt(F,f)(y,[0,0,0]), z=Math.cos(a); return [(q[0]+e)*Math.sin(a),y-.35*Math.max(0,z)+.1,((z>0?q[1]:q[2])+e)*z]; },rows.length,n,0,slot,{}); };
+  const nfCollar=(F,f,slot,rows)=>{ const n=F.fine?24:F.lo?8:12;
+    // (on a figure made from Cora the collar goes round the neck and the cloth that are there; laid by the old neck it came and went through them, and its edge looked torn)
+    if(F.cb && F.cbNk){ const R=cbRound(F.cbNk), l=rows.length-1, dip=k=>Math.max(0,Math.cos(k/n*2*Math.PI)), top=[], N=[]; for(let k=0;k<n;k++) top.push(R(k/n*2*Math.PI,34.15-.35*dip(k))); for(let k=0;k<n;k++) top[k]=Math.max(top[k],.5*(top[(k+n-1)%n]+top[(k+1)%n])-.03);
+      const even=(A,m)=>{ for(let i=0;i<m;i++) A=A.map((v,k)=>Math.max(v-.05,.25*A[(k+n-1)%n]+.5*v+.25*A[(k+1)%n])); return A; };
+      rows.forEach(([y,e],i)=>N.push(even(top.map((t,k)=>i===l ? t+.03 : Math.max(t,Math.min(R(k/n*2*Math.PI,y-.35*dip(k)+.1)||t,t+.72))+e+.1+.14*Math.max(0,-Math.cos(k/n*2*Math.PI+(k*2<n?.5:-.5)))),i===l?0:4)));   // (it stands a finger's breadth off, so that a neck that bends stays inside it; its edge is turned in and down)
+      F.rings((j,k)=>{ const a=k/n*2*Math.PI, r=N[j][k%n]; return [r*Math.sin(a),rows[j][0]-.35*dip(k)+(j<l?.1:-.12)-(j?0:.3),R.z+r*Math.cos(a)]; },rows.length,n,0,slot,{}); return; }
+    F.rings((j,k)=>{ const a=k/n*2*Math.PI, [y,e]=rows[j], q=nfNeckAt(F,f)(y,[0,0,0]), z=Math.cos(a); return [(q[0]+e)*Math.sin(a),y-.35*Math.max(0,z)+.1,((z>0?q[1]:q[2])+e)*z]; },rows.length,n,0,slot,{}); };
   // Anybody's clothes by a few choices, so every year's people are drawn alike.
   //   top: a cut of NF_CUTS, or 'bare'; hem: how low it comes; slot, ln; arm: 'long', a height for a sleeve's hem, 0 for bare;
   //   low: false for none (a skirt: F.drape), else the trousers by nfLeg's words; waist: how high they come

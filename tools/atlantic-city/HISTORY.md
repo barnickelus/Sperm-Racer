@@ -1019,6 +1019,43 @@ game's own.
 - The city's rule is 50 inches wide at the seat, 60 long and 78 high at most [TRN-026]. The game's is about that wide and long, and
   some six inches higher, so that hats clear the roof. **Invented:** the wheels, their size and their spokes.
 
+### Play and lines (`g_play.js`; a few records, mostly ordinary)
+
+Added 2026-12-27 at the steward's wish ("npc movement patterns / activity complexity and believability").
+
+- **Counters and the lines before them.** Taffy shops, custard, hot dog and hamburger stands stood side by side along the boards [FUN-081], and food was hawked on
+  the sand itself [FUN-063]. **Invented:** which counters stand open, who is in line, how long they wait and what is written on the board behind the seller.
+- **Bathers.** Children of 1927 in one-piece wool suits, in peacock and buff, red and buff or navy and gold [CLO-004]; dark one-piece suits and close caps on
+  grown people, women among them, in a picture of 1928 [CLO-017]. So half of those who bathe in the old years are women now. The rules about what a woman might
+  show on the sand were at their strictest just before these years and eased during them (read about in [an article of NPR](https://www.npr.org/sections/npr-history-dept/2015/08/11/430035360/sands-of-time-beach-etiquette-of-long-ago),
+  [one of the Inquirer](https://www.inquirer.com/philly/weekend/20080815_The_days_when_beachwear_was_subject_to_modesty_rules.html) and [one of NJ 101.5](https://nj1015.com/women-wearing-one-piece-bathing-suits-were-once-too-risque-for-nj/)).
+- **The ball.** The light, blown-up beach ball is usually dated to 1938 ([Wikipedia](https://en.wikipedia.org/wiki/Beach_ball), [Time](https://content.time.com/time/specials/packages/article/0,28804,2049243_2048649_2049004,00.html)),
+  so in 1927 to 1932 they throw a small rubber one. A flying disc is seen in 1987 only.
+- **The rope.** A picture of 1890 to 1910 shows children with a rope on a beach that may be Atlantic City's ([University of Arkansas at Little Rock](https://ualrexhibits.org/primarysources/?p=456)). That they skipped on the boards is our guess.
+- **Ordinary, or our guess:** the chase, the sand castles and tin pails, the kites, the man with the balloons, the metal finder of 2027, and where any of them stands.
+
+### Shop windows (`g_windows.js`; the manner looked up, the goods mostly invented)
+
+- **1927 and 1929:** a small shop's window was piled as full as it would hold ("the more, the merrier"); during the 1920s arranged displays pushed that out, in the big
+  stores of the big towns first ([Art Deco Society UK](https://artdecosociety.uk/?p=8525), [WTTW](https://interactive.wttw.com/node/7269), [Gotham Center](https://www.gothamcenter.org/blog/merchandising-modernism-new-york-city-department-stores-in-the-1920s)).
+  So the boards' little shops still pile it high, between drapes.
+- **1932:** few things on steps, and cards that say the price is cut. The steps are the modern manner of the sources above; the cards are a guess from the hard times.
+- **1987:** plastic goods and novelties, as the bazaar of 1989 is told [FUN-027]. Nothing was found on how those windows were set: the pegboard, the shelves and the lit tube are a guess.
+- **2027:** thin shelves, a small lit sign that says it is open and a card about winter hours: a guess, in keeping with "worn, not ruined".
+- What is in a window follows from the shop's sign. No label, name or price of a real house is shown.
+
+### Who spoke how (`g_casting.js`, `tongue`; `accent-lines.mjs`; looked up, the shares a guess)
+
+The steward, 2026-12-27: "With the hierarchy of accents, i would try defer to historical accuracy."
+
+- **The posh voice of the stage and the radio** was learned, not grown up with: taught at preparatory schools, for the stage, for pictures; hardly anybody spoke it who
+  had not been taught it, and by about 1950 it had lost its standing ([Mid-Atlantic accent](https://en.wikipedia.org/wiki/Mid-Atlantic_accent), [Good American Speech](https://en.wikipedia.org/wiki/Good_American_Speech), [Snopes](https://www.snopes.com/fact-check/mid-atlantic-accent/)).
+  So in 1927 and 1929 about one grown-up in twenty has it, more of those in a rolling chair, half as many in 1932, nobody behind a counter, and nobody in 1987 or 2027.
+- **The town itself and Philadelphia** speak alike: the r is kept, "water" is "wooder", the vowel of "coffee" and "on" is high ([Philadelphia English](https://en.wikipedia.org/wiki/Philadelphia_English), [Stockton University](https://intraweb.stockton.edu/eyos/teacher_ed/Speaking%20New%20Jersey.pdf)).
+- **New York and the north-east of New Jersey** may drop the r after a vowel ([New Jersey English](https://en.wikipedia.org/wiki/New_Jersey_English)). No "dese" and no "boid" here: that is the stage's idea of it.
+- **A guess:** how many come from where; that people who came together speak alike; and that all the rest speak plain American. Nothing was found on how those who came
+  from the South to work in the hotels spoke, and none of it is put on.
+
 ## Noises of the place (invented)
 
 The steward asked for environmental noises. All of these are made by the game as it runs; none is a recording, and none
