@@ -44,6 +44,14 @@ He asked "Still open?" and answered the open questions: women's hips and breasts
   them), a house number over every shop door (`doorNumber(x)`), and a licence plate at both ends of every car (`plateBits`, strokes, no picture). Sources: `HISTORY.md`,
   "The net, the nickel, the number and the plate". Looked at and left: safety islands in Atlantic Avenue (STR-008): the game's two tracks and its car lanes leave no room.
   This three.js has no `applyQuaternion` on a geometry: use `applyMatrix4`.
+- **The accents are recorded:** 6,807 second takes in 307 packs (six voices: two posh, two New York, two Philadelphia), made with the free local voice model. Listened for
+  in the running game: in 1927 the second list is fetched and its takes are heard among the others; in 1987 it is not fetched at all. New lines for the old years need a
+  second take too: `accent-lines.mjs` lists what is missing.
+- **Nobody is put across a little tram's lane any more** (`tramSides` in `g_aside.js`, `tramPart` and `PPL_WHERE` in `e_people.js`). Which way a walker made room went by the
+  side they were on at each moment; one who drifted over the middle of the lane just then jumped some 40 units in one picture. Now each takes a side as the tram comes and
+  keeps it until it has passed (`r.ts`; handed to the picture in what is left of `aOff.y` under a thirty-second of a unit, so nothing more is sent). It was in the live
+  version too, and rare: the foot test met it once in several runs. In that test the two scenes with a bird among walkers are now played on until enough people were seen, as
+  two others already were (2027's thin crowd gave 4 to 13 in a hundred for one and the same version); the limit is the same.
 
 ## 2026-12-27, twenty-fourth round (live): the look of each year, and livelier people
 

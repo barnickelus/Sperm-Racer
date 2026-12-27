@@ -49,11 +49,11 @@ function look(){ const {W,MAP:M,PPL,BW_U,pplPos,renderer:R,me,birdPlace,attentio
   // where the most people stand and walk, on the boards
   const bins={}; for(const q of PPL.rec) if(!q.away && (q.where==='bw' || q.where==='rail')){ pplPos(q,o); if(Math.abs(o.x)<6500){ const k=Math.round(o.x/120)*120; bins[k]=(bins[k]||0)+1; } } const xs=Object.keys(bins).sort((a,b)=>bins[b]-bins[a]).map(Number), Y=M.DECK_Y, B=me();
   const put=(x,z,h)=>{ birdPlace(B,x,z,h); B.v=0; B.slap=null; for(let i=0;i<12;i++) step(1/20); };
-  put(xs[0],150,1.57); go('a bird stands among them',7, ()=>{ B.v=0; });
-  put(xs[1],140,1.57); go('a bird walks through them',8, t=>{ if(B.mode==='ground'){ B.v=52; if(t%2<0.04) B.r.head=t%4<2 ? 1.2 : 1.95; } });
-  if(W.trams && W.tramB && W.tramB.m.visible){ const c=W.trams[0]; put(clamp0(c.x+150*(c.v>0||c.dir>0?1:-1)),c.z>150 ? 236 : 236,3.14); go('a little tram goes by',6, ()=>{ B.v=0; }); }
-  // (a share of a few steps says nothing: in the thin crowd of 2027 the same version came out at 0 and at 32 in a hundred. So these two scenes are played again, elsewhere, until enough has been seen)
+  // (a share of a few steps says nothing: in the thin crowd of 2027 the same version came out at 0 and at 32 in a hundred. So a scene is played again, elsewhere, until enough has been seen)
   const few=(n,k,want)=>k===0 || k<5 && S[n] && S[n].n<want;
+  for(let k=0;few('a bird stands among them',k,2000);k++){ put(xs[k]??xs[0],150,1.57); go('a bird stands among them',7, ()=>{ B.v=0; }); }
+  for(let k=0;few('a bird walks through them',k,1300);k++){ put(xs[1+k]??xs[1],140,1.57); go('a bird walks through them',8, t=>{ if(B.mode==='ground'){ B.v=52; if(t%2<0.04) B.r.head=t%4<2 ? 1.2 : 1.95; } }); }
+  if(W.trams && W.tramB && W.tramB.m.visible){ const c=W.trams[0]; put(clamp0(c.x+150*(c.v>0||c.dir>0?1:-1)),c.z>150 ? 236 : 236,3.14); go('a little tram goes by',6, ()=>{ B.v=0; }); }
   for(let k=0;few('one who stands is walked up to',k,600);k++){ let q=null, z=0; for(const p of PPL.rec) if(!p.away && p.where==='rail' && p.pose===0 && !p.wk && !p.say && Math.abs(p.x)<6000){ q=p; if(++z>9+4*k) break; } if(q){ put(q.x+60,q.z-20,-1.6); go('one who stands is walked up to',6, t=>{ if(B.mode==='ground' && t<2.6){ pplPos(q,o); B.r.head=Math.atan2(o.x-B.r.x,o.z-B.r.z); B.v=26; } }); } }
   for(let k=0;few('they are knocked, start back, and make room',k,1500);k++){ put(xs[2+k]??xs[2],150,1.57); let nx=0; for(const q of PPL.rec) q.tT=-99; go('they are knocked, start back, and make room',9, t=>{ B.v=0; if(t>=nx){ nx+=0.5; const names=['reel','back','jump','flee','closer','scold']; for(const q of attention.around(B.r.x,B.r.z)){ if(!q.gA || q.away || q.wk || q.say || q.pose>1 || q.where!=='bw' && q.where!=='rail' || q.tT>t-6) continue; pplPos(q,o); if(Math.hypot(o.x-B.r.x,o.z-B.r.z)<90 && (!q.act || W.t>q.act.free)){ q.tT=t; mindAct(q,names[Math.round(nx*2)%6],B.r.x,B.r.z); break; } } } }); }
   function clamp0(x){ return Math.max(M.BW_X0+300,Math.min(M.BW_X1-300,x)); }
