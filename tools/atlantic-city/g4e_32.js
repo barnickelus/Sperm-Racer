@@ -18,6 +18,7 @@
     surf:['Oh! It’s cold!','Hold my hand!','Again! Again!','Here comes a big one!'],
     shore:['Look, a whole one!','If we find ten, we’ll make a necklace.','My feet have never been so clean.'],
     pier:['Three people for one ticket. They didn’t blink.','You can see the new tower from here. They finished it, anyway.','The band’s smaller. It’s still a band.','They cut the price in half. We could stay all day.'],
+    net:['Here she comes up!','That’s supper for forty, that is.','Do they sell the small ones?','What do they do with the ugly ones?','I’d eat the ugly ones.','You could feed a street with that.'],
     stand:['One, and two forks.','Just the one. We’ll share.','Is that all it costs? Now?'],
     angler:['If I catch it, we eat it. That’s the plan.','I used to do this for fun.','Not that one, bird. That one’s Tuesday.','Two flounder. We’re rich.'],
     guard:['Stay between the flags!','Everybody out past the bar, come in!'],

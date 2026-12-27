@@ -12,6 +12,33 @@ rooms, the two new errands, the birds' new traits, crash remarks that count, Ton
 `5114f784`, main at `c0daf30`. All 1,177 live files match the build (the typefaces in `ac-fonts/` among them); all five years, the voices and the racing game were
 opened on the live site without an error. Where an entry below says "not live", it was so when written.
 
+## 2026-12-27, twenty-fifth round (NOT live): what people do, windows close to, who speaks how
+
+He asked "Still open?" and answered the open questions: women's hips and breasts "should vary amongst characters"; accents: "i would try defer to historical accuracy";
+"Tonys sing is good for now".
+
+- **More for people to do** (`g_play.js`, `playCast`; made at build time with its own draw, so nobody else's place changes). A dozen counters along the boards sell over
+  the board to a line that moves up when one is served; who has been served stands aside and eats. Children chase each other, skip a rope, dig a castle, fly a kite; grown
+  people throw a ball, or in 1987 a flying disc. In the winter of 2027 one man goes over the sand with a metal finder. `r.play=1` marks a player, `r.stall=1` who keeps a
+  counter. `coraWay` keeps all of it out of Cora's place on the sand. What each year played: `HISTORY.md`, "Play and lines".
+- **Women's figures vary** (`e_people.js`): bust, waist and hips each from the person's own numbers, never a child's; half of the old years' bathers are women.
+- **Shop windows** (`g_windows.js`): near to, a window holds what its sign sells, painted on a canvas when the bird is close, one at a time, a few kept. `WD_OF` says which
+  goods go with which words of a sign. Shelves, half-curtains, price cards, an OPEN card, neon after 1932; bare shelves and winter hours on fewer than half in 2027.
+- **Who speaks how** (`tongue` in `g_casting.js`; `ac-voices/cast-old.json`, the second list; `VOICES.md`; `HISTORY.md`, "Who spoke how"). In 1927, 1929 and 1932 the
+  first grown-up of a company decides for all of them: the posh voice for about one in seventeen in the twenties (three in five of those riding a rolling chair) and one in
+  thirty in 1932; Philadelphia for about one in six; New York for one in seven; the rest as recorded. Nobody who serves is posh. In 1987 and 2027 nothing changes. The
+  second list is fetched only in the old years; a line without a second recording is heard in the first.
+- **Figures close to:** a man's white collar lies round his own neck (`cbRound` in `e6_cora.js` measures it; `nfCollar`); green and blue eyes only in the paler faces; a
+  balding man has a round crown (the shrinking step had taken the top ring of his skull, as if hair covered it); a pack has one pair of straps, in its own colour (an
+  older pair was still painted on the shirt beneath); the band of a sun hat no longer sinks into the crown. **A thing laid on another must stand 0.1 or more proud of it:
+  the shrinking step moves edges by some hundredths.**
+
+- **City details from the records** (`d9_records.js`): the net haul on the Ocean Pier in the old years (`NET`, `netTick`; a round of 98 s, `netCast` places the three men and
+  the people who look on; a bird by the tray gets one fish a round), machines that sell a drink for a nickel in 1929 and 1932 (`W.nickel`: the counters keep clear of
+  them), a house number over every shop door (`doorNumber(x)`), and a licence plate at both ends of every car (`plateBits`, strokes, no picture). Sources: `HISTORY.md`,
+  "The net, the nickel, the number and the plate". Looked at and left: safety islands in Atlantic Avenue (STR-008): the game's two tracks and its car lanes leave no room.
+  This three.js has no `applyQuaternion` on a geometry: use `applyMatrix4`.
+
 ## 2026-12-27, twenty-fourth round (live): the look of each year, and livelier people
 
 His list: "Work on npc movement patterns / activity complexity and believability. Work on adding city details. Font variety and historical accuracy to them, on signs

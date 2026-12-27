@@ -1056,6 +1056,23 @@ The steward, 2026-12-27: "With the hierarchy of accents, i would try defer to hi
 - **A guess:** how many come from where; that people who came together speak alike; and that all the rest speak plain American. Nothing was found on how those who came
   from the South to work in the hotels spoke, and none of it is put on.
 
+### The net, the nickel, the number and the plate (`d9_records.js`; from the records, the drawing invented)
+
+- **The net haul** (1927, 1929 up to the crash, 1932): a pier of the time was known for hauling a net of ocean fish out of the sea twice a day in front of its crowd
+  [FUN-013]. The game does it on its own Ocean Pier, and oftener than twice a day so that somebody who flies by sees it. The derrick, the hoop, the tray, the barrels and
+  the men's oilskin yellow are a guess: the record says only that a net was hauled. So is a bird's right to one fish.
+- **Drinks for a nickel** (1929 and 1932): a slot, a paper cup that drops under a spout, and the flavours by name, down to a "champagne" whose sign says it is
+  non-alcoholic [FUN-026: a guide of 1939 looking at the boards; the record gives it to 1929]. One flavour of the list was a brand and is left out. What the machine looked
+  like is not in the record: the white cabinet is ours. In 1927 there are none.
+- **A number over every shop door:** by an ordinance of 28 March 1904 the boards are numbered from Maine Avenue, a new hundred at each street, one number to fifteen feet, the
+  land side odd [STR-005]. Which street has which hundred is counted from that rule along the street list (New Hampshire 200 … Virginia 1000 … Mississippi 2300 … Brighton
+  2900); the streets that were put in between (States, St. James, Park Place, Columbia, Bellevue) share the hundred before them, which is a guess. The blue enamel plate of the old
+  years, the gold figures of 1987 and the stuck-on ones of 2027, some of them fallen off, are a guess.
+- **Licence plates:** New Jersey's of 1927 were white on green [TRN-023], of 1929 white on black [TRN-024], and of 1932 white on black again; today's are black on yellow
+  running into white ([Wikipedia](https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_New_Jersey), read 27 December 2026). A letter for the county and five figures
+  in the old years, three letters, two figures and a letter in the middle of the 1980s (same page). The blue plate with buff letters of 1987 is from general knowledge: that page's table gave no
+  colours for the year. There are two or three numbers to a year, one for each make of car.
+
 ## Noises of the place (invented)
 
 The steward asked for environmental noises. All of these are made by the game as it runs; none is a recording, and none

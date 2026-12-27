@@ -1385,6 +1385,7 @@
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     walksCast();   // (what those who stand still are about: g_walks)
     playCast();   // (who plays, and who stands in line: g_play)
+    netCast();   // (the net on the Ocean Pier, its men and who looks on: d9_records)
     townCast();   // (who has an umbrella with them: g_town)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); PPL.u.uLip.value=TODAY() ? .15 : NOW() ? .55 : 1; const by=new Map(); let speakerId=0;
