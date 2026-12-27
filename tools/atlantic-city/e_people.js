@@ -295,11 +295,12 @@
   // a skirt, from under the bodice (no step where it begins; or, high, sewn to it at the waist) out to its hem
   const NEO_SKIRT=(hem,w,high)=>(high ? [[25.95,3.36,3.02,2.46],[25.1,3.26,2.98,2.3],[24.2,3.34,2.96,2.26],[23.2,3.62,2.94,2.42],[22.2,3.84,2.86,2.72]] : [[24.2,3.7,2.98,2.6],[23.2,3.86,3.0,2.8],[22.2,4.02,3.02,3.12]]).concat([[21.2,4.14,3.02,3.66],[20.2,4.32,3.04,4.3],[19.2,4.48,3.08,4.66]],[.16,.34,.53,.7,.86,1].map(t=>{ const r=4.5+(w-4.5)*Math.pow(t,.9); return [19.2+(hem-19.2)*t, r, Math.max(3.1,r*.78), Math.max(4.7,r*.81)]; }));   // (it falls straight from the belly and the seat: nothing draws it in again under them)
   function person1927(kind, F){
-    const woman=kind==='woman', bather=kind==='bather', kid=kind==='kid', guard=kind==='guard';
+    const woman=kind==='woman', bather=kind==='bather'||kind==='bathw', wet=kind==='bathw', kid=kind==='kid', guard=kind==='guard', kidb=kind==='kidb';   // (kidb: what a child wears in the water; r.wear)
+    if(kidb){ nfDress(F,false,{top:'wool',kid:true,hem:18.6,slot:6,ln:19,leg:16.6,loose:.1,arm:0}); F.grow(1.3,35.54); neoFace(F,false,{clean:true}); neoHair(F,'short',{slot:3}); F.grow(); return; }
     if(woman||kind==='man')return periodBody(F,woman);
     if(bather || guard){
-      nfDress(F,false,{top:'wool',hem:18.4,slot:guard?1:6,ln:19,leg:16.4,loose:.1,arm:0});                                                  // a wool suit (striped, or a lifeguard's red), bare at the shoulders
-      neoFace(F,false);
+      nfDress(F,wet,wet ? {top:'wool',hem:17.5,flare:.16,slot:6,ln:19,leg:15.6,loose:.1,arm:0,bust:.8} : {top:'wool',hem:18.4,slot:guard?1:6,ln:19,leg:16.4,loose:.1,arm:0});                                                  // a wool suit (striped, or a lifeguard's red), bare at the shoulders; a woman's has a short skirt to it
+      neoFace(F,wet);
       if(guard){ neoHair(F,'short'); neoCap(F); }                                                         // a lifeguard's cap and its peak
       else neoHair(F,'short',{slot:3});                                                                   // a rubber bathing cap
       return; }
@@ -619,11 +620,15 @@
     // hips; how the legs stand, knees in or out), how much flesh there is on it (fat: 0 the study's average, 1 its heavy one, less than 0
     // lean) and where it is carried (pear: above 0 more on the belly, below it more on the hips, thighs and arms). How a person walks follows from these
     float sz=mod(aOff.z,128.0)*0.01, grown=step(0.75,aSk.w), fat=grown*(sz>0.0 ? clamp(-0.5+1.75*(sz-0.83)+50.0*pow(max(sz-0.83,0.0),4.0)+0.2*(fract(h2*9.13)-0.5)+0.12*old,-0.5,1.2) : 0.9*h2*h2-0.3), fatP=max(fat,0.0), pear=fract(h1*23.7)-0.5+0.15-0.25*fem;
+    // EVERY WOMAN HER OWN SHAPE (the steward, 2026-12-27, asked if they should be fuller or slimmer: "They should vary amongst characters"). Three numbers of
+    // her own, each from -1 to 1: the breast (small to full; fuller, as a rule, on one who carries more), the hips and seat (narrow to broad), the waist (straight
+    // to drawn in). Nought is the measured figure. A frock hangs over it and shows about two thirds. The story's own people keep the figure they were drawn with.
+    vec3 wsh=vec3(0.0); if(fem>0.5 && grown>0.5 && acwId>-0.5) wsh=clamp(vec3(2.0*fract(h1*61.7)-1.0+0.45*fat,2.0*fract(h2*41.3)-1.0+0.25*fat,2.0*fract(h3*29.3)-1.0-0.5*fatP),-1.0,1.0)*vec3(1.0-0.36*skt,1.0,1.0);
     float limp=old>0.6 ? step(0.8,fract(h2*17.3))*(fract(h3*3.3)>0.5 ? 1.0 : -1.0) : 0.0;                  // (a sore hip, now and then, among the old: which side)
     acwPz=(1.0-step(3.5,pose)*step(pose,6.5))*(0.83*old*old-(1.15+0.3*(h2-0.5))*(1.0-0.35*step(1.5,pose)*step(pose,2.5)));   // (as pz below, at the shoulders)
     // the joints: thighs and knees, shoulders and elbows (positive swings back), the arms' lift out to the side
     float legL=0.0, legR=0.0, knL=0.04, knR=0.04, armL=-0.04, armR=-0.04, hng=0.12+fem*mix(-0.035,0.05,skt), armZL=-hng, armZR=hng, elL=-0.2, elR=-0.2, elZL=0.0, elZR=0.0, bodyY=0.0, lie=0.0, lap=0.0, stnd=1.0;
-    armZL-=0.1*skt; armZR+=0.1*skt;                                                                       // (in a skirt or a long coat the arms hang a little wider, clear of it)
+    armZL-=0.1*skt+0.07*max(wsh.y,0.0); armZR+=0.1*skt+0.07*max(wsh.y,0.0);                                                                       // (in a skirt or a long coat the arms hang a little wider, clear of it)
     // the trunk moves too, not only the limbs: lean (forward is positive), twist (the shoulders against the hips), roll (the
     // shoulders' tilt), sway (the hips over one foot or the other), rise (the chest with the breath), shrug, the head's own tilt
     float lean=0.0, twist=0.0, hipTw=0.0, roll=0.0, sway=0.0, rise=0.0, shrug=0.0, hroll=0.0, swell=0.0;
@@ -704,8 +709,8 @@
     // (an arm goes up from the shoulder to about the level and from there it is the forearm that stands up: held up straight from the shoulder it is a plank. The steward, 2026-12-24)
     if(pose>2.5 && pose<3.5){ float w=sin(uT*7.0+ph*30.0); armZR=1.5+0.35*h1+0.06*w; armR=-0.3; elR=-0.12; elZR=1.25-0.3*h1+0.34*w; roR=1.2; wrR=0.0; fxR=0.22*sin(uT*7.0+ph*30.0-0.9); roll-=0.05; hroll+=0.05; }   // waving: the hand a little after the forearm
     if(pose>3.5 && pose<4.5){ bodyY=-27.0+sin(uT*2.0+ph*40.0)*1.2; armL=sin(uT*2.6+ph*17.0)*2.6; armR=-armL; elL=-0.35; elR=-0.35; legL=sin(uT*6.0+ph*5.0)*0.3; legR=-legL; }   // swimming
-    if(pose>4.5 && pose<5.5){ float j=abs(sin(uT*5.0+ph*31.0)); bodyY=j*7.0-1.4*(1.0-j); armZR=0.95+0.4*sin(uT*10.0+ph*3.0); armZL=-armZR; elL=elR=-0.35; elZR=0.65+0.3*sin(uT*10.0+ph*3.0-0.8); elZL=-elZR; armL=armR=-0.3;
-      legL=sin(uT*10.0+ph*9.0)*0.4; legR=-legL; knL=knR=0.7*(1.0-j); }                                                                  // playing
+    if(pose>4.5 && pose<5.5){ float go=smoothstep(-0.15,0.2,sin(uT*(0.5+0.25*h2)+ph*50.0)), j=go*abs(sin(uT*4.4+ph*31.0)), w=go*sin(uT*8.8+ph*3.0); bodyY=j*4.6-0.9*go*(1.0-j); armZR=0.16+go*(0.62+0.3*w); armZL=-armZR; elL=elR=-0.3; elZR=go*(0.55+0.22*sin(uT*8.8+ph*3.0-0.8)); elZL=-elZR; armL=armR=-0.2*go;
+      vec2 g=acwLeg(0.5,1.7-acwHY-min(bodyY,0.0)); legL=g.x+0.22*j*sin(ph*90.0); legR=g.x-0.22*j*sin(ph*90.0); knL=knR=g.y+0.3*j; }       // jumping about, over a wave or for nothing, a few times, and then a rest (until 27 December 2026 for ever on the one spot)
     // lying in the sun: on the back, one knee up or not; or (2) on the front, the face to one side on the hands, the shins up in the air
     float prone=0.0;
     if(pose>5.5 && pose<6.5){ lie=1.0; armZL=-0.35; armZR=0.35; elL=elR=-0.1;
@@ -715,7 +720,7 @@
     if(walk<0.5){ ftL=clamp(-legL-knL,-0.9,0.9); ftR=clamp(-legR-knR,-0.9,0.9);                             // (a foot stays flat on what it stands on, whatever the leg above it does)
       if(sit>0.5 || pose>6.5){ ftL=pitL-legL-knL; ftR=pitR-legR-knR; tout=0.12+spL; }
       else if(pose>3.5 && pose<4.5){ ftL=ftR=0.9; gpL=gpR=-0.1; tout=0.0; }                                    // (swimming: the toes pointed, the hands flat)
-      else if(pose>4.5 && pose<5.5){ float j=abs(sin(uT*5.0+ph*31.0)); ftL=mix(ftL,0.7,j); ftR=mix(ftR,0.7,j); gpL=gpR=-0.25; }
+      else if(pose>4.5 && pose<5.5){ float j=smoothstep(-0.15,0.2,sin(uT*(0.5+0.25*h2)+ph*50.0))*abs(sin(uT*4.4+ph*31.0)); ftL=mix(ftL,0.7,j); ftR=mix(ftR,0.7,j); gpL=gpR=-0.25; }
       else if(lie>0.5){ ftL=legL+knL>0.1 ? ftL : 0.5; ftR=legR+knR>0.1 ? ftR : 0.5; tout=0.5; }
       if(pose>2.5 && pose<3.5) gpR=-0.25; }
     // breathing, always: the chest fills and the shoulders ride on it (each at their own rate, about fourteen a minute)
@@ -762,7 +767,23 @@
       else if(kd<8.5){ float q=uT*(5.4+0.8*h1)+ph*30.0, s=sin(q), c=sin(q*0.5); bodyY=-0.45-0.45*s; sway=1.7*c; hipTw=0.16*c; twist=-0.2*c; roll=-0.07*c; vec2 g=acwLeg(0.6,1.7-acwHY-bodyY); knL=g.y+0.34*max(0.0,c); knR=g.y+0.34*max(0.0,-c); legL=g.x-0.17*max(0.0,c); legR=g.x-0.17*max(0.0,-c);
         l=vec2(5.6+1.2*c,25.4+1.6*s); r=vec2(5.6-1.2*c,25.4+1.6*s); elZL=-0.2; elZR=0.2; armZL=-0.35; armZR=0.35; gpL=gpR=0.5; dY=0.4; hroll+=0.05*s; }
       else if(kd<9.5){ float s=sin(uT*1.7+ph*20.0), c=cos(uT*1.7+ph*20.0); l=vec2(5.0+3.0*s,20.5+1.2*max(0.0,c)); r=vec2(5.0-3.0*s,20.5+1.2*max(0.0,-c)); armZL=-0.55; armZR=0.55; gpL=gpR=-0.2; lean+=0.06; twist+=0.12*s; }
-      else { float b=smoothstep(-0.2,0.3,sin(uT*0.8+ph*11.0)), w=sin(uT*5.0+ph*3.0); l=mix(vec2(1.0,19.0),vec2(4.6,32.6),b); r=mix(vec2(1.0,19.0),vec2(8.0+1.6*w,24.5+1.6*w),b); elZL=0.5*b; elZR=0.35*b; armZR=mix(0.08,0.45,b); gpL=gpR=0.0; lean+=0.05*b; dY=1.4; }
+      else if(kd<11.0){ float b=smoothstep(-0.2,0.3,sin(uT*0.8+ph*11.0)), w=sin(uT*5.0+ph*3.0); l=mix(vec2(1.0,19.0),vec2(4.6,32.6),b); r=mix(vec2(1.0,19.0),vec2(8.0+1.6*w,24.5+1.6*w),b); elZL=0.5*b; elZR=0.35*b; armZR=mix(0.08,0.45,b); gpL=gpR=0.0; lean+=0.05*b; dY=1.4; }
+      // AT PLAY (g_play.js: what flies between them is worked out there from the same clock and the same numbers)
+      // skipping: the rope goes round once in 0.62 of a second, and is under the feet as they leave the ground
+      else if(kd<12.0){ float a=uT*10.134+ph*40.0, j=smoothstep(0.15,0.95,cos(a)), b=1.0-smoothstep(-0.9,0.5,cos(a-0.5)); bodyY=st*(3.6*j-1.1*b); sway=roll=twist=hipTw=0.0; vec2 g=acwLeg(0.5,1.7-acwHY-min(bodyY,0.0)); legL=legR=g.x-0.1*j; knL=knR=g.y+0.22*j;
+        l=vec2(2.6-0.9*sin(a),20.4-1.0*cos(a)); r=l; armZL=-0.3; armZR=0.3; elZL=-0.75; elZR=0.75; gpL=gpR=0.9; dY=0.2; }
+      // throwing a ball to and fro, both hands: 3.4 seconds there and back. It leaves these hands at nought and is in them again at 0.87
+      else if(kd<13.0){ float q=fract(uT/3.4+fract(kd)), aw=smoothstep(0.02,0.16,q)*(1.0-smoothstep(0.70,0.85,q)), ho=smoothstep(0.87,0.92,q), wi=smoothstep(0.915,0.955,q), th=max(smoothstep(0.96,1.0,q),1.0-smoothstep(0.02,0.16,q)); l=mix(vec2(9.6,28.6),vec2(6.2,21.4),aw); l=mix(l,vec2(6.6,23.0),ho); l=mix(l,vec2(5.0,19.2),wi*(1.0-th)); l=mix(l,vec2(10.6,31.4),th); r=l;
+        elZL=0.3*(1.0-0.6*aw); elZR=-elZL; armZL=mix(armZL,-0.3,aw); armZR=mix(armZR,0.3,aw); gpL=gpR=0.12; float dip=0.35+wi*(1.0-th); bodyY=-1.1*dip*st; vec2 g=acwLeg(1.5,1.7-acwHY-bodyY), k=acwLeg(-1.7,1.7-acwHY-bodyY); if(h2<0.5){ vec2 v=g; g=k; k=v; } legL=mix(legL,g.x,st); knL=mix(knL,g.y,st); legR=mix(legR,k.x,st); knR=mix(knR,k.y,st); sway*=0.3; twist*=0.3; lean+=0.05*dip-0.05*th; dY=0.12; dP=-0.1*(1.0-ho); }
+      // a flying disc: drawn back across the body, and let go with a turn of the shoulders and the wrist; caught between the two hands
+      else if(kd<14.0){ float q=fract(uT/3.4+fract(kd)), aw=smoothstep(0.03,0.2,q)*(1.0-smoothstep(0.70,0.85,q)), wi=smoothstep(0.885,0.945,q), th=max(smoothstep(0.96,1.0,q),1.0-smoothstep(0.03,0.2,q)), w=wi*(1.0-th); l=mix(vec2(9.4,28.0),vec2(4.0,20.0),max(aw,max(wi,th))); r=mix(vec2(9.4,28.0),vec2(4.6,20.6),aw); r=mix(r,vec2(4.4,23.4),w); r=mix(r,vec2(11.0,25.0),th);
+        elZL=0.3*(1.0-max(aw,wi)); elZR=-0.3-0.75*w+0.45*th; armZR=mix(armZR,0.4,th); twist+=(0.5*w-0.42*th)*st; hipTw+=(0.22*w-0.16*th)*st; gpR=0.5; bodyY=-0.7*st; vec2 g=acwLeg(1.9,1.7-acwHY-bodyY), k=acwLeg(-1.9,1.7-acwHY-bodyY); legR=mix(legR,g.x,st); knR=mix(knR,g.y,st); legL=mix(legL,k.x,st); knL=mix(knL,k.y,st); sway*=0.3; dY=0.12; dP=-0.06; }
+      // flying a kite: the line in one hand, the reel in the other, the head back; now and then a pull
+      else if(kd<15.0){ float t=smoothstep(0.6,0.95,sin(uT*0.83+ph*17.0))*sin(uT*3.1); l=vec2(6.2,24.6); r=vec2(7.6-1.3*t,31.0-1.6*t); elZL=0.35; elZR=-0.2; gpL=0.6; gpR=0.8; lean-=0.07; dP=-0.42; dY=0.1; }
+      // going over the sand with a finder of metal: the pole swings from side to side, the head is down
+      else if(kd<16.0){ float q=sin(uT*1.35+ph*20.0); l=vec2(3.0,19.6); r=vec2(6.6,20.2); twist+=0.3*q*st; armZR=mix(armZR,0.2+0.24*q,st); elZR=0.1; gpR=0.95; ln=0.1; dP=0.4; dY=0.15; sway*=0.3; }
+      // serving over a counter: the hands are busy at it, and now and then one of them goes out with what was asked for
+      else { float b=smoothstep(0.45,0.7,sin(uT*0.7+ph*30.0)), w=sin(uT*5.2+ph*9.0)*(1.0-b); l=vec2(6.0+0.5*w,22.4+0.5*w); r=mix(vec2(6.0-0.5*w,22.4-0.4*w),vec2(11.4,26.2),b); elZL=0.35; elZR=-0.35; gpL=gpR=0.35; ln=0.1; dP=0.22*(1.0-b); dY=0.6; }
       if(kd>1.5 && (kd<3.5 || kd>4.5)){ lean+=ln*st; if(kd<2.5) bodyY-=0.5*st; if(pArm){ l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy); armL=mix(armL,l.x,st); elL=mix(elL,l.y,st); armR=mix(armR,r.x,st); elR=mix(elR,r.y,st); } } }
     // age bends the back, eases the knees and keeps the hands near the body
     lean+=0.1*old*old*(1.0-sit)*(1.0-lie)*step(kd,1.5);
@@ -936,7 +957,10 @@
     if(gro>0.0){ bool ar=part>2.5 && part<4.5 || part>7.5 && part<9.5; float aw=ar ? 1.0 : part<0.5 ? wA : 0.0, w=fat*mix(mix(1.0-0.5*pear,1.0+0.7*pear,smoothstep(19.0,23.5,bp.y)),1.0-0.5*pear,aw);
       vec2 v=bp.xz-(pLg ? vec2(sgx*2.3,-1.3*smoothstep(14.5,18.2,bp.y))*(1.0-smoothstep(15.6,18.6,bp.y)) : vec2(0.0)), va=bp.xz-vec2(sgx*(fem>0.5 ? 3.3 : 4.02),0.15); v=mix(v/max(length(v),0.4),va/max(length(va),0.4),aw)*gro*w; p.xz+=v;   // (and where the arm grows out of the trunk, as much from the arm's own middle as the place goes with the arm: taken from one or the other, the two did not meet, and a hair of daylight ran round the shoulder)
       if(pLg) p.x=sgx*max(p.x*sgx,0.02); else if(!ar) n.y+=gro*w*(bp.y-22.8)*0.09*abs(n.z)*(1.0-wA); }
-    if(part<0.5 || pLg || pSk){ float hy=(bp.y-18.5)/3.6, ky=(bp.y-10.5)/4.2; p.x*=1.0+0.095*(2.0*fract(h2*41.3)-1.0)*exp(-hy*hy)*(1.0-wA)*grown;
+    if(part<0.5 || pLg || pSk){ float hy=(bp.y-18.5)/3.6, ky=(bp.y-10.5)/4.2; p.x*=1.0+(fem>0.5 ? wsh.y*(wsh.y>0.0 ? 0.15 : 0.085) : 0.095*(2.0*fract(h2*41.3)-1.0))*exp(-hy*hy)*(1.0-wA)*grown;
+      if(fem>0.5 && grown>0.5 && !pSk){ float sy=(bp.y-19.3)/2.1, wy=(bp.y-24.1)/1.7, by=(bp.y-28.45+0.12*wsh.x)/1.45, bx=(abs(bp.x)-1.6)/1.3;   // (the seat, the waist, the breast: by place alone, so that the cloth goes with what is under it)
+        p.z-=wsh.y*(wsh.y>0.0 ? 0.62 : 0.4)*exp(-sy*sy)*smoothstep(0.3,-1.4,bp.z); p.xz*=1.0-0.055*wsh.z*exp(-wy*wy)*(1.0-wA);
+        float k=wsh.x*(wsh.x>0.0 ? 0.66 : 0.46)*exp(-by*by-bx*bx)*smoothstep(0.2,1.7,bp.z)*(1.0-wA); p+=vec3(0.22*sign(bp.x),-0.2,1.0)*k; n+=vec3(sign(bp.x)*bx/1.3,by/1.45,0.0)*2.0*k; }
       if(pLg) p.x+=sgx*grown*(0.26*(2.0*fract(h3*5.7)-1.0-fatP)*exp(-ky*ky)+0.3*fatP*(1.0-smoothstep(14.0,19.0,bp.y))); }
     // the air round this one, in its own frame: the breeze, and the air of its own walking (which comes from in front)
     vec2 wdir=vec2(0.0); float wm=0.0; if(pSk || part<0.5 || (part>4.5 && part<5.5)){ vec2 wl=acwR(uWind.xy,hd)*pplGust(wp0.xz)+vec2(0.0,-0.02*aMove.y*walk); float w1=length(wl); wm=min(w1,1.5); wdir=wl/max(w1,1e-4); }
@@ -1224,6 +1248,7 @@
   const SUITB=[[0x1c2448,0x1c2448],[0x141016,0x141016],[0x1c2448,0x1c2448],[0x141016,0x141016],[0x2c3a6b,0x2c3a6b],[0x2a2030,0x2a2030],
     [0x8fb0d0,0xd8c49a],[0xa3301f,0xf0ece0],[0x141016,0xf0ece0],[0xf0ece0,0x1c2448],[0xf0ece0,0x141016]];
   // (and a bather's head: white rubber caps on many, black, red or blue ones on some, and a good share bare-headed. CLO-002, CLO-016, CLO-017)
+  const CAPW=[0xc48a8a,0x5a7a96,0xd8a83a,0x3f7f78,0xa8322a,0xf0ece0];
   const CAPB=[0xf0ece0,0xf0ece0,0xf0ece0,0x141016,0xa8322a,0x2a4a8a];
   // how one carries oneself, in one small number for the shader (PPL_VTX, "who is walking"): age in four steps, a woman, how
   // lively in four steps (the number their voice has), one who pushes a rolling chair
@@ -1235,7 +1260,9 @@
     const C=(h)=>{ const q=bwLin(h); return [q.r,q.g,q.b]; };
     if(kind.charAt(0)==='n') personColsNow(r, kind, o, C);
     else if(kind==='woman'){ r.c1=C(o.c1||PICK(DRESS)); r.c2=C(0xe8c8a8); r.c3=C(o.c3||PICK(CLOCHE)); }
-    else if(kind==='bather'){ const b=PICK(SUITB); rnd(); r.c1=C(b[0]); r.c2=C(b[1]); const u=rnd(); r.bare=u<0.32; r.c3=C(CAPB[Math.min(CAPB.length-1, Math.floor((u-0.32)/0.68*CAPB.length))] || CAPB[0]); }   // (as many draws as before, so nobody moves)
+    else if(kind==='bather'){ const b=PICK(SUITB); rnd(); r.c1=C(b[0]); r.c2=C(b[1]); const u=rnd(); r.bare=u<0.32; r.c3=C(CAPB[Math.min(CAPB.length-1, Math.floor((u-0.32)/0.68*CAPB.length))] || CAPB[0]);   // (as many draws as before, so nobody moves)
+      // (and getting on for half of them are women, by their own number, in a cap of rubber or a silk one: until 27 December 2026 everybody in the water in the old years was a man)
+      if(Math.abs(Math.sin(r.ph*45.31+x*0.0091)*43758.5453)%1<0.47){ r.kind='bathw'; if(r.bare) r.c3=C(CAPW[Math.floor(u/0.32*CAPW.length)]); r.bare=false; } }
     else if(kind==='guard'){ r.c1=C(0xd6452f); r.c2=C(0xd6452f); r.c3=C(0xf6eee0); }
     else if(kind==='kid'){ r.c1=C(PICK([0xf6eee0,0xf6eee0,0xa8c8e8,0xf0b8a8])); r.c2=C(PICK([0x2c3a6b,0xf6eee0,0x6a6a7a])); r.c3=C(0xf6eee0); }
     else { r.c1=C(o.c1||PICK(SUIT)); r.c2=C(o.c2||PICK(TROU)); r.c3=C(o.c3||(rnd()<0.72?0xe8c878:PICK([0x6a6a7a,0x8a6a4a,0x3a3440]))); }
@@ -1355,11 +1382,12 @@
     restBeach();   // (those who sit and lie: on their towels, on the seats, and clear of each other: g_rest.js)
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     walksCast();   // (what those who stand still are about: g_walks)
+    playCast();   // (who plays, and who stands in line: g_play)
     townCast();   // (who has an umbrella with them: g_town)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); PPL.u.uLip.value=TODAY() ? .15 : NOW() ? .55 : 1; const by=new Map(); let speakerId=0;
-    for(const r of PPL.rec){ const k=r.kind+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
-    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true));
+    for(const r of PPL.rec){ const k=(r.wear||r.kind)+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
+    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.wear||r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true));
       fines[kind]=personGeo(kind, false, true, true); fineHulls[kind]=pplSlimHull(fines[kind]);
       thins[kind]=pplThin(personGeo(kind, false, 0), 1.0); thinHulls[kind]=pplThin(hanaHullGeo(personGeo(kind, true, 0)), 1.2); }
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;

@@ -74,7 +74,7 @@
   const h29=(r,k)=>{ const v=Math.sin(r.ph*(97.13+k*13.7)+r.x*0.01371+r.z*0.00917+k)*43758.5453; return v-Math.floor(v); };
   const lin29=h=>{ const q=bwLin(h); return [q.r,q.g,q.b]; };
   function people29(){
-    PPL.rec=PPL.rec.filter(r=>{ if(r.kind==='bather' || r.kind==='guard') return false; const k=KEEP_29[r.where]; const keep=k==null ? 1 : k;
+    PPL.rec=PPL.rec.filter(r=>{ if(r.kind==='bather' || r.kind==='bathw' || r.kind==='guard') return false; const k=KEEP_29[r.where]; const keep=k==null ? 1 : k;
       return h29(r,1) < keep*(r.kind==='kid' && r.where!=='ride' ? 0.45 : 1); });   // (and fewer children: it is a school day)
     for(const r of PPL.rec){ if(r.where==='chair' && r.pose===1) continue;   // (the chairmen keep their blue)
       const pick=(a,k)=>a[Math.floor(h29(r,k)*a.length)];

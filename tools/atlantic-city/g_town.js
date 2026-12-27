@@ -76,6 +76,7 @@
     if(T.rec!==PPL.rec || T.era!==W.era){ if(!PPL.rec.length || !PPL.rec[0].gA) return; T.rec=PPL.rec; T.era=W.era; T.sand.length=0; T.boards.length=0; T.snap=true; T.hour=null; T.wetT=0; T.dryT=999;
       for(const r of PPL.rec){ if(!r.gA) continue; r.tu=townU(r,41);
         if(r.where==='beach'||r.where==='surf'||r.where==='shore') T.sand.push(r);
+        else if(r.stall) continue;   // (who sells over a counter keeps the shop's hours: g_play.js)
         else if(r.where==='guard' || (!r.say && (r.where==='bw'||r.where==='rail'||r.where==='bench'||r.where==='pier'||r.where==='town'))) T.boards.push(r); }
       newsReset(); }
     if(WX.rain>0.22){ T.wetT+=dt; T.dryT=0; } else { T.dryT+=dt; if(WX.rain<0.05) T.wetT=0; }

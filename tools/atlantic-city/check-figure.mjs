@@ -91,7 +91,7 @@ run(15);assert.equal(F.status.id,1);
 // Every kind of person in every year stands on the one figure: each has the
 // face the close-up is fitted to, arms hung from its own shoulders, and what
 // it wears on its head moves with the head.
-const KINDS=['woman','man','bather','guard','kid','ntee','nteeh','nhood','nsen','ntank','nsun','nleg','nsenw','ntrunks','nbikini','nkid'];
+const KINDS=['woman','man','bather','bathw','guard','kid','ntee','nteeh','nhood','nsen','ntank','nsun','nleg','nsenw','ntrunks','nbikini','nkid'];
 for(const kind of KINDS)for(const [hull,fine] of [[false,false],[true,false],[false,true],[true,true]]){
   const g=personGeo(kind,hull,fine),slots=g.attributes.aPS;let count=0;
   assert.ok(slots.count<65536,kind+' has more points than one mesh can index');
