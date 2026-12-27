@@ -7,7 +7,7 @@
   // (g_tour_lines.js). A gold mark hangs over whoever, or whatever, is being talked about, and the bird who speaks
   // turns to look. All the words are written by hand (g_birds_lines.js) and recorded, one voice each; nothing is said twice
   // until everything that fits has been said (g_fresh.js).
-  const BT={ t:7, wait:0, play:null, seen:[], gap:0, n:{size:0, talk:0, sky:0, self:0, life:0, place:0, scheme:0}, mark:null, log:[], end:0, life:-99, place:-99, scheme:-20, look:0, been:new Set() };
+  const BT={ t:7, wait:0, play:null, seen:[], gap:0, n:{size:0, talk:0, sky:0, self:0, life:0, place:0, scheme:0, swell:0}, mark:null, log:[], end:0, life:-99, place:-99, scheme:-20, swell:-60, look:0, been:new Set() };
   const birdOf=k=>W.birds.find(B=>k==='t' ? B.gull : !B.gull);
   const birdBank=B=>B.gull ? 'tony' : 'vinny';
   const birdsBusy=()=>!!(BT.play || CHAT.play);
@@ -122,6 +122,8 @@
     // (they let whoever is speaking finish, up to a point)
     if((acSpeech.busy || mindTalking()) && BT.wait<3.2){ BT.wait+=dt; return; } BT.wait=0; BT.t=9+9*Math.random();
     if(W.t-BT.scheme>40 && !roadGuess() && Math.random()<0.6){ const x=schemePick(); if(x){ BT.scheme=W.t; BT.n.scheme++; birdsSay(x[0].L, x[1] ? {q:x[1]} : null); return; } }
+    // (in the old years, with somebody near on foot: one of them puts on airs for that person, and the other hears it)
+    if(SWELL[W.era] && W.t-BT.swell>95 && B.mode!=='air' && !roadGuess()){ const x=SWELL[W.era].find(h=>!heardAll(h)), q=x && birdSubject(B); if(q){ BT.swell=W.t; BT.n.swell++; birdsSay(x.L, {q}); return; } }
     if(Y87() && W.t-BT.life>45 && !roadGuess() && Math.random()<0.5){ const h=lifeNext(banterCtx()); if(h){ BT.life=W.t; BT.n.life++; birdsSay(h.L); return; } }
     const q=Math.random()<(Y87() ? 0.5 : 0.62) ? birdSubject(B) : null, x=Math.random();
     if(q){ const A=Math.random()<0.5 ? B : O, L=birdSizeUp(q, A) || birdSizeUp(q, A===B ? O : B); if(L){ BT.n.size++; birdsSay(L, {q}); return; } }

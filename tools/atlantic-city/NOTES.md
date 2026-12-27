@@ -10,7 +10,24 @@ were moved here on that day, lightly edited to leave out that project's own chec
 **Live since 27 December 2026** at his word ("Yes put live"): Tony's new voice and his singing, the arcades, the theme, the Inlet's shore, Cora (twenty-first round; edition `348426f8`, main at `749acc6`). All 1,078 live files match the
 build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry below says "not live", it was so when written.
 
-## 2026-12-27, twenty-third round (in progress): Tony's singing made clear
+## 2026-12-27, twenty-fourth round (in progress): the look of each year, and livelier people
+
+His list: "Work on npc movement patterns / activity complexity and believability. Work on adding city details. Font variety and historical accuracy to them, on signs
+or other areas around. Building interior and accuracy to it in architectural believability. Higher resolution of details when closer to them. The speech dialogue
+boxes for the people should match their historical era graphic design. Vin and Tony, being from the 80's should remain an 80's graphic design style, unless they are
+doing a transatlantic accent and trying to fit in." And, mid-turn: "I think tonys voice can have a higher range" (three ranges sent to him to pick from:
+`tony-higher.mp3`; nothing changed in the game until he picks).
+
+Done so far:
+- **Speech cards by year** (`g_frame.js`): 1927 a silent picture's title card, 1929 deco, 1932 streamline, 1987 its own bright card, 2027 a telephone message; the two
+  birds indigo and neon everywhere. `bubDraw(b, text, tone, who)`: `who` is set in `sayAt` (`g_life.js`) from the key `bird:<id>`.
+- **Putting on airs** (`SWELL` in `g_birds_lines.js`, picked in `chatterTick`): in 1927, 1929 and 1932, on foot with somebody near, one bird tries the old posh voice and
+  the other hears it. Those lines are recorded with `how: 'swell'` (`bird-lines.mjs` → `pack-scenes.py`: accent `light`, slow) in each bird's own voice without his
+  own way of talking, and take the year's card with his feather on it. `SWELLS` is the set of such lines. Words with an r after a vowel in a name ("Newport",
+  "Newark") were not understood in that voice, and were changed.
+- **Typefaces** (`ac-fonts/`, each with its licence; listed in `build.py` `FACES`): the page loads them by name; a test server needs `ac-fonts` beside the page.
+
+## 2026-12-27, twenty-third round: Tony's singing made clear
 
 "For tony's sing, try to use less wrong words. I couldn't understand eye of the tiger. Tonys singing voice sounds glitchy." One wrong word to a title, a line that makes sense, the title again; and sung a new way (`Speaker.sing`, `VOICES.md`): 38% of the words misheard before, 7% now.
 Sample sent: `tony-sings-clearer.mp3`; his ear on it is open. To record sung lines again when only the maker changed: `pack-scenes.py drop --banks tony` with a list that leaves the ♪ lines out, then `jobs` with the whole list.
