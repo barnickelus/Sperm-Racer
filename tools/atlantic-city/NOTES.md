@@ -77,9 +77,14 @@ Done so far:
   watch, at most five at a time, and about one in three of them dances a little where they stand before going on. Both use the errand machinery that was there
   (a bird may interrupt them and they take it up again; nobody walks through anything). Counted over 72 s by the 1927 dancers: 8 in meetings, 9 watching, beside
   the older errands (shops, windows, rail, bench, sand).
+- **An old fault the feet test found** (`walkStart`, `g_walks.js`). The eight browser tests on commit `77c8dbf`: seven passed; the feet test failed once, in the
+  winter of 2027, "a bird walks through them", 13.6 % slid against a limit of 12 %. Cause, and it was there before this round: one who walks on and has stepped
+  aside for a bird (`q.sd`, `g_aside.js`) could be chosen for an errand that instant, and the step aside was thrown away, so they were snapped back into their
+  lane (up to 9.5 units in one frame). Now the step aside is taken into where they are (their drawn place before and after is made the same), and home is still
+  their own lane. Measured in the browser on six strollers pushed 8 aside and sent on an errand: jump 8 before, 0 after.
+- The signs of all five years were painted again after the last corrections (129, 129, 129, 69 and 128 signs) and shown to him side by side.
 
-Still open in this round: more near detail than signs, more of people's activities (queues, children, the beach), the pictures of the signs in all five years
-after the last corrections, and Tony's range (he has not picked).
+Still open in this round: more near detail than signs, more of people's activities (queues, children, the beach), and Tony's range (he has not picked).
 
 ## 2026-12-27, twenty-third round: Tony's singing made clear
 
