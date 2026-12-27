@@ -82,7 +82,11 @@ Done so far:
   aside for a bird (`q.sd`, `g_aside.js`) could be chosen for an errand that instant, and the step aside was thrown away, so they were snapped back into their
   lane (up to 9.5 units in one frame). Now the step aside is taken into where they are (their drawn place before and after is made the same), and home is still
   their own lane. Measured in the browser on six strollers pushed 8 aside and sent on an errand: jump 8 before, 0 after.
+  With that fix (commit `0852fe0`) all eight browser tests pass: feet, play, rest, overlap, ground, money, roof, glow.
 - The signs of all five years were painted again after the last corrections (129, 129, 129, 69 and 128 signs) and shown to him side by side.
+- Shown to him on 27 Dec, none of it live yet: rooms before and after, the birds' new traits, the signs by year, street life (the audience at the dancers,
+  a greeting), the speech cards in the game in four years with Tony's put-on voice, and a sound sample of the birds putting on airs. A film of a greeting
+  was tried and dropped: at boardwalk distance the pair is lost in the crowd, so it tells him nothing a still does not.
 
 Still open in this round: more near detail than signs, more of people's activities (queues, children, the beach), and Tony's range (he has not picked).
 
