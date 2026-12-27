@@ -215,5 +215,5 @@
     for(const k in K.prop){ const P=K.prop[k], n=used[k]||0; if(P.n===n) continue; for(let i=n;i<P.n;i++){ K.m1.makeTranslation(0,-900,0); walkPropPut(P,i,K.m1); } P.n=n; } }
   const WK_RIGHT=-1;
   function walkPropPut(P, i, M){ const seen=new Set(); for(const m of [P.B.m,P.B.h,...(P.B.all||[])]) if(m && m.isInstancedMesh && !seen.has(m.instanceMatrix)){ seen.add(m.instanceMatrix); m.setMatrixAt(i,M); m.instanceMatrix.needsUpdate=true; } }
-  function buildWalks(){ buildDoors(); walkPropsBuild(); playBuild(); WK.rec=null; WK.on.length=0; }
+  function buildWalks(){ buildDoors(); wdBuild(); walkPropsBuild(); playBuild(); WK.rec=null; WK.on.length=0; }
   const acWalks={ get status(){ const n={}; for(const q of WK.on) n[q.wk.what]=(n[q.wk.what]||0)+1; return {on:WK.on.length, now:n, did:WK.did, doors:(W.doors||[]).length, seats:WK.seat.length, doing:W.stats.doing}; } };

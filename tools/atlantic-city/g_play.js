@@ -11,6 +11,8 @@
   const plNear=(x,z,d)=>{ const e=camera.matrixWorld.elements; return Math.hypot(x-e[12],z-e[14])<d; };
   const plFine=()=>WX.rain<0.15 && W.hour>8 && W.hour<18.1;
   const plKid=()=>NOW() ? 'nkid' : 'kid';
+  // (Cora has her own walk along the water at home, and her way up to the boards: no game stands in it)
+  const coraWay=(x,z,hx,hz)=>Y87() && (x+hx>CORA.a-30 && x-hx<CORA.b+30 && Math.abs(z-shoreZ(x)+CORA.out)<hz+24 || Math.abs(x-CORA.a)<hx+24);
   // ---- who and where: called when the crowd has been placed and it is known who is with whom. Their own draw: nobody else moves ----
   function playCast(){ const keep=rnd, A=MAP, Q=Math.min(1,W.quality); rnd=bwRnd(0x91A7+(+W.era||2027)); const S=W.stats.play={}; for(const k of ['tag','toss','rope','kite','find','bunch','stands','bal']) PLAY[k]=[]; PLAY.rec=null; W.castles=[];
     try{
@@ -19,7 +21,7 @@
       if(!OFFS()){ const X0=A.BW_X0+500, X1=A.BW_X1-500, boxes=[]; for(const u of W.umbrellas) boxes.push([u[0],u[2],26]); for(const q of (W.bchairs||[]).concat(W.btents||[],W.blankets||[])) boxes.push([q.x,q.z,24]); for(const g of W.guards||[]) boxes.push([g[0]+35,g[2]+20,66]); for(const q of W.sculpts||[]) boxes.push([q[0],q[2],52]); boxes.push([MACP.x,MACP.z,50]);
         const lies=PPL.rec.filter(r=>r.where==='beach' || r.where==='guard' || (r.where==='surf' || r.where==='shore') && !(r.L>0.5)); let taken=[];
         // a clear piece of beach, x by z, about there
-        const spot=(x0,hx,hz,lo,hi)=>{ for(let k=0;k<60;k++){ const x=x0+R1(-160,160)*(1+k/20), sz=shoreZ(x), z=sz-R1(lo,hi); if(x<X0||x>X1||z-hz<A.BW_Z1+80) continue; if([-1,0,1].some(s=>onPier(x+s*(hx+16),z)) || (W.groinX||[]).some(g=>Math.abs(g-x)<hx+26)) continue;
+        const spot=(x0,hx,hz,lo,hi)=>{ for(let k=0;k<60;k++){ const x=x0+R1(-160,160)*(1+k/20), sz=shoreZ(x), z=sz-R1(lo,hi); if(x<X0||x>X1||z-hz<A.BW_Z1+80) continue; if(coraWay(x,z,hx,hz) || [-1,0,1].some(s=>onPier(x+s*(hx+16),z)) || (W.groinX||[]).some(g=>Math.abs(g-x)<hx+26)) continue;
             const hit=(q,r)=>Math.abs(q[0]-x)<hx+r && Math.abs(q[1]-z)<hz+r; if(boxes.some(b=>hit(b,b[2])) || lies.some(r=>hit([r.x,r.z],13)) || taken.some(t=>Math.abs(t[0]-x)<hx+t[2]+14 && Math.abs(t[1]-z)<hz+t[3]+10)) continue; taken.push([x,z,hx,hz]); return [x,z]; } return null; };
         const row=(n,f)=>{ n=Math.max(1,Math.round(n*Q)); for(let i=0;i<n;i++) f(lerp(X0,X1,(i+0.2+0.6*rnd())/n), i); };
         const one=(kind,x,z,hd,k,o)=>{ const r=person(kind,x,z,hd,sandY(x,z),0,0,0,o); r.where='beach'; if(k) r.do=k; r.play=1; if(kind==='kid') plSuit(r); return r; };
@@ -39,7 +41,7 @@
       if(!OFFS() && !NOW()) along(4, 20, 34, (x,z)=>{ const r=onB('kid',x,z,rnd()<0.5?Math.PI/2:-Math.PI/2,11); PLAY.rope.push({q:r}); if(rnd()<0.6) onB('kid', x+(rnd()<0.5?-1:1)*30, z+4, 0, 0).hd=Math.PI/2*(PPL.rec[PPL.rec.length-1].x<x ? 1 : -1); });
       if(!OFFS()){ along(2, 24, 24, (x,z)=>{ const r=onB('man',x,z,R1(-0.4,0.4),14,NOW()?{}:{c1:0xf0ece0,c3:0xf0ece0}); PLAY.bunch.push({q:r}); }); for(const r of PPL.rec) if((r.where==='bw'||r.where==='pier') && r.L>0.5 && (r.kind==='kid'||r.kind==='nkid') && mh(r,61)<0.16) PLAY.bal.push({q:r, c:[0xe04030,0x3a7ad8,0xf0c030,0x3fae6a,0xe87ab0][Math.floor(mh(r,62)*5)]}); }
       // the metal finder
-      if(NOW()){ const n=TODAY() ? 3 : 2; for(let i=0;i<n;i++){ let x=0; for(let k=0;k<40;k++){ x=lerp(A.BW_X0+900,A.BW_X1-900,(i+rnd())/n); if(!onPier(x,900) && !onPier(x-150,900) && !onPier(x+150,900) && !(W.groinX||[]).some(g=>Math.abs(g-x)<170)) break; } const z=shoreZ(x)-R1(96,140), r=person('man',x,z,rnd()<0.5?Math.PI/2:-Math.PI/2,sandY(x,z),0,0,0); r.where='beach'; r.phone=0; r.do=15; r.play=1; PLAY.find.push({q:r, dir:Math.sin(r.hd)>0?1:-1, x0:x-140, x1:x+140}); } }
+      if(NOW()){ const n=TODAY() ? 3 : 2; for(let i=0;i<n;i++){ let x=0; for(let k=0;k<40;k++){ x=lerp(A.BW_X0+900,A.BW_X1-900,(i+rnd())/n); if(!coraWay(x,shoreZ(x)-118,150,26) && !onPier(x,900) && !onPier(x-150,900) && !onPier(x+150,900) && !(W.groinX||[]).some(g=>Math.abs(g-x)<170)) break; } const z=shoreZ(x)-R1(96,140), r=person('man',x,z,rnd()<0.5?Math.PI/2:-Math.PI/2,sandY(x,z),0,0,0); r.where='beach'; r.phone=0; r.do=15; r.play=1; PLAY.find.push({q:r, dir:Math.sin(r.hd)>0?1:-1, x0:x-140, x1:x+140}); } }
       playStands(still, Q);
       for(const k of ['tag','toss','rope','kite','find','bunch','stands','bal']) S[k]=PLAY[k].length;
     } finally { rnd=keep; } }
