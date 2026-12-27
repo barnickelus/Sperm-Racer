@@ -118,11 +118,11 @@
         c=mix(c,pfSkin(x,y,fr,f,ink,s),s); ink=max(ink,pplStroke(d,P*1.1,f)); if(fk<0.5) ink=max(ink,0.4*pfGather(x,y,fr,h,f));
         if(fk<0.5){ float g=abs(dot(vec2(x+2.4,y-33.4),vec2(0.9157,0.4019)))-0.26; c=mix(c,dk,pfFill(g,f)); ink=max(ink,pplStroke(g,P*0.9,f)); }
         return; }
-      if(k<12.5){ // a T-shirt: a ribbed neck; stripes, a band or an emblem on some; a pack's straps on others
+      if(k<12.5){ // a T-shirt: a ribbed neck; stripes, a band or an emblem on some; a pack's straps on others (from far; near to they are made)
         if(h<0.2) c=mix(c,tr,pfFill((abs(fract(y/1.9)-0.5)-0.25)*1.9,f)*step(y,31.6)); else if(h<0.36){ c=mix(c,tr,pfFill(abs(y-28.6)-0.85,f)); c=mix(c,CRM,pfFill(abs(abs(y-28.6)-1.15)-0.1,f)); }
         else if(h<0.56 && fr>0.5){ float r=length(vec2(x,y-28.7)), g=y-28.35-0.22*sin(x*2.6); c=mix(c,tr,pfFill(r-1.75,f)); c=mix(c,CRM,pfFill(max(length(vec2(x,y-28.9))-0.72,-g),f)); c=mix(c,CRM,pfFill(max(r-1.5,min(abs(g+0.25)-0.08,abs(g+0.62)-0.08)),f)); }
         float d=pfOval(x,y,1.95,mix(0.55,1.3,smoothstep(-0.8,0.8,L.z))), s=pfFill(d,f); c=mix(c,c*0.87,pfFill(abs(d-0.17)-0.17,f)); c=mix(c,pfSkin(x,y,fr,f,ink,s),s); ink=max(ink,max(pplStroke(d,P,f),0.6*pplStroke(d-0.34,P*0.6,f)));
-        if(vFc.w>0.5 && fr>0.5){ float g=abs(ax-2.58-0.032*pow(max(30.8-y,0.0),2.0))-0.36; g=max(g,25.0-y); c=mix(c,dk,pfFill(g,f)); ink=max(ink,pplStroke(g,P*0.9,f)); }
+        if(vFc.w>0.5 && fr>0.5 && acwDrawn<0.02){ float g=abs(ax-2.58-0.032*pow(max(30.8-y,0.0),2.0))-0.36; g=max(g,25.0-y); c=mix(c,dk,pfFill(g,f)); ink=max(ink,pplStroke(g,P*0.9,f)); }
         return; }
       if(k<14.5 || k>18.5){ // tank top, sundress, bathing suit: cut low, and cut away at the arms
         float sd=step(13.5,k)*step(k,14.5), bt=step(18.5,k), d=pfOval(x,y,sd>0.5 ? 2.2 : 2.12,mix(mix(1.6,2.9,max(sd,bt)),mix(3.05,3.5,bt),smoothstep(-0.7,0.7,L.z))), a=mix(mix(2.76,2.66,sd),3.1,bt)+1.7*pow(clamp((31.4-y)/3.2,0.0,1.0),2.0), g=(a-ax)*0.9*step(28.2,y)+9.0*step(y,28.2);
