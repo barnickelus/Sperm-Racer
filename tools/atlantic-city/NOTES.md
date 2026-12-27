@@ -10,7 +10,9 @@ were moved here on that day, lightly edited to leave out that project's own chec
 **Live since 27 December 2026** at his word ("Yes put live"): Tony's new voice and his singing, the arcades, the theme, the Inlet's shore, Cora (twenty-first round; edition `348426f8`, main at `749acc6`). All 1,078 live files match the
 build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry below says "not live", it was so when written.
 
-## 2026-12-27, twenty-second round (in progress): people made from Cora, no more mask
+## 2026-12-27, twenty-second round: people made from Cora, no more mask
+
+**Live since 27 December** at his word ("Yes put live"): edition `6889fffb`, main at `c97d3b3`. Before: 15 checks, the body test, all eight browser tests. After: every file on the site compared, all five years opened and played there, the voices, and the racing game untouched.
 
 **On the working branch only; not live.** His words: "use cora as a base and modify her to get the other characters"; "the face mask technique is strange and changes lighting at an uneven way that makes it look like a mask. I think we
 should use the approach used in cora's rendition".
