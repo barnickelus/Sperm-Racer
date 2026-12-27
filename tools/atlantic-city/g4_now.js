@@ -120,7 +120,7 @@
   // what is worn that winter: a quilted coat and a knitted hat; a hood up over a coat; a woman's short quilted coat and a
   // bobble hat, or her long one with a scarf. (The same kinds as the summer's, so all that asks what kind someone is stands.)
   function personPartsWinter(kind, F){ let chest; const kid=kind==='nkid', fem=kind==='nleg'||kind==='ntank'||kind==='nsun', hood=kind==='nhood', long=kind==='nsun', ax=fem?FB_PX_F:FB_PX_M;
-    if(!fem){ chest=nfDress(F,false,{top:'puff',hem:17.2,ln:hood?17:25,leg:'long',loose:.72,shoe:7,arm:'long',cuff:15,quilt:!hood});
+    if(!fem){ chest=nfDress(F,false,{top:'puff',kid,hem:17.2,ln:hood?17:25,leg:'long',loose:.72,shoe:7,arm:'long',cuff:15,quilt:!hood});
       if(!kid) nfPack(F,chest,.6); }
     else { chest=nfDress(F,true,{top:long?'fcoat':'fpuff',hem:19.4,bust:.45,web:1.8,ln:long?17:25,leg:'long',loose:long?.12:.05,shoe:7,arm:'long',cuff:15,quilt:!long});
       if(long) F.drape(NEO_SKIRT(8.6,5.9).map(q=>[q[0],q[1]*1.08+.3,q[2]*1.1+.3,q[3]*1.05+.3]),10,1);
@@ -138,11 +138,11 @@
     const fem=kind==='ntank'||kind==='nsun'||kind==='nleg'||kind==='nsenw'||kind==='nbikini', kid=kind==='nkid', sen=kind==='nsen'||kind==='nsenw';
     const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?FB_PX_F:FB_PX_M;                                                            // (ln: what is painted on it, a neckline, a pocket, a print: e2_paint.js)
     if(tee){                                                                                               // a T-shirt worn out over shorts to the knee; socks, white sneakers
-      const chest=nfDress(F,false,{top:'tee',hem:18.9,amp:.026,dip:.07,ln:12,leg:12.6,loose:.42,sock:7,shoe:7,arm:27.6});
+      const chest=nfDress(F,false,{top:'tee',kid,hem:18.9,amp:.026,dip:.07,ln:12,leg:12.6,loose:.42,sock:7,shoe:7,arm:27.6});
       nfPack(F,chest); }                                                                                          // a backpack, for some, and its straps
     else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1987, off the bus)
       const hood=kind==='nhood';
-      nfDress(F,false,Object.assign({top:hood?'hood':'wind',hem:18.6,ln:hood?16:17,shoe:7,arm:'long',cuff:15,leg:'long'},hood?{loose:.85,gather:true}:{loose:.62,crease:true}));
+      nfDress(F,false,Object.assign({top:hood?'hood':'wind',old:!hood,hem:18.6,ln:hood?16:17,shoe:7,arm:'long',cuff:15,leg:'long'},hood?{loose:.85,gather:true}:{loose:.62,crease:true}));
       if(hood){                                                                                             // the hood, down
         F.sph(2.35,0,33.35,-2.05,0,1,{sx:1.25,sy:.62,sz:.82,w:8,h:5}); }
       else nfCollar(F,false,1,[[32.7,.12],[33.2,.34],[33.9,.42],[34.4,.36],[34.3,.16]]); }                       // its collar
@@ -158,7 +158,7 @@
       nfDress(F,true,{top:'fit',hem:20.4,bust:.95,web:1.4,ln:15,leg:'long',loose:.04,shoe:7,arm:28.3});
       F.sph(1,3.75,19.5,1.9,0,12,{sx:1.45,sy:1.2,sz:.62,w:6,h:4}); }
     else if(kind==='nsenw'){                                                                                 // slacks to the waist, a cardigan over a blouse; beads, for some
-      nfDress(F,true,{top:'cardi',hem:19.5,bust:.7,web:1.8,ln:18,leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15});
+      nfDress(F,true,{top:'cardi',old:true,hem:19.5,bust:.7,web:1.8,ln:18,leg:'long',loose:.45,crease:true,shoe:7,arm:'long',cuff:15});
       F.at(0,32.3,.5,.75); F.tor(2.3,.3,0,0,0,0,7,{arc:Math.PI,rx:Math.PI/2,sx:1.1,sy:1.5,opt:4,nh:1}); F.at();
  }
     else {                                                                                                   // a bikini, bare feet

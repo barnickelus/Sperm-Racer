@@ -130,13 +130,13 @@ W.cover=true;run(1);assert.equal(F.status,null);
 W.cover=false;run(3);F.reset();assert.equal(F.status,null);
 console.log('24 builds of the audition figure, 6 poses each. Maximum triangles (studio, compact full figure)',sizes);
 
-// THE FIGURE MADE FROM CORA (e6_cora.js): the near figure of whoever wears what is cut from her surface so far.
+// THE FIGURE MADE FROM CORA (e6_cora.js): the near figure of everybody, in every year and at every age (his word, 27 December 2026).
 {
   const said=[];
-  for(const kind of ['ntrunks','nbikini','nsun']){
+  const era=W.era; for(const [kind,winter] of [...KINDS.map(k=>[k,0]),...KINDS.filter(k=>k[0]==='n'&&k!=='ntrunks'&&k!=='nbikini').map(k=>[k,1])]){ W.era=winter?'now':era; W.winter=winter;   // (and in the winter of 2027, in coats)
     const g=personGeo(kind,false,true,true), P=g.attributes.position, S=g.attributes.aPS, N=g.attributes.normal, I=g.index.array; let face=0, palm=0;
     for(const a of [P,S,N])assert.ok(a.array.every(Number.isFinite),kind);
-    assert.ok(P.count<3700,kind+' has '+P.count+' points: a near figure is a light one');
+    assert.ok(P.count<4800,kind+' has '+P.count+' points: a near figure is a light one');
     for(let i=0;i<P.count;i++){ const part=Math.floor(S.getX(i)+.002), share=(S.getX(i)-part)*2.5, y=S.getY(i), ln=Math.round((y-Math.floor(y))*32);
       if(ln===21){ assert.equal(part,5,kind+': a face that is not on the head'); face++; }
       if(part!==0&&share>.02){ assert.ok((part===8||part===9)&&(ln===26||ln===27),kind+': only a trunk is shared with an arm, and a finger with its palm'); palm++; } }
@@ -145,8 +145,8 @@ console.log('24 builds of the audition figure, 6 poses each. Maximum triangles (
     if(kind==='nbikini'){ // the suit closes in one piece where the legs part (his picture, 27 December): it is not split over two thighs
       let low=99, across=99; for(let t=0;t<I.length;t+=3){ const q=[I[t],I[t+1],I[t+2]]; if(!q.every(i=>Math.floor(S.getY(i))===2&&Math.floor(S.getX(i)+.002)<3))continue; const x=q.map(i=>P.getX(i)), h=q.map(i=>P.getY(i)); low=Math.min(low,...h); if(Math.min(...x)<-.02&&Math.max(...x)>.02)across=Math.min(across,...h); }
       assert.ok(low>16.9&&across-low<.6,'the bathing suit runs down the thighs: '+low.toFixed(2)+', closed at '+across.toFixed(2)); }
-    said.push(kind+' '+P.count+' points, '+I.length/3+' faces'); g.dispose(); }
-  console.log('Made from Cora: '+said.join('; ')+'.');
+    said.push(kind+(winter?' in winter':'')+' '+P.count+' points, '+I.length/3+' faces'); g.dispose(); }
+  W.era=era; W.winter=0; console.log('Made from Cora: '+said.join('; ')+'.');
 }
 
 // Reorder visibility and exercise updates while a row is hidden. Both passes

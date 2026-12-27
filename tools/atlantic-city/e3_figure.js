@@ -55,12 +55,12 @@
     if(F.cb){} else if(long){ if(c.gather) tube([2.1,1.7,1.35], ()=>[.86*t,1.02*t,0,-.05], 2, {ln:9}); if(c.loose<.2 || c.gather) tube([2.6,1.5], L, 0, {ln:0}); }
     else { const cut=c.calf!=null ? 9.4 : -1, top=c.leg ? c.leg+.9 : 0; if(!c.skin) tube((top?[top]:[]).concat(YS.filter(y=>y>cut && (!top || y<top-.5))), y=>{ const q=L(y); if(!top && !c.skin){ const g=1-.24*fbSm(13.4,16.4,y); q[0]*=g; q[1]*=g; } return top && y===top ? [q[0]-(F.fine?.08:.3),q[1]-(F.fine?.08:.3),q[2],q[3]] : q; }, c.legSlot||0, {ln:0});
       if(cut>0) tube(YS.filter(y=>y<cut+.9), y=>{ const q=L(y); return [q[0]+.05,q[1]+.05,q[2],q[3]]; }, c.calf, {}); }
-    if(c.sock!=null) tube(F.fine?[4.7,4.5,3.4,2.4,1.5]:[4.6,1.5], y=>{ const q=L(y), e=y>4.6?.05:.12; return [q[0]+e,q[1]+e,q[2],q[3]]; }, c.sock, {});
+    if(c.sock!=null && !F.cb) tube(F.fine?[4.7,4.5,3.4,2.4,1.5]:[4.6,1.5], y=>{ const q=L(y), e=y>4.6?.05:.12; return [q[0]+e,q[1]+e,q[2],q[3]]; }, c.sock, {});
     if(bareFoot){ const sec=nfFoot(F,lx,s,sh,0,k,up,!!F.cb);
       if(shoe==='sandal'){ // a flat sandal: the sole, a strap over the toes and one round the ankle
         const zs=F.fine?[-1.62,-1.45,-.8,.5,1.8,3.0,3.9,4.4]:[-1.6,-.6,1.4,3.2,4.4], S=F.curve([[-1.62,.1],[-1.4,.62],[-.6,.9],[.6,.92],[1.8,1.08],[3,1.14],[3.8,.96],[4.3,.5],[4.4,.08]]), m=F.fine?12:6;
         F.rings((j,i)=>{ const z=zs[j], w=S(z)*k, a=i/m*2*Math.PI, si=Math.sin(a), c1=Math.cos(a); return [lx+s*.04*z+w*Math.sign(si)*Math.pow(Math.abs(si),.45), .13+.13*Math.sign(c1)*Math.pow(Math.abs(c1),.45), z*k]; }, zs.length,m,sh,12,{});
-        const nn=F.fine?12:8; F.rings((j,i)=>{ const z=[1.75,1.82,2.3,2.38][j], q=sec(z,i/nn*2*Math.PI,j===1||j===2?1.13:1.02); return [q[0],q[1]+.03,q[2]]; },4,nn,sh,12,{});
+        const nn=F.fine?12:8; if(F.cb) return; F.rings((j,i)=>{ const z=[1.75,1.82,2.3,2.38][j], q=sec(z,i/nn*2*Math.PI,j===1||j===2?1.13:1.02); return [q[0],q[1]+.03,q[2]]; },4,nn,sh,12,{});
         F.rings((j,i)=>{ const a=i/nn*2*Math.PI, y=[2.35,2.4,2.68,2.74][j], q=L(y), e=j===1||j===2?.13:.04; return [lx+(q[0]+e)*Math.sin(a), y+up*.6, q[3]+(q[1]+e)*Math.cos(a)]; },4,nn,sh,12,{}); } }
     else { // a shoe: the foot's own form, rounder at the toe, with a sole under it
       const zs=F.fine?[-1.66,-1.55,-1.25,-.7,-.1,.5,1.1,1.8,2.6,3.3,3.9,4.25,4.4]:[-1.6,-1,.2,1.6,3,4.3], C=nfCurve(F, [[-1.66,.1,1.2,.5],[-1.5,.62,1.75,.08],[-1.0,.86,2.2,.05],[-.3,.94,2.42,.05],[.5,.94,2.2,.05],[1.3,1.02,1.72,.05],[2.2,1.13,1.36,.05],[3.1,1.13,1.16,.05],[3.8,.94,.94,.06],[4.25,.5,.66,.12],[4.4,.08,.42,.3]]), n2=F.fine?16:7;

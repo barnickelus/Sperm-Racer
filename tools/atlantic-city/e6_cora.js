@@ -15,7 +15,7 @@
     for(let i=0;i<n;i++){ const l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2])||1; for(let k=0;k<3;k++) N[i*3+k]/=l; if(D.W[i]>0) turn(N,i,-FB_TH*D.W[i]*(P[i*3]<0?-1:1),0,0); }
     return CB.c[id]={ P:Array.from({length:n},(_,i)=>[P[i*3],P[i*3+1],P[i*3+2]]), N:Array.from({length:n},(_,i)=>[N[i*3],N[i*3+1],N[i*3+2]]), W:D.W, H:D.H, L:D.L, I, f }; }
   // a piece of skin: its points, each { p, n, w how far it goes with the arm, h 1 the head 2 the neck, l 26 a finger 27 the thumb }, and its faces
-  const cbSkin=(B)=>{ const V=B.P.map((p,i)=>({p:p.slice(),n:B.N[i].slice(),w:B.W[i],h:B.H[i],l:B.L[i]})), T=[]; for(let t=0;t<B.I.length;t+=3) T.push([V[B.I[t]],V[B.I[t+1]],V[B.I[t+2]]]); return T; };
+  const cbSkin=(B)=>{ const V=B.P.map((p,i)=>({p:p.slice(),n:B.N[i].slice(),w:B.W[i],h:B.H[i],l:B.L[i]})), T=[]; for(let t=0;t<B.I.length;t+=3) T.push([V[B.I[t]],V[B.I[t+1]],V[B.I[t+2]]]); return cbCut(T,(p,q)=>q.w>.98 ? p[1]-24.85 : 1).flat(); };   // (and a ring of points more where an elbow turns: hers has none just there, and a bent arm came to a spike)
   // cut along f=0, through the faces it crosses: [where f is above it, where it is below]. A point is not split off by a hair's breadth: it is moved onto the line
   const cbCut=(T,f)=>{ const at=new Map(), v=q=>{ let r=at.get(q); if(r===undefined) at.set(q,r=f(q.p,q)); return r; }, E=new Map(), id=new Map(), no=q=>{ let i=id.get(q); if(i===undefined) id.set(q,i=id.size); return i; }, A=[], B=[];
     const mid=(a,b)=>{ const i=no(a), j=no(b), k=i<j ? i*65536+j : j*65536+i; let m=E.get(k); if(m) return m; const t=v(a)/(v(a)-v(b)), mx=(x,y)=>x.map((q,c)=>q+(y[c]-q)*t), n=mx(a.n,b.n), l=Math.hypot(...n)||1; m={p:mx(a.p,b.p),n:n.map(q=>q/l),w:a.w+(b.w-a.w)*t,h:t<.5?a.h:b.h,l:t<.5?a.l:b.l,e:1}; E.set(k,m); return m; };
@@ -26,16 +26,17 @@
   const cbLight=T=>{ const S=new Map(); for(const [a,b,c] of T){ const u=a.p.map((q,k)=>b.p[k]-q), v=a.p.map((q,k)=>c.p[k]-q), m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]; for(const q of [a,b,c]){ let s=S.get(q); if(!s) S.set(q,s=[0,0,0]); for(let k=0;k<3;k++) s[k]+=m[k]; } } for(const [q,s] of S){ const l=Math.hypot(...s)||1; q.n=s.map(v=>v/l); } return T; };
   const cbRim=T=>{ const E=new Map(), id=new Map(), no=q=>{ let i=id.get(q); if(i===undefined) id.set(q,i=id.size); return i; }; for(const t of T) for(let k=0;k<3;k++){ const a=no(t[k]), b=no(t[(k+1)%3]), e=a<b ? a*65536+b : b*65536+a; if(E.has(e)) E.set(e,null); else E.set(e,[t[k],t[(k+1)%3]]); } return [...E.values()].filter(Boolean); };
   // a hem has a thickness and is closed inside: from its edge in to g(p), with points of its own, lit from below
-  const cbHem=(T,on,g)=>{ const m=new Map(), out=[], own=(q,k)=>{ const e=m.get(q)||m.set(q,[]).get(q); return e[k]||(e[k]=Object.assign({},q,{p:k ? g(q.p) : q.p.slice(),n:[0,q.n[1]>.3?.6:-1,0]})); }; for(const [a,b] of cbRim(T)) if(on(a.p)&&on(b.p)) out.push([own(b,0),own(a,0),own(a,1)],[own(b,0),own(a,1),own(b,1)]); return out; };
+  const cbHem=(T,on,g)=>{ const m=new Map(), out=[], own=(q,k)=>{ const e=m.get(q)||m.set(q,[]).get(q); return e[k]||(e[k]=Object.assign({},q,{p:k ? g(q.p) : q.p.slice(),n:[0,q.n[1]>.3?.6:-1,0]})); }; for(const [a,b] of cbRim(T)) if(on(a.p,a)&&on(b.p,b)) out.push([own(b,0),own(a,0),own(a,1)],[own(b,0),own(a,1),own(b,1)]); return out; };
   // handed to the builder: one mesh to a colour and a kind of drawing. Which limb a point belongs to is read from where it is
   function cbPut(F,T,slot,o={}){ if(!T.length) return; const at=new Map(), v=[], n=[], ps=[], po=[], ix=[]; for(const t of T) for(const q of t){ let i=at.get(q); if(i===undefined){ at.set(q,i=ps.length); const [x,y]=q.p; v.push(...q.p); n.push(...q.n);
         const part=o.part!=null ? o.part : q.h===1 ? 5 : q.w>.985 ? (y>24.8 ? (x<0?3:4) : (x<0?8:9)) : q.w>.004 || y>21.4 ? 0 : y>10.5 ? (x<0?1:2) : (x<0?6:7); ps.push(part===0 ? .4*q.w : part+(o.ln>25.5&&o.ln<27.5&&q.l!==o.ln&&part>7&&part<10 ? .4 : 0));   // (.4 on a hand: this point is the palm's, where a finger grows from it, and moves as the palm does)
-         po.push(part===5 ? 18 : part===0&&y>14 || part===3||part===4||part===8||part===9 ? F.armTag : 0); } ix.push(i); }
-    F.mesh(v,n,ix,ps,slot,Object.assign({po,ln:0,kp:1,g1:1},o)); }
-  const cbId=(f,o={})=>(f?'f':'m')+(o.old?'o':'');
-  // Somebody dressed: the same words nfDress has (e3_figure.js), for those whose clothes are cut from her surface so far
-  const cbCan=c=>CB.on && typeof CB_PACK!=='undefined' && (c.top==='bare'||c.top==='bodice') && !c.shoes && (c.shoe==null||c.shoe==='sandal');
-  function cbDress(F,f,c){ const B=cbBody(cbId(f,c)), lx=f?1.88:2.03, S=fbSm, up=c.shoe==='sandal'?.2:0; let T=cbSkin(B); F.cb=B;
+         po.push(o.tag ? o.tag : part===5 ? 18 : part===0&&y>14 || part===3||part===4||part===8||part===9 ? F.armTag : 0); } ix.push(i); }
+    F.mesh(v,n,ix,ps,slot,Object.assign({ln:0,kp:1,g1:1},o,{po})); }
+  const cbId=(f,o={})=>o.kid ? 'k' : (f?'f':'m')+(o.heavy&&f?'h':o.old?'o':'');
+  // Somebody dressed: the same words nfDress has (e3_figure.js). Every outfit of every year is cut from her surface now ("Yes, give
+  // everyone the Cora-based figure", the steward, 27 December 2026)
+  const cbCan=c=>CB.on && typeof CB_PACK!=='undefined' && (c.top==='bare'||!!NF_CUTS[c.top]);
+  function cbDress(F,f,c){ if(!(c.top==='bare'||c.top==='bodice')) return cbWear(F,f,c); const B=cbBody(cbId(f,c)), lx=f?1.88:2.03, S=fbSm, up=c.shoe==='sandal'?.2:0; let T=cbSkin(B); F.cb=B;
     const each=(T,g)=>{ const s=new Set(); for(const t of T) for(const q of t) if(!s.has(q)){ s.add(q); g(q); } }; if(up) each(T,q=>{ q.p[1]+=up*(1-S(1.6,4.6,q.p[1])); });
     // the head goes to cbFace; the neck is skin whatever is worn
     const head=T.filter(t=>t.every(q=>q.h===1)), rest=T.filter(t=>!t.every(q=>q.h===1)), neck=rest.filter(t=>t.some(q=>q.h>0)), body=rest.filter(t=>!t.some(q=>q.h>0)); F.cbHead=head; cbPut(F,cbOwn(neck),0,{ln:20});
@@ -54,8 +55,72 @@
       cbPut(F,C,2,{ln:9,g1:0,kp:0}); cbPut(F,cbHem(C,p=>p[1]<L+.05,p=>{ const a=ax(p); return [a[0]+(p[0]-a[0])*.86,p[1]+.5,a[2]+(p[2]-a[2])*.86]; }),2,{ln:9,g1:0,kp:0});
       cbPut(F,cbHem(C,p=>p[1]>c.waist-.05,p=>[p[0]*.95,p[1]+.02,p[2]*.95]),2,{ln:9,g1:0,kp:0}); }
     else { const [,leg]=cbCut(legs,p=>p[1]-18.6); cbPut(F,cbOwn(leg,q=>{ const p=q.p, u=S(11.2,13.6,p[1]), x=lx*(p[0]<0?-1:1); p[0]=x+(p[0]-x)*(1-.16*u); p[2]=-.1+(p[2]+.1)*(1-.16*u); }),0); }   // (under a skirt; a little slimmer above the knee, where nobody sees it, or the thighs of one who sits come through the cloth)
-    if(c.shoe==='sandal') F.cbShoe=1; if(c.shoe==='sandal') for(const s of [-1,1]) nfLeg(F,f,s,c);
-    const front=(x,y)=>{ let z=2.4; for(const t of trunk){ const [a,b,d]=t.map(q=>q.p), D=(b[1]-d[1])*(a[0]-d[0])+(d[0]-b[0])*(a[1]-d[1]); if(Math.abs(D)<1e-9) continue; const u=((b[1]-d[1])*(x-d[0])+(d[0]-b[0])*(y-d[1]))/D, v=((d[1]-a[1])*(x-d[0])+(a[0]-d[0])*(y-d[1]))/D; if(u>=0&&v>=0&&u+v<=1) z=Math.max(z,u*a[2]+v*b[2]+(1-u-v)*d[2]); } return z; }; front.on=p=>p; return front; }
+    cbFeet(F,f,c,legs);
+    return cbFront(trunk); }
+  // (what is laid on a chest: how far forward the cloth is at a place, and a point brought to it to stand e off it)
+  function cbFront(faces){ const A=faces.filter(t=>t.every(q=>q.w<.7)), front=(x,y)=>{ let z=-9; for(const t of A){ const a=t[0].p, b=t[1].p, d=t[2].p, D=(b[1]-d[1])*(a[0]-d[0])+(d[0]-b[0])*(a[1]-d[1]); if(Math.abs(D)<1e-9) continue; const u=((b[1]-d[1])*(x-d[0])+(d[0]-b[0])*(y-d[1]))/D, v=((d[1]-a[1])*(x-d[0])+(a[0]-d[0])*(y-d[1]))/D; if(u>=0&&v>=0&&u+v<=1) z=Math.max(z,u*a[2]+v*b[2]+(1-u-v)*d[2]); } return z>-9 ? z : 2.4; };
+    front.on=(p,e)=>{ let best=1e9, r=p; for(const [A0,B0,C0] of A){ const a=A0.p, ab=B0.p.map((q,k)=>q-a[k]), ac=C0.p.map((q,k)=>q-a[k]), ap=p.map((q,k)=>q-a[k]), dot=(x,y)=>x[0]*y[0]+x[1]*y[1]+x[2]*y[2];
+        const aa=dot(ab,ab), bb=dot(ac,ac), c=dot(ab,ac), d1=dot(ap,ab), d2=dot(ap,ac), D=aa*bb-c*c||1e-9; let v=(d1*bb-d2*c)/D, w=(d2*aa-d1*c)/D;   // (the nearest place on a face; past an edge, the nearest on that edge)
+        if(v<0||w<0||v+w>1){ const E=[[Math.max(0,Math.min(1,d1/aa)),0],[0,Math.max(0,Math.min(1,d2/bb))]], t=Math.max(0,Math.min(1,(aa-c-d1+d2)/(aa+bb-2*c||1e-9))); E.push([1-t,t]); let m=1e9; for(const [x,y] of E){ const q=ap.map((h,k)=>h-ab[k]*x-ac[k]*y), l=dot(q,q); if(l<m){ m=l; v=x; w=y; } } }
+        const q=a.map((h,k)=>h+ab[k]*v+ac[k]*w), l=(q[0]-p[0])**2+(q[1]-p[1])**2+(q[2]-p[2])**2; if(l<best){ best=l; const n=A0.n.map((h,k)=>h*(1-v-w)+B0.n[k]*v+C0.n[k]*w), m=Math.hypot(...n)||1; r=q.map((h,k)=>h+n[k]/m*(e||0)); } } return r; };
+    return front; }
+  // Shoes (nfLeg) or a sandal: its sole, and two straps cut from the skin they lie on, so that they neither sink in nor stand off
+  function cbFeet(F,f,c,legs){ if(c.shoe==null && !c.shoes) return; F.cbShoe=c.shoe==='sandal' ? 1 : 2; for(const s of [-1,1]) nfLeg(F,f,s,c); if(c.shoe!=='sandal') return;
+    const k=f?.96:1.1, foot=legs.filter(t=>t.every(q=>q.p[1]<4.4)), band=(u,a,b,on)=>{ const [x]=cbCut(foot,p=>u(p)-a), [,y]=cbCut(x,p=>u(p)-b), B=cbOwn(y.filter(on),q=>{ q.p=q.p.map((v,i)=>v+q.n[i]*.09); }); cbPut(F,B,12,{g1:0}); };
+    band(p=>p[2]+.25*Math.abs(p[0]-(p[0]<0?-1:1)*(f?1.95:2.1)),1.6*k,2.35*k,t=>t.some(q=>q.n[1]>-.5)); band(p=>p[1]+.16*p[2],2.75,3.2,()=>true); }
+  // light worked out with the arms held out, as the skin's was, and folded down with them
+  const cbLit=T=>{ const s=new Set(); for(const t of T) for(const q of t) s.add(q); const turn=(v,a,ox,oy)=>{ const x=v[0]-ox, y=v[1]-oy, C=Math.cos(a), S=Math.sin(a); v[0]=x*C-y*S+ox; v[1]=x*S+y*C+oy; }; for(const q of s) if(q.w>0){ q.sd=q.p[0]<0?-1:1; q.q=q.p; q.p=q.p.slice(); turn(q.p,FB_TH*q.w*q.sd,FB_PX_F*q.sd,FB_PY); } cbLight(T); for(const q of s) if(q.w>0){ q.p=q.q; turn(q.n,-FB_TH*q.w*q.sd,0,0); } return T; };
+  const cbAll=T=>{ const s=new Set(); for(const t of T) for(const q of t) s.add(q); return s; };
+  // cloth does not go into a crease: each point drawn toward the middle of its neighbours, by w(point), so many times
+  const cbEase=(T,w,times)=>{ const N=new Map(), R=new Set(); for(const q of cbAll(T)) N.set(q,new Set()); for(const t of T) for(let k=0;k<3;k++){ N.get(t[k]).add(t[(k+1)%3]); N.get(t[k]).add(t[(k+2)%3]); } for(const [a,b] of cbRim(T)){ R.add(a); R.add(b); }
+    const L=[...N].map(([q,n])=>[q,[...n],R.has(q)?0:w(q)]).filter(l=>l[2]>0); for(let i=0;i<times;i++){ const P=L.map(([q,n,g])=>q.p.map((v,k)=>v+(n.reduce((a,o)=>a+o.p[k],0)/n.length-v)*g)); L.forEach((l,j)=>{ l[0].p=P[j]; }); } };
+  // CLOTHES. The skin is divided along the hems, and what is cloth is set out from it: by so much for its kind (NF_CUTS), and at least to
+  // the cut of its cloth, the same tables the plainer figures of the crowd are made to (fbOver, nfLegOf), so nobody changes shape on coming near
+  function cbWear(F,f,c){ const B=cbBody(cbId(f,c)), lx=f?1.88:2.03, px=f?FB_PX_F:FB_PX_M, S=fbSm, U=NF_CUTS[c.top], gr=c.grow||0, sl=c.arm, long=c.leg==='long', up=c.shoe==='sandal'?.2:0, shod=(c.shoe!=null&&c.shoe!=='sandal')||!!c.shoes, T=cbSkin(B), side=q=>q.p[0]<0?-1:1; F.cb=B; let q3=[0,0,0], q4=[0,0,0,0];
+    if(up){ const s=new Set(); for(const t of T) for(const q of t) if(!s.has(q)){ s.add(q); q.p[1]+=up*(1-S(1.6,4.6,q.p[1])); } }
+    const YN=33.9, isH=t=>t.every(q=>q.h===1); F.cbHead=T.filter(isH); const all=T.filter(t=>!isH(t)), [nk,body]=cbCut(all,(p,q)=>q.w>.02 ? -1 : p[1]-YN); cbPut(F,cbOwn(cbCut(all,(p,q)=>q.w>.02 ? -1 : p[1]-YN+.5)[0]),0,{ln:20});
+    const sh=sl==='long' ? 19 : sl||99, hem=c.hem, hc=Math.max(hem,18), W=.8;                          // (sh: the height of a sleeve's hem; hc: where the skin is cut for the hem, which must be above where the legs part)
+    // what is bare of the arms, and the hands (or what is on them)
+    const [,bareA]=cbCut(body,(p,q)=>Math.max(sl ? p[1]-sh-1 : -9,(W-q.w)*6)), fin=(t,k)=>t.some(q=>q.l===k), th=bareA.filter(t=>fin(t,27)), fg=bareA.filter(t=>!fin(t,27)&&fin(t,26)), arm=bareA.filter(t=>!fin(t,27)&&!fin(t,26));
+    if(c.hand) for(const s of [-1,1]){ const on=t=>side(t[0])===s, h=c.hand[s<0?0:1]; cbPut(F,cbOwn(arm.filter(on)),h,{ln:0}); cbPut(F,cbOwn(fg.filter(on)),h,{ln:26}); cbPut(F,cbOwn(th.filter(on)),h,{ln:27}); }
+    else { cbPut(F,cbOwn(arm),0); cbPut(F,cbOwn(fg),0,{ln:26}); cbPut(F,cbOwn(th),0,{ln:27}); }
+    // THE TOP
+    const cl=c.cl!=null?c.cl:U.cl, bu=f ? .3+.7*Math.min(1,c.bust||0) : 1, fl=r=>{ if(!f || r[0]<25.6 || r[0]>32.4) return r; const u=(r[0]-25.6)/6.8, q=r.slice(), b0=FB_T_F0(r[0]); q[2]=Math.min(r[2],fbMix(fbMix(2.74,2.2,u)+(r[2]>b0 ? r[2]-b0 : 0),r[2],bu)); return q; };
+    const dT=fbTrunk(fbTab(F,fbOver(F,f?FB_T_F:FB_T_M,y=>U.e*(1-S(32.6,34,y))+gr,U.c).map(fl)),f,cl,bu), AT=fbTab(F,fbArmOver(f?FB_A_F:FB_A_M,U.s));
+    const low=!c.leg ? null : (()=>{ const L=nfLegOf(F,f,c), o=[0,0,0,0], lo=c.loose==null?.5:c.loose, e=long ? (c.bags?.26:.08+.16*Math.min(1,lo)) : .13+.08*Math.min(1,lo); return fbLowForm(F,{f,cl:long ? .12+.75*Math.max(0,1-lo/.3) : .5-.3*Math.min(1,lo),T:fbOver(F,f?FB_T_F:FB_T_M,e),L:y=>L(y,o)}); })();
+    const out=(p,ax,q,g)=>{ const u=Math.hypot(q[0]-ax[0],q[2]-ax[2]), v=Math.hypot(p[0]-ax[0],p[2]-ax[2]); if(u<=v||g<=0) return; for(const k of [0,2]) p[k]+=(q[k]-p[k])*g; };   // (as far out as q, if it is not already)
+    const drop=(y,a,b,t)=>y>=t ? y : b+(y-a)*(t-b)/(t-a);                                               // (a hem let down from where the skin was cut, a, to where it hangs, b; from t up nothing is changed)
+    const bend=sl==='long' ? [23.7,26].reduce((B,y)=>cbCut(B,(p,q)=>q.w>.98 ? p[1]-y : 1).flat(),body) : body;   // (two rings more, for a sleeve stands out from the arm and turns wider at the elbow)
+    const [G0]=cbCut(bend,(p,q)=>Math.min(Math.max(p[1]-sh,(W-q.w)*6),Math.max(p[1]-hc,(q.w-.3)*6)));
+    const G=cbOwn(G0,q=>{ const p=q.p, w=q.w, s=side(q), y0=p[1], e=(sl ? U.e*(1-w)+U.s(Math.max(0,FB_PY-y0))*w : U.e*(1-S(.2,.75,w)))*(1-S(32.4,33.9,y0))+gr*(1-w)+(c.flare||0)*(1-S(20.4,22.8,y0))*(1-w), o=p.slice(); for(let k=0;k<3;k++) p[k]+=q.n[k]*e*(k===1&&w<.3 ? S(17.8,20.5,y0) : 1);   // (a hem hangs level)
+      if(w<.6){ if(hem<hc) p[1]=drop(p[1],hc,hem,20.5); const g=(1-S(.1,.55,w))*(1-S(29.4,31,y0)); if(g>0){ const h=Math.max(p[1],18.4), a=[0,h,-.3], t=fbCast(dT,a,[p[0],h,p[2]]);   // (below 18.4 the body itself is drawing in to where the legs part; a coat hangs on from there as it is)
+         if(f && bu<.75 && y0>25.6 && p[2]>0 && t[2]<p[2]){ const m=(1-bu)*1.1*g; p[2]+=(t[2]-p[2])*Math.min(1,m); } out(p,a,t,g); } }
+      if(sl && w>.6){ const g=S(.6,.95,w)*(1-S(28.4,30,y0)); if(g>0){ AT(Math.min(12.6,Math.max(0,FB_PY-p[1])),q4); const a=[s*(px+q4[2]),p[1],q4[3]], dx=p[0]-a[0], dz=p[2]-a[2], l=Math.hypot(dx,dz)||1, r=.98/Math.hypot(dx/l/q4[0],dz/l/q4[1]); out(p,a,[a[0]+dx/l*r,p[1],a[2]+dz/l*r],g); } }
+      if(c.amp && w<.3 && p[1]<(c.from||26)){ const Y=c.from||26, a=Math.atan2(p[0],p[2]), A=7*(a+.25*Math.sin(2*a+1))+.6*Math.sin(p[1]*.22+.4), g=c.amp*Math.pow((Y-p[1])/(Y-hem),1.5)*Math.cos(A); p[0]*=1+g; p[2]*=1+g; }
+      if(low && w<.3 && p[1]<22.8){ const g=Math.max(0,(long&&(c.loose==null?.5:c.loose)<.2 ? .07 : .12)+.12-e)*(1-S(21.4,22.8,p[1])); p[0]+=q.n[0]*g; p[2]+=q.n[2]*g; for(let i=0;i<3;i++){ const d=low.sd(p[0],p[1],p[2]); if(d>=.16) break; const l=Math.hypot(p[0],p[2])||1; p[0]+=p[0]/l*(.16-d)*1.08; p[2]+=p[2]/l*(.16-d)*1.08; } } }); if(sl==='long') cbEase(G,q=>q.w>.98 ? .5*S(21.6,23.2,q.p[1])*(1-S(26.6,28.4,q.p[1])) : 0,3); cbLit(G);
+    const [slv,trk]=cbCut(G,(p,q)=>q.w-W), slot=c.slot==null?1:c.slot; cbPut(F,trk,slot,{ln:c.ln});
+    if(sl){ const ss=c.sslot!=null?c.sslot:c.slot||1, o={ln:c.quilt?25:8}; cbPut(F,slv,ss,o); cbPut(F,cbHem(G,(p,q)=>q.w>.7&&p[1]<sh+.05,p=>{ AT(FB_PY-p[1],q4); const a=(p[0]<0?-1:1)*(px+q4[2]); return [a+(p[0]-a)*.84,p[1]+.35,q4[3]+(p[2]-q4[3])*.84]; }),ss,o); }
+    cbPut(F,cbHem(G,(p,q)=>q.w<.5&&p[1]<hem+.35,p=>[p[0]*.9,p[1]+.5,p[2]*.9]),slot,{ln:c.ln});
+    // (a band of the arm in another colour: a cuff, a bracelet; and a longer sleeve that some wear)
+    const band=(a,b,e,sl2,o,w0)=>{ const [x]=cbCut(body,(p,q)=>Math.min(p[1]-a,(q.w-w0)*6)), [,y]=cbCut(x,p=>p[1]-b), Q=cbOwn(y,q=>{ const g=w0<.8 ? e-(e+.12)*(1-S(w0,w0+.3,q.w)) : e; for(let k=0;k<3;k++) q.p[k]+=q.n[k]*g*(k===1?.2:1); }); cbLit(Q); const pull=p=>{ AT(FB_PY-p[1],q4); const A=(p[0]<0?-1:1)*(px+q4[2]); return [A+(p[0]-A)*.8,p[1],q4[3]+(p[2]-q4[3])*.8]; }; cbPut(F,Q,sl2,o); cbPut(F,cbHem(Q,p=>p[1]<a+.35||p[1]>b-.05&&b<40,pull),sl2,o); };
+    if(c.cuff!=null){ const lo=c.sleeve==null?(f?.12:.16):c.sleeve; if(sl==='long') band(18.7,19.75,Math.max(.36+lo*.5,U.s(12)+.12),c.cuff,{ln:0},.9); else band(18.85,19.6,.12,c.cuff,{ln:0},.9); }
+    if(c.over) band(c.over[0],99,U.s(4)+.12,c.over.slot||1,{ln:8,po:null,opt:c.over[1],tag:c.over[1]},.55);
+    // BELOW THE WAIST
+    const [,legs]=cbCut(body,(p,q)=>Math.max(p[1]-(c.waist||21.9),(q.w-.3)*6)), part=(a,b)=>cbCut(cbCut(legs,p=>p[1]-a)[0],p=>p[1]-b)[1], LT=fbTab(F,f?FB_L_F:FB_L_M);
+    const intoShoe=q=>{ const p=q.p, a=lx*side(q); if(!shod||p[1]>3.6) return; p[1]=drop(p[1],2.3,1.6,3.6); LT(p[1],q4); const dx=p[0]-a, dz=p[2]-q4[3], l=Math.hypot(dx,dz)||1, r=(p[1]<2.4?.8:1)/Math.hypot(dx/l/q4[0],dz/l/q4[1]); if(l>r){ p[0]=a+dx/l*r; p[2]=q4[3]+dz/l*r; } };
+    const foot=shod?2.3:-1, sockT=c.calf!=null ? 9.4 : c.sock!=null ? 4.6 : null, skinTop=long ? null : c.leg ? c.leg+1.3 : 18.6;
+    if(skinTop){ const sk=part(sockT!=null?sockT-.35:foot,skinTop); cbPut(F,cbOwn(sk,q=>{ const p=q.p; if(!c.leg){ const u=S(11.2,13.6,p[1]), x=lx*side(q); p[0]=x+(p[0]-x)*(1-.16*u); p[2]=-.1+(p[2]+.1)*(1-.16*u); } if(c.leg && p[1]>c.leg+.25){ const x=lx*side(q); p[0]=x+(p[0]-x)*.9; p[2]=-.1+(p[2]+.1)*.9; } intoShoe(q); }),c.legSlot||0,{ln:0});   // (what goes on inside the trouser is drawn in, or it comes through where a face of the cloth spans it)
+      if(sockT!=null){ const K=cbOwn(part(foot,sockT),q=>{ const g=c.calf!=null?.07:.12; q.p[0]+=q.n[0]*g; q.p[2]+=q.n[2]*g; intoShoe(q); }); cbPut(F,K,c.calf!=null?c.calf:c.sock,{ln:0}); cbPut(F,cbHem(K,p=>p[1]>sockT-.05,p=>{ const a=lx*(p[0]<0?-1:1); return [a+(p[0]-a)*.9,p[1]-.1,p[2]*.9]; }),c.calf!=null?c.calf:c.sock,{ln:0}); } }
+    if(low){ // trousers, long or short
+      const hm=long ? (c.gather?1.8:1.42) : c.leg, cut=long ? 2.9 : c.leg, top=Math.min(c.waist||21.9,hem+1.5), lo=c.loose==null?.5:c.loose, e=long&&lo<.2 ? .07 : .12, QL=nfLegOf(F,f,c), ln=c.crease||c.bags?(f?5:4):9;
+      const C=cbOwn(part(cut,top),q=>{ const p=q.p, s=side(q); p[0]+=q.n[0]*e; p[2]+=q.n[2]*e; if(long) p[1]=drop(p[1],cut,hm,6.5); });
+      cbEase(C,q=>.6*S(15.2,16.4,q.p[1])*(1-S(19.4,20.6,q.p[1]))*S(.6,-.6,q.p[2]),5); for(const q of cbAll(C)){ const p=q.p, s=side(q), y=p[1];
+        if(y<16){ QL(y,q4); const a=[s*(lx+q4[2]),y,q4[3]], dx=p[0]-a[0], dz=p[2]-a[2], l=Math.hypot(dx,dz)||1, r=1/Math.hypot(dx/l/q4[0],dz/l/q4[1]); out(p,a,[a[0]+dx/l*r,y,a[2]+dz/l*r],1); }
+        else { const u=S(17.6,20.5,y), a=[s*lx*(1-u),y,-.3], t=fbCast(low.sd,a,p.slice()); out(p,a,t,t[0]*s<-.01 ? 0 : 1-S(.9,1.6,Math.hypot(t[0]-p[0],t[2]-p[2]))); }   // (where the legs part there is no cloth straight out from the middle of the leg: the line would run on into the other one)
+        if(shod && long && lo<.2 && y<3.7){ LT(y,q4); const a=lx*s, dx=p[0]-a, dz=p[2]-q4[3], l=Math.hypot(dx,dz)||1, r=(1.02-.1*(1-S(1.5,3,y)))/Math.hypot(dx/l/q4[0],dz/l/q4[1]); if(l>r){ p[0]=a+dx/l*r; p[2]=q4[3]+dz/l*r; } }   // (close trousers go into the shoe)
+        if(q.w<.01 && y<17.2) p[0]=s*Math.max(.03,p[0]*s); if(top<(c.waist||21.9)-.5){ const u=.07*S(top-1.4,top,y); p[0]*=1-u; p[2]*=1-u; } } cbLight(C);
+      cbPut(F,C,2,{ln,g1:0}); cbPut(F,cbHem(C,p=>p[1]<hm+.1,p=>{ const a=lx*(p[0]<0?-1:1); return [a+(p[0]-a)*.84,p[1]+(long?.25:.5),p[2]*.84-.02]; }),2,{ln,g1:0}); }
+    cbFeet(F,f,c,legs); return cbFront(G); }
   // Her head, for everyone: one skin with the neck, the features painted on it (pplFace, e2_paint.js) and lit with it, as hers are
   function cbFace(F,f,o={}){ const hair={opt:19}; cbPut(F,cbOwn(F.cbHead),0,{ln:21,part:5});
     for(const s of [-1,1]) F.sph(.31,2.14*s,37.1,-.02,5,0,{...hair,sy:1.86,w:5,h:3});

@@ -335,7 +335,7 @@ says are the game's own. Behind her lines: the old domed hotel brought down in 1
 
 ### The people made from Cora (`e6_base.js`; invented people, measured shapes)
 
-Each point of Cora's figure was found again on MakeHuman's base body, on which she was made (3.8 mm off on average), and moved as MakeHuman's own shapes for sex, age, muscle and weight move that body. Base body and shapes:
+Each point of Cora's figure was found again on MakeHuman's base body, on which she was made (3.8 mm off on average), and moved as MakeHuman's own shapes for sex, age, muscle and weight move that body; the child's body likewise, from its shape for a boy. Every near figure, in every year, is cut from these. Base body and shapes:
 MakeHuman, Data Collection AB, Joel Palmius and Jonas Hauquier, released as CC0 1.0. Only the resulting places of her points are in the game. The proportions were then set to the crowd's own (shoulders, hips and head; see `NOTES.md`).
 
 ### The songs Tony gets wrong (`g_song.js`)

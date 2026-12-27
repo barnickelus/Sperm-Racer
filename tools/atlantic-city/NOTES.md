@@ -16,7 +16,7 @@ build; all five years, the voices and the racing game were opened on the live si
 should use the approach used in cora's rendition".
 
 - **People from Cora** (`e6_cora.js`, `e6_base.js`, thinning in `e5_slim.js`). Her 1,491 points joined as hers are, moved to make five bodies (woman, man, older woman, older man, heavier woman), standing as this crowd stands, so all movement
-  code moves them. How the shapes were measured: `HISTORY.md`. Clothes are cut from the same skin. So far: trunks, two-piece, sundress. Everybody else near to is still the old figure, thinned. Counts, near figure: man in trunks 7,137 points before, 2,264
+  code moves them. How the shapes were measured: `HISTORY.md`. Clothes are cut from the same skin. First came trunks, two-piece and sundress; the rest at his next word, below. Counts, near figure: man in trunks 7,137 points before, 2,264
   now; two-piece 8,724, now 2,824; sundress with hat and sandals 11,132, now 3,565 (hat, hair and skirt are most of that).
 - **The mask is gone.** `g_focus.js` now only says who is being looked at (the birds talk about that one more). The face is painted on the head's skin and takes the light with it. `g_player.js` stays for the audition page
   (`boardwalk-casting.html`) and is no longer in the game; `render-boardwalk.mjs` and `render-gl.py`, which compared the mask with the face under it, were removed.
@@ -32,7 +32,14 @@ should use the approach used in cora's rendition".
 - He asked "for the cora derived characters, are we using less vertices?" Less than the old figure, more than Cora (1,816). It was 2,841, 2,981 and 3,994 when he asked; most of what lay over hers was
   hair, hat and skirt, so those were thinned: 2,264, 2,824 and 3,565. A hat needs some 430 and sandals 170, or they fray. Thighs under a skirt are slimmer above the knee, where they came through the cloth of one who sat.
 
-Open: his word on these figures; then tees, coats, trousers, shoes, the old years, children, the story's people.
+- **Everybody** ("Yes, give everyone the Cora-based figure"). All 16 kinds of the crowd in all five years, the winter's coats, children (a sixth body) and the story's people. `cbWear` cuts every outfit from her skin and sets the cloth out to the
+  same tables as the plainer figures further off, so nobody changes shape on coming near. Near figure now 2,300 to 4,700 points; live it is some 7,000 to 11,000. Middle and far figures are as they were. Older people are `old:true`, Dee `heavy:true`.
+- What went wrong and what it was: dark slashes at the seat of shorts (the leg's outline was looked for across the middle line); brown patches on skirts spread on the sand (the line's lift off the sand, now not for skirts); spikes at bent elbows (a ring
+  of points at the joint, two more in a long sleeve); skin through shorts (what is inside is drawn in); a coat's hem dipping between the legs (level below 18.4); close trousers over the shoe's collar (they go into it).
+- `check-figure.mjs` holds the point count and the build of every kind, now in winter clothes too: `boardwalk-fixture.mjs` never dressed anybody for the winter before (`W.winter`).
+- Tested: `check-all.mjs`, `body-test.mjs`, all five years opened in tablet mode without an error (triangles 1987 916,836, live 1,007,488). Looked at standing, walking, on seats and on the sand. **Not run: the eight browser tests**, which must be before any going live.
+
+Open: his word on it. Hands at rest are flatter than the live ones, whose fingers curl; a sleeve still has a small corner at a sharply raised elbow; laces and pompoms are coarse close to; hair is heavy (#205).
 
 ## 2026-12-27, twenty-first round: Tony sings, arcades, a theme that makes room, Cora
 

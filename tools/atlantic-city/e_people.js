@@ -47,7 +47,7 @@
       for(let j=0;j<m;j++) for(let k=0;k<n;k++){ const q=P(j,k); v.push(q[0],q[1],q[2]); if(ac) ac.push(o.across(j,k)); }
       const jm=Math.max(1,m>>1), ctr=[0,0,0]; for(let k=0;k<n;k++) for(let q=0;q<3;q++) ctr[q]+=v[(jm*n+k)*3+q]/n;
       const V=(i,q)=>v[i*3+q], A=(jm-1)*n, B=(jm-1)*n+1, Cc=jm*n, e1=[0,1,2].map(q=>V(B,q)-V(A,q)), e2=[0,1,2].map(q=>V(Cc,q)-V(A,q));
-      const nx=e1[1]*e2[2]-e1[2]*e2[1], ny=e1[2]*e2[0]-e1[0]*e2[2], nz=e1[0]*e2[1]-e1[1]*e2[0], out=nx*(V(Cc,0)-ctr[0])+ny*(V(Cc,1)-ctr[1])+nz*(V(Cc,2)-ctr[2])>=0;
+      const nx=e1[1]*e2[2]-e1[2]*e2[1], ny=e1[2]*e2[0]-e1[0]*e2[2], nz=e1[0]*e2[1]-e1[1]*e2[0], out=nx*(V(Cc,0)-ctr[0])+ny*(V(Cc,1)-ctr[1])+nz*(V(Cc,2)-ctr[2])>=0!==!!o.inv;
       for(let j=1;j<m;j++) for(let k=0;k<n;k++){ const a=(j-1)*n+k, b=(j-1)*n+(k+1)%n, c=j*n+k, d=j*n+(k+1)%n; if(out) ix.push(a,b,c, b,d,c); else ix.push(a,c,b, b,c,d); }
       if(o.end){ const b=v.length/3, c=b+n; for(let k=0;k<n;k++){ const i=((m-1)*n+k)*3; v.push(v[i],v[i+1],v[i+2]); } v.push(o.end[0],o.end[1],o.end[2]);   // (a hem is an edge: what closes it underneath has its own points, so the cloth's light does not turn under there)
         for(let k=0;k<n;k++){ if(out) ix.push(b+k,b+(k+1)%n,c); else ix.push(b+(k+1)%n,b+k,c); } }
@@ -159,7 +159,7 @@
     for(const p of parts){ const g=p.g, c=g.attributes.position.count; P.set(g.attributes.position.array,o*3); N.set(g.attributes.normal.array,o*3);
       for(let i=0;i<c;i++){ A[(o+i)*3]=p.ps ? p.ps[i] : p.pt ? p.pt(P[(o+i)*3+1]) : p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=(p.po ? p.po[i] : p.opt)+(p.ac ? 0.4*p.ac[i] : p.opt%1 ? 0 : (q=>.94*Math.min(1,(p.slot>=1 && !p.g1 ? 1.06 : 1)*GR(q,P[(o+i)*3],P[(o+i)*3+1],P[(o+i)*3+2],q===0 ? Math.min(1,(A[(o+i)*3]-q)*2.5) : 0)/2.6))(Math.floor(A[(o+i)*3]+.002))); } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
     const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,3)); g.setIndex(new T.BufferAttribute(I,1));
-    if(slim){ g.nhFrom=nhFrom; if(F.cb){ g.keep=new Uint8Array(nv); let o=0; for(const p of parts){ const c=p.nv; if(p.kp) g.keep.fill(1,o,o+c); o+=c; } } return pplSlim(g,F.cb?SLIM_CB+(parts.some(p=>Math.floor(p.slot+.01)===3)?430:0)+(F.cbShoe?170:0):SLIM_N); } return g;   // (only the points it needs: e5_slim.js)
+    if(slim){ g.nhFrom=nhFrom; if(F.cb){ g.keep=new Uint8Array(nv); let o=0; for(const p of parts){ const c=p.nv; if(p.kp) g.keep.fill(1,o,o+c); o+=c; } } return pplSlim(g,F.cb?SLIM_CB+(parts.some(p=>Math.floor(p.slot+.01)===3)?430:0)+[0,170,300][F.cbShoe||0]:SLIM_N); } return g;   // (only the points it needs: e5_slim.js)
   }
   // About seven and a half heads tall. Only the face (option 18) has
   // a second resolution. The scalp, ears, costume and limbs never switch.
@@ -304,8 +304,8 @@
       else neoHair(F,'short',{slot:3});                                                                   // a rubber bathing cap
       return; }
     if(kid){
-      const chest=nfDress(F,false,{top:'blouse',hem:18.9,amp:.02,dip:.06,ln:24,leg:15.8,loose:.4,calf:7,shoe:4,arm:'long',cuff:13});                                                                         // a sailor's blouse
-      { const n=F.fine?9:5; F.rings((j,i)=>{ const u=j/(n-1)*2-1, v=[33.0,31.6,30.0,28.7][Math.min(i,3)], w=i<4 ? 0 : 1, y=i<4 ? v : [28.7,30.0,31.6,33.0][i-4], x=u*(2.3+.75*Math.min(1,(33-y)/2.2)), q=[Math.abs(x),y,-3]; const g=chest.on(q,w?.02:.2); return [Math.sign(x)*g[0],g[1],g[2]]; },n,8,0,13,{}); }           // the square collar, lying down his back
+      const chest=nfDress(F,false,{top:'blouse',kid:true,hem:18.9,amp:.02,dip:.06,ln:24,leg:15.8,loose:.4,calf:7,shoe:4,arm:'long',cuff:13});                                                                         // a sailor's blouse
+      { const n=F.fine?9:5; F.rings((j,i)=>{ const u=j/(n-1)*2-1, v=[33.0,31.6,30.0,28.7][Math.min(i,3)], w=i<4 ? 0 : 1, y=i<4 ? v : [28.7,30.0,31.6,33.0][i-4], x=u*(2.3+.75*Math.min(1,(33-y)/2.2)), q=[Math.abs(x),y,-3]; const g=chest.on(q,w?.02:.2); return [Math.sign(x)*g[0],g[1],g[2]]; },n,8,0,13,{inv:!!F.cb}); }           // the square collar, lying down his back
                                                                                                         // (its front, the tapes and the knot are painted: e2_paint.js)
       F.grow(1.3,35.54);                                                                                  // (a child's head is big for the body)
       neoFace(F,false,{clean:true}); neoHair(F,'short');
@@ -569,9 +569,10 @@
       else if(part>2.5 && part<4.5 && opt<22.5) jn=smoothstep(29.4,27.4,vLn.y);   // (nor has the arm, until it is clear of the trunk)
       else if(part<0.5 && lnc<27.5) jn=1.0-smoothstep(0.04,0.25,(aPS.x-part)*2.5);   // (and where the trunk runs into the arm it has none: it was left as a slit in the cloth beside the armpit)
 `;
+  // (gd: on the sand the line lies clear of the ground; not a skirt's, which is spread out there and has its line under it, not on it)
   const PPL_ONELINE=PPL_JN+`
       { float il=smoothstep(-0.68,0.64,dot(nn,BW_LV))*(1.0-0.66*hemL), hair=floor(aPS.y+0.01)==8.0 ? 1.0 : 0.0; wd=mix(wd*1.3,min(0.155,cd*0.0042)*mix(1.47,0.105,pow(il,0.87))*sw*tp,nr);
-        vec3 vw=normalize(bp-cameraPosition); bp+=(nn-vw*dot(nn,vw))*wd*aSk.w; float gd=pose>5.5 ? wp0.y+gyL+0.28 : -1e4; bp.y=max(bp.y,gd); bp+=vw*min((0.07+max(1.4*(1.0-jn),5.4*hair))*aSk.w,max(bp.y-gd,0.0)/max(-vw.y,0.02)); }`;
+        vec3 vw=normalize(bp-cameraPosition); bp+=(nn-vw*dot(nn,vw))*wd*aSk.w; float gd=pose>5.5 && part<9.5 ? wp0.y+gyL+0.28 : -1e4; bp.y=max(bp.y,gd); bp+=vw*min((0.07+max(1.4*(1.0-jn),5.4*hair))*aSk.w,max(bp.y-gd,0.0)/max(-vw.y,0.02)); }`;
   const PPL_CONTOUR=(outer,one)=>`{ vec3 nn=normalize(n); if(hemL>0.0) nn=normalize(mix(nn,normalize(vec3(p.x,0.0,p.z)+vec3(1e-3)),0.85*hemL)); float sd=max(smoothstep(-0.6,0.7,-dot(nn,BW_LV)),0.66*hemL);   // (a hem that lies on the ground has the dark under it: it is drawn)
       // (outer: set back behind the figure, but never so far that the ground hides it: a hem or a calf that lies on the sand has its line too)
       // (near to, a pen whose weight tells the light: a hair's breadth where the sun falls, and four times that on the side turned
