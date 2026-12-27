@@ -389,6 +389,24 @@
     rs(R, iring(0,CZ,0,26,0,7,150,190,{k:'lamp'}));
     CL.push({g:new T.CylinderGeometry(0.8,0.8,70,5), m:bwM(0,232,CZ,1), c:0xc89030}, {g:new T.TorusGeometry(26,2.4,6,20), m:bwM(0,188,CZ,1,1,1,Math.PI/2,0,0), c:0xc89030}, {g:new T.ConeGeometry(26,40,16,1,true), m:bwM(0,168,CZ,1,1,1,Math.PI,0,0), c:0xf6f4ee});
     G.add(things(CL,'sucol'));
+    // what finishes the room (g9a_trim.js): the columns stand on plinths with a moulded foot and a bead under the head; beams the long
+    // way over each row of columns make the ceiling into coffers; where a beam meets a wall a pilaster stands under it, or a bracket
+    // where something is against the wall (the pigeonholes, the cage, the fireplace); skirting, a rail on top of the wainscot, a
+    // cornice; a case round the door; and, in the hotel's years, windows on the Boardwalk either side of it (a casino has none)
+    { const TR=[], cW=now?0xd8b060:0xe8dcc0, cT=now?0xf0d080:0x2f8a7a, cK=now?0x141018:0x3a2416, ga2=Math.asin(78/RR);
+      for(const [cx,cz] of COL) inPlinth(TR, cx, cz, 11, {ph:7, c:now?0x141018:0x2f8a7a, c2:cW, neck:[102.4, 9.1]});
+      inBeams(TR, [-120,120], null, -240, 240, 0, 300, 130, 8, 10, now?0x2a2034:0xe8dcc0);
+      for(const bz of [60,120,180,240]){ const wB=bz>150, eB=!now && bz>100 && bz<200;
+        if(wB) inBracket(TR, -240, bz, Math.PI/2, 9, 120, {c:cW}); else inPilaster(TR, -240, bz, Math.PI/2, 15, 3.4, 0, 120, {c:now?0x4a3a5a:0xf0e4c8, c2:cT, cb:cK});
+        if(eB) inBracket(TR, 240, bz, -Math.PI/2, 9, 120, {c:cW}); else inPilaster(TR, 240, bz, -Math.PI/2, 15, 3.4, 0, 120, {c:now?0x4a3a5a:0xf0e4c8, c2:cT, cb:cK}); }
+      const gaps={s:[[-25,25]], n:[[-78,78]], e:now?[]:[[112,188]]};
+      inTrim(TR, -240, 0, 240, 300, {H:130, skirt:[7,2.2,cK], dado:now?null:[35.2,2.4,1.9,0x8a5a2a], corn:[10,7,cW,cT], gaps});
+      inCase(TR, 0, 0, 0, 0, 36, 66, {j:6, d:3, c:cW, c2:cT, cap:true, plinth:true});
+      for(const sx of [-1,1]){ TR.push(trimBox(17,5,17,sx*70,2.5,288,0,cK), trimBox(17,4,17,sx*70,42,288,0,cW)); }   // (the arch's piers: a foot, and the block the arch springs from)
+      inRingBead(TR, 0, CZ, RR-1.6, 3.2, 3.2, cK, Math.PI, ga2); if(!now) inRingBead(TR, 0, CZ, RR-1.2, 36, 1.5, 0x8a5a2a, Math.PI, ga2);
+      inRingBead(TR, 0, CZ, RR-2.5, 196.5, 3.6, cW); inRingBead(TR, 0, CZ, 158, 230.5, 2.6, cT);
+      if(!now){ const vt=viewTex('su'); for(const wx of [-170,-92,92,170]){ pic(G, 34, 62, vt, wx, 61, 0.8, 0, true); inCase(TR, wx, 30, 0, 0, 34, 62, {j:5, d:2.6, c:cW, c2:cT, cap:true, sill:true}); } }
+      G.add(things(TR,'sutrim')); }
     R.chand=glow(G, 0, 172, CZ, 90, 0.5);
     const door=doorTex('su', now?'#2a2034':'#f0e4c8'); pic(G, 36, 66, door, 0, 33, 0.8, 0, true);
     const F=[], figs=[];

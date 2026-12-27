@@ -52,6 +52,8 @@
   function walkLook(){ const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, wet=WX.rain>0.2, h=W.hour, open=h>8 && h<(TODAY()?20.5:22.5), list=attention.around(cx,cz), n=list.length; if(!n) return; const k0=Math.floor(Math.random()*n);
     for(let c=0;c<Math.min(n,90);c++){ const q=list[(k0+c)%n]; if(!walkCan(q)) continue; const kid=q.kind==='kid'||q.kind==='nkid';
       if(q.where==='bw' && q.L>140 && !kid){ pplPos(q,_wp); const x=_wp.x, z=_wp.z, dx=Math.sin(_wp.hd), d=Math.hypot(x-cx,z-cz); if(d>620 || Math.abs(dx)<0.98 || tramPart(x,z)!==z) continue;
+        if(!wet && Math.random()<0.3 && walkMeet(q,x,z,Math.sign(dx))) return;
+        if(!wet && Math.random()<0.5 && walkWatch(q,x,z,Math.sign(dx))) return;
         if(z<104 && open && walkShop(q,x,z,Math.sign(dx),wet)) return; if(z>150 && !wet && h>7 && h<18.4 && Math.random()<(OFFS()?0.2:0.45) && walkSand(q,x,z,Math.sign(dx))) return; if(z>196 && !wet && (Math.random()<0.5 ? walkRail(q,x,z,Math.sign(dx)) || walkBench(q,x,z,Math.sign(dx)) : walkBench(q,x,z,Math.sign(dx)) || walkRail(q,x,z,Math.sign(dx)))) return; }
       else if(q.where==='beach' && q.pose===7 && !kid && !wet && !OFFS() && h>8.5 && h<17.6 && WX.ft<4.6 && Math.hypot(q.x-cx,q.z-cz)<700 && WK.on.filter(p=>p.wk && p.wk.what==='water').length<4 && walkWater(q)) return; } }
   // the steps, as they are strung together
@@ -74,6 +76,32 @@
         wkTo(d.x,fz,false,{lock:true,do(q,s){ const K=q.wk; K.hid=false; q.away=false; townShade(q,true); walkLeg(q,s); }}), {do(q){ q.wk.at=false; q.wk.door=null; d.busy=false; walkNext(q); }}); }
     steps.push(wkHome()); walkStart(q, steps, inn ? 'shop' : 'window'); q.wk.dir=walkDir(q,dir); return true; }
   const walkDir=(q,dir)=>Math.sign(Math.sin(q.wk.home.hd))*dir;   // (were they on the way out along their beat, or on the way back?)
+  // two who are alone and walking toward each other stop for a word (the steward, 2026-12-27: "npc movement patterns / activity
+  // complexity and believability"): a greeting each, in a recorded voice, from the same store as the talk of people in company; a
+  // moment more; and each goes on their own way. Whoever gets there first waits for the other, but not for ever.
+  function walkMeet(q, x, z, dir){ if(W.t<(WK.meetT||0) || !q.speakerId) return false; let p=null, px=0, pz=0;
+    for(const o of attention.around(x+dir*70, z)){ if(o===q || !walkCan(o) || o.where!=='bw' || !(o.L>140) || o.kind==='kid' || o.kind==='nkid' || !o.speakerId) continue;
+      pplPos(o,_wp); const odx=Math.sin(_wp.hd), a=(_wp.x-x)*dir; if(Math.abs(odx)<0.98 || Math.sign(odx)===dir || a<50 || a>130 || Math.abs(_wp.z-z)>34 || tramPart(_wp.x,_wp.z)!==_wp.z) continue; p=o; px=_wp.x; pz=_wp.z; break; }
+    if(!p) return false;
+    const mx=(x+px)/2, mz=(z+pz)/2, ax=mx-dir*10.5, bx=mx+dir*10.5; if(!roomFor(ax,mz,4.6) || !roomFor(bx,mz,4.6) || !walkFree(x,z,ax,mz) || !walkFree(px,pz,bx,mz)) return false;   // (an arm's length and a bit between them)
+    const M={at:[], t:6+8*Math.random(), end:0}, stand=tx=>{ const S={do(r){ walkDwell(r,{n:0, ax:tx, az:mz, t:12}); M.at.push([r,S]); if(M.at.length<2) return;
+        const [a,sa]=M.at[0]; if(!a.wk || a.wk.steps[a.wk.i]!==sa){ r.wk.end=W.t+1; return; }   // (the other one was called away meanwhile)
+        M.end=W.t+M.t; a.wk.end=M.end; r.wk.end=M.end+0.6; walkGreet(a, r); mindLater(2.5, ()=>{ if(a.wk && r.wk && r.wk.steps[r.wk.i]===S) walkGreet(r, a); }); },
+      re(r){ if(W.t>=M.end-0.4){ r.wk.end=W.t; return; } walkDwell(r,{n:0, ax:tx, az:mz, t:M.end-W.t}); }}; return S; };
+    walkStart(q, [wkTo(ax,mz,true), stand(bx), wkHome()], 'meet'); q.wk.dir=walkDir(q,dir);
+    walkStart(p, [wkTo(bx,mz,true), stand(ax), wkHome()], 'meet'); p.wk.dir=walkDir(p,-dir); WK.meetT=W.t+12; return true; }
+  // (a wave of the hand, which is seen from far off; the words only when the ear is near enough to hear them)
+  function walkGreet(a, b){ pplPos(b,_wp); scAct(a, 'call', 2.2, _wp.x, _wp.z);
+    const G={m:[a], ad:[a], flags:{}, said:[], where:a.where, bond:null, why:null, kid:false, mood:0}, d=scDist(a), L=d<255 ? scLine(SC_L.extra.greet, scCtx(G), a, b) : null; if(!L) return;
+    sayAt(scPos(a), L.s, 2.4, d<175 ? 'ppl' : 'mut', 'sc:'+a.speakerId, a, acSpeech.busy ? {silent:true} : {act:'call', intensity:.3}); }
+  // where there is dancing by the music, some who pass stop to watch from a half ring on the sea side; and now and then one of them
+  // cannot keep still, and dances a little where they stand before going on
+  function walkShows(){ const cold=OFFS(); return cold ? [] : !NOW() ? [WK_DANCE[0],WK_DANCE[1]] : Y87() ? [WK_DANCE[2],WK_DANCE[3]] : []; }
+  function walkWatch(q, x, z, dir){ for(const sx of walkShows()){ const a=(sx-x)*dir; if(a<30 || a>190 || WK.on.filter(p=>p.wk && p.wk.wx!=null && Math.abs(p.wk.wx-sx)<80).length>=5) continue;
+      for(let k=0;k<4;k++){ const an=(Math.random()-0.5)*1.9, R=44+20*Math.random(), wx=sx+R*Math.sin(an), wz=68+R*Math.cos(an);
+        if(!roomFor(wx,wz,4.6) || tramPart(wx,wz)!==wz || !walkFree(x,z,wx,wz) || WK.on.some(p=>p!==q && p.wk && p.wk.wx!=null && Math.hypot(p.wk.wx-wx,p.wk.wz-wz)<12)) continue;
+        const steps=[wkTo(wx,wz,true), wkDo(0,sx,68,8+14*Math.random())]; if(Math.random()<0.3) steps.push(wkDo(Y32()||NOW() ? 8 : 4, sx, 68, 5+6*Math.random()), wkDo(0,sx,68,2+3*Math.random()));
+        steps.push(wkHome()); walkStart(q, steps, 'watch'); q.wk.wx=wx; q.wk.wz=wz; q.wk.dir=walkDir(q,dir); return true; } } return false; }
   // to the rail, for a look at the sea
   function walkRail(q, x, z, dir){ const Z=MAP.BW_Z1-12.8; for(let k=0;k<5;k++){ const rx=x+dir*(30+90*Math.random()); if(nearStair(rx,STAIR_W+9)!=null || onPier(rx,MAP.BW_Z1+5) || onPier(rx+20,MAP.BW_Z1+5) || onPier(rx-20,MAP.BW_Z1+5) || !roomFor(rx,Z-2,4.2) || !walkFree(x,z,rx,Z-6)) continue;
       if(attention.around(rx,Z).some(p=>p!==q && !p.away && !(p.L>0.5) && Math.abs(p.x-rx)<13 && Math.abs(p.z-Z)<16) || WK.on.some(p=>p!==q && p.wk && p.wk.rx!=null && Math.abs(p.wk.rx-rx)<14)) continue;

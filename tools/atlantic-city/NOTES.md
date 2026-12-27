@@ -56,8 +56,30 @@ Done so far:
 - Tried in the browser (scratch scripts, not in the repo): head (natures that keep him and that throw him off), tram and car roofs in 1987, plunge and duck in
   1927, nine crashes in a row, flirting on the 1987 beach. 338 new takes of the birds recorded (3,518 in all).
 
-Still open in this round: interiors (pictures of how they are now were taken; nothing built), more near detail than signs, people's activities, the pictures of
-the signs in all five years after the last corrections, and Tony's range (he has not picked).
+- All eight browser tests passed on that state (commit `b1e0c7b`).
+- **Rooms that are built, not boxes** (`g9a_trim.js`, a kit; used in the Sultana, the Marigold, the pawn shop and the arcade). Until now a room was floor, walls,
+  ceiling and furniture, with nothing where one surface met another. A builder covers every such joint, and that is most of what makes a room look built: a
+  skirting where wall meets floor, a rail at chair-back height with a panelled dado under it, a cornice where wall meets ceiling, an architrave round every door
+  and window with a sill under the window, a plinth and a moulded foot under every column and a bead under its capital, beams from column to column with
+  pilasters or brackets where they meet the wall. The kit: `inBand` (a band along four walls with gaps for openings), `inTrim` (skirting, dado, cornice in one
+  call), `inCase` (door or window surround), `inPlinth`, `inPilaster`, `inBracket`, `inBeams`, `inRingBead` (a bead round a round room, open at the arch). Each
+  adds plain boxes to one list that is merged into a single inked mesh per room, so a room costs one more drawing call and a few hundred triangles; rooms are
+  built only when entered. The Sultana's hotel years also got four windows on the front wall (there were none: a lobby on the boards with a blind front). The
+  penny arcade got timber joists and a boarded wainscot, the video arcade only a rubber skirting and a door frame (a 1980s fit-out hides the rest), the
+  Marigold a foot of green marble and plaster cornices, the pawn shop dark-wood cases and a rail over its wainscot. Nothing here claims to be a record of a
+  real room: these are the ordinary parts of rooms of those kinds, so `HISTORY.md` is unchanged. The lighthouse and Lucy were not touched.
+  Looked at in the browser in 1927, 1987 and 2027, from the door, from the far end and up at the ceiling: nothing through anything, the rotunda's rails open
+  at the arch, no faults.
+- **People on the boards: two more errands** (`g_walks.js`). `walkMeet`: two who walk alone toward each other stop an arm's length apart, the first raises a
+  hand and says a greeting, the other answers (lines from the talk's own `greet` store, so every one has a recorded voice and suits the hour and the weather),
+  they stand a few seconds and each goes on; the wave is made whatever the distance, the words only when the ear is within 255. Not more than one such meeting
+  every 12 s. `walkWatch`: where there is dancing by the music (1927, 1929 before the cold, 1932, 1987), some who pass stop in a half ring on the sea side to
+  watch, at most five at a time, and about one in three of them dances a little where they stand before going on. Both use the errand machinery that was there
+  (a bird may interrupt them and they take it up again; nobody walks through anything). Counted over 72 s by the 1927 dancers: 8 in meetings, 9 watching, beside
+  the older errands (shops, windows, rail, bench, sand).
+
+Still open in this round: more near detail than signs, more of people's activities (queues, children, the beach), the pictures of the signs in all five years
+after the last corrections, and Tony's range (he has not picked).
 
 ## 2026-12-27, twenty-third round: Tony's singing made clear
 
