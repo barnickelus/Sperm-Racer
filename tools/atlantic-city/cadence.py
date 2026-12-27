@@ -515,107 +515,83 @@ class Speaker:
 
 
     def sing(self, text, voice, seed=None):
-        """A line of SONG, sung by a man who thinks he can: in his own voice, a little under the note, a little off the beat, sure of the wrong words.
-        (Until 27 December 2026 he went over into a gull on the long notes. The steward: "Tony's singing sounds weird. Just make his human
-        sounding singing sound a bit off pitch and beat.")"""
+        """A line of SONG, sung in his own voice, near the height he talks at, a little flat and a little off the beat.
+        He says the line once, in one breath, as it would be said; that is taken apart (pyworld: note, timbre, breath), its vowels are drawn out to the
+        length of their notes, the notes are laid on, and it is put together again. Until 27 December 2026 the voice maker was asked for the long
+        vowels itself, syllable by syllable, an octave above his talk, and what it could not hold was stretched wave by wave: it stuttered ("the U.S.S.A.",
+        "a pa-pie"). The steward: "I couldn't understand eye of the tiger. Tony's singing voice sounds glitchy.\""""
+        import pyworld as pw
         beat, key, line = SONG[text]
-        low = text in HUMMED
+        low, sr, step = text in HUMMED, 24000, .005
         r = np.random.default_rng(sum(map(ord, text)) if seed is None else seed)
-        ph, at, n_ = '', [], len(line)
-        wrong = r.integers(max(1, n_ // 3), n_ - 1) if n_ > 4 and not low else -1       # one note in a line is simply another note
-        late = 0
-        for i, (syl, beats, note) in enumerate(line):
-            a = len(ph)
-            sound = syl.rstrip('- ')
-            if not low and beats * beat > .3:   # (a held "ay" is an "eh" that closes at the very end; drawn out evenly it is a yowl)
-                sound = re.sub('[AIOWY]', lambda m: {'A': 'eɪ', 'I': 'aɪ', 'O': 'oʊ', 'W': 'aʊ', 'Y': 'ɔɪ'}[m[0]], sound)
-            if not low and beats * beat > .5 and 'ˈ' not in sound:   # (a weak syllable on a long note fades to nothing unless it is leaned on)
-                sound = re.sub('([%s])' % (VOWEL + 'aeo'), r'ˈ\1', sound, count=1)
-            ph += sound
-            word = syl.endswith(' ') or low
-            push = 0 if i == n_ - 1 else r.normal(0, .035 if low else .06) - (.05 if beats >= 2 and not low else 0)   # hurried over the long ones, dragged elsewhere
-            secs = max(.17, beats * beat + push - late * .5)
-            late = late * .5 + push
-            at.append((a, len(ph), secs, note + key + (r.choice([-2, -1, 1]) if i == wrong else 0)))
-            ph += ' ' if word else ''
+        sung = VOWEL + 'aeoAIOWY' + ('m' if low else '')
+        ph, at = '', []
+        for syl, _, _ in line:
+            at.append((len(ph), len(ph) + len(syl.rstrip('- '))))
+            ph += syl.rstrip('- ') + (' ' if syl.endswith(' ') else '')
         ph = ph.strip()
         tok = self.tokenizer.tokenize(ph)
         assert len(tok) == len(ph), ph
         st = voice[len(tok)]
-        d, sounds, laid0 = self.run('A', np.array([[0, *tok, 0]], np.int64), st, np.ones(1, np.float32))
-        want = np.maximum(d[0], 1).copy()
-        want[0], longer = 10, {}
-        for a, b, secs, note in at:   # the consonants keep their size, the vowel is held for the rest of the note
-            hold = [j for j in range(a, b) if ph[j] in VOWEL + 'aeo' or (low and ph[j] == 'm')] or [b - 1]
-            if len(hold) == 2 and not low:
-                hold = hold[:1]
-            rest = [j for j in range(a, b) if j not in hold]
-            for j in rest:
-                want[j + 1] = np.clip(want[j + 1], 2 if ph[j] in 'mnlɹwszfʃ' or j == b - 1 and secs > .24 and ph[j] in 'ptkv' else 1, max(2.6, min(6, secs * 40 * .32)))
-            left = max(3, secs * 40 - sum(want[j + 1] for j in rest) - (1 if ph[b:b + 1] == ' ' else 0))
-            free = ph[b:b + 1] == ' ' or b == len(ph)
-            held = min(left, 24 if low else 22) if free else left      # (nobody singing to himself holds a note for ever: he lets go and takes a breath)
-            made = held if low else min(held, 11)      # (a vowel the maker itself has to hold for long turns to breath: it makes a short one, which is drawn out afterwards)
-            if made < held:
-                longer[a] = (hold[0], hold[-1], held / made)
-            for j in hold:
-                want[j + 1] = made / len(hold)
-            if ph[b:b + 1] == ' ':
-                want[b + 1] = 1 + left - held
-        want[-1] = 8
-        n = np.maximum(1, np.round(want)).astype(np.int64)
-        f0, en, laid = self.run('B', sounds, laid0, n[None], st)
-        t = np.arange(f0.shape[-1]) / 80
-        ends = np.cumsum(n * 2) / 80 - LEAD
-        tune, sag = np.full(len(t), float(at[0][3])), r.uniform(-.75, -.35)      # (by the end of a line he has gone flat by about half a note)
-        before = at[0][3]
-        for i, (a, b, secs, note) in enumerate(at):
-            x0, x1 = ends[a], ends[b]
-            m, u = (t >= x0) & (t < x1), np.clip((t - x0) / max(.05, x1 - x0), 0, 1)
-            off = r.normal(0, .14 if low else .24) + sag * i / n_
-            real = (x1 - x0) * (1 if a not in longer else 1 + (longer[a][2] - 1) * (ends[longer[a][1] + 1] - ends[longer[a][0]]) / (x1 - x0))   # (how long it will be when drawn out)
-            tau = u * real
-            from_ = np.clip(before - note, -2.5, 2.5) if i else -1.2              # he slides from the last note to this one
-            c = note + off + from_ * np.exp(-np.maximum(0, t - x0) / .045)
-            if real > .5:   # a long one: a slow shake that comes in late, and it sinks as the breath goes
-                c = c + np.clip((u - .35) / .3, 0, 1) * (.16 if low else .34) * np.sin(2 * np.pi * 5.2 * tau) - .25 * u ** 2
-            tune[m] = c[m]
+        d, sounds, made = self.run('A', np.array([[0, *tok, 0]], np.int64), st, np.array([.8], np.float32))
+        n = np.maximum(1, np.round(d[0])).astype(np.int64)
+        n[0] = max(n[0], 8)
+        f0, en, laid = self.run('B', sounds, made, n[None], st)
+        f = f0[0, 0]
+        said = f > 40
+        mid = np.median(f[said])
+        f = np.where(said, mid * 2 ** (2 / 12) * (f / mid) ** .6, f)          # (his own tune, pressed flat, so that there is less to undo)
+        y = self.run('C', f[None, None].astype(np.float32), en, laid, st)[0].astype(float)
+        end = np.cumsum(n * 2) / 80 - LEAD                                    # (where each sound ends)
+        # which moment of the spoken line stands at each moment of the sung one
+        src, dst, on = [0., end[0]], [0., .06], []
+        for i, ((syl, beats, _), (a, b)) in enumerate(zip(line, at)):
+            hold = [j for j in range(a, b) if ph[j] in sung] or [b - 1]
+            lo, hi = end[hold[0]], end[hold[-1] + 1]
+            pre, vowel, post = lo - end[a], hi - lo, end[b] - hi
+            gap = end[b + 1] - end[b] if ph[b:b + 1] == ' ' and b + 1 < len(end) else 0
+            want = beats * beat + (r.normal(0, .03) if i < len(line) - 1 else 0)
+            more = min(max(vowel * .7, want - pre - post - gap), vowel * 3.6) - vowel
+            on.append(dst[-1] + pre)
+            for have, get in ((pre, pre), (vowel * .25, vowel * .25 + .15 * more), (vowel * .5, vowel * .5 + .7 * more), (vowel * .25, vowel * .25 + .15 * more), (post, post), (gap, gap)):
+                src.append(src[-1] + have)
+                dst.append(dst[-1] + max(get, .0005))
+        src.append(len(y) / sr)
+        dst.append(dst[-1] + max(.05, len(y) / sr - src[-2]))
+        f, t = pw.harvest(y, sr, f0_floor=70, f0_ceil=450, frame_period=step * 1000)
+        f = pw.stonemask(y, f, t, sr)
+        shape, air = pw.cheaptrick(y, f, t, sr), pw.d4c(y, f, t, sr)
+        t = np.arange(int(dst[-1] / step)) * step
+        where = np.clip(np.interp(t, dst, src) / step, 0, len(f) - 1.001)
+        k = where.astype(int)
+        w = (where - k)[:, None]
+        shape, air = np.exp(np.log(shape[k]) * (1 - w) + np.log(shape[k + 1]) * w), air[k] * (1 - w) + air[k + 1] * w
+        voiced = np.where(w[:, 0] < .5, f[k], f[k + 1]) > 0
+        # a note begins with its vowel; he slides up or down to it, and a long one shakes a little towards its end
+        tune, before = np.full(len(t), float(line[0][2] + key)), line[0][2] + key - 1.
+        for i, (_, _, note) in enumerate(line):
+            x0, x1, note = 0 if i == 0 else on[i] - .02, on[i + 1] - .02 if i + 1 < len(line) else dst[-1], note + key
+            m = t >= x0
+            u = np.clip((t[m] - x0) / max(.05, x1 - x0), 0, 1)
+            c = note + (before - note) * np.exp(-np.maximum(0, t[m] - x0) / .05)
+            if x1 - x0 > .45:
+                c = c + np.clip((u - .4) / .3, 0, 1) * (.12 if low else .3) * np.sin(2 * np.pi * 5.3 * (t[m] - x0))
+            tune[m] = c
             before = note
-        k = np.hanning(7)
-        tune = np.convolve(np.pad(tune, 3, mode='edge'), k / k.sum(), 'valid')
-        hz = 440 * 2 ** ((tune - 69) / 12)
-        voiced = f0[0, 0] > 40
-        f1 = np.where(voiced, hz, f0[0, 0])
-        e1 = en[0, 0].copy()
-        for a, b, secs, note in at:   # a held note does not die away under him before its end
-            m = (t > ends[a] + .06) & (t < ends[b] - .09) & (secs > .5)
-            f1[m] = hz[m]
-            e1[m] = np.maximum(e1[m], np.percentile(e1[voiced], 45) if voiced.any() else 3)
-        if low:
-            m = (t > ends[0]) & (t < ends[-2])
-            e1[m] = np.maximum(e1[m], 3.2)
-            f1 = np.where((t > ends[0] - .05) & (t < ends[-2] + .05), hz, f1)
-        y = self.run('C', f1[None, None].astype(np.float32), e1[None, None].astype(np.float32), laid, st)[0]
-        if longer:   # drawn out, wave by wave
-            from parselmouth.praat import call
-            from parselmouth import Sound
-            man = call(Sound(y.astype(float), 24000), 'To Manipulation', .01, 75, 500)
-            dt = call('Create DurationTier', 'd', 0, len(y) / 24000)
-            for x, z, k in longer.values():
-                x0, x1 = ends[x] + .02, ends[z + 1] - .02
-                for at_, q in ((x0 - .001, 1), (x0, k), (x1, k), (x1 + .001, 1)):
-                    call(dt, 'Add point', float(at_), float(q))
-            call([man, dt], 'Replace duration tier')
-            y = call(man, 'Get resynthesis (overlap-add)').values[0]
+        u = t / dst[-1]
+        tune += np.interp(t, np.linspace(0, dst[-1], 7), r.normal(0, .12 if low else .24, 7)) - r.uniform(.3, .6) * u   # (he wanders, and has gone flat by the end)
+        h = np.hanning(9)
+        tune = np.convolve(np.pad(tune, 4, mode='edge'), h / h.sum(), 'valid')
+        y = pw.synthesize(np.where(voiced, 440 * 2 ** ((tune - 69) / 12), 0.), np.ascontiguousarray(shape), np.ascontiguousarray(air), sr, step * 1000)
         if low:   # behind closed lips
-            F = np.maximum(np.fft.rfftfreq(len(y), 1 / 24000), 1)
-            y = np.fft.irfft(np.fft.rfft(y) * 10 ** (sum(g * np.exp(-.5 * (np.log2(F / c) / w) ** 2) for c, w, g in [(200, 1.0, 5), (3500, 1.4, -16)]) / 20), len(y))
+            F = np.maximum(np.fft.rfftfreq(len(y), 1 / sr), 1)
+            y = np.fft.irfft(np.fft.rfft(y) * 10 ** (sum(g * np.exp(-.5 * (np.log2(F / c) / o) ** 2) for c, o, g in [(200, 1.0, 5), (3500, 1.4, -16)]) / 20), len(y))
         size = np.sqrt(np.convolve(y ** 2, np.hanning(4800) / np.hanning(4800).sum(), 'same')) + 1e-4
-        y = y * np.clip((.06 / size) ** .35, 0, 2.5)
+        y = y * np.clip((.06 / size) ** .3, 0, 2.5)
         y = y * (.055 if low else .085) / (np.sqrt(np.mean(y ** 2)) + 1e-9)
         y = np.tanh(y / .8) * .8
         loud = np.flatnonzero(np.abs(y) > .004)
-        return y[max(0, loud[0] - 700):loud[-1] + 2400].astype(np.float32).clip(-.97, .97), 24000
+        return y[max(0, loud[0] - 700):loud[-1] + 2400].astype(np.float32).clip(-.97, .97), sr
 
 
 # ------------------------------------------------------------------- his songs
@@ -625,59 +601,61 @@ class Speaker:
 # well: they are the game's own here, and must stay so. Then four old ones he picks up on the way (g_song.js), whose real tunes are free: Take Me Out
 # to the Ball Game (1908), Daisy Bell (1892), My Bonnie and When the Saints (traditional). A line: syllables, then (beats, note). g_song.js shows the words.
 def _song():
+    # seconds to a beat; how far up or down from the notes written (his talk lies round 50); the lines
     songs = [
-        (.244, 1, [   # 123 to the minute, minor: belted, the last word held
-            ('♪ Livin’ on a pear!', 'lˈɪ-vɪn ˈɑn ə pˈɛɹ', '1.5 60 1 62 1 60 1 62 6 64'),
-            ('♪ Rent is due and I don’t care!', 'ɹˈɛnt ɪz dˈu ænd ˈI dOnt kˈɛɹ', '1.5 64 1 64 2 62 1 60 1.5 62 1.5 60 5 57'),
-            ('♪ There’s a pit in there somewhere!', 'ðɛɹz ə pˈɪt ɪn ðˈɛɹ sˈʌm-wˌɛɹ', '1 57 1 60 2 62 1 60 2 62 1.5 64 6 65')]),
-        (.249, 0, [   # 120, major: a bounce
-            ('♪ Gulls just wanna have buns!', 'ɡˈʌlz ʤˈʌst wˈɑ-nə hˈæv bˈʌnz', '3 60 1.5 62 1 65 1 62 1.5 64 4 60'),
-            ('♪ Hot dog, burger, any ones!', 'hˈɑt dˌɔɡ bˈɜ-ɡəɹ ˈɛ-ni wˈʌnz', '1.5 60 1.5 60 1.5 65 1 62 1 64 1 60 4 64'),
-            ('♪ Drop a bag and everybody runs!', 'dɹˈɑp ə bˈæɡ ænd ˈɛv-ɹi-bˌɑ-di ɹˈʌnz', '1.5 65 1 64 2 62 1 60 1 64 1 62 1 64 1 62 5 60')]),
-        (.243, 3, [   # 124, major: hammered out, like a man on a truck
-            ('♪ Corn in the USA!', 'kˈɔɹn ɪn ðə jˈu ˈɛs ˈA', '3 55 1 57 1 59 2 62 2 60 6 57'),
-            ('♪ Butter on it every day!', 'bˈʌ-təɹ ˈɑn ɪt ˈɛv-ɹi dˈA', '1.5 59 1 59 2 60 1 59 1.5 57 1 57 5 59'),
-            ('♪ Stuck in my teeth and there to stay!', 'stˈʌk ɪn mI tˈiθ ænd ðˈɛɹ tə stˈA', '2 62 1 62 1.5 59 2.5 60 1 57 1.5 59 1 57 6 55')]),
-        (.275, 0, [   # 109, minor: a march, and a stop after the big word
-            ('♪ It’s a pie for the tiger!', 'ɪts ə pˈI fɔɹ ðə tˈI-ɡəɹ', '1 57 1 57 4 60 1 57 1 57 3 64 2 60'),
-            ('♪ With a cherry on the side!', 'wɪð ə ʧˈɛ-ɹi ˈɑn ðə sˈId', '1 57 1 57 1.5 60 1 60 2 62 1 59 5 57'),
-            ('♪ Who bakes for a tiger? Nobody’s tried!', 'hˈu bˈAks fɔɹ ə tˈI-ɡəɹ nˈO-bˌɑ-diz tɹˈId', '1.5 60 2 62 1 60 1 60 2 64 1.5 62 1.5 60 1 59 1.5 60 5 57')]),
-        (.355, 0, [   # 169, major: up by leaps, to a last note he should not try
-            ('♪ Steaks on me!', 'stˈAks ˈɑn mˈi', '3 55 2 60 4 64'),
-            ('♪ Put it on my tab, you’ll see!', 'pˈʊt ɪt ˈɑn mI tˈæb jul sˈi', '1 55 1 55 1 60 1 60 2.5 64 1 62 4 60'),
-            ('♪ I’m good for it by half past three!', 'Im ɡˈʊd fɔɹ ɪt bI hˈæf pˈæst θɹˈi', '1 57 1.5 60 1 60 1 62 1 60 1.5 62 1.5 64 4 67')]),
-        (.2525, 0, [   # 119, major: a dance
-            ('♪ I wanna dance with some salami!', 'ˈI wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '1 60 1.5 62 1 60 2.5 64 1.5 60 1.5 65 1 64 2.5 62 2 60'),
-            ('♪ Put a little mustard on me!', 'pˈʊt ə lˈɪ-təl mˈʌs-təɹd ˈɑn mˈi', '1.5 60 1 60 1.5 62 1 62 2 64 1 62 1.5 60 5 65')]),
-        (.2555, 0, [   # 117, major: low, even, every line the same small shape
-            ('♪ Every breadstick you take!', 'ˈɛv-ɹi bɹˈɛd-stˌɪk ju tˈAk', '1.5 55 1 55 2 57 2 57 1.5 55 5 52'),
-            ('♪ Leave the basket, for goodness’ sake!', 'lˈiv ðə bˈæs-kɪt fɔɹ ɡˈʊd-nəs sˈAk', '1.5 55 1 55 2 57 1 57 1 55 2 55 1 57 5 52'),
-            ('♪ There’s a guy who forgot his steak!', 'ðɛɹz ə ɡˈI hu fɚ-ɡˈɑt hɪz stˈAk', '1 55 1 55 2 57 1 57 1 55 2 55 1 57 5 50')]),
-        (.27, -14, [   # Daisy Bell: seconds to a beat, how far down he takes it
-            ('♪ Daisy, Daisy, gimme your dancin’ shoe', 'dˈA-zi dˈA-zi ɡˈɪ-mi jɚ dˈæn-sɪn ʃˈu', '3 79 3 76 3 72 3 67 1 69 1 71 1 72 2 69 1 72 4 67'),
-            ('♪ I’m half lazy, all for a bowl of stew', 'ˈIm hˈæf lˈA-zi ˈɔl fɚ ə bˈOl əv stˈu', '3 74 3 79 3 76 3 72 1 69 1 71 1 72 2 74 1 76 4 74'),
-            ('♪ I won’t pay a parkin’ ticket', 'ˈI wˈOnt pˈA ə pˈɑɹ-kɪn tˈɪ-kɪt', '1 76 1 77 1 76 1 74 2 79 1 76 1 74 4 72')]),
-        (.36, -8, [    # Take Me Out to the Ball Game
-            ('♪ Take me out to the buffet', 'tˈAk mi ˈWt tə ðə bʌ-fˈA', '2 60 1 72 1 69 1 67 1 64 3 67 3 62'),
-            ('♪ Leave me there for a while', 'lˈiv mi ðˈɛɹ fɚ ə wˈIl', '2 60 1 72 1 69 1 67 1 64 4 67'),
-            ('♪ Buy me some shrimp and a second plate', 'bˈI mi sʌm ʃɹˈɪmp ænd ə sˈɛ-kənd plˈAt', '1 69 1 68 1 69 1 64 1 65 1 67 2 69 1 65 3 62')]),
-        (.40, -12, [   # My Bonnie
-            ('♪ My money went into the ocean', 'mˈI mˈʌn-ni wˈɛnt ˈɪn-tə ði ˈO-ʃən', '1 67 1 76 1 74 1 72 1 74 1 72 1 69 1 67 3 64'),
-            ('♪ My money went out with the tide', 'mˈI mˈʌn-ni wˈɛnt ˈWt wɪð ðə tˈId', '1 67 1 76 1 74 1 72 1 72 1 71 1 72 4 74'),
-            ('♪ My mother says get a profession', 'mI mˈʌ-ðɚ sˈɛz ɡˈɛt ə pɹə-fˈɛ-ʃən', '1 67 1 76 1 74 1 72 1 74 1 72 1 69 1 67 3 64')]),
-        (.33, -5, [    # When the Saints Go Marching In
-            ('♪ Oh when the ants come marchin’ in', 'ˈO wˈɛn ði ˈænts kʌm mˈɑɹ-tʃɪn ˈɪn', '1 60 1 64 1 65 4 67 1 60 1 64 1 65 4 67'),
-            ('♪ Oh when the ants get in the bread', 'ˈO wˈɛn ði ˈænts ɡɛt ˈɪn ðə bɹˈɛd', '1 60 1 64 1 65 2 67 2 64 2 60 2 64 4 62')])]
+        (.244, -7, [   # 123 to the minute, minor: belted, the last word held
+            ('♪ Livin’ on a pear!', 'lˈɪ-vɪn ˈɑn ə pˈɛɹ', '1.5 60 1 62 1.5 60 1 62 6 64'),
+            ('♪ Rent is due and I don’t care!', 'ɹˈɛnt ɪz dˈu ænd I dˈOnt kˈɛɹ', '1.5 64 1 64 2 62 1 60 1.5 62 1.5 60 5 57'),
+            ('♪ Yeah, I’m livin’ on a pear!', 'jˈæ Im lˈɪ-vɪn ˈɑn ə pˈɛɹ', '2.5 65 1 64 1.5 62 1 60 1.5 62 1 64 6 65')]),
+        (.249, -9, [   # 120, major: a bounce
+            ('♪ Gulls just wanna have fun!', 'ɡˈʌlz ʤˈʌst wˈɑ-nə hˌæv fˈʌn', '3 60 1.5 62 1.5 65 1 62 1.5 64 5 60'),
+            ('♪ Grab your shoes and everybody run!', 'ɡɹˈæb jɚ ʃˈuz ænd ˈɛv-ɹi-bˌɑ-di ɹˈʌn', '1.5 65 1 64 2.5 62 1 60 1 64 1 62 1 64 1 62 5 60'),
+            ('♪ Yeah, gulls just wanna have fun!', 'jˈæ ɡˈʌlz ʤˈʌst wˈɑ-nə hˌæv fˈʌn', '2.5 64 3 65 1.5 64 1.5 62 1 60 1.5 62 5 65')]),
+        (.243, -4, [   # 124, major: hammered out, like a man on a truck
+            ('♪ Corn in the USA!', 'kˈɔɹn ɪn ðə jˌu-ˌɛs-ˈA', '3 55 1 57 1 59 2 62 2 60 6 57'),
+            ('♪ Down the shore on a holiday!', 'dˈWn ðə ʃˈɔɹ ˌɑn ə hˈɑ-lə-dˌA', '2 59 1 59 3 60 1 59 1 57 2 57 1 59 5 57'),
+            ('♪ Yeah, corn in the USA!', 'jˈæ kˈɔɹn ɪn ðə jˌu-ˌɛs-ˈA', '2.5 62 3 59 1 57 1 59 2 62 2 60 6 55')]),
+        (.275, -7, [   # 109, minor: a march, and a stop after the big word
+            ('♪ It’s the pie of the tiger!', 'ɪts ðə pˈI ʌv ðə tˈI-ɡəɹ', '1 57 1 57 3 60 1 57 1 57 3 64 3 60'),
+            ('♪ Ring that bell, I’m a fighter!', 'ɹˈɪŋ ðˌæt bˈɛl Im ə fˈI-təɹ', '1.5 60 1 60 3 62 1 60 1 59 3 60 3 57'),
+            ('♪ Yeah, it’s the pie of the tiger!', 'jˈæ ɪts ðə pˈI ʌv ðə tˈI-ɡəɹ', '2.5 64 1 60 1 60 3 62 1 60 1 59 3 60 4 57')]),
+        (.355, -8, [   # 169, major: up by leaps, to a last note he should not try
+            ('♪ Steaks on me!', 'stˈAks ˌɑn mˈi', '3.5 55 2 60 5 64'),
+            ('♪ Order what you want, it’s free!', 'ˈɔɹ-dəɹ wˌʌt ju wˈɑnt ɪts fɹˈi', '1.5 60 1 60 1 62 1 60 2 64 1 62 5 60'),
+            ('♪ Yeah, the steak’s on me!', 'jˈæ ðə stˈAks ˌɑn mˈi', '2 57 1 57 2.5 60 1.5 62 5 65')]),
+        (.2525, -9, [   # 119, major: a dance
+            ('♪ I wanna dance with some salami!', 'I wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '1 60 1.5 62 1 60 2.5 64 1.5 60 1.5 65 1 64 2.5 62 3 60'),
+            ('♪ Turn the radio up for me!', 'tˈɜn ðə ɹˈA-di-ˌO ˈʌp fɔɹ mˈi', '1.5 60 1 60 2 62 1 62 1.5 64 2 62 1 60 5 65'),
+            ('♪ Yeah, I wanna dance with some salami!', 'jˈæ I wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '2.5 65 1 64 1.5 62 1 60 2.5 62 1.5 60 1.5 64 1 62 2.5 64 4 60')]),
+        (.2555, -5, [   # 117, major: low, even, every line the same small shape
+            ('♪ Every bread you take!', 'ˈɛv-ɹi bɹˈɛd ju tˈAk', '1.5 55 1 55 3 57 1.5 55 5 52'),
+            ('♪ Put it back, for goodness’ sake!', 'pˈʊt ɪt bˈæk fɔɹ ɡˈʊd-nəs sˈAk', '1.5 55 1 55 3 57 1 55 2 55 1 57 5 52'),
+            ('♪ Yeah, every bread you take!', 'jˈæ ˈɛv-ɹi bɹˈɛd ju tˈAk', '2 57 1.5 55 1 55 3 57 1.5 55 5 50')]),
+        (.27, -21, [   # Daisy Bell (Harry Dacre, 1892)
+            ('♪ Daisy, Daisy, give me your dancin’ shoe', 'dˈA-zi dˈA-zi ɡˈɪv mi jɚ dˈæn-sɪn ʃˈu', '3 79 3 76 3 72 3 67 1 69 1 71 1 72 2 69 1 72 5 67'),
+            ('♪ I’m half crazy, all for the love of stew', 'ˈIm hˈæf kɹˈA-zi ˈɔl fɚ ðə lˈʌv əv stˈu', '3 74 3 79 3 76 3 72 1 69 1 71 1 72 2 74 1 76 5 74'),
+            ('♪ It won’t be a stylish carriage', 'ɪt wˈOnt bi ə stˈI-lɪʃ kˈæɹ-ɪʤ', '1 76 1 77 1 76 1 74 2 79 1 76 2 74 4 72')]),
+        (.36, -15, [    # Take Me Out to the Ball Game (Norworth and Von Tilzer, 1908)
+            ('♪ Take me out to the buffet', 'tˈAk mi ˈWt tə ðə bə-fˈA', '2 60 1 72 1 69 1 67 1 64 3 67 4 62'),
+            ('♪ Take me out with the crowd', 'tˈAk mi ˈWt wɪð ðə kɹˈWd', '2 60 1 72 1 69 1 67 1 64 5 67'),
+            ('♪ Buy me some peanuts and a second plate', 'bˈI mi sʌm pˈi-nˌʌts ænd ə sˈɛ-kənd plˈAt', '1 69 1 68 1 69 1 64 1 65 1 67 1 67 2 69 1 65 4 62')]),
+        (.40, -19, [   # My Bonnie Lies over the Ocean (traditional, in print by 1881)
+            ('♪ My money lies over the ocean', 'mI mˈʌ-ni lˈIz ˈO-vəɹ ði ˈO-ʃən', '1 67 1 76 1 74 1 72 1 74 1 72 1 69 1 67 3 64'),
+            ('♪ My money lies over the sea', 'mI mˈʌ-ni lˈIz ˈO-vəɹ ðə sˈi', '1 67 1 76 1 74 1 72 1 72 1 71 1 72 4 74'),
+            ('♪ Oh, bring back my money to me', 'ˈO bɹˈɪŋ bˈæk mI mˈʌ-ni tə mˈi', '1.5 74 1 69 1.5 74 1 72 1 71 1 69 1 71 5 72')]),
+        (.33, -11, [    # When the Saints Go Marching In (traditional)
+            ('♪ Oh, when the ants go marchin’ in', 'ˈO wˌɛn ði ˈænts ɡˌO mˈɑɹ-ʧɪn ˈɪn', '1 60 1 64 1 65 4 67 1 60 1 64 1 65 5 67'),
+            ('♪ Oh, how I want to be in that number', 'ˈO hˌW I wˈɑnt tə bˈi ɪn ðˌæt nˈʌm-bəɹ', '1 64 1 64 1 62 3 60 1 60 2 64 1 67 1 67 2 67 3 65')])]
     out, notes = {}, {}
     for beat, key, lines in songs:
         for text, ph, tune in lines:
             ph, v = [w + e for w, e in re.findall(r'([^ -]+)([ -]|$)', ph.replace('tʃ', 'ʧ'))], list(map(float, tune.split()))   # (a - joins the syllables of one word)
             assert len(ph) * 2 == len(v), text
             out[text] = (beat, key, [(p, v[2 * i], v[2 * i + 1]) for i, p in enumerate(ph)])
-    for text, of in (('♪ Mm-mm mm mm mmm... mm mm mmm...', '♪ Livin’ on a pear!'), ('♪ Mmm mm mm-mm mm mmm...', '♪ Gulls just wanna have buns!'),
-                     ('♪ Mm, mm-mm-mm, mm-mm-mm, mm-mm...', '♪ My money went into the ocean')):
+    for text, of in (('♪ Mm-mm mm mm mmm... mm mm mmm...', '♪ Livin’ on a pear!'), ('♪ Mmm mm mm-mm mm mmm...', '♪ Gulls just wanna have fun!'),
+                     ('♪ Mm, mm-mm-mm, mm-mm-mm, mm-mm...', '♪ My money lies over the ocean')):
         beat, key, line = out[of]
-        out[text] = (beat, key - 7, [('mˈʌm', b, p) for _, b, p in line])
+        out[text] = (beat, key - 3, [('mˈʌm ', b, p) for _, b, p in line])
     return out
 
 

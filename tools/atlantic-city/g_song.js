@@ -7,20 +7,23 @@
   // So he sings what was on the radio when he came up, and gets it wrong. Only a hit's title is borrowed, and bent: its tune and its other words
   // belong to somebody, so both are the game's own (Vinny notices). The old songs, whose tunes are free, he has to hear first: OLD_SONGS.
   // Sung lines begin with a note, and are made by cadence.py (SONG there gives each syllable its note): change them in both.
+  // ("Try to use less wrong words. I couldn't understand eye of the tiger", the steward, the same day: so ONE word in a title is wrong, the line after it
+  // makes sense, and then he sings the title again.)
   const SONGS=[
-    ['♪ Livin’ on a pear!','♪ Rent is due and I don’t care!','♪ There’s a pit in there somewhere!'],
-    ['♪ Gulls just wanna have buns!','♪ Hot dog, burger, any ones!','♪ Drop a bag and everybody runs!'],
-    ['♪ Corn in the USA!','♪ Butter on it every day!','♪ Stuck in my teeth and there to stay!'],
-    ['♪ It’s a pie for the tiger!','♪ With a cherry on the side!','♪ Who bakes for a tiger? Nobody’s tried!'],
-    ['♪ Steaks on me!','♪ Put it on my tab, you’ll see!','♪ I’m good for it by half past three!'],
-    ['♪ I wanna dance with some salami!','♪ Put a little mustard on me!'],
-    ['♪ Every breadstick you take!','♪ Leave the basket, for goodness’ sake!','♪ There’s a guy who forgot his steak!']];
-  // picked up on the way, in this order: the first from a ballgame on somebody's radio (any year), the others from the music of the old years
+    ['♪ Livin’ on a pear!','♪ Rent is due and I don’t care!','♪ Yeah, I’m livin’ on a pear!'],
+    ['♪ Gulls just wanna have fun!','♪ Grab your shoes and everybody run!','♪ Yeah, gulls just wanna have fun!'],
+    ['♪ Corn in the USA!','♪ Down the shore on a holiday!','♪ Yeah, corn in the USA!'],
+    ['♪ It’s the pie of the tiger!','♪ Ring that bell, I’m a fighter!','♪ Yeah, it’s the pie of the tiger!'],
+    ['♪ Steaks on me!','♪ Order what you want, it’s free!','♪ Yeah, the steak’s on me!'],
+    ['♪ I wanna dance with some salami!','♪ Turn the radio up for me!','♪ Yeah, I wanna dance with some salami!'],
+    ['♪ Every bread you take!','♪ Put it back, for goodness’ sake!','♪ Yeah, every bread you take!']];
+  // picked up on the way, in this order: the first from a ballgame on somebody's radio (any year), the others from the music of the old years.
+  // (their own words are free, so he has most of them right)
   const OLD_SONGS=[
-    ['♪ Take me out to the buffet','♪ Leave me there for a while','♪ Buy me some shrimp and a second plate'],
-    ['♪ Daisy, Daisy, gimme your dancin’ shoe','♪ I’m half lazy, all for a bowl of stew','♪ I won’t pay a parkin’ ticket'],
-    ['♪ My money went into the ocean','♪ My money went out with the tide','♪ My mother says get a profession'],
-    ['♪ Oh when the ants come marchin’ in','♪ Oh when the ants get in the bread']];
+    ['♪ Take me out to the buffet','♪ Take me out with the crowd','♪ Buy me some peanuts and a second plate'],
+    ['♪ Daisy, Daisy, give me your dancin’ shoe','♪ I’m half crazy, all for the love of stew','♪ It won’t be a stylish carriage'],
+    ['♪ My money lies over the ocean','♪ My money lies over the sea','♪ Oh, bring back my money to me'],
+    ['♪ Oh, when the ants go marchin’ in','♪ Oh, how I want to be in that number']];
   // what is said when he hears each of those
   const PICKED=[
     [['t','They’re singin’ at the ball game! On the RADIO!'],['v','They do that every game.'],['t','They’re all goin’ to a BUFFET!'],['v','No they’re not.']],
@@ -35,7 +38,7 @@
       [['v','A pear doesn’t have a pit.'],['t','Then what did I SWALLOW?']],
       [['v','Those guys are from Jersey. Somebody’s gonna tell ’em.'],['t','GOOD! Tell ’em I’m AVAILABLE!']] ],
     [ [['v','It’s girls. “Girls Just Want to Have Fun.”'],['t','I’m a GULL, Vin! I know what we WANT!']],
-      [['v','She’s singin’ about havin’ a good time.'],['t','With no BUNS? How GOOD could it be?']] ],
+      [['v','You only got the one word wrong.'],['t','Which ONE? I’ll fix the OTHERS!']] ],
     [ [['v','It’s “Born.” “Born in the USA.”'],['t','So’s the CORN, Vin!']],
       [['v','It’s not about corn.'],['t','Then what’s he so UPSET about?']],
       [['v','That’s Springsteen. People take that serious down here.'],['t','I’m SERIOUS! I LOVE corn!']] ],
@@ -49,14 +52,14 @@
       [['v','That’s about a guy watchin’ somebody.'],['t','I AM watchin’! He’s got the BREADSTICKS!']] ],
     [ [['v','It’s “ball game.”'],['t','Who EATS at a ball game?'],['v','Everybody, Tony.'],['t','So it’s a BUFFET!']],
       [['v','That song’s about baseball.'],['t','That song’s about LUNCH, Vin! There’s peanuts IN it!']],
-      [['v','“Take me out with the crowd.”'],['t','To a BUFFET? You go EARLY, Vin!']] ],
+      [['v','You got “the crowd” right.'],['t','At a BUFFET? That’s the WORST part!']] ],
     [ [['v','It’s “your answer, do.”'],['t','Answer WHAT? She asked for SHOES, Vin!']],
-      [['v','There’s no stew in it.'],['t','There’s ALWAYS stew! Why do you think he’s half LAZY?']],
+      [['v','There’s no stew in it.'],['t','There’s ALWAYS stew! Why do you think he’s half CRAZY?']],
       [['v','It’s about a bicycle, Tony.'],['t','Then where’d he PARK it?']] ],
     [ [['v','It’s Bonnie. “My Bonnie.”'],['t','Who’s BONNIE?'],['v','Some girl. She’s over the ocean.'],['t','With my MONEY?']],
       [['v','It’s not about money.'],['t','EVERYTHIN’s about money, Vin!']],
       [['v','“Bring back my Bonnie.”'],['t','Forget BONNIE! Bring back the MONEY!']] ],
-    [ [['v','It’s saints.'],['t','In the BREAD?'],['v','There’s no bread, Tony.'],['t','Not NOW there ain’t. The ANTS got it!']],
+    [ [['v','It’s saints.'],['t','In a LINE like that? Those are ANTS, Vin!']],
       [['v','They sing that in church.'],['t','With ANTS? That’s a terrible CHURCH, Vin.']] ] ];
   const SONG_CUT=[
     [['v','Tony.'],['t','WHAT? I’m only warmin’ UP!'],['v','Somethin’ answered you. It was a boat.']],
