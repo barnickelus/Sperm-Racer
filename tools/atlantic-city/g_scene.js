@@ -403,7 +403,7 @@
       for(const r of G.m){ const tx=r===a && b2 ? _sq.x : ax, tz=r===a && b2 ? _sq.z : az; scAct(r, 'stare', dur, tx, tz); } }
     G.live=sc; S.live.push(sc);
     // their recordings are sent for now, so each line is ready when its turn comes
-    if(acSpeech.mode===0 && W.au && !W.mute) for(const b of script) if(!scKid(b.q)){ const bank=scBank(b.q); if(acSpeech.has(bank,b.s)) acSpeech.clip(bank,b.s).catch(()=>{}); } }
+    if(acSpeech.mode===0 && W.au && !W.mute) for(const b of script) if(!scKid(b.q)){ const bank=scBank(b.q); if(acSpeech.has(bank,b.s)) acSpeech.clip(bank,b.s,b.q).catch(()=>{}); } }
   const acScene={ get busy(){ return SCN.live.length>0; },
     get status(){ const S=SCN, by={}; for(const G of S.groups) by[G.bond]=(by[G.bond]||0)+1; return {companies:S.groups.length, inCompany:S.groups.reduce((n,G)=>n+G.m.length,0), by, talking:S.live.length, ...S.stat}; },
     get log(){ return SCN.log; } };

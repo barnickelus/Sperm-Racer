@@ -19,6 +19,9 @@ take and a woman's unless the line is marked for one of them.
   --want FILE   the lines are not those of g_scene_lines.js but a list of
       {"bank","text","how"}, such as bird-lines.mjs writes for Tony and Vinny
 
+  --table FILE  another table than cast-v2.json: cast-old.json holds the accents of
+      the old years (accent-lines.mjs lists them)
+
   --again BANK  (both steps) every line that voice has is recorded anew, not only
       what is missing; packing throws its old packs away
   --only        with --again: just the lines of the list; a line that is no longer
@@ -125,14 +128,16 @@ def main():
     ap.add_argument('--parts', type=int, default=1)
     ap.add_argument('--takes', nargs='*', default=[])
     ap.add_argument('--want')
+    ap.add_argument('--table', default='cast-v2.json')
     ap.add_argument('--banks', nargs='*', default=[])
     ap.add_argument('--again')
     ap.add_argument('--only', action='store_true')
     a = ap.parse_args()
-    table_path = VOICES / 'cast-v2.json'
-    table = json.loads(table_path.read_text(encoding='utf-8'))
+    table_path = VOICES / a.table
+    table = json.loads(table_path.read_text(encoding='utf-8')) if table_path.exists() else {}
     asked = [(w['bank'], w['text']) for w in json.load(open(a.want, encoding='utf-8'))] if a.want else takes()
     how = {(w['bank'], w['text']): w.get('how') for w in json.load(open(a.want, encoding='utf-8'))} if a.want else {}
+    way = {(w['bank'], w['text']): w for w in json.load(open(a.want, encoding='utf-8')) if 'accent' in w} if a.want else {}  # (a list that names the accent of each line: accent-lines.mjs)
     if a.what == 'drop':
         if not (a.want and a.banks):
             sys.exit('drop needs --want and --banks')
@@ -147,7 +152,7 @@ def main():
     for bank, _ in want:
         table.setdefault(bank, {})
     if a.what == 'jobs':
-        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'light' if how.get((bank, text)) == 'swell' else ACCENT.get(bank, 'us'), 'swell': how.get((bank, text)) == 'swell', 'lean': 0, 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' else 1, 'text': text, 'say': said(text)}
+        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'light' if how.get((bank, text)) == 'swell' else way.get((bank, text), {}).get('accent') or ACCENT.get(bank, 'us'), 'swell': how.get((bank, text)) == 'swell', 'lean': way.get((bank, text), {}).get('lean', 0), 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' or (bank, text) in way else 1, 'text': text, 'say': said(text)}
                 for i, (bank, text) in enumerate(want)]
         if a.parts > 1:
             stem = a.out[:-5] if a.out.endswith('.json') else a.out

@@ -43,6 +43,15 @@ is handed British sounds where the old stage accent used them.
          rule, is kept, and a job that names it still gets it. His put-on lines are
          as they were ('light'), and his singing is cadence.py's still.
 
+  phila  the everyday talk of the town itself and of Philadelphia, sixty miles off, where most
+         of its summer people came from: every r is kept, "water" is "wooder", "coffee" and
+         "talk" have the high aw, "man", "bad", "half" and "glass" the tight a, and "home" and
+         "go" start further forward in the mouth. For the old years (his word of 27 December
+         2026: "with the hierarchy of accents, i would try defer to historical accuracy").
+  york   the everyday talk of New York and Newark in the same years: the r after a vowel goes
+         ("heah", "summah"), but not that of "work" and "bird"; the high aw and the tight a. No
+         "dese" and "dose", and no "boid": nobody is the joke.
+
 Which spelling of a sound the model really says higher or rounder was measured,
 not guessed (2026-12-22): "coffee" written ʊɔː came out as open as the plain
 American vowel (first resonance about 555 Hz against 590), written oə at 470; "bad"
@@ -65,6 +74,9 @@ BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     'pier0': ('am_liam', 'bm_george', .78, 1.01), 'pier1': ('af_kore', 'af_aoede', .80, 1.02),
     'pier2': ('bm_daniel', 'am_echo', .72, .97), 'pier3': ('bf_emma', 'af_sarah', .72, .98),
     'pier4': ('am_fenrir', 'am_puck', .56, 1.055), 'pier5': ('af_nova', 'af_jessica', .62, 1.025),
+    # the accents of the old years (accent-lines.mjs): the same voices as the pier's
+    'posh2': ('bm_daniel', 'am_echo', .72, .95), 'posh3': ('bf_emma', 'af_sarah', .72, .96), 'york0': ('am_liam', 'bm_george', .78, 1.03), 'york1': ('af_kore', 'af_aoede', .80, 1.04),
+    'phil4': ('am_fenrir', 'am_puck', .56, 1.05), 'phil5': ('af_nova', 'af_jessica', .62, 1.02),
     'local_m': ('am_michael', None, 1, 1), 'local_f': ('af_heart', None, 1, 1),
     # (a fifth part: a little of a third voice, over the two)
     'tony': ('am_fenrir', 'am_liam', .523, 1.27, ('im_nicola', .12)), 'vinny': ('am_michael', 'am_liam', .667, 1.07, ('im_nicola', .10)),
@@ -147,6 +159,33 @@ def jersey(ph):
     return ' '.join(out)
 
 
+def tight(ph):
+    """The high "aw" of "coffee" and the tight a of "man" and "half", as Philadelphia and New York both have them."""
+    out = []
+    ph = re.sub(r'w([ˈˌ]?)ɔː?n(?=t|ə)', r'w\1ɑːn', ph)
+    for a, b in AW:
+        ph = re.sub(a, b, ph)
+    for w in ph.split(' '):
+        w = re.sub(r'ɔː?(?!ː?ɹ)(?!ɪ)', 'oə', w)
+        w = re.sub(r'(?<=[ˈˌ])æ(?=(m|n(?!d?ʒ)|f|s|θ)' + SHUT + ')', 'ɛə', w)
+        out.append(re.sub(r'(?<=[mbl][ˈˌ])æ(?=d' + SHUT + ')', 'ɛə', w))   # ("mad", "bad", "glad": the rest before a d keep the plain a)
+    return ' '.join(out)
+
+
+def phila(ph):
+    """The town's own talk, and Philadelphia's, in the old years (see the top of this file)."""
+    ph = tight(re.sub(r'w([ˈˌ]?)(ɔː|ɑː|oə)ɾɚ', r'w\1ʊɾɚ', ph))
+    return re.sub(r'(?<=[ˈˌ])oʊ(?!l|ɹ)', 'əʊ', ph)   # (not before an l: "old" and "cold" stay at the back)
+
+
+def york(ph):
+    """New York's and Newark's, in the old years: the r after a vowel goes, the t is still tapped. ("On" has the a of "hot" there, and the aw of "dawn" in Philadelphia.)"""
+    ph = re.sub(r'(?<![^ ˈˌ])ɔn(?=ð|[ ,.!?…]|$)', 'ɑːn', ph).replace('ɑːnð', 'ɑːn ð')
+    ph = tight(ph).replace('ɾ', 'Ɲ')
+    ph = re.sub('ɜː?ɹ', 'ɝ', ph)
+    return light(ph).replace('Ɲ', 'ɾ').replace('ɝ', 'ɜːɹ')
+
+
 def sounds(tokenizer, text):
     """American sounds; "comin'" is "coming" with an n (read as it is spelled, it comes out as "commin")."""
     bare = lambda w: w.strip(',.!?…"').replace('ˈ', '').replace('ˌ', '')
@@ -218,6 +257,8 @@ def accent(tokenizer, text, kind):
         return light(local(tokenizer, text, tokenizer.phonemize(text, 'en-us')))
     if kind == 'plain':
         return wise(leaned(tokenizer, text, '+'))
+    if kind in ('phila', 'york'):
+        return {'phila': phila, 'york': york}[kind](local(tokenizer, text, tokenizer.phonemize(text, 'en-us')))
     ph = local(tokenizer, text, tokenizer.phonemize(text, 'en-gb'), 'en-gb')
     return ph if kind == 'brit' else ph.replace('əʊ', 'oʊ')
 
@@ -267,7 +308,7 @@ def main():
     ap.add_argument('--model', required=True)
     ap.add_argument('--voices', required=True)
     ap.add_argument('--bank', default='pier0', choices=sorted(BANKS))
-    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'plain', 'mid', 'brit', 'jersey', 'wise'])
+    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'plain', 'mid', 'brit', 'jersey', 'wise', 'phila', 'york'])
     ap.add_argument('--lean', type=float, default=0.0, help='move the blend this far toward its second voice (0 to 1)')
     ap.add_argument('--speed', type=float, default=None, help='pace; the bank has its own')
     ap.add_argument('--out', required=True)

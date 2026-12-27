@@ -33,7 +33,7 @@
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
                 keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2},
                 dot:{grain:.16,husk:.06,creak:.12,rest:.8,tune:2},cora:{grain:.04,husk:.1,creak:.08,rest:1.05,tune:-1},ray:{grain:.3,husk:.14,creak:.26,rest:1.35,tune:-1},rayb:{grain:.04,rest:1,tune:0},emil:{grain:.24,husk:.12,creak:.2,rest:1.15,tune:1},broker:{grain:.12,creak:.08,rest:.75,tune:1}};
-    let mode=0, table, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
+    let mode=0, table, old=null, oldLoading=null, oldRetry=0, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
     const VOICE_UP={cast:1.2,crowd:1.15};
     const packs=new Map(), decoded=new Map(), recent=new Map();
@@ -55,6 +55,15 @@
       loading=get('cast-v2.json?v='+(window.ACW_CAST||''),again?{cache:'reload'}:undefined).then(r=>r.json()).then(data=>{table=data;})
         .catch(()=>{retry=Date.now()+30000;}).finally(()=>{loading=null;});
       return loading;
+    }
+    // The accents of the old years (g_casting.js, tongue): a list of their own, fetched only there. Without it, or for a line it lacks, a person speaks as recorded in the first list.
+    function primeOld(){
+      if(old || oldLoading || !table || mode || W.mute || !/^(1927|1929|1932)$/.test(W.era) || Date.now()<oldRetry) return;
+      oldLoading=get('cast-old.json?v='+(window.ACW_CAST||'')).then(r=>r.json()).then(data=>{old=data;}).catch(()=>{oldRetry=Date.now()+60000;}).finally(()=>{oldLoading=null;});
+    }
+    function spoken(who,text,q){
+      const t=old && q ? acCasting.tongue(q,mindOf(q)) : null, clip=t && old[t]?.[text];
+      return Array.isArray(clip) ? clip : table?.[who]?.[text];
     }
     // A line is about 15 KB of a 270 KB pack, so ask for its bytes alone. A server
     // that ignores the range answers with the whole pack: keep that for its other lines.
@@ -142,6 +151,7 @@
         (v.story || v.aside || !W.don?.talk) && (v.named || !mode);
     }
     function tick(){
+      if(!old) primeOld();
       if(pending && !current(pending)) pending=null;
       const v=active; if(!v) return;
       if(!current(v)){fade();return;}
@@ -221,7 +231,7 @@
       const valid=()=>pending===v && current(v) && actx.currentTime-now<=(named?2.6:scene?1.4:.7);
       try{
         if(!table) await prime();
-        const clip=table?.[who]?.[text];
+        const clip=spoken(who,text,named || news ? null : q);
         if(!valid() || !Array.isArray(clip)) return;
         const audio=await buffer(clip);
         if(!valid() || mix(v).gain<.06) return;
@@ -267,7 +277,7 @@
       lines(who){return table && table[who] ? Object.keys(table[who]) : null;},
       has(who,text){return !!(table && Array.isArray(table[who]?.[text]));},
       get ready(){return !!table;},
-      clip(who,text){const c=table?.[who]?.[text]; return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
+      clip(who,text,q){const c=spoken(who,text,q); return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
       get duck(){return active ? active.named ? .74 : .84 : 1;}   /* (what is behind a voice steps back a little; it never leaves) */,
       get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};

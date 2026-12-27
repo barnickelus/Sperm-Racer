@@ -78,7 +78,7 @@
   // the cut of its cloth, the same tables the plainer figures of the crowd are made to (fbOver, nfLegOf), so nobody changes shape on coming near
   function cbWear(F,f,c){ const B=cbBody(cbId(f,c)), lx=f?1.88:2.03, px=f?FB_PX_F:FB_PX_M, S=fbSm, U=NF_CUTS[c.top], gr=c.grow||0, sl=c.arm, long=c.leg==='long', up=c.shoe==='sandal'?.2:0, shod=(c.shoe!=null&&c.shoe!=='sandal')||!!c.shoes, T=cbSkin(B), side=q=>q.p[0]<0?-1:1; F.cb=B; let q3=[0,0,0], q4=[0,0,0,0];
     if(up){ const s=new Set(); for(const t of T) for(const q of t) if(!s.has(q)){ s.add(q); q.p[1]+=up*(1-S(1.6,4.6,q.p[1])); } }
-    const YN=33.9, isH=t=>t.every(q=>q.h===1); F.cbHead=T.filter(isH); const all=T.filter(t=>!isH(t)), [nk,body]=cbCut(all,(p,q)=>q.w>.02 ? -1 : p[1]-YN); cbPut(F,cbOwn(cbCut(all,(p,q)=>q.w>.02 ? -1 : p[1]-YN+.5)[0]),0,{ln:20});
+    const YN=33.9, isH=t=>t.every(q=>q.h===1); F.cbHead=T.filter(isH); const all=T.filter(t=>!isH(t)), [nk,body]=cbCut(all,(p,q)=>q.w>.02 ? -1 : p[1]-YN); cbPut(F,cbOwn(cbCut(all,(p,q)=>q.w>.02 ? -1 : p[1]-YN+.9)[0]),0,{ln:20});
     const sh=sl==='long' ? 19 : sl||99, hem=c.hem, hc=Math.max(hem,18), W=.8;                          // (sh: the height of a sleeve's hem; hc: where the skin is cut for the hem, which must be above where the legs part)
     // what is bare of the arms, and the hands (or what is on them)
     const [,bareA]=cbCut(body,(p,q)=>Math.max(sl ? p[1]-sh-1 : -9,(W-q.w)*6)), fin=(t,k)=>t.some(q=>q.l===k), th=bareA.filter(t=>fin(t,27)), fg=bareA.filter(t=>!fin(t,27)&&fin(t,26)), arm=bareA.filter(t=>!fin(t,27)&&!fin(t,26));
@@ -92,7 +92,7 @@
     const drop=(y,a,b,t)=>y>=t ? y : b+(y-a)*(t-b)/(t-a);                                               // (a hem let down from where the skin was cut, a, to where it hangs, b; from t up nothing is changed)
     const bend=sl==='long' ? [23.7,26].reduce((B,y)=>cbCut(B,(p,q)=>q.w>.98 ? p[1]-y : 1).flat(),body) : body;   // (two rings more, for a sleeve stands out from the arm and turns wider at the elbow)
     const [G0]=cbCut(bend,(p,q)=>Math.min(Math.max(p[1]-sh,(W-q.w)*6),Math.max(p[1]-hc,(q.w-.3)*6)));
-    const G=cbOwn(G0,q=>{ const p=q.p, w=q.w, s=side(q), y0=p[1], e=(sl ? U.e*(1-w)+U.s(Math.max(0,FB_PY-y0))*w : U.e*(1-S(.2,.75,w)))*(1-S(32.4,33.9,y0))+gr*(1-w)+(c.flare||0)*(1-S(20.4,22.8,y0))*(1-w), o=p.slice(); for(let k=0;k<3;k++) p[k]+=q.n[k]*e*(k===1&&w<.3 ? S(17.8,20.5,y0) : 1);   // (a hem hangs level)
+    const G=cbOwn(G0,q=>{ const p=q.p, w=q.w, s=side(q), y0=p[1], e=(sl ? U.e*(1-w)+U.s(Math.max(0,FB_PY-y0))*w : U.e*(1-S(.2,.75,w)))*(1-S(32.4,33.9,y0))-.09*S(33.3,33.6,y0)*(1-w)+gr*(1-w)+(c.flare||0)*(1-S(20.4,22.8,y0))*(1-w), o=p.slice(); for(let k=0;k<3;k++) p[k]+=q.n[k]*e*(k===1&&w<.3 ? S(17.8,20.5,y0) : 1);   // (a hem hangs level; and at the neck the cloth goes in under the skin, for where the two lay in one place its edge came and went)
       if(w<.6){ if(hem<hc) p[1]=drop(p[1],hc,hem,20.5); const g=(1-S(.1,.55,w))*(1-S(29.4,31,y0)); if(g>0){ const h=Math.max(p[1],18.4), a=[0,h,-.3], t=fbCast(dT,a,[p[0],h,p[2]]);   // (below 18.4 the body itself is drawing in to where the legs part; a coat hangs on from there as it is)
          if(f && bu<.75 && y0>25.6 && p[2]>0 && t[2]<p[2]){ const m=(1-bu)*1.1*g; p[2]+=(t[2]-p[2])*Math.min(1,m); } out(p,a,t,g); } }
       if(sl && w>.6){ const g=S(.6,.95,w)*(1-S(28.4,30,y0)); if(g>0){ AT(Math.min(12.6,Math.max(0,FB_PY-p[1])),q4); const a=[s*(px+q4[2]),p[1],q4[3]], dx=p[0]-a[0], dz=p[2]-a[2], l=Math.hypot(dx,dz)||1, r=.98/Math.hypot(dx/l/q4[0],dz/l/q4[1]); out(p,a,[a[0]+dx/l*r,p[1],a[2]+dz/l*r],g); } }
@@ -120,7 +120,12 @@
         if(shod && long && lo<.2 && y<3.7){ LT(y,q4); const a=lx*s, dx=p[0]-a, dz=p[2]-q4[3], l=Math.hypot(dx,dz)||1, r=(1.02-.1*(1-S(1.5,3,y)))/Math.hypot(dx/l/q4[0],dz/l/q4[1]); if(l>r){ p[0]=a+dx/l*r; p[2]=q4[3]+dz/l*r; } }   // (close trousers go into the shoe)
         if(q.w<.01 && y<17.2) p[0]=s*Math.max(.03,p[0]*s); if(top<(c.waist||21.9)-.5){ const u=.07*S(top-1.4,top,y); p[0]*=1-u; p[2]*=1-u; } } cbLight(C);
       cbPut(F,C,2,{ln,g1:0}); cbPut(F,cbHem(C,p=>p[1]<hm+.1,p=>{ const a=lx*(p[0]<0?-1:1); return [a+(p[0]-a)*.84,p[1]+(long?.25:.5),p[2]*.84-.02]; }),2,{ln,g1:0}); }
-    cbFeet(F,f,c,legs); return cbFront(G); }
+    F.cbNk=all.filter(t=>t.some(q=>q.p[1]>32.6) && t.every(q=>q.w<.3)).concat(trk.filter(t=>t.some(q=>q.p[1]>32))); cbFeet(F,f,c,legs); return cbFront(G); }
+  // how far out the neck is, or what is worn at it, all round it and at any height: what a collar goes round (nfCollar)
+  function cbRound(faces){ const cz=(()=>{ let a=9,b=-9; for(const t of faces) for(const q of t) if(Math.abs(q.p[1]-34)<.5){ a=Math.min(a,q.p[2]); b=Math.max(b,q.p[2]); } return (a+b)/2; })();
+    const R=(a,y)=>{ const dx=Math.sin(a), dz=Math.cos(a); let best=0; for(const t of faces){ const c=[]; for(let k=0;k<3;k++){ const p=t[k].p, q=t[(k+1)%3].p; if((p[1]-y)*(q[1]-y)<=0 && p[1]!==q[1]){ const u=(y-p[1])/(q[1]-p[1]); c.push([p[0]+(q[0]-p[0])*u, p[2]+(q[2]-p[2])*u-cz]); } }
+        if(c.length<2) continue; const [p,q]=c, ex=q[0]-p[0], ez=q[1]-p[1], D=dx*ez-dz*ex; if(Math.abs(D)<1e-9) continue; const l=(p[0]*ez-p[1]*ex)/D, u=(p[0]*dz-p[1]*dx)/D; if(l>0 && u>=-1e-6 && u<=1+1e-6) best=Math.max(best,l); } return best; };
+    const S=(a,y)=>Math.max(R(a-.05,y),R(a,y),R(a+.05,y)); S.z=cz; return S; }   // (three rays a hair apart: one alone could slip out where two faces meet)
   // Her head, for everyone: one skin with the neck, the features painted on it (pplFace, e2_paint.js) and lit with it, as hers are
   function cbFace(F,f,o={}){ const hair={opt:19}; cbPut(F,cbOwn(F.cbHead),0,{ln:21,part:5});
     for(const s of [-1,1]) F.sph(.31,2.14*s,37.1,-.02,5,0,{...hair,sy:1.86,w:5,h:3});

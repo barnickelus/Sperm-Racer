@@ -93,6 +93,9 @@ sounds to judge, not code.
 - **Tony talks in the voice model's own timing and tune, with his Jersey accent** (accent `plain`; he chose it by ear on 2026-12-27 and said the accent stays; its rise and fall is 10% wider than the model's, `wide`, also at his word). Do not
   go back to the rule-made timing and tune (`wise`) unless he asks, and do not take the accent out. **His songs span an octave or more** and end on a note he has to
   reach for; the hums stay low and small.
+- **Women's figures vary from one to the next** ("They should vary amongst characters", 2026-12-27; `e_people.js`), never a child's.
+- **Accents follow the record** ("i would try defer to historical accuracy", 2026-12-27): the posh voice only for the few who had it, and only in the old years; everyone else as their place and year spoke (`tongue` in `g_casting.js`; `HISTORY.md`, "Who spoke how").
+- **What a shop's sign says is what is in its window** (`g_windows.js`): a new shop sign needs its row in `WD_OF`.
 - **Signs and speech cards are lettered by their year** (`a2_letters.js`, `g_frame.js`; dates in `HISTORY.md`, "Lettering"). A new face needs its year there. The
   birds' own cards stay 1980s, except when one of them puts on the old posh voice.
 

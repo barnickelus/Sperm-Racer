@@ -143,7 +143,7 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
 once('<body>\n', '<body>\n' + cover, 'cover')
 # 6. which edition this is: a name made from the page itself and from the list of recorded lines, so that the same sources give the same name
 DAY = '23 December 2026'
-cast = hashlib.sha256((repo / 'ac-voices/cast-v2.json').read_bytes()).hexdigest()[:8]
+cast = hashlib.sha256(b''.join((repo / 'ac-voices' / f).read_bytes() for f in ('cast-v2.json', 'cast-old.json') if (repo / 'ac-voices' / f).exists())).hexdigest()[:8]
 s = s.replace('@CAST@', cast).replace('@DAY@', DAY).replace('@FACES@', FACE_CSS)
 edition = hashlib.sha256(s.encode()).hexdigest()[:8]
 s = s.replace('@EDITION@', edition)

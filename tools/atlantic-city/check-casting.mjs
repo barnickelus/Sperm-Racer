@@ -39,6 +39,14 @@ for(let i=0;i<3000;i++){
 }
 assert(repeat<baseline*.75);
 assert.deepEqual([voices.size,banks.size,temperaments.size,looks.size],[24,8,12,192]);
+// Who speaks how in the old years (HISTORY.md, "Who spoke how"): few are posh, more of them in a rolling chair, fewer in 1932, nobody behind a counter, nobody at home or in 2027.
+{ const of=(era,extra={})=>{ W.era=era; const n={}; for(let i=0;i<4000;i++){ const q={kind:i%2?'man':'woman',x:i+1,z:-17,y:1,ph:i*.0123,pose:0,...extra}; const t=C.tongue(q,mindOf(q)); const k=t ? t.slice(0,4) : 'as recorded'; n[k]=(n[k]||0)+1/4000; } return n; };
+  const a=of('1927'), b=of('1932'), chair=of('1927',{where:'chair',pose:2}), pusher=of('1927',{where:'chair',pose:1}), stall=of('1927',{stall:1});
+  assert(a.posh>.03 && a.posh<.08,'posh in 1927: '+a.posh); assert(b.posh<a.posh*.7,'posh in 1932: '+b.posh); assert(chair.posh>2*a.posh); assert(!stall.posh && !pusher.posh);
+  assert(a.york>.08 && a.phil>.08 && a['as recorded']>.3,JSON.stringify(a));
+  for(const era of ['1987','now']) assert.deepEqual(Object.keys(of(era)),['as recorded']);
+  W.era='1927'; for(let i=0;i<500;i++){ const m=[0,1,2].map(k=>({kind:(i+k)%2?'man':'woman',x:i*3+k,z:-17,y:1,ph:i*.031+k*.7,pose:0})), G={m}; for(const q of m) q.grp=G; const t=new Set(m.map(q=>C.tongue(q,mindOf(q))).filter(Boolean).map(t=>t.slice(0,4))); assert(t.size<2,'people who came together speak alike'); }
+  W.era=undefined; console.log('Accents of the old years: '+['1927','1929','1932'].map(y=>y+' '+Object.entries(of(y)).sort((p,q)=>q[1]-p[1]).map(([k,v])=>k+' '+Math.round(100*v)+'%').join(', ')).join('; ')+'.'); W.era=undefined; }
 console.log('3,000 stable identities. Repeat actions on second buzz, before and after suppression:',baseline,repeat);
 const q={kind:'woman',x:33,z:1,y:12,ph:20};
 const sample=C.actor(q,mindOf(q));

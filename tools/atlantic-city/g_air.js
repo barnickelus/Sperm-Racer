@@ -450,7 +450,7 @@ const acAir=(()=>{
     const t=actx.currentTime, v={q,born:t,said:text}; q.heardT=W.t; heard.push(v);
     const drives=acCasting.feeling(actor,drvFeel(mi.e,mi.lt,mi.own,CRASH()?[['crash_news',1]]:[]),act||null,heat==null?1:heat);
     const prof=voiceClear(voiceOver(vitalVoice(acCasting.profile(actor,drives,text),vitalOf(q)),acPlace.loud),bank);
-    acSpeech.clip(bank,text).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
+    acSpeech.clip(bank,text,q).then(buf=>buf && !v.gone ? voicePrepare(buf.getChannelData(0),buf.sampleRate,prof,()=>!v.gone && actx.currentTime-t<2.4,text) : null).then(made=>{
       if(!made || v.gone || !A){ drop(v); return; }
       const play=voicePlay(actx,made,prof); v.src=play.src; v.lp=low(900); v.g=gain(0); v.pan=panner(); v.dur=play.duration;
       chain(play.out,v.lp,v.g,v.pan,A.far);
