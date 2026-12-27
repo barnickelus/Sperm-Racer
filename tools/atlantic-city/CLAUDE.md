@@ -64,7 +64,8 @@ sounds to judge, not code.
     and today, works are named and talked about but never quoted.
     One exception, at the steward's word (27 December 2026): Tony sings with the words wrong, and
     Vinny puts him right. Of a hit of the 1980s only the title is used, bent; the tune and all other
-    words must be the game's own, and not come nearer to the record. A real tune only where it is
+    words must be the game's own. Speed, minor or major and manner follow the record, as near as the
+    law lets them (his word); the notes of the hook do not, sung badly or well. A real tune only where it is
     free (HISTORY.md lists them), and he knows an old song only after he has heard it.
   - `check-town.mjs` holds these rules; `HISTORY.md` lists what is quoted.
 - Music is the game's own, or an old record in the public domain. The steward allowed public-domain recordings on

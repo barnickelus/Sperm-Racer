@@ -619,39 +619,40 @@ class Speaker:
 
 
 # ------------------------------------------------------------------- his songs
-# What was on the radio when he came up, the titles got wrong. Only the titles are borrowed, and bent: a title belongs to nobody, but the tune and the
-# other words of a hit of the 1980s do, so both are the game's own here (Vinny: "That's not even the tune." Tony: "That's my ARRANGEMENT!").
-# Do not make these tunes more like the records. Then four old ones he picks up on the way (g_song.js), whose real tunes are free: Take Me Out to the
-# Ball Game (1908), Daisy Bell (1892), My Bonnie and When the Saints (traditional). A line: syllables, then (beats, note). g_song.js shows the words.
+# What was on the radio when he came up, the titles got wrong. "Get the songs close to the original tunes as legally possible and chalk up the rest to
+# his mangled singing" (the steward, 27 December 2026). So each has the record's own speed, minor or major as it is, and its manner: belted and held, bouncing,
+# hammered, stabbed, climbing by leaps, low and even. Those are style, free to all. The notes of the hook, one after another, are not, sung badly or
+# well: they are the game's own here, and must stay so. Then four old ones he picks up on the way (g_song.js), whose real tunes are free: Take Me Out
+# to the Ball Game (1908), Daisy Bell (1892), My Bonnie and When the Saints (traditional). A line: syllables, then (beats, note). g_song.js shows the words.
 def _song():
     songs = [
-        (.25, 0, [
-            ('♪ Livin’ on a pear!', 'lˈɪ-vɪn ˈɑn ə pˈɛɹ', '2 64 1 62 1 60 1 62 4 57'),
-            ('♪ Rent is due and I don’t care!', 'ɹˈɛnt ɪz dˈu ænd ˈI dOnt kˈɛɹ', '1 57 1 57 3 60 1 59 1 57 1 55 4 60'),
-            ('♪ There’s a pit in there somewhere!', 'ðɛɹz ə pˈɪt ɪn ðˈɛɹ sˈʌm-wˌɛɹ', '1 60 1 60 2 62 1 60 1 62 2 64 4 57')]),
-        (.29, 0, [
-            ('♪ Gulls just wanna have buns!', 'ɡˈʌlz ʤˈʌst wˈɑ-nə hˈæv bˈʌnz', '3 60 1 64 1 62 1 64 1 62 4 60'),
-            ('♪ Hot dog, burger, any ones!', 'hˈɑt dˌɔɡ bˈɜ-ɡəɹ ˈɛ-ni wˈʌnz', '1 60 1 60 2 64 1 64 1 62 1 60 4 62'),
-            ('♪ Drop a bag and everybody runs!', 'dɹˈɑp ə bˈæɡ ænd ˈɛv-ɹi-bˌɑ-di ɹˈʌnz', '1 64 1 62 2 60 1 60 1 62 1 64 1 65 1 64 4 60')]),
-        (.27, 0, [
-            ('♪ Corn in the USA!', 'kˈɔɹn ɪn ðə jˈu ˈɛs ˈA', '3 55 1 57 1 59 2 62 2 60 4 55'),
-            ('♪ Butter on it every day!', 'bˈʌ-təɹ ˈɑn ɪt ˈɛv-ɹi dˈA', '1 59 1 59 2 60 1 59 1 57 1 57 4 59'),
-            ('♪ Stuck in my teeth and there to stay!', 'stˈʌk ɪn mI tˈiθ ænd ðˈɛɹ tə stˈA', '2 62 1 60 1 59 2 60 1 57 1 59 1 57 4 55')]),
-        (.27, 0, [
-            ('♪ It’s a pie for the tiger!', 'ɪts ə pˈI fɔɹ ðə tˈI-ɡəɹ', '1 57 1 57 3 60 1 57 1 57 3 64 2 60'),
-            ('♪ With a cherry on the side!', 'wɪð ə ʧˈɛ-ɹi ˈɑn ðə sˈId', '1 57 1 57 1 60 1 60 2 62 1 59 4 57'),
-            ('♪ Who bakes for a tiger? Nobody’s tried!', 'hˈu bˈAks fɔɹ ə tˈI-ɡəɹ nˈO-bˌɑ-diz tɹˈId', '1 60 2 62 1 60 1 60 2 64 1 62 1 60 1 59 1 60 4 57')]),
-        (.31, 0, [
-            ('♪ Steaks on me!', 'stˈAks ˈɑn mˈi', '3 64 2 62 4 59'),
-            ('♪ Put it on my tab, you’ll see!', 'pˈʊt ɪt ˈɑn mI tˈæb jul sˈi', '1 59 1 59 1 62 1 60 3 59 1 57 4 62'),
-            ('♪ I’m good for it by half past three!', 'Im ɡˈʊd fɔɹ ɪt bI hˈæf pˈæst θɹˈi', '1 62 2 64 1 62 1 60 1 59 2 60 1 57 4 55')]),
-        (.25, 0, [
-            ('♪ I wanna dance with some salami!', 'ˈI wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '1 64 1 62 1 62 3 60 1 57 1 60 1 62 3 57 3 55'),
-            ('♪ Put a little mustard on me!', 'pˈʊt ə lˈɪ-təl mˈʌs-təɹd ˈɑn mˈi', '1 57 1 57 1 60 1 60 2 62 1 60 1 57 4 60')]),
-        (.32, 0, [
-            ('♪ Every breadstick you take!', 'ˈɛv-ɹi bɹˈɛd-stˌɪk ju tˈAk', '1 55 1 57 1 60 2 59 1 57 4 52'),
-            ('♪ Leave the basket, for goodness’ sake!', 'lˈiv ðə bˈæs-kɪt fɔɹ ɡˈʊd-nəs sˈAk', '1 57 1 57 2 59 1 57 1 55 2 57 1 55 4 60'),
-            ('♪ There’s a guy who forgot his steak!', 'ðɛɹz ə ɡˈI hu fɚ-ɡˈɑt hɪz stˈAk', '1 60 1 60 2 62 1 60 1 59 2 57 1 55 4 57')]),
+        (.244, 1, [   # 123 to the minute, minor: belted, the last word held
+            ('♪ Livin’ on a pear!', 'lˈɪ-vɪn ˈɑn ə pˈɛɹ', '1.5 60 1 62 1 60 1 62 6 64'),
+            ('♪ Rent is due and I don’t care!', 'ɹˈɛnt ɪz dˈu ænd ˈI dOnt kˈɛɹ', '1.5 64 1 64 2 62 1 60 1.5 62 1.5 60 5 57'),
+            ('♪ There’s a pit in there somewhere!', 'ðɛɹz ə pˈɪt ɪn ðˈɛɹ sˈʌm-wˌɛɹ', '1 57 1 60 2 62 1 60 2 62 1.5 64 6 65')]),
+        (.249, 0, [   # 120, major: a bounce
+            ('♪ Gulls just wanna have buns!', 'ɡˈʌlz ʤˈʌst wˈɑ-nə hˈæv bˈʌnz', '3 60 1.5 62 1 65 1 62 1.5 64 4 60'),
+            ('♪ Hot dog, burger, any ones!', 'hˈɑt dˌɔɡ bˈɜ-ɡəɹ ˈɛ-ni wˈʌnz', '1.5 60 1.5 60 1.5 65 1 62 1 64 1 60 4 64'),
+            ('♪ Drop a bag and everybody runs!', 'dɹˈɑp ə bˈæɡ ænd ˈɛv-ɹi-bˌɑ-di ɹˈʌnz', '1.5 65 1 64 2 62 1 60 1 64 1 62 1 64 1 62 5 60')]),
+        (.243, 3, [   # 124, major: hammered out, like a man on a truck
+            ('♪ Corn in the USA!', 'kˈɔɹn ɪn ðə jˈu ˈɛs ˈA', '3 55 1 57 1 59 2 62 2 60 6 57'),
+            ('♪ Butter on it every day!', 'bˈʌ-təɹ ˈɑn ɪt ˈɛv-ɹi dˈA', '1.5 59 1 59 2 60 1 59 1.5 57 1 57 5 59'),
+            ('♪ Stuck in my teeth and there to stay!', 'stˈʌk ɪn mI tˈiθ ænd ðˈɛɹ tə stˈA', '2 62 1 62 1.5 59 2.5 60 1 57 1.5 59 1 57 6 55')]),
+        (.275, 0, [   # 109, minor: a march, and a stop after the big word
+            ('♪ It’s a pie for the tiger!', 'ɪts ə pˈI fɔɹ ðə tˈI-ɡəɹ', '1 57 1 57 4 60 1 57 1 57 3 64 2 60'),
+            ('♪ With a cherry on the side!', 'wɪð ə ʧˈɛ-ɹi ˈɑn ðə sˈId', '1 57 1 57 1.5 60 1 60 2 62 1 59 5 57'),
+            ('♪ Who bakes for a tiger? Nobody’s tried!', 'hˈu bˈAks fɔɹ ə tˈI-ɡəɹ nˈO-bˌɑ-diz tɹˈId', '1.5 60 2 62 1 60 1 60 2 64 1.5 62 1.5 60 1 59 1.5 60 5 57')]),
+        (.355, 0, [   # 169, major: up by leaps, to a last note he should not try
+            ('♪ Steaks on me!', 'stˈAks ˈɑn mˈi', '3 55 2 60 4 64'),
+            ('♪ Put it on my tab, you’ll see!', 'pˈʊt ɪt ˈɑn mI tˈæb jul sˈi', '1 55 1 55 1 60 1 60 2.5 64 1 62 4 60'),
+            ('♪ I’m good for it by half past three!', 'Im ɡˈʊd fɔɹ ɪt bI hˈæf pˈæst θɹˈi', '1 57 1.5 60 1 60 1 62 1 60 1.5 62 1.5 64 4 67')]),
+        (.2525, 0, [   # 119, major: a dance
+            ('♪ I wanna dance with some salami!', 'ˈI wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '1 60 1.5 62 1 60 2.5 64 1.5 60 1.5 65 1 64 2.5 62 2 60'),
+            ('♪ Put a little mustard on me!', 'pˈʊt ə lˈɪ-təl mˈʌs-təɹd ˈɑn mˈi', '1.5 60 1 60 1.5 62 1 62 2 64 1 62 1.5 60 5 65')]),
+        (.2555, 0, [   # 117, major: low, even, every line the same small shape
+            ('♪ Every breadstick you take!', 'ˈɛv-ɹi bɹˈɛd-stˌɪk ju tˈAk', '1.5 55 1 55 2 57 2 57 1.5 55 5 52'),
+            ('♪ Leave the basket, for goodness’ sake!', 'lˈiv ðə bˈæs-kɪt fɔɹ ɡˈʊd-nəs sˈAk', '1.5 55 1 55 2 57 1 57 1 55 2 55 1 57 5 52'),
+            ('♪ There’s a guy who forgot his steak!', 'ðɛɹz ə ɡˈI hu fɚ-ɡˈɑt hɪz stˈAk', '1 55 1 55 2 57 1 57 1 55 2 55 1 57 5 50')]),
         (.27, -14, [   # Daisy Bell: seconds to a beat, how far down he takes it
             ('♪ Daisy, Daisy, gimme your dancin’ shoe', 'dˈA-zi dˈA-zi ɡˈɪ-mi jɚ dˈæn-sɪn ʃˈu', '3 79 3 76 3 72 3 67 1 69 1 71 1 72 2 69 1 72 4 67'),
             ('♪ I’m half lazy, all for a bowl of stew', 'ˈIm hˈæf lˈA-zi ˈɔl fɚ ə bˈOl əv stˈu', '3 74 3 79 3 76 3 72 1 69 1 71 1 72 2 74 1 76 4 74'),

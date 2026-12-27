@@ -71,6 +71,7 @@
     [['v','Those aren’t the words.'],['t','They’re BETTER words!']],
     [['v','Somewhere Sinatra just got a chill.'],['t','He’s takin’ NOTES, Vin!']],
     [['v','That’s not even the tune.'],['t','That’s my ARRANGEMENT!']],
+    [['v','You got about half of that tune.'],['t','The GOOD half!']],
     [['v','You know the radio does that for free?'],['t','Not with FEELIN’, Vin!']],
     [['v','You know any song all the way through?'],['t','I know ’em all HALFWAY!']],
     [['v','You missed a note back there.'],['t','WHICH one?'],['v','I think it got away.']] ];
