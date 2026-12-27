@@ -8,14 +8,14 @@
 import {createServer} from 'node:http'; import {readFile} from 'node:fs/promises'; import {fileURLToPath} from 'node:url'; import {createRequire} from 'node:module'; import {join, normalize, sep} from 'node:path';
 const {chromium}=createRequire(import.meta.url)('playwright'), root=fileURLToPath(new URL('../../',import.meta.url));
 const want=process.argv.slice(2).filter(a=>!a.startsWith('--')), YEARS=want.length ? want : ['1987','now','1927','1929','1932'];
-const AT='  // ---------- read-only, for tests and the curious ----------\n', HOOK='  window.__acTest={W, MAP, PPL, CASTS, pplBeat, pplPos, renderer};\n';
+const AT='  // ---------- read-only, for tests and the curious ----------\n', HOOK='  window.__acTest={W, MAP, PPL, CASTS, pplBeat, pplPos, onPier, renderer};\n';
 const server=createServer(async(q,a)=>{ const f=normalize(join(root,decodeURIComponent(new URL(q.url,'http://x').pathname))); if(!(f+sep).startsWith(root)){ a.writeHead(403).end(); return; }
   try{ let d=await readFile(f); if(f.endsWith('atlantic-city.html')){ const s=d.toString('utf8'); if(s.split(AT).length!==2) throw Error('no place for the hook'); d=Buffer.from(s.replace(AT,AT+HOOK)); }
     a.writeHead(200,{'content-type':f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'}); a.end(d); }catch(_){ a.writeHead(404).end(); } });
 await new Promise(r=>server.listen(0,'127.0.0.1',r)); const at='http://127.0.0.1:'+server.address().port+'/atlantic-city.html';
 
 // in the page: who touches what
-function look(){ const {W,MAP:M,PPL,CASTS,pplBeat,pplPos,renderer:R}=window.__acTest, T=window.THREE, root=W.root; root.updateMatrixWorld(true);
+function look(){ const {W,MAP:M,PPL,CASTS,pplBeat,pplPos,onPier,renderer:R}=window.__acTest, T=window.THREE, root=W.root; root.updateMatrixWorld(true);
   // left out: people, birds, ink lines, the sky and the sea, what can be picked up, umbrellas, what can be seen through, and
   // the traffic (a car that goes by as somebody crosses is a matter for d4_corners.js, not for where people are put)
   const skip=/^acw-ppl|ink$|sky|cloud|sea|surf|foam|water|heat|air|rain|snow|shadow|gull|pgn|pigeon|flock|^umb$|windbag|slapmark|^(tram|car|carnow|jitney|trolley)(-|$)/i, list=[];
@@ -31,7 +31,7 @@ function look(){ const {W,MAP:M,PPL,CASTS,pplBeat,pplPos,renderer:R}=window.__ac
       for(let q=0;q<N*N;q++){ const a=buf[q*4+3]; if(!a) continue; const y=buf[q*4+2]/255*160-30; if(a>200 ? y>gy+4 : y>gy-40){ const p=(N-1-Math.floor(q/N))*N+q%N; if(!t[p]) t[p]=buf[q*4]+256*buf[q*4+1]; } } } tiles.set(k,t); return t; };
   const hit=(x,z,s)=>{ for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){ const X=x+a*5*s, Z=z+b*5*s, i=Math.floor(X/N), j=Math.floor(Z/N), id=tile(i,j)[Math.floor(Z-j*N)*N+Math.floor(X-i*N)]; if(id) return id; } return 0; };
   // the story's own people (Dottie, Ray, Mac, those behind the counters) are drawn like the crowd, so the map does not hold them: where each stands
-  const v=new T.Vector3(), folk=[...CASTS.wait,...CASTS.sets.flatMap(S=>S.figs)].map(f=>{ f.root.updateWorldMatrix(true,false); v.setFromMatrixPosition(f.root.matrixWorld); return [v.x,v.z,v.y,f.as.k]; }).filter(q=>q[2]>-20 && q[2]<60);
+  const v=new T.Vector3(), folk=[...CASTS.wait,...CASTS.sets.flatMap(S=>S.figs)].map(f=>{ f.root.updateWorldMatrix(true,false); v.setFromMatrixPosition(f.root.matrixWorld); return [v.x,v.z,v.y,f.as.k]; }).filter(q=>q[2]>-20 && q[2]<60); if(W.road && W.road.cora) folk.push([W.road.cora.x,W.road.cora.z,W.road.cora.y,'cora']);
   const out={people:0, sat:0, story:folk.length, cramped:[], touch:[]}, o={}; for(const q of folk){ const id=hit(q[0],q[1],0.64); if(id) out.cramped.push(q[3]+' stands in '+(list[id-1].name||'?')+' '+Math.round(q[0])+' '+Math.round(q[1])); }
   for(const r of PPL.rec){ const w=r.where||'?'; if(r.away || w==='surf' || w==='ride') continue; out.people++; let n=0, b=0; const by={}, see=(x,z)=>{ n++; const id=hit(x,z,r.sc||1), f=id ? null : folk.find(q=>Math.hypot(q[0]-x,q[1]-z)<9); if(id||f){ b++; const m=f ? 'the story\'s '+f[3] : list[id-1].name||'?'; by[m]=(by[m]||0)+1; } };
     if(r.L>0.5) for(let i=0,m=Math.ceil(r.L/5);i<m;i++){ const q=pplBeat(i*10,r.L,r.hd), s=Math.sin(q[2]), c=Math.cos(q[2]), u=r.off[0]+(r.dv?r.dv[0]:0), v=r.off[1]+(r.dv?r.dv[1]:0); see(r.x+q[0]+s*u+c*v, r.z+q[1]+c*u-s*v); } else { pplPos(r,o); see(o.x,o.z); }
@@ -39,6 +39,8 @@ function look(){ const {W,MAP:M,PPL,CASTS,pplBeat,pplPos,renderer:R}=window.__ac
     out.touch.push([w, +(b/n).toFixed(3), Object.keys(by).join('+'), Math.round(r.x), Math.round(r.z)]); }
   // the little trams of 1987 and today go through the crowd, and it steps out of their way (tramPart): nobody is in one just now
   out.trams=0; out.run=0; if(W.trams && W.tramB && W.tramB.m.visible) for(const c of W.trams){ out.trams++; for(const r of PPL.rec){ if(r.away || r.where==='ride') continue; pplPos(r,o); if(o.z>90 && o.z<215 && Math.abs(o.x-c.x)<80 && Math.abs(o.z-c.z)<19) out.run++; } }
+  // and nobody walks on the air beside a pier: everybody at forty moments of five minutes (the steward's picture of 27 December 2026)
+  out.air=[]; { const t0=W.t, seen=new Set(); for(let k=0;k<40;k++){ W.t=t0+k*7.3; for(const r of PPL.rec){ if(r.where==='guard' || seen.has(r)) continue; pplPos(r,o); if(o.z>M.BW_Z1+3 && o.y>M.DECK_Y-10 && !onPier(o.x,o.z)){ seen.add(r); out.air.push([r.where,Math.round(o.x),Math.round(o.z)]); } } } W.t=t0; }
   out.touch.sort((a,b)=>b[1]-a[1]); out.room=W.stats.room; return out; }
 
 async function year(y){ const b=await chromium.launch({args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -48,7 +50,7 @@ async function year(y){ const b=await chromium.launch({args:['--no-sandbox','--u
     await p.evaluate(()=>document.querySelector('#acwcover [data-b="0"]').click()); await p.waitForTimeout(600); return await p.evaluate(look); } finally{ await b.close(); } }
 
 // what is let pass: a few who brush something at one point of a long walk
-const t=Date.now(), line=[...YEARS]; let failed=0; await Promise.all([0,1].map(async()=>{ for(let y; (y=line.shift());){ let s, ok=false; try{ const r=await year(y), full=r.touch.filter(q=>q[1]>0.05); ok=r.people>100 && r.story>2 && !r.cramped.length && !r.run && !full.length && r.touch.length<=Math.ceil(r.people*0.01);
-      s=`${r.people} people and ${r.story} of the story's own; ${r.touch.length} brush something on their way, ${full.length} stand in it or keep walking through it; ${r.sat} sit on a bench or a stand${r.trams ? '; '+r.run+' in the way of '+r.trams+' trams' : ''}`+(ok ? '' : r.cramped.map(q=>'\n        '+q).join('')+r.touch.slice(0,6).map(q=>'\n        '+q.join(' ')).join('')); }catch(e){ s='it could not be looked at: '+e.message.split('\n')[0].slice(0,200); }
+const t=Date.now(), line=[...YEARS]; let failed=0; await Promise.all([0,1].map(async()=>{ for(let y; (y=line.shift());){ let s, ok=false; try{ const r=await year(y), full=r.touch.filter(q=>q[1]>0.05); ok=r.people>100 && r.story>2 && !r.cramped.length && !r.air.length && !r.run && !full.length && r.touch.length<=Math.ceil(r.people*0.01);
+      s=`${r.people} people and ${r.story} of the story's own; ${r.touch.length} brush something on their way, ${full.length} stand in it or keep walking through it; ${r.air.length} on the air beside a pier; ${r.sat} sit on a bench or a stand${r.trams ? '; '+r.run+' in the way of '+r.trams+' trams' : ''}`+(ok ? '' : r.cramped.map(q=>'\n        '+q).join('')+r.air.slice(0,4).map(q=>'\n        on the air: '+q.join(' ')).join('')+r.touch.slice(0,6).map(q=>'\n        '+q.join(' ')).join('')); }catch(e){ s='it could not be looked at: '+e.message.split('\n')[0].slice(0,200); }
     if(!ok) failed++; console.log((ok?'  ok   ':'  FAIL ')+y+'  '+s); } }));
 server.close(); console.log((failed?'FAIL':'PASS')+': '+YEARS.length+' year'+(YEARS.length>1?'s':'')+' looked at in '+Math.round((Date.now()-t)/1000)+' s'); process.exit(failed?1:0);

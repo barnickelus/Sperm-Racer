@@ -15,6 +15,7 @@
       P.push(o); if(walks && r.where!=='chair' && !r.wk){ const k=r.grp||r, u=units.get(k); if(u) u.push(o); else units.set(k,[o]); } }
     // (a bird on the ground is somebody too: they walk round him. Until 24 December 2026 the people's shader pushed them off him, without a step)
     for(const B of W.birds||[]) if(B.mode==='ground' && Math.abs(B.r.x-cx)<330 && Math.abs(B.r.z-cz)<330){ const v=Math.abs(B.v)>6 ? B.v : 0; P.push({r:{}, x:B.r.x, z:B.r.z, y:B.g, hd:B.r.head, sx:Math.sin(B.r.head), cx:Math.cos(B.r.head), vx:Math.sin(B.r.head)*v*0.6, vz:Math.cos(B.r.head)*v*0.6, R:13.5, go:0}); }
+    { const C=W.road && W.road.cora; if(C && !C.gone && Math.abs(C.x-cx)<330 && Math.abs(C.z-cz)<330){ const s=Math.sin(C.hd), c=Math.cos(C.hd); P.push({r:{}, x:C.x, z:C.z, y:C.y, hd:C.hd, sx:s, cx:c, vx:s*C.v, vz:c*C.v, R:7.5, go:0}); } }   // (and Cora, who is not of the crowd: g_cora.js)
     asideGive(P);
     for(const [key,m] of units){ const sd=m[0].r.sd||0, U=A.U.get(key), near=[];
       for(const p of m) for(const q of P){ if(q===p || p.r.grp && q.r.grp===p.r.grp || Math.abs(q.y-p.y)>20) continue; const dx=q.x-p.x, dz=q.z-p.z; if(dx*dx+dz*dz<130*130) near.push(p,q); }

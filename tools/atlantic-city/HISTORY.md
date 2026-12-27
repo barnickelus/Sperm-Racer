@@ -317,6 +317,30 @@ The pitches and what comes of them are the game's own. No company or brand is na
   first on the Boardwalk in 1929 (looked up earlier; see "What the birds know").
 - **The winter of 2027:** that much of what Vinny laughed at in 1987 is now sold everywhere is the joke, and general knowledge.
 
+### Up to 1987, and the talk of that year (added 2026-12-27; the steward: "talk about their situations and what they've been up to")
+
+What the two did from 1984 to 1987, where they sleep, their mothers and Tony's brother are invented. What stands behind single lines:
+
+- 142 boxing shows in 1985 (FUN-065). About a million cubic yards of sand laid on the beach in the summer of 1986 (MAP-037).
+- The word shoobie, and the shoe box (TOP-054). The big pier shut since 1979 but for its front, with work begun in 1985 (FUN-055). The casino's helicopters landing on the
+  old pier next to it (MAP-040). A billboard of July 1986 with five billion dollars in jackpots (BRD-036). The hands of stars in cement at a casino's door (BRD-037). A yellow
+  and white tram on the boards by 1985 (TRN-048). A cab's roof light on when the cab is free (TRN-051).
+
+### Cora (invented; the figure is the steward's)
+
+Cora stands on the sand in 1987 only. Her figure, skeleton, movements and painted picture are the steward's own asset pack (`assets/cora-in-ink/`, 26 December 2026), built on the
+MakeHuman Community core assets (CC0) and a skin from CC0 Skins 01 by Toigo; the pack's README has the addresses. Her work at the Sultana, table nine, her father's house and all she
+says are the game's own. Behind her lines: the old domed hotel brought down in 1972, houses bought up round one that would not sell, and the diving horse that stopped in the
+1970s (all above). That the sea off this coast is still warm in September when the crowd has gone is what people here say; no figure was looked up for it.
+
+## The arcades (`g9h_arcade.js`; mostly invented)
+
+Added on 2026-12-27 ("There needs to be some arcades and arcade noises"). From the records: in 1987 the front of the big pier, with its arcade, was the one part of it still open
+(FUN-055, ARC-034, MAP-039); today the city names two arcades on or by the boards (FUN-078). For 1927, 1929 and 1932 no record of a penny arcade in this town was looked up:
+picture machines cranked by hand for a cent, a strength tester, a coin piano and a fortune teller under glass are what such places held anywhere in America then. In the
+autumn of 1929 it is shut. Every machine, game, card and name is the game's own, and so are the three who mind the place. The noises are made by the game itself, note by
+note (`g_noise.js`): none is a recording of a real machine or a tune from a real game.
+
 ## The winter of early 2027 (the days measured, a year early; the town mostly invented)
 
 The steward's choice, made in December 2026, so it had not happened yet. Its days are the ones before: late January and February

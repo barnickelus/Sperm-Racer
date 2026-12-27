@@ -7,8 +7,33 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 24 December 2026** at his word ("Yes put on main"): the people rebuilt on measured bones, the push as a force, the heart and lungs (the 24 December rounds below; edition `e8b461db`, main at `f77bb11`). All 1,064 live
-files match the build; all five years were played on the live page without an error. Tony's accent trial is not in it. Where an entry below says "not live", it was so when written.
+**Live since 25 December 2026** at his word ("Push live"): the grown, slighter women (twentieth round; edition `b7f7a29d`, main at `e56a2cc`, the branch's commit `a17f7dd`). Every live file matched the build; all five years were
+played on the live page without an error. Where an entry below says "not live", it was so when written.
+
+## 2026-12-27, twenty-first round: Tony sings, arcades, a theme that makes room, Cora
+
+His message of 27 December, in his words where it matters. **On the working branch only; not live.**
+
+- **"an overlapping issue with people walking parallel to the pier".** Couples and groups were set out beside the one who leads, and on a pier the outer one hung over the water. Whoever walks on a pier is now given room inside its rails (`g_room.js`).
+  `overlap-test.mjs` now watches everybody in every year at forty moments of five minutes: nobody on the air beside a pier.
+- **"the edges of water and sand along the inlet".** Sand slopes under the water there, with a wet band and a thin line of foam that comes and goes; in the snow the white stops short of it (`g_surf.js`, `b_world.js`, `g8_land.js`).
+- **The quick *th*, nose and chest; "live" said right; singing**: see `VOICES.md`. Tony's whole bank was recorded again with the free voice maker.
+- **Tony sings** (`g_song.js`) once they have flown side by side for nine seconds: two or three lines, then Vinny has had enough. A minute later he hums low to himself. Coming down ends it.
+- **How they got to 1987** (`g_tour_lines.js`: `jobs`, `home`, `ways`) and seven more things of that year. Facts in `HISTORY.md`.
+- **Arcades** (`g9h_arcade.js`), open fronts on the boards and on the Ocean Pier, with a room to go into and somebody to talk to: a penny arcade in the old years, the dark and the carpet in 1987, half of it switched off in 2027.
+- **The theme** (`g_score.js`, `music/score.py`): a waltz of the game's own, bed and tune apart. "It might have to be adaptive so, the background music, when heavy, doesnt become an issue": the tune stops and the bed drops to two fifths at the first word anybody says, comes
+  back a breath after the last, and gives way entirely to a place's own music. How loud: `LV`, one line. He has yet to judge it by ear.
+- **Cora** (`g_cora.js`), the steward's own figure, made with ChatGPT and put into the repository by him (`assets/cora-in-ink/`, unchanged). In 1987 she is on the open sand east of the jetty by the Grand Pier, looks out, walks, turns to the birds, greets and talks, and goes
+  home up the beach at dusk or in the rain. `pack-cora.mjs` packs her three figures (near, middle, far) and four movements into one file of 400 KB (`ac-people/`), fetched only in 1987. She has her own skeleton and ink, lit by the town's sun. The going-live list
+  of folders has `ac-people/` in it now.
+
+Learned (opinion)
+- Her line grows heavy on the side away from the light and thin on the lit side, which is what he asked of the crowd's line; the same recipe would cost the crowd no points.
+- A rule that a thing may happen again needs a test that waits for the second time: Tony's song had been set never to come back.
+
+Open
+- His ear on the theme's level and on Tony's singing; his eye on Cora. Whether the crowd should take her line.
+- Finer hair, a two-piece's fold at a raised knee, a fuller breast when leaning (from the twentieth round).
 
 ## 2026-12-25, twentieth round: grown women, thin wrists
 

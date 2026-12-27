@@ -96,12 +96,12 @@
       const E=acEar.ok ? acEar : me().r, now=actx.currentTime, T=W.t;
       const on=(typeof musicOn==='undefined' || musicOn) && !IN.room && !IN.ph && !GATE.ph;
       const ce=camera.matrixWorld.elements, duck=acSpeech.duck, night=W.night||0;
-      let live=0;
+      let live=0, loudest=0;
       for(const s of srcs){
         const dx=s.x-E.x, dy=s.y-E.y, dz=s.z-E.z, d=Math.hypot(dx,dy,dz); s.d=d;
         const k=on && d<s.R ? s.lvl*hourK(s.h)*fall(d,s.R)*(1+(s.night-1)*night) : 0;
         if(on && d<s.R*1.2 && hourK(s.h)>0){ wantT.set(s.piece, T); load(s.piece); }
-        if(!s.live && k>0.002 && bufs.has(s.piece)) chain(s);
+        loudest=Math.max(loudest,k); if(!s.live && k>0.002 && bufs.has(s.piece)) chain(s);
         if(!s.live) continue;
         live++;
         s.quiet=k>0.001 ? 0 : s.quiet+dt;
@@ -111,7 +111,7 @@
         if(s.pn.pan) s.pn.pan.setTargetAtTime(clamp((dx*ce[0]+dy*ce[1]+dz*ce[2])/Math.max(65,d),-0.8,0.8), now, 0.1);
         sched(s);
       }
-      stat.live=live;
+      stat.live=live; stat.near=loudest;   // (near: how loud the loudest of them is here, for g_score.js)
       // a decoded piece nobody has wanted for half a minute is let go (the file itself is kept, small)
       for(const [p,t] of wantT) if(T-t>30 && bufs.has(p) && !(srcs||[]).some(s=>s.live && s.piece===p)){ bufs.delete(p); wantT.delete(p); }
     }
@@ -153,7 +153,7 @@
         get status(){ return Object.assign({held:[...rb.keys()]}, rst); } };
     })();
     function stop(){ reset(); try{ bus && bus.disconnect(); }catch(_){} bus=null; }
-    return { tick, reset, stop, shops, hourK,
+    return { tick, reset, stop, shops, hourK, get near(){ return stat.near||0; },
       // (for the radios, g_radio.js: a piece is fetched when wanted and kept while it is)
       need(piece){ if(!PIECES[piece]) return null; wantT.set(piece, W.t); load(piece); return bufs.get(piece)||null; },
       length(piece){ return PIECES[piece] ? PIECES[piece].L : 0; },

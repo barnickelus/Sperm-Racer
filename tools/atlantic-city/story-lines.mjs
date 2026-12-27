@@ -21,7 +21,7 @@ const PLACES=[
   ['g5_time.js','const WAL_COLD=','function mkSum(','walter','walter'], ['g5_time.js','function guideTick(','const line=L[F.gi','','guide'],
   ['g9_inside.js',"R.npcs=[{ id:'keeper'",'] : [','npc','host'], ['g9_inside.js',"['npc', me().gull ? 'Well, I",'R.ents','npc','keeper'],
   ['g9_inside.js','if(now) return [[','if(CRASH() || Y32())','npc','guide'], ['g9_inside.js',"if(CRASH() || Y32()) return [['npc','Tour",'// the initials','npc','barker'],
-  ['g9_inside.js',"['npc', TODAY() ?",'] : [\n','npc','host'], ['g9_inside.js',"['npc','Good afternoon, and welcome to the Sultana",'R.ents','npc','clerk'], ['g9d_marigold.js',"R.npcs=[{ id:'clerk'",'R.ents','npc','clerk'],
+  ['g9_inside.js',"['npc', TODAY() ?",'] : [\n','npc','host'], ['g9_inside.js',"['npc','Good afternoon, and welcome to the Sultana",'R.ents','npc','clerk'], ['g9d_marigold.js',"R.npcs=[{ id:'clerk'",'R.ents','npc','clerk'], ['g9h_arcade.js',"R.npcs=[{ id:'change'",': now ? [ [','npc','barker'], ['g9h_arcade.js',': now ? [ [\'npc\',\'We','R.ents','npc','host'],
   ['g9b_pawn.js','function pawnLines(','function pawnWhy(','npc','pawn'], ['g9b_pawn.js','const KEEP_PAWN={','};','','pawn'], ['g9b_pawn.js','function pawnWhy(','function pawnSell(','npc','pawn'], ['g9b_pawn.js',"anyOf(['Pleasure doing",'])','','pawn'],
   ['g9e_trade.js','const PAWN_BUY={','};','','pawn'], ['g3_mob.js',"sayAt(mobAt.agent, 'Hey! My hat!'",'},','','agent'] ];
 const EXTRA=[['finch','Psst! You two! The gull and the crow!'],['robin','He never closed your account. 99 years of interest.'],
@@ -34,7 +34,7 @@ export function storyLines(){ const out=new Map(), add=(bank,text)=>{ out.set(ba
     for(let i=t.indexOf('sayAt(F.at.'+who); i>=0; i=t.indexOf('sayAt(F.at.'+who,i+1)) for(const l of spoken(t.slice(i, shut(t,i+5)+1))) add(bank,l); }
   { const s=src('g5_time.js'); for(const [who,bank] of [['leo','finch'],['robin','robin'],['walter','walter']]) for(let i=s.indexOf('sayAt(F.at.'+who); i>=0; i=s.indexOf('sayAt(F.at.'+who,i+1)) for(const l of spoken(s.slice(i, shut(s,i+5)+1))) add(bank,l); }
   // the bread lady and the doorman (g_events_lines.js)
-  { const T=vm.runInNewContext(src('g_events_lines.js')+'\n;ROAD_TALK'), VO={dot:'dot',ray:'ray',ry:'rayb',emil:'emil'};
+  { const T=vm.runInNewContext(src('g_events_lines.js')+'\n;ROAD_TALK'), VO={dot:'dot',ray:'ray',ry:'rayb',emil:'emil',cora:'cora'};
     const walk=(k,a)=>{ if(typeof a==='string') add(VO[Object.keys(VO).find(w=>k.startsWith(w) && !(w==='ray' && k.startsWith('ry')))],a); else if(Array.isArray(a[0])) for(const b of a) walk(k,b); else if(VO[a[0]]) add(VO[a[0]],a[1]); else if(!['me','mate','do'].includes(a[0])) for(const b of a) walk(k,b); };
     for(const k in T) walk(k,T[k]); }
   // the Crumbs at the price board (g9f_market.js)

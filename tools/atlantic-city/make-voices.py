@@ -48,7 +48,7 @@ its British (or second) voice.
 import argparse, json, pathlib, re, subprocess, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from cadence import AW, WAY, Speaker, wise
+from cadence import AW, SONG, WAY, Speaker, wise
 from towns import TOWNS, local
 
 BANKS = {  # bank: (first voice, second voice, share of the first, speed)
@@ -71,6 +71,8 @@ BANKS = {  # bank: (first voice, second voice, share of the first, speed)
     'robin': ('af_heart', 'af_jessica', .58, 1.04), 'walter': ('am_michael', 'bm_george', .62, .95), 'guide': ('am_echo', 'am_puck', .52, 1.03),
     # Dottie, who feeds the birds; Ray, who talks about doors; and Ray at twenty-eight, on the door of the Sultana Palace
     'dot': ('af_alloy', 'bf_lily', .50, 1.0), 'ray': ('am_michael', 'am_santa', .5625, .92, ('am_onyx', .20)), 'rayb': ('am_eric', 'am_michael', .55, 1.02),
+    # Cora, who carries drinks at the Sultana and is off till eight: low, dry, in no hurry
+    'cora': ('af_river', 'af_bella', .60, .99),
     # Mr. Vogel, who made the big pipe (1929): an old craftsman from over the ocean
     # the Crumbs at the price board: a quick, bright salesman
     'broker': ('am_puck', 'am_adam', .55, 1.08, ('am_fenrir', .20)),
@@ -175,7 +177,27 @@ def leaned(tokenizer, text, mark=''):
     return ph
 
 
+def live(text):
+    """Two words with one spelling: "she lives here" (as in "give") and "the show is live", "our lives" (as in "five"). The speller mostly
+    says the second, so the first is respelled for it. ("They mix up ways of saying live", the steward, 2026-12-27.)"""
+    def one(m):
+        w, before, after = m.group(0), text[:m.start()].lower(), text[m.end():].lower()
+        many = w.lower() == 'lives'
+        if many:
+            five = re.search(r"\b(my|your|his|her|its|our|their|the|these|those|nine|two|three|many|own|whole|past|other|of|save|saved|people['’]s)\s+$", before)
+            five = five and not re.search(r"\b(who|that|he|she|it|one|nobody|everybody|somebody|\w+['’]s \w+)\s+$", before)
+        else:
+            five = re.match(r"[\s-]+(music|band|show|shows|radio|wire|bait|lobsters?|crabs?|fish|chickens?|ammo|broadcast|acts?|entertainment|on (the )?(air|radio|tv|television)|from|audience|recording)\b", after) \
+                or re.search(r"\b(recorded|broadcast|go|goes|going|went|is|it['’]s|it was|was|are|we['’]re|coming to you|this is|a|an|not|taped,?)\s+$", before) \
+                or re.search(r',\s*$', before) and after[:1] in ',.!'
+        if five:
+            return w
+        return ('LIVZ' if many else 'LIV') if w.isupper() else ('Livz' if many else 'Liv') if w[0].isupper() else 'livz' if many else 'liv'
+    return re.sub(r'\blives?\b', one, text, flags=re.I)
+
+
 def accent(tokenizer, text, kind):
+    text = live(text)
     if kind == 'jersey':
         return jersey(leaned(tokenizer, text))
     if kind == 'wise':
@@ -269,10 +291,12 @@ def main():
     for j in jobs:
         if a.jobs and (out / (j['id'] + '.mp3')).exists():  # (stopped part of the way through: go on from there)
             continue
-        ph = accent(tokenizer, j.get('say') or j['text'], j['accent'])
+        ph = '(sung)' if j['text'] in SONG else accent(tokenizer, j.get('say') or j['text'], j['accent'])
         voice, speed = style(kokoro, j['bank'], j.get('lean') or 0.0)
         pace = (j.get('speed') or speed) * (j.get('rate') or 1)
-        if j['bank'] in WAY:
+        if j['text'] in SONG:
+            pcm, sr = speaker.sing(j['text'], voice)
+        elif j['bank'] in WAY:
             way = WAY[j['bank']]
             pcm, sr = speaker.say(ph, voice, dict(way, pace=way['pace'] * pace / speed))
         else:

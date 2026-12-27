@@ -79,17 +79,17 @@
   function sfxBin(k){ if(!sfxOK()) return; const t=actx.currentTime, now=TODAY(); hit(W.au.out,t,0.3,0.16*k,now ? 420 : 300,'bandpass'); note(W.au.out,'triangle',now ? 148 : 96,t,now ? 0.9 : 0.25,0.1*k,{slide:now ? 139 : 70}); if(now) note(W.au.out,'sine',311,t,1.1,0.035*k); hit(W.au.out,t+0.09,0.12,0.07*k,900,'bandpass'); }
 
   // ---- all of it, for this year ----
-  function buildRoad(){ const Q=W.road={ dot:null, ray:null, ry:null, emil:null, dump:null, talk:null, find:null, map:()=>{ const L=[]; if(Q.dot) L.push([Q.dot.x,Q.dot.z,'The bread lady','#6a3a78']); if(Q.ray && ROAD.rayMet) L.push([Q.ray.x,Q.ray.z,'Ray','#6e4a42']); if(Q.dump && ROAD.ray && TODAY()) L.push([DUMP.x,DUMP.z,'Ray’s door','#c8803a']); if(Q.emil && ROAD.met.emil) L.push([Q.emil.x,Q.emil.z,'Mr. Vogel','#7a4e2c']); return L; } };
+  function buildRoad(){ const Q=W.road={ dot:null, ray:null, ry:null, emil:null, cora:null, dump:null, talk:null, find:null, map:()=>{ const L=[]; if(Q.dot) L.push([Q.dot.x,Q.dot.z,'The bread lady','#6a3a78']); if(Q.ray && ROAD.rayMet) L.push([Q.ray.x,Q.ray.z,'Ray','#6e4a42']); if(Q.dump && ROAD.ray && TODAY()) L.push([DUMP.x,DUMP.z,'Ray’s door','#c8803a']); if(Q.cora && !Q.cora.gone && ROAD.met.cora) L.push([Q.cora.x,Q.cora.z,'Cora','#9a1c34']); if(Q.emil && ROAD.met.emil) L.push([Q.emil.x,Q.emil.z,'Mr. Vogel','#7a4e2c']); return L; } };
     ROAD_Q.length=0; const root=Q.root=new T.Group(); root.name='acw-road'; add(root);
     const put=(fig, x, z, hd, key, bank)=>{ const y=groundAt(x,z); fig.root.position.set(x,y,z); fig.root.rotation.y=hd; root.add(fig.root); const P={fig, x, y, z, hd, key, bank, speaking:false, called:0, idleT:8, near:false, still:0, ph:0, v:0, pin:()=>[P.x, P.y+54, P.z]}; return P; };
     Q.dot=put(makeDot(), DOTP.x, DOTP.z, Math.PI, 'road:dot', 'dot');
     if(TODAY()){ const at=ROAD.ray ? [DUMP.x+34, DUMP.z+40, 2.2] : [RAYP.x, RAYP.z, 0.3]; Q.ray=put(makeRay(false), at[0], at[1], at[2], 'road:ray', 'ray'); Q.ray.st=ROAD.ray ? 'hold' : 'stand'; Q.ray.wp=0; }
     if(Y87()){ const h=HOTELS.find(q=>q.id==='sultana'); Q.ry=put(makeRay(true), (h ? h.cx : 300)-54, h ? Math.min(18, (h.z1||-10)+40) : 14, 0.15, 'road:ry', 'rayb'); }
     if(Y32()) Q.emil=put(makeEmil(), EMP.x, EMP.z, 0.1, 'road:emil', 'emil');
-    Q.dump=buildDump(); }
+    Q.cora=buildCora(root); Q.dump=buildDump(); }
 
   // ---- talking ----
-  const ROAD_WHO=['dot','ray','ry','emil'], roadAt=who=>{ const Q=W.road; return ROAD_WHO.includes(who) ? Q[who] : null; };
+  const ROAD_WHO=['dot','ray','ry','emil','cora'], roadAt=who=>{ const Q=W.road; return ROAD_WHO.includes(who) ? Q[who] : null; };
   function roadBread(n){ const D=W.road.dot; for(let i=0;i<(n||1);i++) mindLater(i*0.35, ()=>foodDrop(BREAD, D.x, D.y, D.z, 27, null, 'bread')); D.throwT=W.t; }
   const ROAD_DO={ bread:()=>roadBread(2), told:()=>{ if(ROAD.told) return; ROAD.told=1; roadSave(); hudJob(true); mindLater(3.6, ()=>{ if(W.on && Y87()) toast('★ There’s a tunnel under the boards','Where it hums. She gets her bread there. Six dollars a loaf.'); }); },
     clue:()=>{ if(ROAD.clue.dot) return; ROAD.clue.dot=1; roadSave(); hudJob(true); }, wind:()=>{ if(ROAD.clue.wind) return; ROAD.clue.wind=1; roadSave(); hudJob(true); mindLater(3.4, ()=>{ if(W.on && Y32() && !ROAD.organ) toast('★ It wants wind','Get down by the mouth of the big pipe and beat your wings.'); }); },
@@ -112,7 +112,7 @@
   function roadFolkTick(dt){ const Q=W.road; if(!Q) return; const B=me(), r=B.r, t=W.t, D=Q.dot, R=Q.ray, Y=Q.ry;
     dumpTick(dt); if(GATE.ph || IN.room){ if(Q.talk) Q.talk=null; return; } roadTalkTick(dt);
     const busy=!!(W.don && W.don.talk) || !!(W.finch && (W.finch.talk || W.finch.panel)) || !!TL.talk || TL.panel || W.cover, ground=B.mode==='ground' && !W.cover;
-    if(Q.talk && !Q.talk.walk){ const P=roadAt(Q.talk.who); if(P && (B.mode==='air' || Math.hypot(r.x-P.x,r.z-P.z)>170)){ Q.talk=null; for(const w of [D,R,Y,Q.emil]) if(w) w.speaking=false; }
+    if(Q.talk && !Q.talk.walk){ const P=roadAt(Q.talk.who); if(P && (B.mode==='air' || Math.hypot(r.x-P.x,r.z-P.z)>170)){ Q.talk=null; for(const w of [D,R,Y,Q.emil,Q.cora]) if(w) w.speaking=false; }
       else if(P){ if(ground){ W.camFocus=[P.x, P.y+22, P.z]; if(Math.abs(B.v)<1) r.head=wrapA(r.head+clamp(wrapA(Math.atan2(P.x-r.x, P.z-r.z)-r.head),-1,1)*2.2*dt); } } }
     { // Dottie: a crumb for somebody every few seconds
       const d=roadFig(D, dt, r), f=D.fig, a=f.arms[1], th=D.throwT!=null ? t-D.throwT : 9, near=ground && d<88, e=ERA();
@@ -125,7 +125,7 @@
       if(!near && d>150) D.near=false;
       if(!Q.talk && !busy && d<520 && r.y<D.y+320 && !birdsBusy() && !acSpeech.busy){ if(Y87() && !ROAD.told && !D.called && t>5){ D.called=1; roadSay(D, ROAD_TALK.dotCall[0][1], 4); D.idleT=t+14; }
         else if(t>D.idleT && d<300){ D.idleT=t+17+12*Math.random(); roadSay(D, FRESH.pick(Y87() ? ROAD_TALK.dotIdle.concat(ROAD_TALK.dotIdle87) : ROAD_TALK.dotIdle), 3); } } }
-    if(R) rayTick(dt, r, R, ground, busy); if(Q.emil) emilTick(dt, r, Q.emil, ground, busy);
+    if(R) rayTick(dt, r, R, ground, busy); if(Q.emil) emilTick(dt, r, Q.emil, ground, busy); if(Q.cora) coraTick(dt, r, Q.cora, ground, busy);
     if(Y){ const d=roadFig(Y, dt, r), f=Y.fig, near=ground && d<88; f.arms[1].rotation.x=Y.speaking ? -1.0+Math.sin(t*4)*0.2 : -0.15; f.arms[0].rotation.x=Y.speaking ? 0 : -0.15; f.arms[1].rotation.z=Y.speaking ? 0.4 : 0;
       if(near && !Y.near && !Q.talk && !busy && t>Y.still){ const m=ROAD.met, k=ROAD.rayMet && !m.ryKnow ? 'ryKnow' : !m.ryMeet && !ROAD.rayMet ? 'ryMeet' : null; Y.near=true; Y.still=t+20; if(k){ m[k]=1; roadSave(); roadTalk(ROAD_TALK[k], {who:'ry'}); } else roadTalk([['ry', FRESH.pick(ROAD_TALK.ryIdle)]], {who:'ry'}); }
       if(!near && d>150) Y.near=false; if(!Q.talk && !busy && d<260 && t>Y.idleT && !birdsBusy() && !acSpeech.busy){ Y.idleT=t+24+16*Math.random(); roadSay(Y, FRESH.pick(ROAD_TALK.ryIdle), 2.6); } } }

@@ -53,7 +53,31 @@
       {id:'plan4', L:[['v','How much we got saved up? For buyin’ the city?'],['t','Eleven bucks and a BUTTON.'],['v','What’s a city go for?'],['t','It’s a NICE button, Vin.']]},
       {id:'plan5', L:[['t','I’m gonna name the streets after people we KNOW. Carmine Avenue!'],['v','What’s on Carmine Avenue?'],['t','Nothin’. He owes EVERYBODY.']]},
       {id:'plan6', L:[['v','Why the whole city, Tony? Why not just one nice lamp?'],['t','’Cause they TAKE the lamp, Vin. They always take the lamp. You gotta own what it’s BOLTED to.'],['v','Huh. I never thought of that.']]},
-      {id:'plan7', w:c=>c.fN, L:[['v','You still wanna own it? After what we saw? In the cold one?'],['t','NOW I wanna own it. Look what happens when nobody DOES.'],['v','Put that on the statue.']]} ] };
+      {id:'plan7', w:c=>c.fN, L:[['v','You still wanna own it? After what we saw? In the cold one?'],['t','NOW I wanna own it. Look what happens when nobody DOES.'],['v','Put that on the statue.']]} ],
+    // what they have been up to since, and how they got to 1987 ("maybe some talk about their situations and what they've been up to to get to 87", the steward, 2026-12-27)
+    jobs:[
+      {id:'jobs1', L:[['t','In ’84 we had the TOUR, Vin! “See Atlantic City with the guys who KNOW it!”'],['v','We got one lady. She wanted the bathroom.'],['t','And we FOUND it for her!']]},
+      {id:'jobs2', L:[['v','’85, you were in the fight game.'],['t','A hundred and forty-two shows that year! And I was in the CORNER!'],['v','You were on the bucket.'],['t','The bucket’s IN the corner, Vin!']]},
+      {id:'jobs3', L:[['t','Last summer they put a million yards of sand on this beach. And who SUPERVISED?'],['v','A guy with a clipboard.'],['t','And who was SITTIN’ on the clipboard?']]},
+      {id:'jobs4', L:[['v','Then you sold the sand.'],['t','By the BAG! “Genuine Inlet sand!” To people standin’ ON it!'],['v','We sold two.'],['t','We sold ONE. I know it was you, Vin.']]},
+      {id:'jobs5', L:[['v','That was some winter, after. We split a french fry for Christmas.'],['t','You gave me the end with the SALT.'],['v','You were shakin’. I figured it’d fall off anyway.']]},
+      {id:'jobs6', L:[['t','And this spring I got us a CAR!'],['v','It was a shoppin’ cart, Tony.'],['t','It had WHEELS!'],['v','It had three.']]},
+      {id:'jobs7', L:[['v','So that’s the last four years. A lady, a bucket, some sand and a cart.'],['t','That’s called EXPERIENCE, Vin. You can’t BUY that!'],['v','Nobody’s tryin’ to.']]} ],
+    home:[
+      {id:'home1', L:[['t','You still in that AWNIN’, Vin?'],['v','It’s a nice awnin’. It’s got a stripe.'],['t','What do you do when they roll it UP?'],['v','I get thin.']]},
+      {id:'home2', L:[['v','How’s the lamp?'],['t','Ocean view. Third from the stairs. HEATED!'],['v','It’s a bulb, Tony.'],['t','It’s heated by a BULB!']]},
+      {id:'home3', L:[['v','Your bulb went out in March. You moved in with me for a week.'],['t','I was CHECKIN’ on ya!'],['v','You kick.'],['t','It’s a small AWNIN’!']]},
+      {id:'home4', L:[['t','My ma calls me every mornin’. From MARGATE!'],['v','I know. She don’t use a phone.'],['t','“ANTHONY! You EATIN’?”'],['v','I started answerin’ her. It’s faster.']]},
+      {id:'home5', L:[['v','My ma wants to know when I’m gettin’ a tree.'],['t','So what do you TELL her?'],['v','I said they made ’em all into parkin’.'],['t','What’d she SAY?'],['v','She said, “Then get a car.”']]},
+      {id:'home6', L:[['t','You ever think we shoulda LEFT? My brother Richie left. He’s in PHILLY.'],['v','How’s he doin’?'],['t','He’s on a COURTHOUSE!'],['v','On it, or in it?'],['t','...I didn’t ASK.']]},
+      {id:'home7', L:[['v','Thirty-four years old, and what’ve I got? A scarf and a stripe.'],['t','You got ME, Vin!'],['v','I was gettin’ to that. I was goin’ from good to bad.']]} ],
+    ways:[
+      {id:'ways1', L:[['v','Why do you fix your hair before you hit the wall?'],['t','’Cause AFTER’S too late, Vin!']]},
+      {id:'ways2', L:[['t','You COUNT things. At night. I HEAR you.'],['v','One, two, three, four. Then I know the lamps are all there.'],['t','And if you only get THREE?'],['v','Then I come and check on you.']]},
+      {id:'ways3', L:[['t','There’s one lamp I don’t LAND on, and I don’t TALK about it.'],['v','Which one?'],['t','Vin! I just SAID!']]},
+      {id:'ways4', L:[['v','You give names to your french fries.'],['t','Only the BIG ones.'],['v','And then you feel bad.'],['t','I feel bad AND full, Vin. It’s complicated.']]},
+      {id:'ways5', L:[['t','How many doorknobs you got NOW?'],['v','Nineteen.'],['t','You don’t got a DOOR, Vin!'],['v','I’m workin’ up to it.']]},
+      {id:'ways6', L:[['v','You know you sing when you fly?'],['t','It’s a GIFT, Vin!'],['v','I know. I been lookin’ for the receipt.']]} ] };
 
   const NEWS_87=[
     {id:'n_dirty', L:[['t','That dance movie, Vin! The guy lifts the girl right over his HEAD!'],['v','You tried that at the pool.'],['t','She was HEAVIER than she looked.'],['v','She was a pelican, Tony.']]},
@@ -87,7 +111,15 @@
     {id:'n_home',   L:[['v','Thirty-three million people come here every year. You know how many live here?'],['t','How many?'],['v','Thirty-eight thousand.'],['t','So who’s HOME?'],['v','That’s what I been sayin’.']]},
     {id:'n_organ',  L:[['v','The biggest pipe organ in the world’s in the Hall. Thirty-three thousand pipes.'],['t','What’s it PLAY?'],['v','Nothin’. It’s broke.'],['t','So it’s YOU, Vin.'],['v','It’s taller.']]},
     {id:'n_beatle', L:[['t','The Beatles played this town in ’64! My ma heard the whole thing from the ROOF!'],['v','What’d she think?'],['t','She said, “Turn it DOWN.”']]},
-    {id:'n_miss',   L:[['t','Every September, fifty girls ride right past my LAMP, Vin. WAVIN’!'],['v','They wave at everybody.'],['t','There’s a LOOK, Vin. You wouldn’t know.']]} ];
+    {id:'n_miss',   L:[['t','Every September, fifty girls ride right past my LAMP, Vin. WAVIN’!'],['v','They wave at everybody.'],['t','There’s a LOOK, Vin. You wouldn’t know.']]},
+    // (more of the town as it was that year: research/ TOP-054, FUN-055, MAP-040, BRD-036, BRD-037, TRN-048, TRN-051)
+    {id:'n_shoobie',L:[['v','What’s a shoobie, anyhow?'],['t','Somebody from outta town! Brings his lunch in a SHOE box!'],['v','So he’s got lunch.'],['t','...I LOVE them people, Vin!']]},
+    {id:'n_pier',   L:[['v','They’re fixin’ up that big pier. It’s been shut since the seventies, all but the front.'],['t','What’s in the BACK?'],['v','They keep stuff in it.'],['t','Ocean on three SIDES, Vin! And it’s a CLOSET!']]},
+    {id:'n_copter', L:[['v','They land helicopters on that old pier now. For the big gamblers.'],['t','I been landin’ out there for YEARS!'],['v','Nobody runs out with a carpet.'],['t','They run out with a BROOM, Vin. It’s a START.']]},
+    {id:'n_billion',L:[['t','Five BILLION in jackpots, Vin! It’s on the BILLBOARD!'],['v','It don’t say what they put in to get it.'],['t','What’d they put IN?'],['v','I don’t know. They ran outta billboard.']]},
+    {id:'n_hands',  L:[['t','All the stars put their hands in the cement out front of that casino! I’m in there TOO!'],['v','You landed in it.'],['t','I made an IMPRESSION, Vin!'],['v','It was your face.']]},
+    {id:'n_tram',   L:[['t','They got a little yellow BUS on the boards now! I RACED it, Vin!'],['v','I saw. A lady with a cane beat you both.']]},
+    {id:'n_cab',    L:[['v','You know how to read a cab? If the light’s on, there’s nobody in there.'],['t','So it’s the opposite of YOU!'],['v','...That was good, Tony.'],['t','I KNOW! Did anybody HEAR it?']]} ];
 
   // y: the years it is said in. st: a cross street, by its old name (the mark hangs over its signpost); at: somewhere else;
   // here: said of the boards they are over, wherever that is. r: from how far off.

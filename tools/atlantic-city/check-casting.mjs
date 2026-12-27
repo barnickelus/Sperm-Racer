@@ -84,11 +84,12 @@ console.log('Verified 24 deliveries × 12 temperaments × 6 reactions, expressio
   console.log('Voices span '+spread(kinds.false).toFixed(1)+' semitones among men and '+spread(kinds.true).toFixed(1)+
     ' among women (middle nine in ten); a scolding lifts a voice '+median(lift).toFixed(1)+' semitones, a shrug moves it '+median(cool).toFixed(1)+'.');
 }
+const SAID_WRONG=new Set(['Live and let live.']);   // (recorded again on 2026-12-27: "live" was said as in "live music")
 const v2=JSON.parse(read('../../ac-voices/cast-v2.json'));
 for(const [actor,clips] of Object.entries(JSON.parse(read('../../ac-voices/cast-v1.json'))))
   // (the birds of the Don's roof were recorded again in December 2026: each of their lines still has a take, a new one)
   if(['don','nicky','sal','augie','skuaboss'].includes(actor)) for(const line in clips) assert(v2[actor][line],actor+' has lost the recording of: '+line);
-  else for(const line in clips) assert.deepEqual(v2[actor][line],clips[line],actor+' has another recording of: '+line);   // (more lines may be added; an old one keeps its take)
+  else for(const line in clips) assert(v2[actor][line] && (v2[actor][line][2]===clips[line][2] || SAID_WRONG.has(line)),actor+' has another recording of: '+line);   // (more lines may be added; an old one keeps its take, though it may lie in another pack: the same length to the byte)
 for(const bank of banks)for(const [,,text] of scenarios)assert(v2[bank][text],bank+' '+text);
 console.log('All comparison lines available. Previous cast and local clip references preserved.');
 
