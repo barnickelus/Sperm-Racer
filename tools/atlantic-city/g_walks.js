@@ -25,7 +25,7 @@
   // they stay where they are, turned to (ax,az), doing n
   function walkDwell(q, s){ const K=q.wk, p=walkAt(q); walkStand(q, p.x, p.z, p.hd, walkY(p.x,p.z), 0); walkSet(q, 24+(s.n||0), W.t, 0, s.ax, s.az, -1); K.go=false; K.end=W.t+s.t; }
   // the pictures of their stretch of shore take in where they are going (its round of sight: e_people.js)
-  function walkReach(q, x, z){ const k=q.wk.cell; for(const m of PPL.meshes){ if(m.name!=='acw-pplsh-'+k && !(m.name.startsWith('acw-ppl-'+q.kind+':'+k) && /:-?\d+(-|$)/.test(m.name))) continue; const b=m.geometry.boundingSphere; if(!b) continue; const d=Math.hypot(x-b.center.x, z-b.center.z)+60; if(d>b.radius) b.radius=d; } }
+  function walkReach(q, x, z){ const k=q.wk.cell; for(const m of PPL.meshes){ if(m.name!=='acw-pplsh-'+k && !(m.name.startsWith('acw-ppl-'+(q.wear||q.kind)+':'+k) && /:-?\d+(-|$)/.test(m.name))) continue; const b=m.geometry.boundingSphere; if(!b) continue; const d=Math.hypot(x-b.center.x, z-b.center.z)+60; if(d>b.radius) b.radius=d; } }
   // is the straight way free, for somebody of ordinary width?
   function walkFree(x0,z0,x1,z1,r){ const l=Math.hypot(x1-x0,z1-z0), n=Math.ceil(l/4); for(let i=0;i<=n;i++){ const f=n?i/n:0, x=x0+(x1-x0)*f, z=z0+(z1-z0)*f; if(z<5) continue; if(l*f>7 && !roomFor(x,z,r||4.4)) return false; } return true; }
   // ---- setting out, being interrupted, and going home ----
@@ -49,7 +49,7 @@
       if(W.t>=k.end) walkNext(q); }
     for(const d of W.doors||[]){ if(d.want!==d.o || d.want){ let want=d.hook||0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
     walkProps(dt);
-    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()<WALK_MAX()) walkLook(); }
+    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()-playOwn()<WALK_MAX()) walkLook(); }
   // ---- who sets out, and on what ----
   function walkSeats(){ const S=WK.seat=[]; if(!W.benches) return; const z0=W.benchBack?-2:2; for(const [bx,bz] of W.benches) for(const dx of [-11,11]){ const x=bx+dx, z=bz+z0; if(PPL.rec.some(r=>r.where==='bench' && Math.abs(r.x-x)<6 && Math.abs(r.z-z)<8)) continue; S.push({x, z, hd:W.benchBack?Math.PI:0, q:null}); } }
   const walkCan=q=>q.gA && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && !q.phone && mindFree(q) && !(q.act && W.t<actHome(q.act)) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
@@ -203,16 +203,17 @@
       paper:bwMerge([box(-5.6,0,0.4,11.4,15,0.16,0xece6d6,0,0.16), box(5.6,0,0.4,11.4,15,0.16,0xece6d6,0,-0.16), box(-5.6,5.6,0.56,9.6,2.2,0.1,0x2a2628,0,0.16), box(5.6,3.4,0.56,8.8,5,0.1,0x9a948a,0,-0.16), box(-5.6,-1.6,0.56,9.6,9,0.1,0xc4beb0,0,0.16)]) };
     WK.prop={}; for(const k in G) WK.prop[k]={B:batch(G[k], far(WK_N), {key:'hand'+k, noCull:true, noChunk:true}), n:0, M:new T.Matrix4()}; WK.m1=new T.Matrix4(); WK.near.length=0; WK.nT=0; }
   const _we=new T.Euler(0,0,0,'YXZ'), _wq=new T.Quaternion(), _wv=new T.Vector3(), _ws=new T.Vector3();
+  const walkEats=q=>!!(q.wk && q.wk.eat==='cone' && !q.wk.held && q.act && q.act.wk && Math.floor(q.act.id+0.004)===29 && W.t-q.act.t0>0.7);   // (served at a counter: g_play.js)
   function walkProps(dt){ const K=WK; if(!K.prop) return; const e=camera.matrixWorld.elements, cx=e[12], cz=e[14];
-    if((K.nT-=dt)<=0){ K.nT=0.4; K.near.length=0; const n={}; const L=[]; for(const q of attention.around(cx,cz)){ const k=q.pose===2 ? (q.do%16===3 && q.where==='bench' ? 'paper' : null) : q.pose===0 && !(q.L>0.5) && !q.wk ? WK_HAND[q.do] : null; if(k && !q.away) L.push([Math.hypot(q.x-cx,q.z-cz),q,k]); } L.sort((a,b)=>a[0]-b[0]); for(const [d,q,k] of L){ if(d>640) break; if((n[k]=(n[k]||0)+1)<=WK_N) K.near.push([q,k]); } }
-    const used={}; for(const [q,k] of K.near){ if(q.away || q.act && q.act.id && W.t<actHome(q.act) || q.wk) continue; const P=K.prop[k], i=used[k]=(used[k]||0), s=q.sc||1, t=W.t, h=q.ph; let x=0, y=0, z=0, rx=0, ry=0, rz=0, g=1; used[k]++;
+    if((K.nT-=dt)<=0){ K.nT=0.4; K.near.length=0; const n={}; const L=[]; for(const q of attention.around(cx,cz)){ const k=q.pose===2 ? (q.do%16===3 && q.where==='bench' ? 'paper' : null) : q.wk ? (walkEats(q) ? 'cone' : null) : q.pose===0 && !(q.L>0.5) ? WK_HAND[q.do] : null; if(k && !q.away) L.push([Math.hypot(q.x-cx,q.z-cz),q,k]); } L.sort((a,b)=>a[0]-b[0]); for(const [d,q,k] of L){ if(d>640) break; if((n[k]=(n[k]||0)+1)<=WK_N) K.near.push([q,k]); } }
+    const used={}; for(const [q,k] of K.near){ const eat=walkEats(q); if(q.away || !eat && (q.act && q.act.id && W.t<actHome(q.act) || q.wk)) continue; const P=K.prop[k], i=used[k]=(used[k]||0), s=q.sc||1, t=W.t, h=q.ph; let x=0, y=0, z=0, rx=0, ry=0, rz=0, g=1; used[k]++;
       if(k==='paper'){ g=0.74; if(q.pose===2){ y=12.25; z=9.4; rx=-0.16; } else { y=29.6; z=9.6; rx=-0.3; } }
       else if(k==='cam'){ g=0.74; y=35.4; z=7.9; }
       else if(k==='broom'){ const a=Math.sin(t*2.7+h*20); y=21.2; z=8.6+1.4*a; rx=-0.16-0.12*a; rz=0.06; }
       else { const b=sm(0.55,0.8,Math.sin(t*0.9+h*30)); x=WK_RIGHT*lerp(3.6,1.4,b); y=lerp(27.4,33.0,b); z=lerp(8.6,6.3,b); rx=lerp(0.1,-0.5,b); }
-      const c=Math.cos(q.hd), n=Math.sin(q.hd); _wv.set(q.x+(x*c+z*n)*s, q.y+y*s, q.z+(-x*n+z*c)*s); K.m1.compose(_wv,_wq.setFromEuler(_we.set(rx,q.hd+ry,rz)),_ws.set(s*g,s*g,s*g)); walkPropPut(P,i,K.m1); }
+      const hd=eat ? Math.atan2(q.act.ax-q.x,q.act.az-q.z) : q.hd, c=Math.cos(hd), n=Math.sin(hd); _wv.set(q.x+(x*c+z*n)*s, q.y+y*s, q.z+(-x*n+z*c)*s); K.m1.compose(_wv,_wq.setFromEuler(_we.set(rx,hd+ry,rz)),_ws.set(s*g,s*g,s*g)); walkPropPut(P,i,K.m1); }
     for(const k in K.prop){ const P=K.prop[k], n=used[k]||0; if(P.n===n) continue; for(let i=n;i<P.n;i++){ K.m1.makeTranslation(0,-900,0); walkPropPut(P,i,K.m1); } P.n=n; } }
   const WK_RIGHT=-1;
   function walkPropPut(P, i, M){ const seen=new Set(); for(const m of [P.B.m,P.B.h,...(P.B.all||[])]) if(m && m.isInstancedMesh && !seen.has(m.instanceMatrix)){ seen.add(m.instanceMatrix); m.setMatrixAt(i,M); m.instanceMatrix.needsUpdate=true; } }
-  function buildWalks(){ buildDoors(); walkPropsBuild(); WK.rec=null; WK.on.length=0; }
+  function buildWalks(){ buildDoors(); walkPropsBuild(); playBuild(); WK.rec=null; WK.on.length=0; }
   const acWalks={ get status(){ const n={}; for(const q of WK.on) n[q.wk.what]=(n[q.wk.what]||0)+1; return {on:WK.on.length, now:n, did:WK.did, doors:(W.doors||[]).length, seats:WK.seat.length, doing:W.stats.doing}; } };

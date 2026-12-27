@@ -54,7 +54,7 @@
   function people32(){
     PPL.rec=PPL.rec.filter(r=>{ const k=KEEP_32[r.where]; return h29(r,1)<(k==null ? 1 : k) || r.where==='chair' && r.pose===1 && h29(r,1)<0.4; });
     const fade=(c,k)=>{ if(!c) return c; const l=c[0]*0.3+c[1]*0.59+c[2]*0.11, w=[0.95,0.93,0.86]; return [0,1,2].map(i=>lerp(lerp(c[i],l*w[i],k), 0.36*w[i], k*0.35)); };
-    for(const r of PPL.rec){ if(r.kind==='guard' || (r.where==='chair' && r.pose===1)) continue; const k=0.18+0.3*h29(r,2), b=r.kind==='bather' ? 0.5 : 1; r.c1=fade(r.c1,k*b); r.c2=fade(r.c2,k*b); }
+    for(const r of PPL.rec){ if(r.kind==='guard' || (r.where==='chair' && r.pose===1)) continue; const k=0.18+0.3*h29(r,2), b=r.kind==='bather' || r.kind==='bathw' ? 0.5 : 1; r.c1=fade(r.c1,k*b); r.c2=fade(r.c2,k*b); }
     newsBoys([PORT.x+160, PORT.x-1300, 2400]); }
 
   // ---------- the tower hotel, finished: brick to the top, stepped twice, a lantern and a flag ----------

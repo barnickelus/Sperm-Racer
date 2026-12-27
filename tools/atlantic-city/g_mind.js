@@ -24,7 +24,7 @@
     'Wants control. Chases you, and knocks a snack loose if you stay on the ground.',
     'Wants peace. Hardly looks up.'];
   const aName=e=>(/^[aeiou]/.test(TYPE_NAME[e])?'an ':'a ')+TYPE_NAME[e];
-  const FEM_KINDS=new Set(['woman','ntank','nsun','nleg','nsenw','nbikini']), NAMED_KINDS=new Set(['man','woman','nsen','nsenw','ntee','nteeh','nhood','ntank','nsun','nleg']);
+  const FEM_KINDS=new Set(['woman','bathw','ntank','nsun','nleg','nsenw','nbikini']), NAMED_KINDS=new Set(['man','woman','nsen','nsenw','ntee','nteeh','nhood','ntank','nsun','nleg']);
   const NAMES={
     '27':{m:['Harold','Walter','Frank','Earl','Clarence','Herbert','Albert','Leo','Ralph','Howard','Chester','Arthur'],
           f:['Mabel','Edna','Ruth','Hazel','Mildred','Gladys','Irene','Florence','Bernice','Dot','Vera','Ethel']},
