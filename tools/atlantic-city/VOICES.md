@@ -191,6 +191,18 @@ The two of them are locals of the Jersey shore, about 34 years old, from 1987 (1
   other words are the game's own, because those of the records are protected whatever words he puts to them. Each has its record's speed, its minor or major and its manner (belted, bounced, hammered, up by leaps, low and even), "as close to the original tunes as legally possible"; the notes of the hook stay our own, since a tune sung badly is still that tune. Four old songs whose tunes and words are free, so that he has most of the words right, each only after he has heard something (`songEar`): the ballpark song from a ballgame on a radio, three from music close by in an old year. Kept in `ROAD.seen.songs`.
 - **Putting on airs** (`SWELL`, `g_birds_lines.js`; the steward, 2026-12-27: the birds keep an 80s look "unless they are doing a transatlantic accent and trying to fit in"). In 1927, 1929 and 1932, on foot with somebody near, one of them tries the
   old posh voice and the other hears it. Those lines are recorded in the bird's own blend of voices but without his way of talking: accent `light`, slower (`how: 'swell'` in `bird-lines.mjs`, read by `pack-scenes.py`). They take the year's speech card with his feather on it.
+- **Tony's everyday voice: the model's own way of speaking, his accent in it** (the steward, 2026-12-27, when he had heard the put-on exchanges: "Use the voice from
+  putting on the airs for tony", and then: "He should still have the Jersey accent"). Until then his talk was made by rule (`Speaker.say` in `cadence.py`: the lengths
+  and the melody the model chose were bent to a quick, clipped talker), and only the put-on lines were the model left to itself. He chose that by ear. Now all his talk
+  is the model's own timing and tune (`Speaker.own`), with the sounds of his accent as they were (`wise`: the quick real th, the raised "aw", the tense short a, the
+  softened r, the towns said the local way) and at about the model's own pace (0.97 to 1.04; before 1.23 to 1.31 with the big word drawn out, so a line is about as
+  long as it was). Accent kind `plain` in `make-voices.py`; `wise` is kept and a job that names it still gets the rules. His usual pitch is {HZ} Hz. What went with
+  the rules: the jump of the tune on the word that carries a thought, the thought thrown up into the nose or dropped into the chest, and the clipped pauses. If he
+  misses any of them it can be laid on this voice one at a time.
+  **His singing has more range** (same message: "Tony's singing needs more range"). The seven songs of his decade were within five to ten half steps, at the height of
+  his talk. Their notes, the game's own, are written anew: leaps of a fifth and an octave, and a last line he has to reach for, 15 to 24 half steps from a song's
+  lowest note to its highest (`_song`). Above `ROOF` (62, the D over middle C) he comes in under the note and stays a little under it, shakes more and gets louder.
+  The four old free tunes keep their notes, pitched higher. A hum is the song's shape at under half its size, low.
 - **Tony at Vinny's back, the beach, the count, the sea** (the steward, 2026-12-27: "tony has vins back to a fault … if vin flys into someone's head and they shew him, tony will make a threats at the NPC … they both hit on NPC characters on the beach … if they crash too
   much, there comments become repetitive … Tony is more competent in water"). New words in `g_events_lines.js`: `backup` (Tony tells them off and Vinny owns up), `onhead` and `onride` (Vinny on a hat, a tram, a car), `stick` (he lands on his feet),
   `plunge` and `nofish` (Tony up from under with a fish, or without), `streak` (a third, fourth, fifth crash, by number) and `numb` (past counting). `FLIRT` in `g_birds_lines.js` has ten openings for each bird, said to grown-ups only; the other bird always has the last word.
@@ -202,7 +214,7 @@ The two of them are locals of the Jersey shore, about 34 years old, from 1987 (1
 
 | Bank | Who | Voices blended |
 | --- | --- | --- |
-| tony | Tony, the gull | am_fenrir 52%, am_liam; im_nicola 12%; timing and tune by rule (`cadence.py`) |
+| tony | Tony, the gull | am_fenrir 52%, am_liam; im_nicola 12%; the model's own timing and tune since 2026-12-27 (by rule before: `cadence.py`), his accent kept |
 | vinny | Vinny, the crow | am_michael 67%, am_liam; im_nicola 10% (until 2026-12-22 am_onyx in place of am_liam: older) |
 | dot | Dottie, who feeds the birds | af_alloy 50%, bf_lily |
 | ray | Ray in 2027, sixty-six | am_michael and am_santa, am_onyx 20%; slow (0.92) |

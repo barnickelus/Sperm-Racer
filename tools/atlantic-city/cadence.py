@@ -56,6 +56,7 @@ WAY = {'tony': dict(
     own=.8, high=5, low=-1.5, peak=9.5, more=2, fall=6, rise=5.5, ask=9,  # the tune, in half steps (own: how much of the model's own is kept)
     floor=10, roof=14, key=1.06, loud=.35)}
 LEAD = .06
+ROOF = 62.   # (singing: as high as he gets with ease, in half steps, 60 the middle C; his talk lies round 49)
 
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻAIOWY'
 MARKS = 'ˈˌː'
@@ -468,6 +469,40 @@ class Speaker:
         f0, en, laid = self.run('B', sounds, text, np.maximum(1, np.round(d)).astype(np.int64), st)
         return self.run('C', f0, en, laid, st)[0], 24000
 
+    def own(self, ph, voice, speed, P, how=None):
+        """A line as sounds, his accent in it, said the voice model's own way: its own timing and its own tune, nothing bent.
+        "Use the voice from putting on the airs for tony", then "He should still have the Jersey accent" (the steward, 27 December 2026). The put-on lines
+        were the model left to itself, and that is the voice he chose; so of the rules only what is the accent stays: the sounds that lie between two
+        letters (MIX), the th passed over quickly, and a little time for the "uh" that a drawled vowel or a lost r ends in."""
+        how = how or P['how']
+        out, mix = '', {}
+        for c in ph:
+            if c in MIX:
+                mix[len(out)] = MIX[c]
+                out += MIX[c][0]
+            elif c != '+' and c in self.tokenizer.vocab:
+                out += c
+        ph, tok, pace = out, self.tokenizer.tokenize(out), np.array([speed], np.float32)
+        st = voice[len(tok)]
+        d, sounds, text = self.run('A', np.array([[0, *tok, 0]], np.int64), st, pace)
+        if mix and how:
+            other = ''.join(mix[j][1] if j in mix else c for j, c in enumerate(ph))
+            d2, sounds2, text2 = self.run('A', np.array([[0, *self.tokenizer.tokenize(other), 0]], np.int64), st, pace)
+            w = np.zeros(d.shape[-1], np.float32)
+            for j in sorted(mix, key=lambda j: HOW[how][mix[j][2]]):
+                w[j + 1] = HOW[how][mix[j][2]]
+            near = np.maximum(w, .5 * np.maximum(np.r_[w[1:], 0], np.r_[0, w[:-1]]) * (w == 0))
+            d, sounds, text = d + (d2 - d) * near, sounds + (sounds2 - sounds) * near, text + (text2 - text) * near
+        r = np.ones(d.shape[-1])
+        for j, c in enumerate(ph):
+            if c == 'ə' and j and ph[j - 1] in 'æɛɪ' or c == 'ɹ' and j and ph[j - 1] in 'ɑɛɪ' and not (j + 1 < len(ph) and ph[j + 1] in VOWEL):
+                r[j + 1] = 1 + (P.get('glide', 1) - 1) * .4
+            elif c in 'ðθ':
+                r[j + 1] = P.get('th', 1)
+        n = np.maximum(1, np.round(d[0] * r)).astype(np.int64)
+        f0, en, laid = self.run('B', sounds, text, n[None], st)
+        return self.run('C', f0, en, laid, st)[0], 24000
+
     def say(self, ph, voice, P, how=None):
         """A line as sounds ("+" after a word in capitals), said the way P asks."""
         how = how or P['how']
@@ -515,7 +550,7 @@ class Speaker:
 
 
     def sing(self, text, voice, seed=None):
-        """A line of SONG, sung in his own voice, near the height he talks at, a little flat and a little off the beat.
+        """A line of SONG, sung in his own voice, from the height he talks at to an octave and more above it, a little flat and a little off the beat.
         He says the line once, in one breath, as it would be said; that is taken apart (pyworld: note, timbre, breath), its vowels are drawn out to the
         length of their notes, the notes are laid on, and it is put together again. Until 27 December 2026 the voice maker was asked for the long
         vowels itself, syllable by syllable, an octave above his talk, and what it could not hold was stretched wave by wave: it stuttered ("the U.S.S.A.",
@@ -568,14 +603,17 @@ class Speaker:
         shape, air = np.exp(np.log(shape[k]) * (1 - w) + np.log(shape[k + 1]) * w), air[k] * (1 - w) + air[k + 1] * w
         voiced = np.where(w[:, 0] < .5, f[k], f[k + 1]) > 0
         # a note begins with its vowel; he slides up or down to it, and a long one shakes a little towards its end
+        # Above ROOF he has to reach: he comes in under the note and stays a little under it, takes longer to get up a big leap, and shakes more.
         tune, before = np.full(len(t), float(line[0][2] + key)), line[0][2] + key - 1.
         for i, (_, _, note) in enumerate(line):
             x0, x1, note = 0 if i == 0 else on[i] - .02, on[i + 1] - .02 if i + 1 < len(line) else dst[-1], note + key
+            over = 0. if low else max(0., note - ROOF)
+            note -= min(.7, .1 * over)
             m = t >= x0
             u = np.clip((t[m] - x0) / max(.05, x1 - x0), 0, 1)
-            c = note + (before - note) * np.exp(-np.maximum(0, t[m] - x0) / .05)
+            c = note + (before - note) * np.exp(-np.maximum(0, t[m] - x0) / (.05 + .012 * min(8., max(0., note - before - 4))))
             if x1 - x0 > .45:
-                c = c + np.clip((u - .4) / .3, 0, 1) * (.12 if low else .3) * np.sin(2 * np.pi * 5.3 * (t[m] - x0))
+                c = c + np.clip((u - .4) / .3, 0, 1) * (.12 if low else .3 + min(.3, .06 * over)) * np.sin(2 * np.pi * 5.3 * (t[m] - x0))
             tune[m] = c
             before = note
         u = t / dst[-1]
@@ -588,6 +626,8 @@ class Speaker:
             y = np.fft.irfft(np.fft.rfft(y) * 10 ** (sum(g * np.exp(-.5 * (np.log2(F / c) / o) ** 2) for c, o, g in [(200, 1.0, 5), (3500, 1.4, -16)]) / 20), len(y))
         size = np.sqrt(np.convolve(y ** 2, np.hanning(4800) / np.hanning(4800).sum(), 'same')) + 1e-4
         y = y * np.clip((.06 / size) ** .3, 0, 2.5)
+        if not low:   # (the higher, the louder: a voice going up does not stay as quiet as it was down low)
+            y = y * 10 ** (np.clip(.3 * (np.interp(np.arange(len(y)) / sr, t, tune) - 56), -3, 4.5) / 20)
         y = y * (.055 if low else .085) / (np.sqrt(np.mean(y ** 2)) + 1e-9)
         y = np.tanh(y / .8) * .8
         loud = np.flatnonzero(np.abs(y) > .004)
@@ -603,47 +643,51 @@ class Speaker:
 def _song():
     # seconds to a beat; how far up or down from the notes written (his talk lies round 50); the lines
     songs = [
+        # ("Tony's singing needs more range", the steward, 27 December 2026. By their notes the seven of his own decade moved within five to ten half steps, no higher
+        #  than he talks. They are written anew, still the game's own notes: they go by leaps now, a fifth, an octave, and each climbs to a last line he has to
+        #  reach for, an octave and a third or more from its lowest note; the low even one stays low and goes lower. The four old tunes keep their notes and
+        #  are pitched higher. What he sings lies between 43 and 69 now, his talk round 49.)
         (.244, -7, [   # 123 to the minute, minor: belted, the last word held
-            ('♪ Livin’ on a pear!', 'lˈɪ-vɪn ˈɑn ə pˈɛɹ', '1.5 60 1 62 1.5 60 1 62 6 64'),
-            ('♪ Rent is due and I don’t care!', 'ɹˈɛnt ɪz dˈu ænd I dˈOnt kˈɛɹ', '1.5 64 1 64 2 62 1 60 1.5 62 1.5 60 5 57'),
-            ('♪ Yeah, I’m livin’ on a pear!', 'jˈæ Im lˈɪ-vɪn ˈɑn ə pˈɛɹ', '2.5 65 1 64 1.5 62 1 60 1.5 62 1 64 6 65')]),
-        (.249, -9, [   # 120, major: a bounce
-            ('♪ Gulls just wanna have fun!', 'ɡˈʌlz ʤˈʌst wˈɑ-nə hˌæv fˈʌn', '3 60 1.5 62 1.5 65 1 62 1.5 64 5 60'),
-            ('♪ Grab your shoes and everybody run!', 'ɡɹˈæb jɚ ʃˈuz ænd ˈɛv-ɹi-bˌɑ-di ɹˈʌn', '1.5 65 1 64 2.5 62 1 60 1 64 1 62 1 64 1 62 5 60'),
-            ('♪ Yeah, gulls just wanna have fun!', 'jˈæ ɡˈʌlz ʤˈʌst wˈɑ-nə hˌæv fˈʌn', '2.5 64 3 65 1.5 64 1.5 62 1 60 1.5 62 5 65')]),
-        (.243, -4, [   # 124, major: hammered out, like a man on a truck
-            ('♪ Corn in the USA!', 'kˈɔɹn ɪn ðə jˌu-ˌɛs-ˈA', '3 55 1 57 1 59 2 62 2 60 6 57'),
-            ('♪ Down the shore on a holiday!', 'dˈWn ðə ʃˈɔɹ ˌɑn ə hˈɑ-lə-dˌA', '2 59 1 59 3 60 1 59 1 57 2 57 1 59 5 57'),
-            ('♪ Yeah, corn in the USA!', 'jˈæ kˈɔɹn ɪn ðə jˌu-ˌɛs-ˈA', '2.5 62 3 59 1 57 1 59 2 62 2 60 6 55')]),
+            ('♪ Livin’ on a pear!', 'lˈɪ-vɪn ˈɑn ə pˈɛɹ', '1.5 57 1 60 1.5 64 1 62 6 69'),
+            ('♪ Rent is due and I don’t care!', 'ɹˈɛnt ɪz dˈu ænd I dˈOnt kˈɛɹ', '1.5 69 1 67 2 64 1 62 1.5 64 1.5 60 5 57'),
+            ('♪ Yeah, I’m livin’ on a pear!', 'jˈæ Im lˈɪ-vɪn ˈɑn ə pˈɛɹ', '2.5 64 1 64 1.5 67 1 69 1.5 67 1 69 6 72')]),
+        (.249, -11, [   # 120, major: a bounce
+            ('♪ Gulls just wanna have fun!', 'ɡˈʌlz ʤˈʌst wˈɑ-nə hˌæv fˈʌn', '3 60 1.5 67 1.5 64 1 67 1.5 69 5 72'),
+            ('♪ Grab your shoes and everybody run!', 'ɡɹˈæb jɚ ʃˈuz ænd ˈɛv-ɹi-bˌɑ-di ɹˈʌn', '1.5 72 1 69 2.5 67 1 64 1 67 1 64 1 62 1 64 5 60'),
+            ('♪ Yeah, gulls just wanna have fun!', 'jˈæ ɡˈʌlz ʤˈʌst wˈɑ-nə hˌæv fˈʌn', '2.5 64 3 72 1.5 69 1.5 67 1 64 1.5 72 5 76')]),
+        (.243, -6, [   # 124, major: hammered out, like a man on a truck
+            ('♪ Corn in the USA!', 'kˈɔɹn ɪn ðə jˌu-ˌɛs-ˈA', '3 55 1 55 1 59 2 62 2 62 6 67'),
+            ('♪ Down the shore on a holiday!', 'dˈWn ðə ʃˈɔɹ ˌɑn ə hˈɑ-lə-dˌA', '2 67 1 67 3 64 1 64 1 62 2 62 1 59 5 55'),
+            ('♪ Yeah, corn in the USA!', 'jˈæ kˈɔɹn ɪn ðə jˌu-ˌɛs-ˈA', '2.5 62 3 62 1 59 1 62 2 67 2 67 6 71')]),
         (.275, -7, [   # 109, minor: a march, and a stop after the big word
-            ('♪ It’s the pie of the tiger!', 'ɪts ðə pˈI ʌv ðə tˈI-ɡəɹ', '1 57 1 57 3 60 1 57 1 57 3 64 3 60'),
-            ('♪ Ring that bell, I’m a fighter!', 'ɹˈɪŋ ðˌæt bˈɛl Im ə fˈI-təɹ', '1.5 60 1 60 3 62 1 60 1 59 3 60 3 57'),
-            ('♪ Yeah, it’s the pie of the tiger!', 'jˈæ ɪts ðə pˈI ʌv ðə tˈI-ɡəɹ', '2.5 64 1 60 1 60 3 62 1 60 1 59 3 60 4 57')]),
-        (.355, -8, [   # 169, major: up by leaps, to a last note he should not try
-            ('♪ Steaks on me!', 'stˈAks ˌɑn mˈi', '3.5 55 2 60 5 64'),
-            ('♪ Order what you want, it’s free!', 'ˈɔɹ-dəɹ wˌʌt ju wˈɑnt ɪts fɹˈi', '1.5 60 1 60 1 62 1 60 2 64 1 62 5 60'),
-            ('♪ Yeah, the steak’s on me!', 'jˈæ ðə stˈAks ˌɑn mˈi', '2 57 1 57 2.5 60 1.5 62 5 65')]),
-        (.2525, -9, [   # 119, major: a dance
-            ('♪ I wanna dance with some salami!', 'I wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '1 60 1.5 62 1 60 2.5 64 1.5 60 1.5 65 1 64 2.5 62 3 60'),
-            ('♪ Turn the radio up for me!', 'tˈɜn ðə ɹˈA-di-ˌO ˈʌp fɔɹ mˈi', '1.5 60 1 60 2 62 1 62 1.5 64 2 62 1 60 5 65'),
-            ('♪ Yeah, I wanna dance with some salami!', 'jˈæ I wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '2.5 65 1 64 1.5 62 1 60 2.5 62 1.5 60 1.5 64 1 62 2.5 64 4 60')]),
+            ('♪ It’s the pie of the tiger!', 'ɪts ðə pˈI ʌv ðə tˈI-ɡəɹ', '1 57 1 57 3 64 1 60 1 60 3 69 3 64'),
+            ('♪ Ring that bell, I’m a fighter!', 'ɹˈɪŋ ðˌæt bˈɛl Im ə fˈI-təɹ', '1.5 64 1 64 3 67 1 64 1 62 3 60 3 57'),
+            ('♪ Yeah, it’s the pie of the tiger!', 'jˈæ ɪts ðə pˈI ʌv ðə tˈI-ɡəɹ', '2.5 69 1 64 1 64 3 67 1 64 1 64 3 72 4 69')]),
+        (.355, -10, [   # 169, major: up by leaps, to a last note he should not try
+            ('♪ Steaks on me!', 'stˈAks ˌɑn mˈi', '3.5 55 2 62 5 67'),
+            ('♪ Order what you want, it’s free!', 'ˈɔɹ-dəɹ wˌʌt ju wˈɑnt ɪts fɹˈi', '1.5 60 1 60 1 64 1 62 2 67 1 65 5 72'),
+            ('♪ Yeah, the steak’s on me!', 'jˈæ ðə stˈAks ˌɑn mˈi', '2 60 1 60 2.5 67 1.5 72 5 79')]),
+        (.2525, -11, [   # 119, major: a dance
+            ('♪ I wanna dance with some salami!', 'I wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '1 60 1.5 64 1 60 2.5 67 1.5 64 1.5 69 1 67 2.5 72 3 67'),
+            ('♪ Turn the radio up for me!', 'tˈɜn ðə ɹˈA-di-ˌO ˈʌp fɔɹ mˈi', '1.5 60 1 60 2 64 1 64 1.5 67 2 72 1 69 5 67'),
+            ('♪ Yeah, I wanna dance with some salami!', 'jˈæ I wˈɑ-nə dˈæns wɪð sʌm sə-lˈɑ-mi', '2.5 72 1 67 1.5 69 1 67 2.5 72 1.5 67 1.5 74 1 72 2.5 76 4 72')]),
         (.2555, -5, [   # 117, major: low, even, every line the same small shape
             ('♪ Every bread you take!', 'ˈɛv-ɹi bɹˈɛd ju tˈAk', '1.5 55 1 55 3 57 1.5 55 5 52'),
             ('♪ Put it back, for goodness’ sake!', 'pˈʊt ɪt bˈæk fɔɹ ɡˈʊd-nəs sˈAk', '1.5 55 1 55 3 57 1 55 2 55 1 57 5 52'),
-            ('♪ Yeah, every bread you take!', 'jˈæ ˈɛv-ɹi bɹˈɛd ju tˈAk', '2 57 1.5 55 1 55 3 57 1.5 55 5 50')]),
-        (.27, -21, [   # Daisy Bell (Harry Dacre, 1892)
+            ('♪ Yeah, every bread you take!', 'jˈæ ˈɛv-ɹi bɹˈɛd ju tˈAk', '2 57 1.5 55 1 55 3 57 1.5 55 5 48')]),
+        (.27, -17, [   # Daisy Bell (Harry Dacre, 1892)
             ('♪ Daisy, Daisy, give me your dancin’ shoe', 'dˈA-zi dˈA-zi ɡˈɪv mi jɚ dˈæn-sɪn ʃˈu', '3 79 3 76 3 72 3 67 1 69 1 71 1 72 2 69 1 72 5 67'),
             ('♪ I’m half crazy, all for the love of stew', 'ˈIm hˈæf kɹˈA-zi ˈɔl fɚ ðə lˈʌv əv stˈu', '3 74 3 79 3 76 3 72 1 69 1 71 1 72 2 74 1 76 5 74'),
             ('♪ It won’t be a stylish carriage', 'ɪt wˈOnt bi ə stˈI-lɪʃ kˈæɹ-ɪʤ', '1 76 1 77 1 76 1 74 2 79 1 76 2 74 4 72')]),
-        (.36, -15, [    # Take Me Out to the Ball Game (Norworth and Von Tilzer, 1908)
+        (.36, -10, [    # Take Me Out to the Ball Game (Norworth and Von Tilzer, 1908)
             ('♪ Take me out to the buffet', 'tˈAk mi ˈWt tə ðə bə-fˈA', '2 60 1 72 1 69 1 67 1 64 3 67 4 62'),
             ('♪ Take me out with the crowd', 'tˈAk mi ˈWt wɪð ðə kɹˈWd', '2 60 1 72 1 69 1 67 1 64 5 67'),
             ('♪ Buy me some peanuts and a second plate', 'bˈI mi sʌm pˈi-nˌʌts ænd ə sˈɛ-kənd plˈAt', '1 69 1 68 1 69 1 64 1 65 1 67 1 67 2 69 1 65 4 62')]),
-        (.40, -19, [   # My Bonnie Lies over the Ocean (traditional, in print by 1881)
+        (.40, -13, [   # My Bonnie Lies over the Ocean (traditional, in print by 1881)
             ('♪ My money lies over the ocean', 'mI mˈʌ-ni lˈIz ˈO-vəɹ ði ˈO-ʃən', '1 67 1 76 1 74 1 72 1 74 1 72 1 69 1 67 3 64'),
             ('♪ My money lies over the sea', 'mI mˈʌ-ni lˈIz ˈO-vəɹ ðə sˈi', '1 67 1 76 1 74 1 72 1 72 1 71 1 72 4 74'),
             ('♪ Oh, bring back my money to me', 'ˈO bɹˈɪŋ bˈæk mI mˈʌ-ni tə mˈi', '1.5 74 1 69 1.5 74 1 72 1 71 1 69 1 71 5 72')]),
-        (.33, -11, [    # When the Saints Go Marching In (traditional)
+        (.33, -8, [    # When the Saints Go Marching In (traditional)
             ('♪ Oh, when the ants go marchin’ in', 'ˈO wˌɛn ði ˈænts ɡˌO mˈɑɹ-ʧɪn ˈɪn', '1 60 1 64 1 65 4 67 1 60 1 64 1 65 5 67'),
             ('♪ Oh, how I want to be in that number', 'ˈO hˌW I wˈɑnt tə bˈi ɪn ðˌæt nˈʌm-bəɹ', '1 64 1 64 1 62 3 60 1 60 2 64 1 67 1 67 2 67 3 65')])]
     out, notes = {}, {}
@@ -655,7 +699,8 @@ def _song():
     for text, of in (('♪ Mm-mm mm mm mmm... mm mm mmm...', '♪ Livin’ on a pear!'), ('♪ Mmm mm mm-mm mm mmm...', '♪ Gulls just wanna have fun!'),
                      ('♪ Mm, mm-mm-mm, mm-mm-mm, mm-mm...', '♪ My money lies over the ocean')):
         beat, key, line = out[of]
-        out[text] = (beat, key - 3, [('mˈʌm ', b, p) for _, b, p in line])
+        mid = sorted(p for _, _, p in line)[len(line) // 2]   # (to himself: the song's shape at under half its size, round the height he talks at)
+        out[text] = (beat, 51 - mid, [('mˈʌm ', b, mid + (p - mid) * .45) for _, b, p in line])
     return out
 
 

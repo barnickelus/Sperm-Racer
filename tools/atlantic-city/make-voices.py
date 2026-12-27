@@ -33,6 +33,16 @@ is handed British sounds where the old stage accent used them.
          "ya", "fuh"), and the timing and the tune are made by rule as well. It has
          a file of its own, cadence.py, which says how.
 
+  plain  Tony's since 27 December 2026. The steward heard him put on airs (those
+         lines were made by the voice model left to itself, with none of the rules
+         of cadence.py for timing and tune) and said: "Use the voice from putting on
+         the airs for tony." And then: "He should still have the Jersey accent." So
+         his everyday talk has the sounds of 'wise', the accent he dialled in over
+         several days, and the model's own timing and tune (Speaker.own in
+         cadence.py). 'wise' itself, the same sounds with timing and tune made by
+         rule, is kept, and a job that names it still gets it. His put-on lines are
+         as they were ('light'), and his singing is cadence.py's still.
+
 Which spelling of a sound the model really says higher or rounder was measured,
 not guessed (2026-12-22): "coffee" written ʊɔː came out as open as the plain
 American vowel (first resonance about 555 Hz against 590), written oə at 470; "bad"
@@ -206,6 +216,8 @@ def accent(tokenizer, text, kind):
         return local(tokenizer, text, tokenizer.phonemize(text, 'en-us'))
     if kind == 'light':
         return light(local(tokenizer, text, tokenizer.phonemize(text, 'en-us')))
+    if kind == 'plain':
+        return wise(leaned(tokenizer, text, '+'))
     ph = local(tokenizer, text, tokenizer.phonemize(text, 'en-gb'), 'en-gb')
     return ph if kind == 'brit' else ph.replace('əʊ', 'oʊ')
 
@@ -255,7 +267,7 @@ def main():
     ap.add_argument('--model', required=True)
     ap.add_argument('--voices', required=True)
     ap.add_argument('--bank', default='pier0', choices=sorted(BANKS))
-    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'mid', 'brit', 'jersey', 'wise'])
+    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'plain', 'mid', 'brit', 'jersey', 'wise'])
     ap.add_argument('--lean', type=float, default=0.0, help='move the blend this far toward its second voice (0 to 1)')
     ap.add_argument('--speed', type=float, default=None, help='pace; the bank has its own')
     ap.add_argument('--out', required=True)
@@ -296,9 +308,11 @@ def main():
         pace = (j.get('speed') or speed) * (j.get('rate') or 1)
         if j['text'] in SONG:
             pcm, sr = speaker.sing(j['text'], voice)
-        elif j['bank'] in WAY and not j.get('swell'):   # (putting on airs, he drops his own way of talking: the plain voice, with the accent the job names)
+        elif j['bank'] in WAY and j['accent'] == 'wise' and not j.get('swell'):   # (the rule-made way of talking, only where a job asks for it: see 'plain' at the top)
             way = WAY[j['bank']]
             pcm, sr = speaker.say(ph, voice, dict(way, pace=way['pace'] * pace / speed))
+        elif j['bank'] in WAY and j['accent'] == 'plain':   # (his accent, in the voice model's own timing and tune)
+            pcm, sr = speaker.own(ph, voice, pace, WAY[j['bank']])
         else:
             pcm, sr = kokoro.create(ph, voice=voice, speed=pace, is_phonemes=True)
         if a.trim:  # keep a breath before the first sound and after the last
