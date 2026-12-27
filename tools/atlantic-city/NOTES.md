@@ -52,6 +52,10 @@ He asked "Still open?" and answered the open questions: women's hips and breasts
   keeps it until it has passed (`r.ts`; handed to the picture in what is left of `aOff.y` under a thirty-second of a unit, so nothing more is sent). It was in the live
   version too, and rare: the foot test met it once in several runs. In that test the two scenes with a bird among walkers are now played on until enough people were seen, as
   two others already were (2027's thin crowd gave 4 to 13 in a hundred for one and the same version); the limit is the same.
+- **Tested:** all 15 checks and all eight browser tests (foot, play, rest, overlap, ground, money, roof, glow) pass on `a970b49`; nothing but these notes has changed since.
+- **Open:** his word to put this round live. Not yet answered by him: is the background music at the right level on the iPad, and can he hear Don Pelicano. **Next for the
+  walk:** seen from the side people look a little crouched just after the heel lands: the standing knee gives by 28 to 30 degrees at an ordinary pace (`acwHip`), where a
+  walker's gives nearer 20 (from general knowledge, not a record); it is nearly straight in the middle of the step, as it should be. The live game has it too.
 
 ## 2026-12-27, twenty-fourth round (live): the look of each year, and livelier people
 
