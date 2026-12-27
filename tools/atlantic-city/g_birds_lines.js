@@ -550,3 +550,22 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   const bl=k=>birdTxt(BIRD_STORY[k], me()), bm=k=>birdTxt(BIRD_STORY[k], mate() || me());
   // (one of the short ones above, for this bird)
   const birdOne=(B, k)=>FRESH.pick(BIRD_ONE[k][B.gull ? 'g' : 'v']);
+
+  // ---- PUTTING ON AIRS: in the old years one of them now and then tries the transatlantic voice on a local, to fit in, and the
+  // other hears it ("...unless they are doing a transatlantic accent and trying to fit in": the steward, 2026-12-27). A line with 1
+  // after it is the put-on: it is said in that voice (pack-scenes.py: American sounds, the r dropped after a vowel, every t crisp, and slowly), and its card is the year's own (g_frame.js).
+  const SWELL={
+    '1927':[
+      {L:[['t','Good AFTERNOON, madam. Splendid weather for the sea air, what?',1], ['v','What was THAT? You sound like you swallowed a butler.'], ['t','It’s called fittin’ in, Vin. Try it.']]},
+      {L:[['v','Excuse me, sir. Might one inquire the price of a taffy?',1], ['t','“Might one INQUIRE”? Look at you!'], ['v','I practised in the pipe. There was nothin’ else to do.']]},
+      {L:[['t','How do you do. Anthony. Of the Hoboken Anthonys.',1], ['v','There ain’t no Hoboken Anthonys. There’s you, and a guy at a deli.']]},
+      {L:[['t','Capital! Simply capital! We motored down for the season.',1], ['v','We fell down a pipe, Tone.']]} ],
+    '1929':[
+      {L:[['t','I am in bonds, myself. Bonds, and a little pickle.',1], ['v','Yesterday you were in a trash can. Head first.'], ['t','I was LOOKIN’ into something.']]},
+      {L:[['t','We summer in Saratoga. We winter in, ah, also Saratoga.',1], ['v','We winter on the vent behind a pizza place.']]},
+      {L:[['v','Lovely day. One scarcely misses one’s yacht.',1], ['t','One scarcely HAD a yacht.'], ['v','One had a sneaker floatin’ once. It counts.']]} ],
+    '1932':[
+      {L:[['t','We are between fortunes at present. Terribly temporary.',1], ['v','We’re between sandwiches. That’s what we’re between.']]},
+      {L:[['v','Forgive the intrusion. Might one have the crust of that roll?',1], ['t','Vin. That is the classiest beggin’ I ever heard.'], ['v','Thank you. I hate that I’m good at it.']]},
+      {L:[['t','Chin up, my good fellow! One’s luck turns, you know.',1], ['v','He’s sittin’ on a crate, Tone. Ask him if he wants the roll first.']]} ] };
+  const SWELLS=new Set(Object.values(SWELL).flatMap(l=>l.flatMap(x=>x.L.filter(a=>a[2]).map(a=>a[1]))));

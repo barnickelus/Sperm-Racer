@@ -140,7 +140,8 @@
         if(!acSpeech.owns(candidate) && (!b || candidate.life<b.life)) b=candidate;
       if(!b) return;
     }
-    b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone); b.sp.visible=true;
+    const bird=String(key).startsWith('bird:') && W.birds.find(B=>'bird:'+B.id===key);
+    b.key=key; b.life=life||3.6; b.max=b.life; b.pos=pos; bubDraw(b, text, tone, bird ? {bird:bird.gull ? 'gull' : 'crow', swell:SWELLS.has(text)} : null); b.sp.visible=true;
     if(reaction && reaction.silent){ b.take=null; return b; }   // (words to read only: their sound, if any, comes by the air: g_scene, g_air)
     acSpeech.say(b,text,key,person,tone,reaction);
     // One voice at a time has the full stage. Anyone else who speaks just then is heard as well, a little under it, as in any crowd:

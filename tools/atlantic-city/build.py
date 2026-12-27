@@ -60,13 +60,22 @@ once("    if(PREBUILD.job!==steps){ loop(); return; }                           
 m = re.search(r'<meta name="apple-mobile-web-app-capable".*?<meta name="twitter:image:alt"[^\n]*\n', s, flags=re.S)
 if not m:
     sys.exit('head block')
+# the game's own typefaces, for what people say and for the lettering of each year (ac-fonts/, with their licences; Fredoka is in fonts/)
+FACES = [('Goudy Bookletter 1911', 400, 'ac-fonts/goudy-bookletter-1911-400'), ('Josefin Sans', 600, 'ac-fonts/josefin-sans-600'), ('Jost', 600, 'ac-fonts/jost-600'),
+         ('Fredoka', 600, 'fonts/fredoka-600'), ('Righteous', 400, 'ac-fonts/righteous-400'), ('Limelight', 400, 'ac-fonts/limelight-400'), ('Rye', 400, 'ac-fonts/rye-400'),
+         ('League Gothic', 400, 'ac-fonts/league-gothic-400'), ('Yellowtail', 400, 'ac-fonts/yellowtail-400'), ('Alfa Slab One', 400, 'ac-fonts/alfa-slab-one-400'),
+         ('Abril Fatface', 400, 'ac-fonts/abril-fatface-400'), ('Cinzel', 700, 'ac-fonts/cinzel-700'), ('Mr Dafoe', 400, 'ac-fonts/mr-dafoe-400'), ('Racing Sans One', 400, 'ac-fonts/racing-sans-one-400')]
+for _, _, f in FACES:
+    if not (repo / (f + '.woff2')).exists():
+        sys.exit('a typeface is missing: ' + f)
+FACE_CSS = ''.join("  @font-face{font-family:'%s';font-style:normal;font-weight:%d;font-display:swap;src:url(%s.woff2) format('woff2');}\n" % f for f in FACES)
 head = '''<meta name="theme-color" content="#2c3a6b">
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
 <script>window.ACW_SOLO=1;window.ACW_EDITION='@EDITION@';window.ACW_CAST='@CAST@';</script>
 <style>
-  /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
+@FACES@  /* Atlantic City as a game of its own: the races' screens never show; the canvas shows once the world is drawn in it */
   html.acw-solo #ui, html.acw-solo #fx, html.acw-solo #loading, html.acw-solo #start, html.acw-solo #hzdeck, html.acw-solo #diag,
   html.acw-solo .screen, html.acw-solo .sheet{display:none !important;}
   html.acw-solo:not(.acw-live) #app{visibility:hidden;}
@@ -135,7 +144,7 @@ once('<body>\n', '<body>\n' + cover, 'cover')
 # 6. which edition this is: a name made from the page itself and from the list of recorded lines, so that the same sources give the same name
 DAY = '23 December 2026'
 cast = hashlib.sha256((repo / 'ac-voices/cast-v2.json').read_bytes()).hexdigest()[:8]
-s = s.replace('@CAST@', cast).replace('@DAY@', DAY)
+s = s.replace('@CAST@', cast).replace('@DAY@', DAY).replace('@FACES@', FACE_CSS)
 edition = hashlib.sha256(s.encode()).hexdigest()[:8]
 s = s.replace('@EDITION@', edition)
 out.write_text(s)

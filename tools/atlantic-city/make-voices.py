@@ -296,7 +296,7 @@ def main():
         pace = (j.get('speed') or speed) * (j.get('rate') or 1)
         if j['text'] in SONG:
             pcm, sr = speaker.sing(j['text'], voice)
-        elif j['bank'] in WAY:
+        elif j['bank'] in WAY and not j.get('swell'):   # (putting on airs, he drops his own way of talking: the plain voice, with the accent the job names)
             way = WAY[j['bank']]
             pcm, sr = speaker.say(ph, voice, dict(way, pace=way['pace'] * pace / speed))
         else:

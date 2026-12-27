@@ -1,50 +1,110 @@
-  // ---------- THE FRAME ROUND WHAT IS SAID: a cream field, a band of three fine lines, and at each corner a stem that runs in
-  // from the two sides, crosses over itself and ends in a curl, with a leaf or two. It is the game's own drawing, in the manner
-  // of the turned lines of 1900. The birds' own words have it in gold with a feather at the top, people's in sage with a bud.
-  // Words overheard from people talking to each other ('mut') have a plain quiet frame, so the eye goes to what is said to you.
-  const FRAME={ W:564, H:222, S:1.5, corner:{} };
-  // one corner, drawn once for each colour and used four times, turned over (54 units a side)
-  function frameCorner(tone){
-    if(FRAME.corner[tone]) return FRAME.corner[tone];
-    const cv=document.createElement('canvas'), k=4; cv.width=cv.height=58*k; const g=cv.getContext('2d'); g.scale(k,k); g.lineCap='round'; g.lineJoin='round';
-    const INK='#1a141c', bird=tone==='bird', F=bird ? '#e2b04c' : '#a9b48c', D=bird ? '#c4862e' : '#7f8f6c', L='#fbf1d6';
-    const leaf=(x,y,a,l,w,c)=>{ g.save(); g.translate(x,y); g.rotate(a); g.beginPath(); g.moveTo(0,0); g.quadraticCurveTo(l*.45,-w,l,0); g.quadraticCurveTo(l*.5,w*.7,0,0); g.closePath(); g.fillStyle=c; g.fill(); g.lineWidth=.8; g.strokeStyle=INK; g.stroke(); g.restore(); };
-    // the ground of the corner, scooped so that the field of the words is nearly an oval
-    g.beginPath(); g.moveTo(3,3); g.lineTo(55,3); g.lineTo(55,8.5); g.bezierCurveTo(42,9.5,35,14,30,22); g.bezierCurveTo(26,28,14,33,8.5,55); g.lineTo(3,55); g.closePath(); g.fillStyle=F; g.fill();
-    g.beginPath(); g.moveTo(55,8.5); g.bezierCurveTo(42,9.5,35,14,30,22); g.bezierCurveTo(26,28,14,33,8.5,55); g.lineWidth=1.5; g.strokeStyle=INK; g.stroke();
-    leaf(14,15,-.36,34,6.4,D); leaf(15,14,1.93,34,-6.4,D); leaf(16,16,.785,21,3.6,bird ? '#a3301f' : '#e2b04c');
-    // the two stems: a pale line with an ink line each side of it
-    const stem=()=>{ g.beginPath(); g.moveTo(55,5.8); g.bezierCurveTo(36,6,20,8,13,17); g.bezierCurveTo(7,26,13,35,21.5,33); g.bezierCurveTo(29,31,28.5,21.5,21.5,22); g.bezierCurveTo(17.5,22.4,17.8,27.4,21.6,27);
-      g.moveTo(5.8,55); g.bezierCurveTo(6,36,8,20,17,13); g.bezierCurveTo(26,7,35,13,33,21.5); };
-    stem(); g.lineWidth=4.3; g.strokeStyle=INK; g.stroke(); stem(); g.lineWidth=2.3; g.strokeStyle=L; g.stroke();
-    g.beginPath(); g.arc(33.2,22.6,2.5,0,7); g.fillStyle=bird ? '#a3301f' : D; g.fill(); g.lineWidth=1; g.strokeStyle=INK; g.stroke();
-    return FRAME.corner[tone]=cv;
+  // ---------- THE CARD ROUND WHAT IS SAID: each year's people speak in that year's own graphic design, and the two birds, who
+  // come from the eighties, speak in theirs wherever they are ("the speech dialogue boxes for the people should match their
+  // historical era graphic design. Vin and Tony, being from the 80's should remain an 80's graphic design style, unless they
+  // are doing a transatlantic accent and trying to fit in": the steward, 2026-12-27). All the drawing is the game's own.
+  //   1927  a silent picture's title card: near-black, cream rules, a small diamond at each corner
+  //   1929  deco: ivory, stepped corners, a sunburst over the top
+  //   1932  streamline: a long rounded card with three speed lines and a band along the bottom
+  //   1987  (its people) white, a hard pink shadow, a squiggle and a triangle
+  //   2027  a message on a telephone
+  //   the birds  indigo, two neon lines and a sunset's stripes; putting on airs, they borrow the year's card, and a little of the neon shows
+  const FRAME={ W:564, H:222, S:1.5 };
+  const F_STYLE={
+    silent:{ font:'400 {s}px "Goudy Bookletter 1911", "Bodoni Moda", Georgia, serif', size:35, ink:'#f4ead2', pad:[86,46], lift:1.02 },
+    deco:  { font:'600 {s}px "Josefin Sans", "Bodoni Moda", sans-serif', size:31, ink:'#17130f', pad:[88,48], lift:1.0, drop:3 },
+    stream:{ font:'600 {s}px "Jost", "Bodoni Moda", sans-serif', size:31, ink:'#1b2444', pad:[104,46], lift:1.0 },
+    memphis:{ font:'600 {s}px "Fredoka", "Bodoni Moda", sans-serif', size:31, ink:'#231a3a', pad:[82,44], lift:1.0 },
+    phone: { font:'500 {s}px system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif', size:30, ink:'#15161a', pad:[64,40], lift:1.0 },
+    neon:  { font:'400 {s}px "Righteous", "Bodoni Moda", sans-serif', size:31, ink:'#fff6fb', pad:[78,44], lift:1.0 } };
+  const F_INK='#141016';
+  function frameStyle(era){ return era==='1927' ? 'silent' : era==='1929' ? 'deco' : era==='1932' ? 'stream' : era==='1987' ? 'memphis' : 'phone'; }
+
+  // a box with its tail: rounded (r), or with its corners cut in one step (step), the tail let down from the middle of its foot
+  function framePath(g, k){
+    const {x0,y0,x1,y1,r,step,tail,cx}=k; g.beginPath();
+    const foot=()=>{ if(!tail) return; const [w,d,lean]=tail; g.lineTo(cx+w,y1); g.lineTo(cx+lean,y1+d); g.lineTo(cx-w,y1); };
+    if(step){ const s=step; g.moveTo(x0+s*2,y0); g.lineTo(x1-s*2,y0); g.lineTo(x1-s*2,y0+s); g.lineTo(x1-s,y0+s); g.lineTo(x1-s,y0+s*2); g.lineTo(x1,y0+s*2);
+      g.lineTo(x1,y1-s*2); g.lineTo(x1-s,y1-s*2); g.lineTo(x1-s,y1-s); g.lineTo(x1-s*2,y1-s); g.lineTo(x1-s*2,y1); foot();
+      g.lineTo(x0+s*2,y1); g.lineTo(x0+s*2,y1-s); g.lineTo(x0+s,y1-s); g.lineTo(x0+s,y1-s*2); g.lineTo(x0,y1-s*2);
+      g.lineTo(x0,y0+s*2); g.lineTo(x0+s,y0+s*2); g.lineTo(x0+s,y0+s); g.lineTo(x0+s*2,y0+s); }
+    else { g.moveTo(x0+r,y0); g.arcTo(x1,y0,x1,y1,r); g.arcTo(x1,y1,x0,y1,r); foot(); g.arcTo(x0,y1,x0,y0,r); g.arcTo(x0,y0,x1,y0,r); }
+    g.closePath();
   }
-  function bubDraw(b, text, tone){
+  const F_DRAW={
+    silent(g, k){ const {x0,y0,x1,y1,cx,mut,story}=k, rule=story ? '#e8bc5a' : '#e9ddc0';
+      const o=Object.assign({}, k, {r:5, tail:mut ? null : [13,26,0]});
+      framePath(g,o); g.fillStyle=mut ? '#3a3430' : '#17120f'; g.fill(); g.lineWidth=3; g.strokeStyle='#050403'; g.stroke();
+      g.strokeStyle=rule; g.lineWidth=2; g.strokeRect(x0+7,y0+7,x1-x0-14,y1-y0-14);
+      if(!mut){ g.lineWidth=.9; g.strokeRect(x0+11.5,y0+11.5,x1-x0-23,y1-y0-23);
+        const dm=(x,y,a)=>{ g.beginPath(); g.moveTo(x,y-a); g.lineTo(x+a,y); g.lineTo(x,y+a); g.lineTo(x-a,y); g.closePath(); g.fillStyle=rule; g.fill(); g.lineWidth=1.4; g.strokeStyle='#17120f'; g.stroke(); };
+        for(const X of [x0+9,x1-9]) for(const Y of [y0+9,y1-9]) dm(X,Y,7);
+        if(x1-x0>210){ dm(cx,y0+9,8); g.strokeStyle=rule; g.lineWidth=1.6; g.beginPath(); for(const s of [-1,1]){ g.moveTo(cx+s*13,y0+9); g.lineTo(cx+s*34,y0+9); } g.stroke(); } } },
+    deco(g, k){ const {x0,y0,x1,y1,cx,mut,story}=k, gold=story ? '#d99a1f' : '#c79a3c';
+      const o=Object.assign({}, k, {step:6, tail:mut ? null : [20,30,0]});
+      framePath(g,o); g.fillStyle=mut ? '#e4dccb' : '#f7eed8'; g.fill();
+      if(!mut && x1-x0>190){ g.save(); g.beginPath(); g.rect(cx-52,y0-20,104,21); g.clip();   // (the sunburst sits on the top edge)
+          for(let i=0;i<9;i++){ const a=Math.PI+(i+.5)*Math.PI/9; g.beginPath(); g.moveTo(cx,y0+2); g.lineTo(cx+Math.cos(a-.13)*46,y0+2+Math.sin(a-.13)*22); g.lineTo(cx+Math.cos(a+.13)*46,y0+2+Math.sin(a+.13)*22); g.closePath(); g.fillStyle=i%2 ? gold : F_INK; g.fill(); }
+          g.beginPath(); g.arc(cx,y0+2,9,Math.PI,0); g.fillStyle=gold; g.fill(); g.lineWidth=1.6; g.strokeStyle=F_INK; g.stroke(); g.restore(); }
+      framePath(g,o); g.lineWidth=3.4; g.strokeStyle=mut ? '#5a544a' : F_INK; g.stroke();
+      if(!mut){ const p={x0:x0+7,y0:y0+7,x1:x1-7,y1:y1-7,step:5,cx}; framePath(g,p); g.lineWidth=2.2; g.strokeStyle=gold; g.stroke();
+        for(const s of [-1,1]) for(const i of [0,1,2]){ g.fillStyle=F_INK; g.fillRect(cx+s*(x1-x0)/2-s*(17+i*5)-1.2, (y0+y1)/2-13+i*4, 2.4, 26-i*8); } } },
+    stream(g, k){ const {x0,y0,x1,y1,cx,mut,story}=k, band=story ? '#e0952a' : '#c8503a', r=Math.min(34,(y1-y0)/2);
+      const o=Object.assign({}, k, {r, tail:mut ? null : [17,28,-20]});
+      framePath(g,o); g.fillStyle=mut ? '#dcdccf' : '#ece8d6'; g.fill();
+      if(!mut){ g.save(); framePath(g,o); g.clip(); g.fillStyle=band; g.fillRect(x0,y1-13,x1-x0,6); g.fillStyle='#2f6a68'; g.fillRect(x0,y1-6,x1-x0,6); g.restore();
+        g.strokeStyle='#1b2444'; g.lineWidth=3; g.lineCap='round'; const my=(y0+y1)/2-4;
+        for(const [i,len] of [[0,26],[1,36],[2,22]]){ const yy=my-10+i*10; g.beginPath(); g.moveTo(x0+12,yy); g.lineTo(x0+12+len,yy); g.stroke(); g.beginPath(); g.moveTo(x1-12,yy); g.lineTo(x1-12-len*.55,yy); g.stroke(); } g.lineCap='butt'; }
+      framePath(g,o); g.lineWidth=3.4; g.strokeStyle=mut ? '#55586a' : '#1b2444'; g.stroke(); },
+    memphis(g, k){ const {x0,y0,x1,y1,cx,mut,story}=k, o=Object.assign({}, k, {r:14, tail:mut ? null : [18,27,-9]});
+      if(!mut){ const sh={x0:x0+8,y0:y0+8,x1:x1+8,y1:y1+8,r:14,tail:[18,27,-9],cx:cx+8}; framePath(g,sh); g.fillStyle=story ? '#ffb02e' : '#ff4f9a'; g.fill(); g.lineWidth=2.4; g.strokeStyle=F_INK; g.stroke(); }
+      framePath(g,o); g.fillStyle=mut ? '#e8e6ee' : '#fffdf6'; g.fill(); g.lineWidth=3.4; g.strokeStyle=mut ? '#55505e' : F_INK; g.stroke();
+      if(!mut){ g.lineCap='round'; g.lineJoin='round';
+        const sq=(w,c)=>{ g.beginPath(); g.moveTo(x0+2,y0+19); g.bezierCurveTo(x0+9,y0-2,x0+20,y0+22,x0+27,y0+5); g.bezierCurveTo(x0+33,y0-9,x0+43,y0+12,x0+52,y0-1); g.lineWidth=w; g.strokeStyle=c; g.stroke(); };
+        sq(8.5,F_INK); sq(4.6,'#18c3b0');
+        g.beginPath(); g.moveTo(x1-33,y1+9); g.lineTo(x1-4,y1+9); g.lineTo(x1-10,y1-18); g.closePath(); g.fillStyle='#ffd23c'; g.fill(); g.lineWidth=2.6; g.strokeStyle=F_INK; g.stroke();
+        g.fillStyle='#6a4ae0'; for(const [dx,dy] of [[-12,-4],[-24,6],[-35,-2]]){ g.beginPath(); g.arc(x1+dx,y0+dy+4,3.6,0,7); g.fill(); }
+        g.lineCap='butt'; } },
+    phone(g, k){ const {x0,y0,x1,y1,cx,mut}=k, o=Object.assign({}, k, {r:30, tail:mut ? null : [12,18,-12]});
+      g.save(); g.shadowColor='rgba(10,12,20,.34)'; g.shadowBlur=14; g.shadowOffsetY=6; framePath(g,o); g.fillStyle=mut ? '#d7dade' : '#f6f7f9'; g.fill(); g.restore();
+      framePath(g,o); g.lineWidth=1.6; g.strokeStyle='#8c9099'; g.stroke(); },
+    neon(g, k){ const {x0,y0,x1,y1,cx,mut,crow}=k, A=crow ? '#27d9f5' : '#ff3fa4', B=crow ? '#b060ff' : '#ffc23c';
+      const o=Object.assign({}, k, {r:14, tail:[19,29,-11]});
+      framePath(g,o); const gr=g.createLinearGradient(0,y0,0,y1); gr.addColorStop(0,'#2a1c5e'); gr.addColorStop(1,'#120c2c'); g.fillStyle=gr; g.fill();
+      g.save(); framePath(g,o); g.clip();   // the sunset's stripes, low in one corner, thinner as they rise
+      const C=crow ? ['#3a2a9a','#6a3ad0','#27a9f5','#27d9f5'] : ['#7a2a8a','#e0388a','#ff7a3c','#ffc23c'];
+      C.forEach((c,i)=>{ g.fillStyle=c; g.beginPath(); const h=5.5-(3-i)*.9, y=y1-27+i*7.5; g.moveTo(x0,y); g.lineTo(x0+44+i*16,y); g.lineTo(x0+40+i*16,y+h); g.lineTo(x0,y+h); g.closePath(); g.fill(); });
+      g.restore();
+      g.save(); g.shadowColor=A; g.shadowBlur=13; framePath(g,o); g.lineWidth=4.2; g.strokeStyle=A; g.stroke(); g.restore();
+      framePath(g,o); g.lineWidth=1.3; g.strokeStyle='#ffffff'; g.stroke();
+      const p={x0:x0+8,y0:y0+8,x1:x1-8,y1:y1-8,r:8,cx}; framePath(g,p); g.lineWidth=2; g.strokeStyle=B; g.stroke(); }
+  };
+  // what sits over a bird's card: a feather, in his colour
+  function frameFeather(g, x, y, c){
+    g.save(); g.translate(x,y); g.rotate(-.34); g.lineWidth=1.4; g.strokeStyle=F_INK; g.lineJoin='round';
+    g.beginPath(); g.moveTo(-26,2); g.bezierCurveTo(-12,-10,12,-13,27,-4); g.bezierCurveTo(13,8,-9,9,-26,2); g.closePath(); g.fillStyle=c; g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-32,4); g.quadraticCurveTo(-4,-1,24,-4); g.stroke();
+    for(let i=0;i<4;i++){ g.beginPath(); g.moveTo(-14+i*10,0-i*.9); g.lineTo(-7+i*10,-7-i*.4); g.stroke(); }
+    g.restore();
+  }
+  // text: what is said. tone: 'bird' (stands out), 'ppl', 'mut' (overheard). who: {bird:'gull'|'crow', swell:true} for one of the two.
+  function bubDraw(b, text, tone, who){
     const g=b.cv.getContext('2d'), W2=FRAME.W, H=FRAME.H, S=FRAME.S; g.setTransform(S,0,0,S,0,0); g.clearRect(0,0,W2,H); g.lineCap='butt'; g.lineJoin='round';
-    const mut=tone==='mut', bird=tone==='bird', INK='#141016', long=String(text).length>66, fs=(mut ? 31 : 34)-(long ? 6 : 0), row=long ? 33 : 40;
-    g.font=(mut ? 'italic 400 ' : 'italic 600 ')+fs+'px "Bodoni Moda", Georgia, serif'; const words=String(text).split(' '), top=long ? 452 : 424;
+    const bird=who && who.bird, swell=bird && who.swell, mut=tone==='mut', name=bird && !swell ? 'neon' : frameStyle(W.era), Y=F_STYLE[name];
+    const long=String(text).length>66, fs=Y.size-(long ? 5 : 0)-(mut ? 3 : 0), row=Math.round(fs*1.2*Y.lift), top=long ? 448 : 420;
+    g.font=Y.font.replace('{s}', fs); const words=String(text).split(' ');
     const brk=m=>{ const L=[]; let cur=''; for(const w of words){ const t=cur?cur+' '+w:w; if(g.measureText(t).width>m && cur){ L.push(cur); cur=w; } else cur=t; } if(cur) L.push(cur); return L; };
-    let lines=brk(top); for(let m=top-24, n=lines.length; n>1 && m>150; m-=24){ const L=brk(m); if(L.length>n) break; lines=L; }                 // (as narrow as it goes without another line: no word left alone at the end)
-    const lw=Math.min(W2-8, Math.max(...lines.map(l=>g.measureText(l).width), mut ? 60 : 96)+(mut ? 48 : 82)), lh=lines.length*row+(mut ? 30 : 42), x0=(W2-lw)/2, y1=172, y0=Math.max(4,y1-lh), h=y1-y0, x1=x0+lw, cx=W2/2;
-    // the outline, with the tail let down from it like a curl of smoke
-    const tail=()=>{ g.lineTo(cx+26,y1); g.bezierCurveTo(cx+9,y1+3,cx+2,y1+13,cx+5,y1+24); g.bezierCurveTo(cx+7,y1+33,cx-1,y1+41,cx-15,y1+44); g.bezierCurveTo(cx-6,y1+36,cx-7,y1+30,cx-9,y1+22); g.bezierCurveTo(cx-12,y1+11,cx-14,y1+4,cx-26,y1); };
-    const r=mut ? 24 : 18; g.beginPath(); g.moveTo(x0+r,y0); g.arcTo(x1,y0,x1,y1,r); g.arcTo(x1,y1,x0,y1,r); tail();
-    g.arcTo(x0,y1,x0,y0,r); g.arcTo(x0,y0,x1,y0,r); g.closePath(); g.fillStyle=mut ? '#e6e0d4' : bird ? '#fff4d8' : '#fbf4e4'; g.fill();
-    if(!mut){ // the band down the sides, its middle line, and the four corners
-      const F=bird ? '#e2b04c' : '#a9b48c', q=Math.min(1,(h/2-1)/58), c=58*q;
-      g.fillStyle=F; g.fillRect(x0+3,y0+c*.9,5.5*q,h-c*1.8); g.fillRect(x1-3-5.5*q,y0+c*.9,5.5*q,h-c*1.8); g.fillRect(x0+c*.9,y0+3,lw-c*1.8,5.5*q); g.fillRect(x0+c*.9,y1-3-5.5*q,lw-c*1.8,5.5*q);
-      g.strokeStyle=INK; g.lineWidth=1.5*q; const m=8.5*q; g.beginPath(); g.moveTo(x0+c*.9,y0+m); g.lineTo(x1-c*.9,y0+m); g.moveTo(x0+c*.9,y1-m); g.lineTo(x1-c*.9,y1-m); g.moveTo(x0+m,y0+c*.9); g.lineTo(x0+m,y1-c*.9); g.moveTo(x1-m,y0+c*.9); g.lineTo(x1-m,y1-c*.9); g.stroke();
-      const th=()=>{ const u=5.8*q; g.beginPath(); g.moveTo(x0+c*.9,y0+u); g.lineTo(x1-c*.9,y0+u); g.moveTo(x0+c*.9,y1-u); g.lineTo(x1-c*.9,y1-u); g.moveTo(x0+u,y0+c*.9); g.lineTo(x0+u,y1-c*.9); g.moveTo(x1-u,y0+c*.9); g.lineTo(x1-u,y1-c*.9); };
-      th(); g.lineWidth=4*q; g.stroke(); th(); g.lineWidth=2.1*q; g.strokeStyle='#fbf1d6'; g.stroke(); g.strokeStyle=INK;
-      const k=frameCorner(bird ? 'bird' : 'folk'); for(const [X,Y,sx,sy] of [[x0,y0,1,1],[x1,y0,-1,1],[x0,y1,1,-1],[x1,y1,-1,-1]]){ g.save(); g.translate(X,Y); g.scale(sx,sy); g.drawImage(k,0,0,c,c); g.restore(); }
-      // what sits in the middle of the top: a feather for a bird, a bud for a person
-      if(lw>200){ g.save(); g.translate(cx,y0+6*q); g.scale(q,q); g.lineWidth=1.3; g.strokeStyle=INK; for(const s of [-1,1]){ g.beginPath(); g.moveTo(0,1); g.bezierCurveTo(s*8,-5,s*20,-4,s*30,2.5); g.bezierCurveTo(s*20,6,s*9,7,0,1); g.closePath(); g.fillStyle=bird ? '#c4862e' : '#7f8f6c'; g.fill(); g.stroke();
-          if(bird) for(let i=1;i<4;i++){ g.beginPath(); g.moveTo(s*(4+i*5),-2.4); g.lineTo(s*(8+i*5),4.2); g.stroke(); } } g.beginPath(); g.arc(0,1,3.6,0,7); g.fillStyle=bird ? '#a3301f' : '#e2b04c'; g.fill(); g.stroke(); g.restore(); }
-    }
-    g.beginPath(); g.moveTo(x0+r,y0); g.arcTo(x1,y0,x1,y1,r); g.arcTo(x1,y1,x0,y1,r); tail(); g.arcTo(x0,y1,x0,y0,r); g.arcTo(x0,y0,x1,y0,r); g.closePath();
-    g.strokeStyle=mut ? '#6a6468' : INK; g.lineWidth=mut ? 2.6 : 3.4; g.stroke();
-    if(!mut){ g.beginPath(); g.moveTo(cx+10,y1+3); g.bezierCurveTo(cx-1,y1+9,cx-5,y1+17,cx-1,y1+26); g.bezierCurveTo(cx+1,y1+32,cx-1,y1+36,cx-6,y1+39); g.lineWidth=1.3; g.stroke(); }
-    g.fillStyle=bird ? '#a3301f' : mut ? '#4a4448' : INK; g.textAlign='center'; g.textBaseline='middle';
-    lines.forEach((l,i)=>g.fillText(l, cx, y0+h/2+2+(i-(lines.length-1)/2)*row)); b.t.needsUpdate=true;
+    let lines=brk(top); for(let m=top-24, n=lines.length; n>1 && m>150; m-=24){ const L=brk(m); if(L.length>n) break; lines=L; }   // (as narrow as it goes without another line: no word left alone at the end)
+    const [px,py]=Y.pad, lw=Math.min(W2-16, Math.max(...lines.map(l=>g.measureText(l).width), 100)+(mut ? px*.7 : px)), lh=lines.length*row+(mut ? py*.7 : py);
+    const x0=(W2-lw)/2, y1=172, y0=Math.max(8,y1-lh), k={x0, y0, x1:x0+lw, y1, cx:W2/2, mut, story:!bird && tone==='bird', crow:bird==='crow', r:14};
+    F_DRAW[name](g, k);
+    if(bird){ const c=bird==='crow' ? '#27d9f5' : '#ffc23c';
+      if(swell){ g.save(); g.shadowColor='#ff3fa4'; g.shadowBlur=8; g.strokeStyle=bird==='crow' ? '#27d9f5' : '#ff3fa4'; g.lineWidth=4; g.lineCap='round';   // (the eighties showing at one corner)
+          g.beginPath(); g.moveTo(k.x1+4,y1-30); g.lineTo(k.x1+4,y1+4); g.lineTo(k.x1-30,y1+4); g.stroke(); g.restore(); }
+      frameFeather(g, x0+30, y0+1, c); }
+    g.font=Y.font.replace('{s}', fs); g.fillStyle=Y.ink; g.textAlign='center'; g.textBaseline='middle';
+    const my=(y0+y1)/2+2+(Y.drop||0);
+    lines.forEach((l,i)=>{ const x=k.cx, y=my+(i-(lines.length-1)/2)*row;
+      if(name==='neon'){ g.fillStyle=bird==='crow' ? '#1aa8d0' : '#d0307a'; g.fillText(l, x+2, y+2); g.fillStyle=Y.ink; }
+      g.fillText(l, x, y); });
+    b.t.needsUpdate=true;
   }

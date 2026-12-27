@@ -59,7 +59,7 @@ def takes():
 
 
 ACCENT = {'tony': 'wise', 'vinny': 'jersey', 'dot': 'light'}
-PACE = {'tony': {'size': 1.28, 'back': 1.30, 'self': 1.23, 'talk': 1.27, 'one': 1.31}, 'vinny': {'size': 1.07, 'back': 1.09, 'self': 1.02, 'talk': 1.07, 'one': 1.10}}
+PACE = {'tony': {'size': 1.28, 'back': 1.30, 'self': 1.23, 'talk': 1.27, 'one': 1.31, 'swell': .93}, 'vinny': {'size': 1.07, 'back': 1.09, 'self': 1.02, 'talk': 1.07, 'one': 1.10, 'swell': .92}}
 
 
 def pace(bank, text, how):
@@ -145,7 +145,7 @@ def main():
     for bank, _ in want:
         table.setdefault(bank, {})
     if a.what == 'jobs':
-        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': ACCENT.get(bank, 'us'), 'lean': 0, 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' else 1, 'text': text, 'say': said(text)}
+        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'light' if how.get((bank, text)) == 'swell' else ACCENT.get(bank, 'us'), 'swell': how.get((bank, text)) == 'swell', 'lean': 0, 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' else 1, 'text': text, 'say': said(text)}
                 for i, (bank, text) in enumerate(want)]
         if a.parts > 1:
             stem = a.out[:-5] if a.out.endswith('.json') else a.out
