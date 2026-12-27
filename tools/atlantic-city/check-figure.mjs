@@ -136,7 +136,7 @@ console.log('24 builds of the audition figure, 6 poses each. Maximum triangles (
   for(const kind of ['ntrunks','nbikini','nsun']){
     const g=personGeo(kind,false,true,true), P=g.attributes.position, S=g.attributes.aPS, N=g.attributes.normal, I=g.index.array; let face=0, palm=0;
     for(const a of [P,S,N])assert.ok(a.array.every(Number.isFinite),kind);
-    assert.ok(P.count<4100,kind+' has '+P.count+' points: a near figure is a light one');
+    assert.ok(P.count<3700,kind+' has '+P.count+' points: a near figure is a light one');
     for(let i=0;i<P.count;i++){ const part=Math.floor(S.getX(i)+.002), share=(S.getX(i)-part)*2.5, y=S.getY(i), ln=Math.round((y-Math.floor(y))*32);
       if(ln===21){ assert.equal(part,5,kind+': a face that is not on the head'); face++; }
       if(part!==0&&share>.02){ assert.ok((part===8||part===9)&&(ln===26||ln===27),kind+': only a trunk is shared with an arm, and a finger with its palm'); palm++; } }

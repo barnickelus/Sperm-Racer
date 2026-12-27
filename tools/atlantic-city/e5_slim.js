@@ -4,7 +4,7 @@
   // finely as before (e3_body.js, e3_figure.js), and then a point at a time is taken away, always the one whose going changes the
   // form least; what stays keeps its place, its light and what it belongs to, so clothes, face and muscles lie as they did. Points are
   // kept closer where a joint bends, where the face is looked at, and in the hands. The line is drawn from the same points.
-  const SLIM_N=2800, SLIM_CB=900;   // (SLIM_CB: for what is added to Cora's own surface, hair and hat and shoes; the surface itself is as light as it should be: e6_cora.js)
+  const SLIM_N=2800, SLIM_CB=620;   // (SLIM_CB, 430 more for a hat and 170 for sandals, which fray without them: for what is added to Cora's own surface, hair and hat and shoes; the surface itself is as light as it should be: e6_cora.js)
   // (a point's worth: how much a change of form counts there; and how far apart two points may lie up and down a limb)
   const SLIM_W=(p,s,ln,o,y)=>o>23.5 && o<24.5 ? .12 : p===5 ? (ln===21 ? 5 : s===3 ? 4 : ln>27 ? .3 : 1) : p===8||p===9 ? (ln===26||ln===27 ? 2.2 : 1.7) : p===6||p===7 ? (ln===26 ? 1.7 : y<4 ? 1.5 : 1.15) : (p===1||p===2||p===0) && y>14.8 && y<21.8 ? 2 : p===3||p===4 ? 1.4 : 1;   // (15 to 22 high, one thing lies close over another: the suit on the skin, the shirt on the trousers)
   const SLIM_L=(p,s,ln,w,y)=>{ if(p===5) return ln===21 ? 1.3 : ln>27 ? 2.4 : 2.2; if(p===3||p===4||p===8||p===9) return ln===26||ln===27 ? .8 : Math.abs(y-24.8)<2.3 ? 1.35 : y<19.6 ? 1.2 : 2.6;

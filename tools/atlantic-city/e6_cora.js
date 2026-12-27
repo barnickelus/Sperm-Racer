@@ -51,10 +51,10 @@
     else if(c.leg){ // short trousers: set off the leg, more toward the hem, and closed inside it
       const L=c.leg, lo=c.loose==null?.5:c.loose, ax=(p)=>{ const s=p[0]<0?-1:1; return [lx*s*(1-S(17.6,20.5,p[1])),p[1],-.2]; }, [cloth]=cbCut(legs,p=>p[1]-L), [,skin]=cbCut(legs,p=>p[1]-L-1.3); cbPut(F,cbOwn(skin),0);
       const C=cbOwn(cloth,q=>{ const p=q.p, s=p[0]<0?-1:1, a=ax(p), u=Math.max(0,Math.min(1,(18.4-p[1])/(18.4-L))), e=.13+(.06+.5*lo)*u; let x=p[0]-a[0], z=p[2]-a[2]; const l=Math.hypot(x,z)||1; p[0]+=x/l*e*(x*s<0?.55:1); p[2]+=z/l*e*1.1; if(p[1]<17.2) p[0]=s*Math.max(.03,p[0]*s); }); cbLight(C);
-      cbPut(F,C,2,{ln:9,g1:0}); cbPut(F,cbHem(C,p=>p[1]<L+.05,p=>{ const a=ax(p); return [a[0]+(p[0]-a[0])*.86,p[1]+.5,a[2]+(p[2]-a[2])*.86]; }),2,{ln:9,g1:0});
-      cbPut(F,cbHem(C,p=>p[1]>c.waist-.05,p=>[p[0]*.95,p[1]+.02,p[2]*.95]),2,{ln:9,g1:0}); }
-    else { const [,leg]=cbCut(legs,p=>p[1]-18.6); cbPut(F,cbOwn(leg),0); }   // (under a skirt)
-    if(c.shoe==='sandal') for(const s of [-1,1]) nfLeg(F,f,s,c);
+      cbPut(F,C,2,{ln:9,g1:0,kp:0}); cbPut(F,cbHem(C,p=>p[1]<L+.05,p=>{ const a=ax(p); return [a[0]+(p[0]-a[0])*.86,p[1]+.5,a[2]+(p[2]-a[2])*.86]; }),2,{ln:9,g1:0,kp:0});
+      cbPut(F,cbHem(C,p=>p[1]>c.waist-.05,p=>[p[0]*.95,p[1]+.02,p[2]*.95]),2,{ln:9,g1:0,kp:0}); }
+    else { const [,leg]=cbCut(legs,p=>p[1]-18.6); cbPut(F,cbOwn(leg,q=>{ const p=q.p, u=S(11.2,13.6,p[1]), x=lx*(p[0]<0?-1:1); p[0]=x+(p[0]-x)*(1-.16*u); p[2]=-.1+(p[2]+.1)*(1-.16*u); }),0); }   // (under a skirt; a little slimmer above the knee, where nobody sees it, or the thighs of one who sits come through the cloth)
+    if(c.shoe==='sandal') F.cbShoe=1; if(c.shoe==='sandal') for(const s of [-1,1]) nfLeg(F,f,s,c);
     const front=(x,y)=>{ let z=2.4; for(const t of trunk){ const [a,b,d]=t.map(q=>q.p), D=(b[1]-d[1])*(a[0]-d[0])+(d[0]-b[0])*(a[1]-d[1]); if(Math.abs(D)<1e-9) continue; const u=((b[1]-d[1])*(x-d[0])+(d[0]-b[0])*(y-d[1]))/D, v=((d[1]-a[1])*(x-d[0])+(a[0]-d[0])*(y-d[1]))/D; if(u>=0&&v>=0&&u+v<=1) z=Math.max(z,u*a[2]+v*b[2]+(1-u-v)*d[2]); } return z; }; front.on=p=>p; return front; }
   // Her head, for everyone: one skin with the neck, the features painted on it (pplFace, e2_paint.js) and lit with it, as hers are
   function cbFace(F,f,o={}){ const hair={opt:19}; cbPut(F,cbOwn(F.cbHead),0,{ln:21,part:5});
