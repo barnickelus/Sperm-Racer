@@ -16,7 +16,7 @@ His list: "Work on npc movement patterns / activity complexity and believability
 or other areas around. Building interior and accuracy to it in architectural believability. Higher resolution of details when closer to them. The speech dialogue
 boxes for the people should match their historical era graphic design. Vin and Tony, being from the 80's should remain an 80's graphic design style, unless they are
 doing a transatlantic accent and trying to fit in." And, mid-turn: "I think tonys voice can have a higher range" (three ranges sent to him to pick from:
-`tony-higher.mp3`; nothing changed in the game until he picks).
+`tony-higher.mp3`; he did not pick; overtaken the same day by his word on the voice and the singing, below).
 
 Done so far:
 - **Speech cards by year** (`g_frame.js`): 1927 a silent picture's title card, 1929 deco, 1932 streamline, 1987 its own bright card, 2027 a telephone message; the two
@@ -57,6 +57,21 @@ Done so far:
   1927, nine crashes in a row, flirting on the 1987 beach. 338 new takes of the birds recorded (3,518 in all).
 
 - All eight browser tests passed on that state (commit `b1e0c7b`).
+- **Tony's voice, and his singing** (after he had heard the put-on exchanges, `putting-on-airs.mp3`): "Use the voice from putting on the airs for tony. Tony's singing
+  needs more range", and, when told what that would do to his sounds: "He should still have the Jersey accent." What he had heard in those lines was the voice
+  model left to itself: no rule-made timing or tune. So his everyday talk is now made that way, with his accent kept: accent `plain` in `make-voices.py` = the sounds
+  of `wise` (the accent dialled in from 22 to 27 December) said by `Speaker.own` (`cadence.py`), which keeps only what is accent (the sounds between two letters, the
+  quick th, a little time for the "uh" a drawled vowel ends in) and leaves timing and tune to the model. Pace 0.97 to 1.04 of the model's own (`PACE` in
+  `pack-scenes.py`; a line takes about as long as before, since the old way drew out the big word and the new one does not). A first try, r's dropped and no Jersey
+  sounds (the put-on accent itself), was recorded and thrown away at his second message; nothing of it is in the repo. `wise` with `Speaker.say` is kept in the code
+  and still works for a job that names it. The put-on lines are as they were (`light`, .93). All 1,808 of his takes recorded again ({PACKS} packs; `ac-voices/` now
+  {FILES} files); **not one of Vinny's takes was touched** (his bank in `cast-v2.json` is the same to the letter). Measured: his usual pitch {HZ} Hz
+  (`VOICE_HZ` in `g_voice_tone.js`; the table still said 172 from an older voice), how clear {CLEAR} (`VOICE_CLEAR`). The game still adds nothing to his tune.
+  **Singing**: measured, his seven 1980s songs moved within five to ten half steps, no higher than he talks. Their notes are written anew (`_song` in
+  `cadence.py`), still the game's own and no nearer the records' hooks than before: they go by leaps (a fifth, an octave) and each climbs to a last line he has to
+  reach for; a song now spans 15 to 24 half steps (the low even one 9). Above `ROOF` he comes in under the note, stays a little flat, shakes more, and is louder;
+  the four old free tunes keep their notes and are pitched three to six half steps higher. The hums are the song's shape at under half its size, low, as before.
+  I cannot hear: what is claimed here is measured (pitch, span, length, level), and he judges the rest from `tony-new-voice.mp3` and `tony-singing-range.mp3`.
 - **Rooms that are built, not boxes** (`g9a_trim.js`, a kit; used in the Sultana, the Marigold, the pawn shop and the arcade). Until now a room was floor, walls,
   ceiling and furniture, with nothing where one surface met another. A builder covers every such joint, and that is most of what makes a room look built: a
   skirting where wall meets floor, a rail at chair-back height with a panelled dado under it, a cornice where wall meets ceiling, an architrave round every door
@@ -88,7 +103,7 @@ Done so far:
   a greeting), the speech cards in the game in four years with Tony's put-on voice, and a sound sample of the birds putting on airs. A film of a greeting
   was tried and dropped: at boardwalk distance the pair is lost in the crowd, so it tells him nothing a still does not.
 
-Still open in this round: more near detail than signs, more of people's activities (queues, children, the beach), and Tony's range (he has not picked).
+Still open in this round: more near detail than signs, more of people's activities (queues, children, the beach), and what he says to the new voice and the wider singing (samples sent 27 Dec).
 
 ## 2026-12-27, twenty-third round: Tony's singing made clear
 

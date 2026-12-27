@@ -398,7 +398,7 @@ const second=await fetchLine('whole',pair[1]);
   const sizes=grab('sizes'),ways=grab('ways'),natures=grab('natures'),story=vm.runInNewContext(drivers+'\nNPC_CH'),cast=Object.keys(table).filter(k=>!/^(local_|pier)/.test(k));
   const mute=cast.filter(k=>!sizes[k] || !ways[k] || !(story[k]||natures[k]) || (k!=='boy' && !src.includes("'"+k+"'")));
   rule('Everybody who has recorded lines has a build, a manner, a nature and a part: without any one of them they would be silent.',cast.length>15 && !mute.length,mute.join(' ')); }
-{ // Tony's tune is made in the recording (cadence.py); if the game bent it again his questions would rise twice
+{ // Tony's tune is in the recording (the voice maker's own since 27 December 2026, cadence.py's before): the steward chose it by ear as it was recorded, so the game adds nothing
   const src=read('g_voice.js').toString();
   rule('Tony’s own tune, pauses and questions are left as they were recorded.',/tony:\{grain:0,husk:0,creak:0,rest:1,tune:0,ask:0,spread:1\}/.test(src)); }
 { // what the steward could not hear on 2026-12-22, so that it stays heard
