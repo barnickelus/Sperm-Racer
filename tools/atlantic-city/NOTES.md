@@ -7,8 +7,8 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 25 December 2026** at his word ("Push live"): the grown, slighter women (twentieth round; edition `b7f7a29d`, main at `e56a2cc`, the branch's commit `a17f7dd`). Every live file matched the build; all five years were
-played on the live page without an error. Where an entry below says "not live", it was so when written.
+**Live since 27 December 2026** at his word ("Yes put live"): Tony's new voice and his singing, the arcades, the theme, the Inlet's shore, Cora (twenty-first round; edition `348426f8`, main at `749acc6`). All 1,078 live files match the
+build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry below says "not live", it was so when written.
 
 ## 2026-12-27, twenty-first round: Tony sings, arcades, a theme that makes room, Cora
 
