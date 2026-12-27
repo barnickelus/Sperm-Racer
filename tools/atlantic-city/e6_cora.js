@@ -1,6 +1,6 @@
   // ---------- EVERYBODY FROM CORA ----------
   // The steward, 27 December 2026: "use Cora as a base and modify her to get the other characters." So the near figure is her own
-  // surface, the same 1,491 points joined the same way, moved to make another body. Cora began as MakeHuman's free body (CC0), so its
+  // surface, the same points joined the same way (1,491, and 65 more where her fingers bend: fit-cora-fingers.mjs), moved to make another body. Cora began as MakeHuman's free body (CC0), so its
   // library of shapes says how each point of her goes in a man, in an older person, in a heavier one (HISTORY.md: how it was measured).
   // The bodies are in e6_base.js, standing as this crowd stands at rest (feet 0, knee 10.5, hip 19, shoulder 31.5, eyes 37.46), so
   // everything that moves people (PPL_VTX) moves these. Clothes are cut from the same surface: the skin is divided along a hem or a

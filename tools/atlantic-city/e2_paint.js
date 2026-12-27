@@ -66,11 +66,10 @@
       if(k>25.5){
         if(y>36.0){ // a straw hat: the plait goes round and round, its rows drawn finer than the edge
           float r=length(vec2(x,(L.z+0.17)/1.08)), cr=step(39.0,y)*step(r,2.95), u=cr>0.5 && r>1.9 ? y*2.6+r*1.2 : r*2.5, g=(fract(u)-0.5)/2.5, w=fwidth(u)/2.5; c*=0.97+0.06*step(0.5,fract(u*0.5)); ink=max(ink,0.42*pplStroke(g,0.022,w)*(1.0-smoothstep(0.12,0.3,w))); return; }
-        if(y<17.2){ // the finger nails, on the backs of the fingers; the thumb's on its front
+        if(y<17.2 && k<26.5){ // the finger nails, on the backs of the fingers (the thumb has none: it was made for the old hand, and lay halfway down this one)
           float mn=step(4.03,ax), cx=mix(3.66,4.3,mn), hs=mix(1.0,1.16,mn), j=clamp(floor((1.5*hs*0.42+0.08*hs+0.21-L.z)/(0.42*hs)+0.5-0.5+0.0),0.0,3.0);
           float tip=j<0.5 ? 15.2 : j<1.5 ? 14.9 : j<2.5 ? 15.08 : 15.55, zt=((1.5-j)*0.42+0.08)*hs-(1.5-j)*0.02; vec2 n=vec2((L.z-zt)/((j>2.5 ? 0.082 : 0.1)*hs),(y-tip-0.24)/0.2);
-          if(k>26.5){ vec2 q0=vec2(y-16.76,(L.z-0.1)/hs+0.1-1.13); n=vec2((q0.y*0.93+q0.x*0.36)/0.135,(q0.x*0.93-q0.y*0.36)/0.2); }   // (the thumb's own way is a slanting one)
-          float d=length(n*n)-1.0, on=step(k>26.5 ? cx-0.36*hs : cx-0.09,ax);
+          float d=length(n*n)-1.0, on=step(cx-0.09,ax);
           c=mix(c,mix(c,vec3(0.86,0.52,0.47),0.55),pfFill(d*0.12,f)*on); ink=max(ink,0.5*on*pplStroke(d*0.12,0.012,f)); }
         return; }
       if(k>24.5){ // a quilted coat: rolls of down between lines of stitching, lit on top and shaded under; its zip, its pockets

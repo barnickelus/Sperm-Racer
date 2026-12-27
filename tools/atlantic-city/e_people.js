@@ -986,7 +986,7 @@
       bend=-e; vec3 hung=vec3(0.0), hn0=n; if(opt>28.5 && opt<29.5){ hung=vec3(p.x-sx,p.y-17.0,p.z-0.3); p=vec3(sx,17.0,0.3); }   // (28: held fast in the hand; 29: hanging from it, plumb whatever the arm does)
       bool tel=opt>25.5 && opt<27.5; float hdR=phn*(1.0-step(0.01,umb));
       if(part>7.5 && bp.y<18.75 && (tel || opt<22.5 && opt>19.5 || opt>27.5)){                                                    // the hand: the fingers close at two joints toward the palm, which faces the body; then the wrist
-        float g=lf?gpL:gpR, wr=lf?wrL:wrR, sg=lf?1.0:-1.0, fz=bp.z; bool plm=wA>0.5, thb=lnc>26.5 && lnc<27.5 && !plm;                              // (a finger is told from the thumb by its number, not by its place: a man's first finger lies where a woman's thumb does)
+        float g=lf?gpL:gpR, wr=lf?wrL:wrR, sg=lf?1.0:-1.0, fz=bp.z; bool plm=aPS.x-part>0.2, thb=lnc>26.5 && lnc<27.5 && !plm;                              // (a finger is told from the thumb by its number, not by its place: a man's first finger lies where a woman's thumb does)
         // (which finger, 0 the first to 3 the little one; where its tip is and its two joints: NF_FGR, e3_figure.js. A joint is a corner)
         float hs=opt==21.0 ? 1.16 : 1.0, held=lf ? two : hdR, j=clamp(floor((0.71-fz/hs)/0.42+0.5),0.0,3.0), tip=j<0.5 ? 15.2 : j<1.5 ? 14.9 : j<2.5 ? 15.08 : 15.55, kb=j<0.5 ? 17.3 : j<1.5 ? 17.38 : j<2.5 ? 17.3 : 17.14; bool fgr=lnc>25.5 && lnc<26.5 && !plm;
         vec2 k2=vec2(sx,mix(kb,tip,0.46)), k3=vec2(sx,mix(kb,tip,0.73));
@@ -1002,7 +1002,8 @@
           vec2 k1=vec2(sx,17.35);
           if(fgr){ ACW_BEND(k3,sg*0.8*g*(1.0-smoothstep(k3.y-0.1,k3.y+0.1,bp.y))) ACW_BEND(k2,sg*1.4*g*(1.0-smoothstep(k2.y-0.14,k2.y+0.14,bp.y))) }
           ACW_BEND(k1,sg*1.15*g*(fgr ? 1.0-smoothstep(17.1,17.5,bp.y) : 0.6*(1.0-smoothstep(16.8,17.3,bp.y)))) if(lf?gpL<0.0:gpR<0.0) p.z+=((0.71-0.42*j)*hs-0.1)*0.55*(17.4-bp.y)*-(lf?gpL:gpR)*(1.0+2.6*prp); }
-        else if(thb){ p.x+=sg*0.45*max(0.0,g)*(18.4-bp.y); if(prp>0.0){ vec2 c=vec2(18.3,0.2); p.yz=acwR(p.yz-c,-0.5*prp*smoothstep(18.4,17.5,bp.y))+c; n.yz=acwR(n.yz,-0.5*prp); } }
+        else if(thb){ float cl=smoothstep(0.3,0.95,g), tb0=1.0-smoothstep(17.3,18.1,bp.y), tb1=1.0-smoothstep(16.8,17.15,bp.y); vec2 tk=vec2(sx,17.75), tj=vec2(sx,17.0); ACW_BEND(tj,sg*0.75*cl*tb1) ACW_BEND(tk,sg*0.7*cl*tb0) p.x+=sg*0.4*max(0.0,min(g,0.4))*(18.4-bp.y);   // (in a fist the thumb folds across the fingers)
+          if(prp>0.0){ vec2 c=vec2(18.3,0.2); p.yz=acwR(p.yz-c,-0.5*prp*smoothstep(18.4,17.5,bp.y))+c; n.yz=acwR(n.yz,-0.5*prp); } }
         p.y-=18.7; if(prp==0.0){ p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); } { float fx=sg*(lf?fxL:fxR); p.x-=sx; p.xy=acwR(p.xy,fx); n.xy=acwR(n.xy,fx); p.x+=sx; } if(prp>0.0){ p.yz=acwR(p.yz,wr); n.yz=acwR(n.yz,wr); } p.y+=18.7; p.yz+=dh; }
       { float ro=lf?roL:roR; if(ro!=0.0 && part>7.5){ float rw=1.0-smoothstep(18.7,23.6,bp.y); ro*=(lf?1.0:-1.0)*rw; vec2 c=vec2(sx,0.1-1.7*rw*(1.0-rw));   // (the forearm does not spin about its middle: the ulna, behind, keeps its line, and the radius rolls over it)
         p.xz=acwR(p.xz-c,ro)+c; n.xz=acwR(n.xz,ro); } }
