@@ -61,7 +61,7 @@
   CAST_K.robin=F=>{ const GD=castHex(0xf0c050), c=nfDress(F,true,{top:'cardi',hem:20.2,bust:.75,web:1.8,ln:18,leg:'long',loose:.12,shoe:7,arm:'long',cuff:15}); F.sph(.42,1.75,29.7,c(1.75,29.7)+.14,0,GD,{sx:1.5,sy:.8,sz:.4,rz:.4,w:6,h:4,nh:1}); F.sph(.22,2.3,30.02,c(2.3,30)+.14,0,GD,{sz:.5,w:5,h:3,nh:1});
     neoFace(F,true); neoEarrings(F); neoHair(F,'tail0',{lock:19}); castKnot(F,40.35,-1.35,1.3); castSpecs(F,castHex(0xc89030)); neoScarf(F,-1,c); };
   // Walter Finch, 1987: sixty, a grey suit, a maroon tie, his father's round spectacles, not much on top
-  CAST_K.walter=F=>{ castSuit(F); neoFace(F,false); neoHair(F,'thin'); castSpecs(F,castHex(0xc89030)); };
+  CAST_K.walter=F=>{ castSuit(F,{old:true}); neoFace(F,false); neoHair(F,'thin'); castSpecs(F,castHex(0xc89030)); };
   const castFlag=F=>{ F.lim(.15,.15,24.04,0.44,FB_PX_M+5.62,5.65,9,castHex(0x8a8a92),{seg:6,opt:28,rx:-.77,rz:0.68}); F.box(6.2,4.2,.16,FB_PX_M+14.27,8.21,9.55,9,castHex(0xd6452f),{opt:28,rx:-.77,rz:0.68}); };
   // the walking-tour man of today: a bright quilted coat, a cap, a scarf, and a little flag on a stick so his party can find him
   CAST_K.guide=F=>{ const c=nfDress(F,false,{top:'puff',hem:17.2,ln:25,leg:'long',loose:.7,shoe:7,arm:'long',cuff:15,quilt:true}); neoFace(F,false); neoHair(F,'short'); neoCap(F); castTache(F); neoScarf(F,1,c);
@@ -71,12 +71,12 @@
   CAST_K.staff87=F=>{ nfDress(F,false,{top:'tee',hem:18.9,amp:.02,dip:.05,ln:0,leg:'long',loose:.55,crease:true,shoe:7,arm:27.2}); neoFace(F,false); neoHair(F,'short'); };
   CAST_K.guide87=F=>{ CAST_K.staff87(F); neoCap(F); castTache(F); castFlag(F); };
   // Mac: an army coat gone soft, a muffler, a flat cap, a grey beard
-  CAST_K.mac=F=>{ const BR=castHex(0xc89030), c=castCoat(F,false,{hem:17.9,loose:.75}); castButtons(F,c,[[-.55,28.9],[-.55,26],[-.55,23.1]],BR,.32); castPanel(F,c,27.6,29.2,()=>.95,.06,15,{c:()=>-2.4,nx:3,ny:3}); castPanel(F,c,24.4,26.0,()=>.8,.07,castHex(0x2c3a6b),{c:()=>2.5,nx:3,ny:3});
+  CAST_K.mac=F=>{ const BR=castHex(0xc89030), c=castCoat(F,false,{old:true,hem:17.9,loose:.75}); castButtons(F,c,[[-.55,28.9],[-.55,26],[-.55,23.1]],BR,.32); castPanel(F,c,27.6,29.2,()=>.95,.06,15,{c:()=>-2.4,nx:3,ny:3}); castPanel(F,c,24.4,26.0,()=>.8,.07,castHex(0x2c3a6b),{c:()=>2.5,nx:3,ny:3});
     neoFace(F,false); neoHair(F,'short'); castBeard(F); castTache(F,1.15); castFlatCap(F,castHex(0x3e3c34)); neoScarf(F,1,c); };
   // Dee: a plum coat, a yellow jersey under it, a teal scarf and hat she knitted herself, grey curls
-  CAST_K.dee=F=>{ const c=castCoat(F,true,{hem:18.8,loose:.55,shoe:7}); castPanel(F,c,28.2,32.4,y=>.12+.42*(y-28.2),.07,castHex(0xe8c060)); castButtons(F,c,[[-.5,26.8],[-.5,24],[-.5,21.2]],castHex(0x2f8a8a),.32); neoFace(F,true); neoEarrings(F); neoHair(F,'bob'); neoKnit(F,0); neoScarf(F,-1,c); };
+  CAST_K.dee=F=>{ const c=castCoat(F,true,{heavy:true,hem:18.8,loose:.55,shoe:7}); castPanel(F,c,28.2,32.4,y=>.12+.42*(y-28.2),.07,castHex(0xe8c060)); castButtons(F,c,[[-.5,26.8],[-.5,24],[-.5,21.2]],castHex(0x2f8a8a),.32); neoFace(F,true); neoEarrings(F); neoHair(F,'bob'); neoKnit(F,0); neoScarf(F,-1,c); };
   // Dottie: a mustard coat to the shins, a teal muffler, a violet hat with a whole garden on it, and a bird; bread in a sack
-  CAST_K.dot=F=>{ const H=castHex, HT=H(0x6a3a78), c=castCoat(F,true,{hem:19.4,leg:0,legSlot:H(0x8a6a5a),shoe:H(0x4a2e22),bust:.7,cuff:H(0xf0e4cc)}); castSkirts(F,7.4,6.6); castButtons(F,c,[[-.55,28.6],[-.55,25.4],[-.55,22.2]],H(0x3a2a1c),.42);
+  CAST_K.dot=F=>{ const H=castHex, HT=H(0x6a3a78), c=castCoat(F,true,{old:true,hem:19.4,leg:0,legSlot:H(0x8a6a5a),shoe:H(0x4a2e22),bust:.7,cuff:H(0xf0e4cc)}); castSkirts(F,7.4,6.6); castButtons(F,c,[[-.55,28.6],[-.55,25.4],[-.55,22.2]],H(0x3a2a1c),.42);
     neoFace(F,true); neoHair(F,'perm'); castSpecs(F,H(0xc89030)); neoScarf(F,1,c);
     F.at(0,39.0,.1,-.1); F.lathe([[2.6,-.2],[4.2,-.2],[5.4,-.36],[5.8,-.46],[5.86,-.34],[5.5,-.2],[4.2,-.06],[2.7,-.1]],5,HT,{sx:1,sz:1.03,seg:16,open:true}); F.lathe([[2.72,0],[2.74,.9],[2.6,1.8],[2.1,2.4],[0,2.7]],5,HT,{sx:1,sz:1.13,seg:12}); F.lim(2.8,2.84,.95,.05,0,0,5,H(0xe8b93a),{seg:14,sz:1.13,nh:1});
     const fl=(x,y,z,r,col,mid)=>{ for(let i=0;i<5;i++){ const a=i/5*6.283; F.sph(r*.62,x+Math.sin(a)*r*.72,y+Math.cos(a)*r*.72,z,5,col,{sz:.6,w:6,h:4}); } F.sph(r*.42,x,y,z+r*.3,5,mid,{w:6,h:4,nh:1}); };
@@ -86,7 +86,7 @@
     F.sph(.62,FB_PX_F-.5,15.9,.55,9,H(0xf0dcb0),{opt:28,sx:.9,sy:.8,w:7,h:5}); };
   // Ray: the doorman's long coat gone from wine to brown, two of its buttons left; a watch cap, a grey beard, a blanket over his
   // shoulders, one good shoe, one white glove, and the handle of a door round his neck on a bootlace
-  CAST_K.ray=F=>{ const H=castHex, GD=H(0xa88a48), c=castCoat(F,false,{hem:18.4,loose:.6,shoes:[H(0x3a2a1c),H(0xc8a878)],hand:[0,H(0xdcd6c8)]}); castSkirts(F,8.2,6.2); castButtons(F,c,[[1.25,28.4],[1.25,25.4],[-1.25,22.6]],GD,.36);
+  CAST_K.ray=F=>{ const H=castHex, GD=H(0xa88a48), c=castCoat(F,false,{old:true,hem:18.4,loose:.6,shoes:[H(0x3a2a1c),H(0xc8a878)],hand:[0,H(0xdcd6c8)]}); castSkirts(F,8.2,6.2); castButtons(F,c,[[1.25,28.4],[1.25,25.4],[-1.25,22.6]],GD,.36);
     neoFace(F,false); neoHair(F,'short'); castBeard(F,{long:.6}); castTache(F,1.2); neoKnit(F,0);
     F.drape([[33.7,2.35,2.25],[33.0,3.4,2.7],[32.0,5.3,3.2],[30.4,6.35,3.65],[28.4,6.5,3.85],[26.4,6.6,4.05]],0,H(0x5a6a7a),{amp:.045,dip:.5,from:31,ln:0}); F.drape([[27.2,6.62,4.07],[26.5,6.72,4.17]],0,H(0xc8b8a0),{amp:.045,dip:.5,from:31,ln:0,nh:1});
     F.tor(1.5,.07,0,30.9,3.55,0,H(0x3a2a1c),{sy:1.25,rx:-.16,ts:12,nh:1}); F.sph(1,0,28.4,4.25,0,GD,{sx:.42,sy:1.1,sz:.22,w:7,h:5}); F.sph(.52,0,27.5,4.75,0,GD,{w:8,h:5}); };
@@ -96,7 +96,7 @@
     for(const s of [-1,1]){ F.sph(1,s*4.25,32.05,0,0,GD,{sx:1.5,sy:.3,sz:1.35,rz:-s*.32,w:9,h:4}); for(let i=0;i<(F.lo?3:6);i++){ const a=(i/5-.5)*2.4; F.lim(.13,.13,31.8,30.7,s*(4.6+.95*Math.cos(a)),1.15*Math.sin(a),0,GD,{seg:4,nh:1}); } }
     neoFace(F,false); neoHair(F,'short'); castTache(F); castPeaked(F,1,GD,4); };
   // Mr. Emil Vogel, organ man: shirt sleeves, a leather apron with his tools in it, a pencil at his ear, a stick to sound the pipes
-  CAST_K.emil=F=>{ const H=castHex, LE=H(0x7a4e2c), c=nfDress(F,false,{top:'blouse',hem:18.9,ln:0,leg:'long',loose:.7,shoe:4,arm:'long',cuff:7}); nfCollar(F,false,7,[[33.0,.1],[33.35,.2],[34.0,.2],[34.2,.12],[34.1,.02]]);
+  CAST_K.emil=F=>{ const H=castHex, LE=H(0x7a4e2c), c=nfDress(F,false,{top:'blouse',old:true,hem:18.9,ln:0,leg:'long',loose:.7,shoe:4,arm:'long',cuff:7}); nfCollar(F,false,7,[[33.0,.1],[33.35,.2],[34.0,.2],[34.2,.12],[34.1,.02]]);
     const S=[[24.2,4.1,3.0],[22,4.35,3.2],[20.4,4.5,3.5],[16,4.9,3.9],[12,5.2,4.2],[9,5.4,4.4]]; castApron(F,S,8,3.3,LE); castPanel(F,c,23.4,30.4,y=>2.0+.13*(30.4-y),.16,LE); for(const s of [-1,1]) castPanel(F,c,30.2,33,()=>.24,.14,LE,{c:y=>s*(1.75-.12*(y-30.2)),nx:3});
     F.sections([[16.6,2.75,4.95],[18.4,2.7,4.8],[20.2,2.6,4.62]],10,H(0x5a3820),{arc:1.5,seg:5,nh:1}); F.lim(.2,.2,22.4,18.6,-.9,4.3,10,H(0xe8b93a),{seg:5}); F.lim(.24,.24,22,18.6,.7,4.35,10,H(0x8a8e96),{seg:5});
     neoFace(F,false); neoHair(F,'thin'); castTache(F,1.1); castSpecs(F,H(0xc89030)); castFlatCap(F,H(0x4a4a52)); F.at(2.3,37.9,.4,1.35); F.lim(.1,.1,1.5,-1.5,0,0,5,H(0xe8b93a),{seg:5,nh:1}); F.at();
@@ -108,7 +108,7 @@
     for(const s of [-1,1]) castPanel(F,c,21.6,32.9,()=>.32,.09,RD,{c:y=>s*(2.15-.05*Math.max(0,y-28)),nx:3}); castPanel(F,c,23.2,31.9,y=>y>31?.36:.3+.052*(31-y),.13,YL,{nx:3}); F.sph(.42,0,32.25,c(0,32.2)+.12,0,YL,{sy:.9,sz:.5,w:6,h:4,nh:1});
     neoFace(F,false); neoHair(F,'short',{lock:19}); F.box(1.15,3.5,1.2,FB_PX_M-.75,16.0,.55,9,H(0x2a2a2e),{opt:28}); F.lim(.1,.13,20.6,17.6,FB_PX_M-.75,.95,9,4,{opt:28,seg:4}); };
   // the woman behind the pawnshop's counter: a plum cardigan, grey hair in a knot, and a jeweller's glass on a chain round her neck
-  CAST_K.pawn=F=>{ const c=nfDress(F,true,{top:'cardi',hem:20.4,bust:.8,web:1.8,ln:18,leg:0,shoe:4,arm:'long',cuff:15}); F.drape(NEO_SKIRT(10.4,5.4).filter(r=>r[0]<21.5),10,2); F.at(0,32.3,.5,.75); F.tor(2.3,.13,0,0,0,0,castHex(0xe8b93a),{arc:Math.PI,rx:Math.PI/2-.55,sx:.8,sy:2.4,nh:1}); F.at();
+  CAST_K.pawn=F=>{ const c=nfDress(F,true,{top:'cardi',old:true,flare:.45,hem:20.4,bust:.8,web:1.8,ln:18,leg:0,shoe:4,arm:'long',cuff:15}); F.drape(NEO_SKIRT(10.4,5.4).filter(r=>r[0]<21.5),10,2); F.at(0,32.3,.5,.75); F.tor(2.3,.13,0,0,0,0,castHex(0xe8b93a),{arc:Math.PI,rx:Math.PI/2-.55,sx:.8,sy:2.4,nh:1}); F.at();
     neoFace(F,true); neoEarrings(F); neoHair(F,'tail0',{lock:19}); castKnot(F,39.2,-2.5,1.25); castSpecs(F,4); F.lim(.52,.4,28.9,27.7,0,c(0,28.4)+.5,0,4,{seg:9,closed:true}); F.lim(.56,.56,28.95,28.6,0,c(0,28.4)+.5,0,castHex(0xe8b93a),{seg:9,closed:true,nh:1}); };
   // the man from the revenue office: grey suit, grey fedora (it can be taken), a moustache, spectacles, a little notebook
   CAST_K.agent=F=>{ castSuit(F); neoFace(F,false); neoHair(F,'short'); castTache(F); castFedora(F,castHex(0x5c5e66),castHex(0x26262c),{opt:8}); F.box(.24,2.4,1.7,FB_PX_M-.62,15.3,.5,9,castHex(0xf6eee0),{opt:28}); };
@@ -129,7 +129,7 @@
   function makeFolk(o){ const root=new T.Group(), body=pivot(root,0,0,0), legs=[-1,1].map(s=>pivot(body,s*2.05,19,0)), arms=[-1,1].map(s=>pivot(body,s*5.3,31.2,0)), head=pivot(body,0,33.6,0), mouth=pivot(head,0,1.9,3.62);
     const as=Object.assign({k:'suit',c1:0x6a6a7a,c2:0x2a2a32,c3:0xa3301f,hr:0x2e2018,sk:0xf2cca6,age:1,vig:2,style:0,detail:0,size:100,face:100,sc:1,way:0}, o.as||{}); as.id=++CASTS.n;
     const f={root, body, legs, arms, head, mouth, as, tk:0, jaw:0, hold:0, dist:0, v:0, px:null, pz:0}; CASTS.wait.push(f); return f; }
-  function castGeo(k){ let g=CASTS.geo.get(k); if(!g){ const q=CAST_K[k] ? '@'+k : k; g=[personGeo(q,false,true), hanaHullGeo(personGeo(q,true,true)), personGeo(q), hanaHullGeo(personGeo(q,true))]; CASTS.geo.set(k,g); } return g; }
+  function castGeo(k){ let g=CASTS.geo.get(k); if(!g){ const q=CAST_K[k] ? '@'+k : k; const n=personGeo(q,false,true,true); g=[n, pplSlimHull(n), personGeo(q), hanaHullGeo(personGeo(q,true))]; CASTS.geo.set(k,g); } return g; }
   const CAST_AT={aPose:4,aMove:4,aC1:3,aC2:3,aC3:3,aSk:4,aOff:4,aHr:4,aAct:4,aAim:3};
   // figures of one recipe, drawn together; they hang on `host`, are seen when it is, and follow each one's own joints
   function castSet(k, figs, host){ const n=figs.length, at={}, S={k, figs, host, near:null}; for(const a in CAST_AT) at[a]=new T.InstancedBufferAttribute(new Float32Array(n*CAST_AT[a]),CAST_AT[a]);
