@@ -8,10 +8,10 @@
   const KN_N=4, KNOCK={S:[null,null,null,null], P:new Float32Array(KN_N*32), rec:null}, _kn={}, _kq={};
   // where a walker's feet are now, on the figure: the same sums as PPL_GAIT
   function gaitFeet(q, c, g){ const s=q.sc, C=g.C/s, b=g.b, run=g.run, old=g.old, kid=s<0.75, lg=fr32(Math.fround(q.ph),1699.3)-0.5, Th=kid ? 8.5 : 9.1+1.05*lg, Sh=kid ? 8.8 : 9.6+1.35*lg, mx=(a,b,t)=>a+(b-a)*t;
-    const TO=mx(0.86,1.1,run), HS=mx(-0.32,-0.08,run), z0=C*b*0.5-2, rl=(z,t,o)=>[z+o+1.7*Math.sin(t)-Math.cos(t)*o, 1.7*Math.cos(t)+Math.sin(t)*o];
-    const foot=f=>{ if(f<b){ const u=f/b, t=TO*Math.pow(sm(0.56,1.08,u)*1.0681,1.25)+HS*(1-sm(0,0.17,u)), a=rl(z0-C*f,t,t>0 ? 2.1 : -1.35); return [a[0],a[1],t,0]; }
-      const u=(f-b)/(1-b), m=-C*(1-b)*0.75, u2=u*u, u3=u2*u, A=rl(z0-C*b,TO,2.1), B=rl(z0,HS,-1.35); return [(2*u3-3*u2+1)*A[0]+(2*u3-3*u2+u)*m+(3*u2-2*u3)*B[0], mx(A[1],B[1],sm(0,1,u))+mx(0.75,3,run)*Math.sin(Math.PI*Math.pow(u,0.7)), mx(TO,HS,sm(-0.05,0.8,u)), 1]; };
-    const z1=C*b*0.5-1.62, low=2.06+Math.sqrt(Math.max(40,(Th+Sh)*(Th+Sh)-2.8-z1*z1)), hy=g.hy, qh=Math.min(low+0.35*clamp(hy-0.3-low,0,1.5)-0.25*clamp((z1-5.5)*0.4,0,1),hy-0.15), H=mx(qh+0.97*Math.max(0,hy-0.2-qh)*(0.5-0.5*Math.cos(12.5664*(c-0.055))), low+0.55-1.15*(0.5+0.5*Math.cos(12.5664*(c-b*0.5))), run)-0.3*old, w=x=>x-Math.floor(x);
+    const TO=mx(1.05,1.1,run), HS=mx(-0.32,-0.08,run), P0=mx(0.6,0,run), z0=C*b*0.5-g.off, rl=(z,t,o)=>[z+o+1.7*Math.sin(t)-Math.cos(t)*o, 1.7*Math.cos(t)+Math.sin(t)*o], tip=(a,e)=>[a[0]+1.9*(1-Math.cos(e)), a[1]+1.9*Math.sin(e)];
+    const foot=f=>{ if(f<b){ const u=f/b, t=TO*Math.pow(sm(0.573,1.15,u)*1.2014,mx(2,1.25,run))+HS*(1-sm(0,0.17,u)), a=tip(rl(z0-C*f,t,t>0 ? 2.1 : -1.35),P0*sm(0.84,1,u)); return [a[0],a[1],t,0]; }
+      const u=(f-b)/(1-b), m=-C*(1-b)*mx(0.5,0.75,run), u2=u*u, u3=u2*u, A=tip(rl(z0-C*b,TO,2.1),P0), B=rl(z0,HS,-1.35); return [(2*u3-3*u2+1)*A[0]+(2*u3-3*u2+u)*m+(3*u2-2*u3)*B[0], mx(A[1],B[1],sm(0,1,u))+mx(0.875,3,run)*Math.sin(Math.PI*Math.pow(u,mx(0.55,0.7,run))), mx(TO,HS,sm(-0.05,0.8,u)), 1]; };
+    const z1=C*b*0.5-1.62, z2=C*b*0.5-3, L2=(Th+Sh)*(Th+Sh)-2.8, low=2.06+Math.sqrt(Math.max(40,L2-z1*z1)), hy=g.hy, qh=Math.min(1.76+Math.sqrt(Math.max(40,L2-z2*z2)),hy-0.15), p=12.5664*(c-0.023), H=mx(qh+Math.max(0,hy-0.13-qh)*(0.5-0.5*Math.cos(p+0.19*Math.sin(p)-0.077*(1-Math.cos(p)))), low+0.55-1.15*(0.5+0.5*Math.cos(12.5664*(c-b*0.5))), run)-0.3*old, w=x=>x-Math.floor(x);
     return {feet:[foot(w(c)),foot(w(c+0.5))], dip:H-hy}; }
   // q is struck: a push of j (newton-seconds, a vector), at a height h over the ground they stand on, off to one side of their middle (all in the game's units and axes)
   function knock(q, jx, jy, jz, h, off){ const K=KNOCK, now=W.t; if(!q.gA || q.pose>1 && q.pose!==3) return false;
@@ -20,7 +20,7 @@
     pplPos(q,_kn); const x=_kn.x, z=_kn.z, y=_kn.y; let hd=_kn.hd; const o=q.act, g=gaitOf(q,paceOf(q)), A=q.gA.getAttribute('aOff'), tw=A ? Math.floor(A.array[q.gi*4+3]/131072) : 0; if(tw>0.5 && !(o && now<o.t1)) hd+=(tw-32)/31*0.7;
     // (a walker is struck in the middle of a step: the body starts with the feet where they are and the pace they have. Their walk waits at the next moment when the feet pass each other, to be taken up again from there)
     let dl=actHeld(o), v=0, feet=null, dip=0; const walking=q.L>0.5 && q.pose===1 && !(o && o.id && now<actHome(o)-0.3);
-    if(walking){ v=paceOf(q); const f=Math.fround(q.ph), c=((now-dl)*v+f*q.L*2)/g.C+fr32(f,171.31), p=0.5*g.b-2*q.sc/g.C, e=gaitFeet(q,c,g); feet=e.feet; dip=e.dip; dl-=((Math.ceil((c-p)*2)/2+p)-c)*g.C/Math.max(v,1); }
+    if(walking){ v=paceOf(q); const f=Math.fround(q.ph), c=((now-dl)*v+f*q.L*2)/g.C+fr32(f,171.31), p=0.5*g.b-g.off*q.sc/g.C, e=gaitFeet(q,c,g); feet=e.feet; dip=e.dip; dl-=((Math.ceil((c-p)*2)/2+p)-c)*g.C/Math.max(v,1); }
     const a={id:16, t0:now, t1:now+99, dl, st:0, tr:0, ax:x, az:z, sp:0, free:now+99}; q.act=a; pplPos(q,_kn); const sand=Math.abs(q.y-Math.max(-12,sandY(q.x,q.z)))<8, y0=sand ? Math.max(-12,sandY(x,z)) : 0, seen=new Map(), fy=y+4, k0=kindFor(x,z,fy), g0=groundFor(x,z,fy), clear=!roomFor(x,z,3);
     // (they do not step through a bench, nor off the edge of anything: g_room, mindPath)
     const open=(u,w)=>{ const k=Math.round(u)*4096+Math.round(w); let t=seen.get(k); if(t===undefined){ const X=x+Math.round(u), Z=z+Math.round(w); t=(clear || roomFor(X,Z,3)) && kindFor(X,Z,fy)===k0 && Math.abs(groundFor(X,Z,fy)-g0)<6; seen.set(k,t); } return t; };

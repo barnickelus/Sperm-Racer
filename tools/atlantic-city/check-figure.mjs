@@ -235,6 +235,12 @@ console.log('24 builds of the audition figure, 6 poses each. Maximum triangles (
   let gap=0, jump=0, spin=0; for(const L of [12,40,300]){ let was=null; for(let d=-3*L;d<3*L;d+=.05){ const [s,la,h]=end(L,d,.7), q=pplBeat(d,L,.7), x=Math.sin(.7)*s+Math.cos(.7)*la, z=Math.cos(.7)*s-Math.sin(.7)*la;
       gap=Math.max(gap,Math.hypot(x-q[0],z-q[1]),Math.abs(Math.sin((h-q[2])/2))); if(was){ jump=Math.max(jump,Math.hypot(x-was[0],z-was[1])); spin=Math.max(spin,Math.abs(Math.sin((h-was[2])/2))*2); } was=[x,z,h]; } }
   assert(gap<.001,'the page and the shader disagree on where a walker is: '+gap); assert(jump<.06,'a walker jumps at the end of a beat: '+jump); assert(spin<.05,'a walker flips at the end of a beat: '+spin);
+  // (nobody walks crouched: the steward's yes of 28 December 2026 to straighter knees. A walker's knee gives by under 20 degrees as the weight
+  //  comes on it, is all but straight in the middle of the step, and has begun to fold when the foot leaves the ground. Leg lengths from short to long)
+  { let load=0, mid=0, off=99, swing=99; for(const v of [14,20,26,31]) for(const lg of [-.5,0,.5]){ G.acwBody(1,lg); const C=G.acwStride(v,.95,0)/.95, b=.62, kn=f=>{ const F=G.acwFoot(f,C,b,0); return G.acwLeg(F[0],F[1]-G.acwHip(f,C,b,0))[1]*57.3; };
+      for(let f=.04;f<.3;f+=.01) load=Math.max(load,kn(f)); mid=Math.max(mid,kn(.36)); off=Math.min(off,kn(b-.005)); let m=0; for(let f=b;f<1;f+=.01) m=Math.max(m,kn(f)); swing=Math.min(swing,m); }
+    assert(load<23,'people walk crouched: the standing knee gives by '+load); assert(mid<15,'the standing knee is bent in the middle of the step: '+mid); assert(off>28,'the back leg is stiff as the foot leaves the ground: '+off); assert(swing>48,'the leg swings through too straight: '+swing);
+    console.log(`Knees in a walk: ${load.toFixed(0)} degrees at most as the weight comes on, ${mid.toFixed(0)} in the middle, ${off.toFixed(0)} at least as the toes leave, ${swing.toFixed(0)} at least in the swing.`); }
   console.log(`Walk: a planted foot slides ${slide.toFixed(2)} at most, a pair of steps is`,steps.map(([v,s,c])=>`${c} at ${v} (size ${s})`).join(', ')+'; walkers walk round at the ends of a beat.');
 }
 // THE MUSCLES (e3_muscle.js; the study's rig, 2026-12-24). The maps are whole and within reason; the ends agree, so nothing steps where a map stops;
