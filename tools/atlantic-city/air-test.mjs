@@ -7,7 +7,8 @@
 // hangs 45 or more over the ground, nothing stands within 13 of it at walking height (the map's own squares are 12 wide, so along a wall
 // there is always a margin), and one can get to it from the open (so not the inside of a house).
 // And the other way round: where the map says a thing hangs, is what is drawn under it out of a bird's way? (An elephant's toes, a shop's
-// open door and the like come to a hundred squares or two.)
+// open door and the like come to a hundred squares or two. Under the carousel's roof its horses go round, and that is no way through:
+// the roof is known by the names of its parts.)
 // (Written on 28 December 2026: the steward's picture of Tony before the Grand Pier's gate in 2027. "You cant fly through this currently".)
 import {createServer} from 'node:http'; import {readFile} from 'node:fs/promises'; import {fileURLToPath} from 'node:url'; import {createRequire} from 'node:module'; import {join, normalize, sep} from 'node:path';
 const {chromium}=createRequire(import.meta.url)('playwright'), root=fileURLToPath(new URL('../../',import.meta.url));
@@ -46,7 +47,7 @@ function look(){ const {W,MAP:M,groundAt,groundKind,hfKind,baseAt,renderer:R,HF,
       const put=(K,n)=>{ const E=out[K][n]=out[K][n]||{n:0,at:[]}; E.n++; if(!E.at.some(p=>Math.hypot(p[0]-x,p[1]-z)<260)) E.at.push([Math.round(x),Math.round(z),Math.round(h>9000?-1:h-b),Math.round(g-b),hfKind(x,z)]); };
       if(u && Math.max(b,u.s)<b+16){   // (known to hang: then nothing drawn may be in the way under it)
         const lo=Math.min(...u.L.map(l=>l[1])); if(h<lo-15 && h<9000 || h>=lo-15 && !open[rj*ROOM.nx+ri] && lo>b+44 && hfKind(x,z)!==5 && hfKind(x,z)!==3 && ![M.PACIFIC,M.ATLANTIC,M.ARCTIC].some(a=>Math.abs(z-a)<128)){   // (the roadways are shut to those on foot, not to birds; an umbrella has its people under it)
-          const sh=h>=lo-15, n=name(); if(!sh || lo>b+75 && n!=='acw-carousel') out.thru++; put('gone',(sh ? 'shut in, under ' : '')+n); } continue; }
+          const sh=h>=lo-15, n=name(); if(!sh || lo>b+75 && !/^(acw-carousel|cr(lid|crown|ribs|drum|top))$/.test(n)) out.thru++; put('gone',(sh ? 'shut in, under ' : '')+n); } continue; }
       if(!open[rj*ROOM.nx+ri] || !roomFor(x,z,13)) continue; const kd=hfKind(x,z); if(kd===3 || kd===4 || HF.h[hc]<g-1) continue;   // (a lamp and a pole are thinner than what is looked at here; the hills behind the town are not in the map)
       if(h<b+45) continue; out.bad++; put('by',name()); } }
   rt.dispose(); return out; }
