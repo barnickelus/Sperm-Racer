@@ -15,6 +15,9 @@
     for(const L of cells.values()){ b=batch(n++ ? geo.clone() : geo, L, Object.assign({},o,{noChunk:true})); let x=0,z=0,r=0; for(const v of L){ x+=v.x/L.length; z+=v.z/L.length; } for(const v of L) r=Math.max(r,Math.hypot(v.x-x,v.z-z)); for(const m of b.all) if(m.geometry.boundingSphere) m.geometry.boundingSphere.radius+=H||0; W.avFar.push({ms:b.all, x, z, r, far}); }
     return b; }
   function avFarLook(){ const e=camera.matrixWorld.elements, h=Math.max(0,e[13]-200)*0.7; for(const g of W.avFar||[]){ const on=Math.hypot(g.x-e[12],g.z-e[14])-g.r+h<g.far; if(on!==g.on){ g.on=on; for(const m of g.ms) m.visible=on; } } }
+  // of a model, only the faces that look up (for hfDrawn: a hundred parked cars need not be gone through screw by screw)
+  function avTops(geo){ const g=geo.index ? geo.toNonIndexed() : geo, P=g.attributes.position.array, out=[]; for(let i=0;i<P.length;i+=9){ const ux=P[i+3]-P[i], uy=P[i+4]-P[i+1], uz=P[i+5]-P[i+2], wx=P[i+6]-P[i], wy=P[i+7]-P[i+1], wz=P[i+8]-P[i+2], nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx; if(ny>5 && ny>0.2*Math.hypot(nx,ny,nz)) for(let k=0;k<9;k++) out.push(P[i+k]); }
+    const T1=new T.BufferGeometry(); T1.setAttribute('position',new T.Float32BufferAttribute(out,3)); return T1; }
   const AV_GLOW=0xf4deaa, avLit=k=>{ const c=bwLin(AV_GLOW); return `if(vFix.r<0.0 && abs(vFix.r+${c.r.toFixed(4)})<0.003 && abs(vFix.b+${c.b.toFixed(4)})<0.003) diffuseColor.rgb=mix(diffuseColor.rgb*vec3(0.62,0.66,0.72), ${bwG3(0xffd890)}*${(k||2.6).toFixed(1)}, smoothstep(0.25,0.7,uNight));`; };
   const avPaint=()=>Object.assign({}, CAR_PAINT, {frag:CAR_PAINT.frag+avLit()});
   const avCyl=(a,b,h,x,y,z,c,n,rx,rz)=>({g:new T.CylinderGeometry(a,b,h,n||7), m:bwM(x,y,z,1,1,1,rx||0,0,rz||0), c, fix:1});
@@ -82,6 +85,7 @@
     for(const d of W.avDoors) avDoorPut(d);
     // the hoods, a slab on two brackets
     avBatch(carGeo([T0(33,2.2,11,0,60,5.5), T0(29,2,9,0,62,4.5), b(1.8,7,7,-13,55.6,3.5,0x3a3440), b(1.8,7,7,13,55.6,3.5,0x3a3440)]), hood, Object.assign({key:'avhood', inkW:0.8}, CAR_PAINT), 60);
+    for(const q of hood) hfHang(q.x-16,q.x+16,Math.min(q.z,q.z+(q.ry?-10:10)),Math.max(q.z,q.z+(q.ry?-10:10)),Y+63,Y+54,1);
     if(box.length) batch(bwGeo('box'), box, {key:'rail', chunk:3200, inkW:0.7}); if(post.length) batch(bwGeo('cyl'), post, {key:'rail', chunk:3200});
     if(hedge.length) batch(bwGeo('box'), hedge, {key:'avhedge', frag:'{ float n=bwN(vSW.xz*0.35+vSW.y*0.3); diffuseColor.rgb*=0.78+0.44*n; }'});
     if(chairs.length){ const c=[T0(11,1.3,10.6,0,BENCH_H-0.7,0), T0(11,1.8,1.2,0,20.6,-5.2), T0(11,1.4,1,0,15.6,-5)]; for(const q of [-1,1]) c.push(T0(1.3,21.4,1.3,q*4.8,10.7,-5), T0(1.3,BENCH_H-1.2,1.3,q*4.8,(BENCH_H-1.2)/2,4.6)); if(!lite) for(const q of [-2.4,0,2.4]) c.push(T0(0.9,10,0.7,q,15,-5)); avBatch(carGeo(c), chairs, Object.assign({key:'avchair', inkW:0.7}, CAR_PAINT), 40); }
@@ -102,7 +106,7 @@
     const geo=now ? [avCyl(2.2,3.6,190,0,95,0,G,8), avCyl(4.6,5,3.8,0,1.9,0,0xa8a49c), avCyl(1.4,1.7,50,0,189,-24,G,6,Math.PI/2-0.05), cBox(6,3.4,17,0,190.4,-48,0x7a7e82,1)]
       : [avCyl(4.4,5.6,3.9,0,2,0,G,8), avCyl(2.6,3.8,9,0,8,0,G,8), avCyl(1.7,2.2,64,0,44,0,G,8), avCyl(3,3,2.4,0,26,0,G,8), avCyl(4.6,2.2,5,0,77,0,G,8), avCyl(0.6,3.6,5,0,97.4,0,0xb89048,8)];
     avBatch(carGeo(geo), posts, Object.assign({key:'avlamp', inkW:0.7}, CAR_PAINT), now?195:100);
-    if(!now){ for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]){ const z=A.ATLANTIC+s*71; arms.push({x, y:Y, z, s:1, ry:s>0?0:Math.PI, c:0xffffff}); glob.push({x, y:Y+80, z:z-s*17, s:5, sy:5.6, sz:5, c:0xffffff}); }
+    if(!now){ for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]){ const z=A.ATLANTIC+s*71; arms.push({x, y:Y, z, s:1, ry:s>0?0:Math.PI, c:0xffffff}); glob.push({x, y:Y+80, z:z-s*17, s:5, sy:5.6, sz:5, c:0xffffff}); hfHang(x-2,x+2,Math.min(z,z-s*18),Math.max(z,z-s*18),Y+88,Y+79,3); }
       avBatch(carGeo([avCyl(0.9,0.9,18,0,87.4,-9,0x24352e,6,Math.PI/2), avCyl(0.6,0.6,14,0,80,-5,0x24352e,5,Math.PI/4), {g:new T.ConeGeometry(9,6,10,1,true), m:bwM(0,86,-17,1), c:0x2f5a48, fix:1}]), arms, Object.assign({key:'avarm', inkW:0.7, side:T.DoubleSide}, CAR_PAINT), 95); }
     avBatch(bwGeo('sph'), glob, glMat, 10); W.stats.avenue.lamps=glob.length; }
 
@@ -156,8 +160,8 @@
     const free=W.avFree=SIG_STREETS().filter(x=>!used.has(x) && x!==TOWER.pac && x!==TOWER.atl && x>-7400), step=hl*2+(now?26:22), park=(x,z,ry,k)=>{ if(avH(x,z,31)>much*(k||1)) return; const h=avH(x,z,32), kind=h<0.62 ? 0 : 1; PK.push({x:x+(avH(x,z,33)-0.5)*3, y:Y, z:z+(avH(x,z,34)-0.5)*10, s:1, ry:ry+(avH(x,z,35)-0.5)*0.05, c:avPick(COL,avH(x,z,36)), kind}); };
     for(const X of free) for(const [za,zb] of [[A.PACIFIC-A.AVE_W/2-56,A.ATLANTIC+A.AVE_W/2+56],[A.ATLANTIC-A.AVE_W/2-56,A.ARCTIC+A.AVE_W/2+56]]) for(const q of [-1,1]) for(let z=za-hl; z-hl>=zb; z-=step){ park(X+q*28, z, q>0?Math.PI:0); if(Y87() && X>-3000 && X<4300) L.meter.push({x:X+q*44.6, y:Y, z:z+6, s:1, ry:q>0?-Math.PI/2:Math.PI/2, c:0xffffff}); }
     if(!now) for(const X of SIG_STREETS()) for(const q of [-1,1]) for(let x=X+80+hl; x+hl<X+A.STREET-80; x+=step+14) if(X>-7000) park(x, A.ARCTIC+q*51, q>0?Math.PI/2:-Math.PI/2, 0.6);
-    const PM=CG.map(g=>{ g.computeBoundingBox(); return g.boundingBox.max.y; }); CG.slice(0,2).forEach((g,k)=>avBatch(g, PK.filter(p=>p.kind===k), Object.assign({key:now?'avpark':'avparko'}, CAR_PAINT), 60));
-    for(const p of PK){ const al=Math.abs(Math.sin(p.ry))>0.5; hfBox(p.x-(al?hl*0.45:8), p.x+(al?hl*0.45:8), p.z-(al?8:hl*0.45), p.z+(al?8:hl*0.45), Y+PM[p.kind], 2); } W.avParked=PK;
+    CG.slice(0,2).forEach((g,k)=>avBatch(g, PK.filter(p=>p.kind===k), Object.assign({key:now?'avpark':'avparko'}, CAR_PAINT), 60));
+    hfDrawn(CG.slice(0,2).map((g,k)=>[avTops(g), PK.filter(p=>p.kind===k)]), true); W.avParked=PK;
     // (the meters of 1987 stand where the cars do. There were none before the second of August 1937: STR-010)
     if(L.meter.length) avBatch(carGeo([avCyl(1,1.2,30,0,15,0,0x8a8e94,6), F(4.6,7,3.4,0,33.4,0,0x9aa0a6), {g:new T.CylinderGeometry(2.3,2.3,3.4,10,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2).rotateX(0), m:bwM(0,36.8,0,1), c:0x9aa0a6, fix:1}, F(3,2.2,0.4,0,36.8,1.8,0xe8e4d4)]), L.meter, Object.assign({key:'avmeter', inkW:0.7}, CAR_PAINT), 42);
     Object.assign(W.stats.avenue,{mail:L.post.length, alarms:L.alarm.length, baskets:L.bask.length, news:L.news.length, phones:L.phone.length, stops:L.stop.length, parked:PK.length, meters:L.meter.length}); }
@@ -171,6 +175,7 @@
       if(f.s>0) fence.push({x:f.x, y:Y, z:mid, s:f.w+4, sy:25, sz:1.6, c:avPick([0x9a8468,0x8a7a64,0xb0a48c],h)});
       if(TODAY() || h>(Y87()?0.4:0.72)) continue; const n=f.w>120 ? 2 : 1; for(let k=0;k<n;k++){ const x=f.x+(n>1 ? (k-0.5)*f.w*0.5 : (h-0.35)*f.w*0.5), L=Math.min(room-12, 78), z0=zb+inl*1, z1=zb+inl*(L+1); pole.push({x, y:Y, z:z1, s:2, sy:52, c:0x6a5240}); line.push({x, y:Y+49.6, z:(z0+z1)/2, s:0.5, sy:0.5, sz:L, c:0xe8e4d8});
         let z=z0+inl*5; for(let j=0;j<9;j++){ const q=avH(x+j*7,z1,42), w=q<0.3 ? 17+6*q : 6+7*q, hh=q<0.3 ? 25 : 9+12*avH(x+j,z1,43); if(Math.abs(z+inl*w-z0)>L-3) break; if(avH(x+j*3,z1,44)>0.14) wash.push({x, y:Y+49.4, z:z+inl*w/2, s:1, sy:hh, sz:w, c:q<0.3 ? 0xfaf8f2 : avPick([0xfaf8f2,0xf4f0e4,0x9ab4d0,0xf0c8b8,0xe8d8a0,0xb8402c,0x3a4a6b],avH(x+j*5,z1,45)), k:0.97}); z+=inl*(w+2.6); } } }
+    for(const q of fence) hfBox(q.x-q.s/2,q.x+q.s/2,q.z-q.sz/2,q.z+q.sz/2,Y+25,2);
     if(fence.length) batch(bwGeo('box'), fence, {key:'avfence', inkW:0.7, frag:'{ diffuseColor.rgb*=0.86+0.2*step(0.5,bwH(vec2(floor((vSW.x+vSW.z)/4.0),1.0))); diffuseColor.rgb=mix(diffuseColor.rgb, BW_INK, bwLine((fract((vSW.x+vSW.z)/4.0)-0.5)*4.0,0.25)*0.45*bwRange(vSW.x)); }'});
     if(pole.length) batch(bwGeo('cyl'), pole, {key:'pole', chunk:9000}); if(line.length) batch(bwGeo('boxc'), line, {key:'pole', ink:false, chunk:9000});
     // (each piece hangs from its line and swings from there)
