@@ -489,7 +489,7 @@
   LUR.band=()=>0.05; LHR.band=()=>0;
   SUR.doorsMake=function(R){ const now=NOW(), Y=MAP.TOWN_Y, x=now?SU.x:SU.x+41, F=[];
     // (the way in: the arcade over the boards, or the casino's canopy, is cleared above the ground at the doors)
-    for(let z=-46; z<=-12; z+=6) for(let xx=x-12; xx<=x+12; xx+=6){ const i=Math.floor((xx-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i>=0 && j>=0 && i<HF.nx && j<HF.nz) HF.h[j*HF.nx+i]=0; }
+    for(let z=-46; z<=-12; z+=6) for(let xx=x-12; xx<=x+12; xx+=6){ const i=Math.floor((xx-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i>=0 && j>=0 && i<HF.nx && j<HF.nz) hfClear(j*HF.nx+i); }
     if(now){ F.push({g:new T.BoxGeometry(56,74,2), m:bwM(x,Y+37,-60,1), c:0xd8b060}, {g:new T.BoxGeometry(50,68,2), m:bwM(x,Y+36,-59.4,1), c:0x2a2034}); }
     else F.push({g:new T.BoxGeometry(22,62,2), m:bwM(x,Y+31,-60,1), c:0xe6a83a}, {g:new T.BoxGeometry(18,56,2), m:bwM(x,Y+28,-59.4,1), c:0x5a3020});
     W.noHF=true; add(things(F,'sudoor')); W.noHF=false;

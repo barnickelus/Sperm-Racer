@@ -136,7 +136,7 @@
     // the counters: enamelled boards in the old years, laminate and a steel rim later; an urn or a machine, a jar, napkins
     const C=PLAY.stands; if(C.length){ const top=old?0xe8e2d4:0xc8ccd2, g=old ? bwMerge([box(0,9.2,3.4,36,18.4,6.4,WHT), box(0,19,3.4,38,1.3,8.4,top), box(0,2,6.7,36,1,0.4,0x3a3440), box(0,16,6.8,36,1.6,0.3,0xf4ead2), ...[-12,0,12].map(x=>box(x,9,6.75,9.6,10,0.3,0xf4ead2)), cyl(14.6,24.4,2.6,2.6,2.9,9.6,0xc8ccd0,12), cyl(14.6,29.8,2.6,1.1,2.4,1.4,0xb8862c,10), box(14.6,22,5.6,0.7,0.7,1.6,0xb8862c), cyl(-13.6,21.8,3,1.7,1.7,4.2,0xd8e4e0,10), cyl(-13.6,24.2,3,1.4,1.4,0.7,0xb8862c,10)])
         : bwMerge([box(0,9.2,3.4,36,18.4,6.4,WHT), box(0,19,3.4,38,1.3,8.4,top), box(0,17.4,7.4,38,1.1,0.5,0xe8ecf0), box(0,2,6.7,36,3,0.4,0x2a2a30), box(14,24.2,2.2,7,9,5.6,0xd8dce0), box(14,25.4,5.1,4.8,3.6,0.4,0x2a2c34), box(-13,21.4,3.4,4.4,3.4,3.4,0x3a3c44), cyl(-8.6,21.8,3.6,1.3,1.3,4.2,0xd0342c,8)]);
-      const cc=old ? [0x2f6a5c,0x9a342c,0x2c4a7a,0xc8963a] : [0xe85a2c,0x2ca0a8,0xe0a020,0xc83a5a]; batch(g, C.map((s,i)=>({x:s.x, y:Y, z:0, s:1, c:cc[i%4]})), {key:'counter'});
+      const cc=old ? [0x2f6a5c,0x9a342c,0x2c4a7a,0xc8963a] : [0xe85a2c,0x2ca0a8,0xe0a020,0xc83a5a]; batch(g, C.map((s,i)=>({x:s.x, y:Y, z:0, s:1, c:cc[i%4]})), {key:'counter'}); for(const s of C) hfBox(s.x-18,s.x+18,0.2,6.6,Y+19.7,1);
       C.forEach((s,i)=>{ const tx=standBoard(s), m=new T.Mesh(new T.PlaneGeometry(20,18), mat({map:tx, key:'standboard'})); m.position.set(s.x-7.6,Y+34.5,-12.9); m.name='acw-standboard'; add(m); }); }
     WK.m2=new T.Matrix4(); }
   // the board behind the counter: what there is, lettered as the year lettered. No prices: those that are known are on the shops' own signs

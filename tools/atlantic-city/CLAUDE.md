@@ -46,6 +46,7 @@ sounds to judge, not code.
   - `body-test.mjs` (no browser, half a minute): who is knocked is a body with weight, and catches themselves; struck out of a dive they sit down and get up again. After any change to `g_body.js`.
   - `dive-test.mjs`: both birds are flown hard into walls and people in every year: the game goes on, whoever is struck goes down clear of walls and gets up, no child is knocked over. After any change to `g_slap.js`, `g_slam.js` or `g_knock.js`.
   - `ground-test.mjs`: nothing unseen stops a bird on foot, and the two birds are never in one place.
+  - `air-test.mjs`: no unseen walls: where a bird is kept out something is drawn, and where it is let through nothing is.
   - `roof-test.mjs`: a bird on a roof stands on what is drawn. `glow-test.mjs`: nothing glows from far away by day.
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
   database: `research/` (start with `research/BUILDING.md`).

@@ -125,7 +125,7 @@
     for(const lx of [-120,-40,40,120]){ S.push(bwStick([p.x+lx,Y,z+12],[p.x+lx,y1,z+12],4,0x3a3440)); S.push(bwStick([p.x+lx,Y,z+44],[p.x+lx,y1-30,z+12],2.4,0x3a3440)); }   // (its legs stand on the pier; the board overhangs it)
     for(let k=0;k<4;k++){ const y=y0+(y1-y0)*k/3; S.push(bwStick([p.x-w*0.47,y,z+12],[p.x+w*0.47,y,z+12],2,0x3a3440)); }
     batch(bwGeo('boxc'), S, {key:'specframe'});
-    hfBox(p.x-w/2,p.x+w/2,z+6,z+14,y1,2);
+    hfHang(p.x-w/2,p.x+w/2,z+4,z+14,y1,y0,2); for(const lx of [-120,-40,40,120]) hfBox(p.x+lx-2,p.x+lx+2,z+10,z+14,y1,4);
     SIGN_ROWS.push({x:p.x, y:Y+250, z:z+4, w, h:92, ry:Math.PI, slot:signSlot('SURFWHITE DENTAL CREAM',{bg:'#141016',fg:'#fff6d8',inner:'#f0c050',font:'Anton'}), bulbs:1});
     SIGN_ROWS.push({x:p.x, y:Y+165, z:z+4, w:w*0.86, h:50, ry:Math.PI, slot:signSlot('FOR TEETH AS WHITE AS THE SURF',{bg:'#a3301f',fg:'#fff6d8',font:'Anton'}), bulbs:1});
     W.spectacular=[p.x, Y+220, z]; }
