@@ -20,7 +20,7 @@ and other boardwalk noises could be a little louder compared to the background c
 - **Waists** (`fbTop`, `e3_body.js`). A bare body went on inside the trousers as far as the hips; when he sat, that skin went with the back, not with the hip, and came out through the waistband in teeth. It now ends a hand's breadth inside the band, and lies further in.
   Looked at close up in sixteen outfits of 1987, standing and seated. Found on the way: the white stripes of a tracksuit ran up on to the hem of a seated jacket (`e2b_paint87.js`, 17); gone.
 - **Cars** (`d3b_cars.js`, new). Each was a stack of boxes. Now a body: hoods, fenders, wheel arches, windscreens that lean, panes with posts, seats and people. Three kinds for the old years, three for 1987, three for 2027, and the jitney.
-  Drawn in to the width of a lane (two side by side touched). Fewer sides to wheels, heads and tubes on a touch screen: `isTouch`.
+  Drawn in to the width of a lane (two side by side touched). A plate is read aloud before it is used: one in 2027 spelled a rude word. Fewer sides to wheels, heads and tubes on a touch screen: `isTouch`.
 - **The diving horse** (`d1_horse.js`, new; the show in `d_piers.js`). A horse with a horse's joints, a gallop, a leap, a swim and a walk; the girl climbs the ladder and waits on the platform; the ramp, tower and tank are timber.
 - **The carousel** (`d_piers.js`). Sixteen carved horses of four carvings and six coats, twisted brass poles, rounding boards with mirrors and bulbs, a drum of mirrors and painted views, and riders astride (`pplRide`, seat way 6 in `e_people.js`), dressed for the year.
 - **Louder boards** (`g_noise.js`, `g_air.js`). At the 1987 arcade the place's own noises were about 30 dB under the voices and are now about 10 under; on the open boards from about 21 under to 9. Measured from the game's own mix. The crowd's chatter itself came
@@ -28,6 +28,9 @@ and other boardwalk noises could be a little louder compared to the background c
 - **Outlines** (`g_sun.js`). Two faults. The race game's kit breaks its line into dashes, then dots, as it goes away, and draws the pieces bolder: over a town that came out as purple blocks. Here the line stays whole, thins as it goes and takes the haze's colour (`farLine`).
   And a colour a hair below nothing has no value in the display curve: some machines draw it black, as specks round the light column. Every colour is now kept at nothing or above (`colourGuard`). **The specks do not show on the machine here, so only his iPad can tell.**
 - **Cost on a tablet**, before and after, triangles drawn in a street full of cars: 1927 2.06 to 2.41 million, 1932 3.62 to 3.84, 1987 at the pier 4.47 to 4.59, 2027 1.04 to 1.25.
+  The game's own work a frame, on the machine here: the same in 1927, 1987 and 2027, in 1932 from about 2.2 to 2.5 thousandths of a second.
+- **Seen on the way, not touched:** the finishing pass over the whole picture (glow, edges, the shimmer of heat) takes most of the time of a frame at noon on a machine without a graphics chip, twice as much looking along the beach as elsewhere.
+  It was so in the live version too. If he ever says that the beach stutters at midday, look there first.
 
 ## 2026-12-28, twenty-eighth round: 1987's clothes, hair and music (live)
 
