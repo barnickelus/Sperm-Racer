@@ -142,7 +142,9 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
 '''
 once('<body>\n', '<body>\n' + cover, 'cover')
 # 6. which edition this is: a name made from the page itself and from the list of recorded lines, so that the same sources give the same name
-DAY = '23 December 2026'
+# (its day is that of the newest entry in the notes: typed by hand, it stood at 23 December through three rounds)
+_y, _m, _d = re.search(r'^## (\d{4})-(\d\d)-(\d\d)', (here / 'NOTES.md').read_text(encoding='utf-8'), re.M).groups()
+DAY = f"{int(_d)} {'January February March April May June July August September October November December'.split()[int(_m) - 1]} {_y}"
 cast = hashlib.sha256(b''.join((repo / 'ac-voices' / f).read_bytes() for f in ('cast-v2.json', 'cast-old.json') if (repo / 'ac-voices' / f).exists())).hexdigest()[:8]
 s = s.replace('@CAST@', cast).replace('@DAY@', DAY).replace('@FACES@', FACE_CSS)
 edition = hashlib.sha256(s.encode()).hexdigest()[:8]

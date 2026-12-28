@@ -7,11 +7,12 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 28 December 2026** at his word ("Yes put both live once the tests pass"): the fixes of the morning (the freeze "Can't find variable: r" among them) and the twenty-sixth round, whole. Edition `0acef2bb`,
-main at `afc1d78`, the branch up to `8fc06f9`. All 1,493 live files (388 MB) match the build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry below says "not
-live", it was so when written.
+**Live since 28 December 2026, midday,** at his word ("Put both live"): the twenty-seventh round (no unseen walls) and the twenty-eighth (1987's clothes, hair and music).
+Edition `107c5437`, main at `ee88a4f`, the branch up to `f670f2b`. All 1,569 live files (407 MB) match the build; all five years, the voices and the racing game were opened on the live
+site without an error. The opening page of that edition still says "Version of 23 December 2026": the day was typed by hand in `build.py`. On the branch it is now read from the
+newest entry here, and goes live with the next round. Where an entry below says "not live", it was so when written.
 
-## 2026-12-28, twenty-eighth round: 1987's clothes, hair and music (not live yet)
+## 2026-12-28, twenty-eighth round: 1987's clothes, hair and music (live)
 
 His word: "Work on 87's clothing, hairstyles and locational music". What was looked up and what is invented: `HISTORY.md`, "Clothes and hair of 1987" and "The music of
 each place in 1987".
@@ -33,7 +34,7 @@ each place in 1987".
 - **Tested:** `check-all`, `body-test` and all ten browser tests passed on `876313d`.
 - I can measure the tunes but not hear them. He must say whether they please.
 
-## 2026-12-28, twenty-seventh round: no unseen walls (not live yet)
+## 2026-12-28, twenty-seventh round: no unseen walls (live)
 
 His picture of Tony before the Grand Pier's gate in 2027: "You cant fly through this currently, theres an invisible boundary".
 
