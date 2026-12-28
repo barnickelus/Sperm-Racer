@@ -97,7 +97,9 @@
     if(!c.halt){ const [cx]=stLens(); for(const s of W.avStops||[]){ if(s.D!==D || s.av!==c.av || s===c.done || s.here || Math.abs(s.X-cx)>1300) continue; const d=(s.at-c.at)*D; if(d<0 || d>150 || d<c.v*c.v/230) continue; if((s.riders||[]).some(q=>!q.wk && (q.rd.st==='wait' && !q.away || q.rd.st==='ride' && t-q.rd.t>24))){ c.halt=s; c.open=0; } break; } }
     const s=c.halt; if(!s) return want; const d=(s.at-c.at)*D;
     if(s.D!==D || d<-14){ c.halt=null; c.open=0; if(s.here===c) s.here=null; c.done=s; return want; }
-    if(!c.open){ if(d<2.2){ if(c.v<1){ c.open=t; s.here=c; s.n=0; } return 0; } return Math.min(want, Math.max(4,d*0.75)); }
+    // (a few steps short of its place, and held there by whoever waits before it at the light: it opens where it stands. Its doors were shut for
+    //  twelve seconds, with people waiting beside it: seen on the film of 28 December 2026)
+    if(!c.open){ c.stood=c.v<1 && d<34 ? c.stood||t : 0; if(d<2.2 || c.stood && t-c.stood>0.8){ if(c.v<1){ c.open=t; c.stood=0; s.here=c; s.n=0; s.slip=Math.max(0,d); } return 0; } return Math.min(want, Math.max(4,d*0.75)); }
     if(t-c.open>3 && s.n<=0 && !(s.riders||[]).some(q=>q.rd.st==='wait' && !q.wk && !q.away && t-c.open<4.5) || t-c.open>17){ s.here=null; c.halt=null; c.open=0; c.done=s; return want; }
     return 0; }
 
@@ -114,9 +116,9 @@
 
   // ---- the stops ----
   function rideOver(q){ const R=q.rd; Object.assign(q,{L:0,pose:0,do:0}); R.t=W.t; if(R.off){ R.off=false; R.s.n=Math.max(0,R.s.n-1); } if(R.d && R.st!=='in'){ R.d.busy=false; R.d=null; } }
-  function rideBoard(q, s, k){ const R=q.rd, x=s.door+s.D*(k%2?6:-6), side=Math.sign(s.z-s.av), kerb=s.av+side*(MAP.AVE_W/2+7); s.n++; R.off=true;
+  function rideBoard(q, s, k){ const R=q.rd, x=s.door-s.D*(s.slip||0)+s.D*(k%2?6:-6), side=Math.sign(s.z-s.av), kerb=s.av+side*(MAP.AVE_W/2+7); s.n++; R.off=true;
     walkStart(q,[wkTo(x,kerb,false,{lock:true}), wkTo(x,s.side+side*7,false,{lock:true}), wkTo(x,s.side-side*13,false,{lock:true}), {lock:true,do(q){ R.st='ride'; q.wk.hid=true; q.away=true; townShade(q,false); rideOver(q); walkDone(q); }}],'ride'); q.wk.over=()=>{ R.st='wait'; rideOver(q); }; STR.stat.on=(STR.stat.on||0)+1; }
-  function rideAlight(q, s, k){ const R=q.rd, x=s.door+s.D*(k%2?6:-6), side=Math.sign(s.z-s.av), z=s.av+side*(MAP.AVE_W/2+16); let d=null, bd=1e9; for(const D of W.avDoors||[]){ if(D.av!==s.av || D.s!==-side || stBusy(D)) continue; const u=Math.abs(D.x-x); if(u<bd && u>18 && u<300 && walkFree(x,z,D.x,D.z+D.s*(D.D+17))){ bd=u; d=D; } }
+  function rideAlight(q, s, k){ const R=q.rd, x=s.door-s.D*(s.slip||0)+s.D*(k%2?6:-6), side=Math.sign(s.z-s.av), z=s.av+side*(MAP.AVE_W/2+16); let d=null, bd=1e9; for(const D of W.avDoors||[]){ if(D.av!==s.av || D.s!==-side || stBusy(D)) continue; const u=Math.abs(D.x-x); if(u<bd && u>18 && u<300 && walkFree(x,z,D.x,D.z+D.s*(D.D+17))){ bd=u; d=D; } }
     s.n++; R.off=true; if(d){ d.busy=true; R.d=d; } R.st='busy'; Object.assign(q,{x, z:s.side-side*13, y:MAP.TOWN_Y});
     walkStart(q,[{lock:true,do(q){ q.wk.hid=true; walkStand(q,x,s.side-side*13,side>0?0:Math.PI,MAP.TOWN_Y,0); walkDwell(q,{n:0,ax:x,az:z,t:0.2+0.9*k}); }}, wkTo(x,s.side+side*7,false,{lock:true,do(q,o){ q.wk.hid=false; q.away=false; townShade(q,true); walkLeg(q,o); }}), wkTo(x,z,false,{lock:true}), {do(q){ R.off=false; s.n--; walkNext(q); }},
       ...(d ? stIn(d,q=>{ R.st='in'; rideOver(q); walkDone(q); }) : [wkTo(R.x,R.z,true), {do(q){ rideWait(q); }}])],'ride'); q.wk.home={x:R.x,z:R.z,hd:R.hd,y:MAP.TOWN_Y,L:0,pose:0,do:0}; q.wk.over=()=>{ if(R.d) R.d.busy=false; R.d=null; R.st='wait'; rideOver(q); q.away=false; townShade(q,true); }; STR.stat.off=(STR.stat.off||0)+1; }
