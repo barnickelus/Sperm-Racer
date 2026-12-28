@@ -406,6 +406,40 @@ Invented: Walter Finch and the Finch Land & Title office (Finch & Wren Land, if 
 every casino, motel, shop and billboard name; the 1987 crowd, its talk and its finds; the music. What a lot goes for in each
 year is under "Prices", below; sold lots belong to the casinos. Nothing in 1987 names a real business or a real person.
 
+### Clothes and hair of 1987 (`g4f_wear87.js`, `e2b_paint87.js`; the kinds looked up, who wears what a guess)
+
+The steward's word of 28 December 2026: "Work on 87's clothing, hairstyles and locational music". Before that, everybody young on the boards in 1987 wore a T-shirt and shorts, a tank top or a sundress.
+
+- **Big sweatshirts, T-shirts and leggings.** Long loose tops "popularly worn with leggings and stirrup pants" in the late 1980s [W80F]; leggings "Available in a rainbow of colors" [FIT80]. In the game: a sweatshirt off one shoulder over
+  leggings and rolled socks, with a wide belt or a side ponytail; children in the same with a round neck. What is printed on them is shapes, never a word or a mark.
+- **Acid-washed denim.** "Acid and stone-washed jeans" [FIT80]; denim jackets "worn by both genders" [FIT80]. In the game: jeans on men and women, shorts, and a short jacket over a mini skirt; "From 1987 until the early 1990s, the mini skirt was the
+  only length supported by fashion designers" [W80F].
+- **Shoulders.** "jackets with heavily padded shoulders, vibrant colours" [FIT80], though the pads "became increasingly smaller" late in the decade [W80F]. In the game: a power suit, and a man's loose jacket over a T-shirt, its sleeves pushed up to
+  show the lining, the look of 1984 to 1986 [W80F] still worn at the shore.
+- **Tracksuits** with stripes down the arm and leg [W80F]; **collared shirts** with the collar up [FIT80], plain, striped or loud, over loud or washed shorts; **high waists** with a wide belt.
+- **Furs** on a few women when the nights are cold: women in "full-length furs" in a queue at a casino in 1989 [CLO-039, CLO-095].
+- **Hair.** The mullet, on white working men [CLO-087]; short sides and neat hair on men in jackets [CLO-088]; bangs teased into a peak [CLO-089]; perms and mousse [CLO-090]; flat tops and high fades, with the wet curl on its way out [CLO-091]; the side
+  ponytail and the banana clip [CLO-092] (a scrunchie holds it: patented that year [TOP-052]); long blunt cuts [CLO-093]; a plum-red dye on a few young women [CLO-094]. Moustaches "waned as the decade progressed" [W80H]: here on about a third of the men with a mullet.
+- **Left out**: leg warmers (the early 1980s [W80F]); anybody's real shop, brand or team; jackets with words on the back.
+- **Guesses**: how many wear each thing (roughly one in six to one in three of the people it could be on; fewer on the sand); the little earphones round a neck (no record was found for them here); that it was worn on this boardwalk at all: the pages are
+  about the country, and the two colour slides of the boards that were found are of 1985 [CLO-032, CLO-033].
+
+[FIT80] Fashion Institute of Technology, "1980-1989", Fashion History Timeline, https://fashionhistory.fitnyc.edu/1980-1989/
+[W80F] "1980s in fashion", https://en.wikipedia.org/wiki/1980s_in_fashion
+[W80H] "Hairstyles in the 1980s", https://en.wikipedia.org/wiki/Hairstyles_in_the_1980s
+(all read 28 December 2026)
+
+### The music of each place in 1987 (`music/eighties.py`; every tune the game's own; the kinds partly looked up)
+
+- **Looked up.** The casinos' lounges had a band most of the day, one of them from half past eleven in the morning to an almost empty room [FUN-064]. One lounge of the 1980s was known for loud jump-blues and swing bands with a tenor saxophone out in front
+  [SL1, SL2]; another, up to about 1987, for jazz singers with a piano, a bass, drums and a guitar [SL3]. So the Marigold has a jump band, the Golden Gull a piano trio, the Tidewater its old saxophone and electric piano. What the hits were like that autumn
+  [TOP-151, TOP-159] gave the beats and the sounds of the shops' and the beach radios' pieces; no tune is taken from any of them.
+- **Kentucky Avenue** had been the street of the jazz clubs; the best known of them closed in 1986 [KY1, KY2]. The saxophone heard after dark from an open window over the boards, one person alone, is invented with that in mind. Nobody in the game names the club.
+- **Invented**: what is played at the ship of shops (soft, for shopping), at the Hippodrome of an evening, at the Sandpiper's bar and the old Pelican's, by the doors of the shops, on the porches of the avenues (a box with salsa, a beat, or old slow songs) and on the
+  sand, where each radio has a station of its own. No record was found for the music of the beach, of the shops or of the avenues in 1987. That the carousel still had a band organ is a guess too.
+
+[SL1] https://shorelocalnews.com/?p=82420 · [SL2] https://shorelocalnews.com/?p=66624 · [SL3] https://shorelocalnews.com/?p=265630 · [KY1] https://en.wikipedia.org/wiki/Club_Harlem · [KY2] https://atlanticcityexperience.org/the-magic-of-kentucky-avenue.html (read 28 December 2026)
+
 ## The rise and the fall: the town in each year
 
 The three years now differ in who is on the boards, how many there are, what stands along the boards and what is left

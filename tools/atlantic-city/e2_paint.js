@@ -61,7 +61,8 @@
       for(float i=0.0;i<4.0;i+=1.0){ float q=pplHash(i*3.7+sx*1.3+h*17.0), t=clamp((27.5+0.7*q-0.3*i-y)/(3.0+2.6*q),0.0,1.0), xs=(0.42+0.8*i+0.3*q)*mix(1.16,0.86,smoothstep(0.0,0.8,t))+0.08*sin(y*1.1+i);
         r=max(r,pplStroke(ax-xs,0.05*pow(max(sin(3.1416*min(t*1.03,1.0)),0.0),0.7),f)*step(0.001,t)*step(t,0.97)*step(0.18,q)); }
       return r; }
-    void pplDress(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(k<9.5 || (k>20.5 && k<21.5) || k>27.5) return;
+${PPL_87}
+    void pplDress(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(k<9.5 || (k>20.5 && k<21.5) || k>27.5) return; if(pplDress87(L,c,ink)) return;
       float x=L.x, y=L.y, ax=abs(x), f=max(0.7*length(vec2(fwidth(x),fwidth(y))),0.004), fr=step(0.0,L.z), h=vFc.z, P=0.04; pfZ=L.z; vec2 q=vec2(ax,y); vec3 CRM=${bwG3(0xf4eee2)}, tr=vTrm, dk=vTrm*0.42+vec3(0.012);
       if(k>25.5){
         if(y>36.0){ // a straw hat: the plait goes round and round, its rows drawn finer than the edge

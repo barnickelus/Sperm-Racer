@@ -3,7 +3,7 @@
 rendered with FluidSynth and the FluidR3 GM bank (MIT), cut to a seamless loop, and encoded as a small mono MP3.
 
 usage: python3 compose.py OUTDIR [piece ...]
-       python3 compose.py --install OUTDIR    (after rendering: copies the MP3s into ac-music/ under names that carry a hash
+       python3 compose.py --install OUTDIR [piece ...]    (after rendering: copies the MP3s into ac-music/ under names that carry a hash
                                                of their bytes, and prints the table for PIECES in g_music.js)
 needs: numpy, fluidsynth with /usr/share/sounds/sf2/FluidR3_GM.sf2, ffmpeg with libmp3lame.
 Each melody is chosen note by note: a chord tone on the strong beats, steps between, an arch to each phrase, from a seed.
@@ -161,7 +161,7 @@ class Song:
             out += b'\x00\xff\x2f\x00'
             return b'MTrk' + struct.pack('>I', len(out)) + bytes(out)
 
-        tempo = int(60_000_000 / s.bpm)
+        tempo = round(60_000_000 / s.bpm)
         end = int((reps * s.L + tail) * TPB)
         tracks = [trk([(0, 0, b'\xff\x51\x03' + tempo.to_bytes(3, 'big')), (end, 9, b'\xff\x01\x03end')])]
         rng = random.Random(7)
@@ -721,13 +721,17 @@ PIECES = dict(ballroom27=foxtrot, carousel27=waltz, hipp27=march, arcade27=rag, 
               lounge87=lounge, arcade87=chip, records87=synthpop, venue=rock, popnow=pop)
 import score    # the theme, and the five years' music under everything
 PIECES.update(score.pieces(Song, MAJOR, MINOR, bassnote, drums))
+import eighties  # 1987, place by place
+PIECES.update(eighties.pieces(Song, MAJOR, MINOR, DORIAN, pc, bassnote, drums, comp))
 
-def install(out):
+def install(out, only=None):
     import hashlib, shutil, json
     dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'ac-music')
     os.makedirs(dst, exist_ok=True)
     tab = {}
     for nm, fn in PIECES.items():
+        if only and nm not in only:
+            continue
         s, _ = fn()
         src = os.path.join(out, nm + '.mp3')
         h = hashlib.sha256(open(src, 'rb').read()).hexdigest()[:8]
@@ -739,7 +743,7 @@ def install(out):
 
 if __name__ == '__main__':
     if sys.argv[1] == '--install':
-        install(sys.argv[2])
+        install(sys.argv[2], sys.argv[3:])
         sys.exit(0)
     out = sys.argv[1]
     names = sys.argv[2:] or list(PIECES)

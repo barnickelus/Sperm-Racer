@@ -18,7 +18,7 @@
   // fine: the same figure with twice the facets round every form and its profiles
   // drawn through as curves, for the few people close enough for corners to show.
   // The trunk, the limbs and long hair are made in e3_figure.js, in one piece each.
-  const UMB_KINDS=new Set(['man','woman','nsen','nsenw','ntee','nteeh','nhood','ntank','nsun','nleg']), UMB_AT=[5.3,6.2];
+  const UMB_KINDS=new Set(['man','woman','nsen','nsenw','ntee','nteeh','nhood','ntank','nsun','nleg','nmul','nblz','ntrk','npol','nswt','nden','nhiw','npow','nfur']), UMB_AT=[5.3,6.2];
   function personGeo(kind, hull, fine, slim){   // (fine: true for the few near the lens; 0 for the plainest, which a phone's crowd is and every crowd far off is made from)
     const lo=fine===0 || W.quality<0.8 && !fine, hi=!!fine, lite=hi && W.quality<0.8 && !slim, parts=[]; let G=null;
     const up=n=>lite?Math.ceil(n*1.4):hi?n*2:n;
@@ -144,7 +144,7 @@
           const vx=ty*uz-tz*uy, vy=tz*ux-tx*uz, vz=tx*uy-ty*ux, u=j/(m-1), r=w*Math.pow(Math.sin(Math.PI*(.2+.8*u)),.7)*(j===m-1?0:1);
           const g=k/n*2*Math.PI, e=r*Math.cos(g), f=r*flat*Math.sin(g), eu=e*ct-f*st, ev=e*st+f*ct;
           return [c[0]+ux*eu+vx*ev, c[1]+uy*eu+vy*ev, c[2]+uz*eu+vz*ev]; }, m,n,part,slot,o); } };
-    if(kind.charAt(0)==='@') CAST_K[kind.slice(1)](F); else if(kind.charAt(0)==='n') personPartsNow(kind, F); else person1927(kind, F);
+    if(kind.charAt(0)==='@') CAST_K[kind.slice(1)](F); else if(WEAR87.has(kind)) personParts87(kind, F); else if(kind.charAt(0)==='n') personPartsNow(kind, F); else person1927(kind, F);
     // An umbrella (24), for the grown people in street clothes: a shaft from the right hand, held before the shoulder, and
     // eight gores over the head. Folded away to nothing until it rains (PPL_VTX, "the rain"). A man's is black; a woman's
     // of the old years takes her hat's colour, darkened; later ones take the colour of the wearer's top.
@@ -1171,7 +1171,7 @@
       if(bFc>0.5){ float q=uT*5.2+ph*9.0; if(bFc<1.5){ vFc.z=8.0+2.3; vFc.w=max(vFc.w,1.45); vFc.xy=vec2(0.0); md=-0.3; } else if(bFc<2.5) { vFc.z=4.0+1.4+0.25*sin(q*0.6); vFc.w=max(vFc.w,0.5+0.12*sin(uT*1.7)); md=0.35; } else { vFc.z=0.03; vFc.w=max(vFc.w,0.7); md=-1.0; } }
       vFd=vec4(fract(ph*3.17+h1*0.37), aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : detail==1.0 || detail==3.0 ? 3.0 : 0.0, aSk.w<0.75 ? 0.0 : old, md); }
     else { vFc=vec4(style,detail,fract(h1*5.3+h2*3.7),step(0.7,h1)); 
-      vFd=vec4(pLg ? 2.0 : part<0.5 ? wA0 : 1.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, flJ, flS); }`}   // (on the body: how far it goes with the arm, or a leg; who; how far the elbow or the knee is bent, and how much of the muscles shows: pplFlesh)
+      vFd=vec4(pLg ? 2.0 : part<0.5 ? wA0 : 1.0, aSk.w<0.75 ? 2.0 : fem>0.5 ? 1.0 : 0.0, flJ, flS); if(pSk) vFd.x=3.0; }`}   // (on the body: how far it goes with the arm, or a leg; who; how far the elbow or the knee is bent, and how much of the muscles shows: pplFlesh)
   }`);
   // the shadow on the ground under each one (none under a swimmer, or one up on a seat)
   const PPL_SDECL=`attribute vec4 aPose; attribute vec4 aMove; attribute vec4 aSk; attribute vec2 aOff; attribute vec4 aAct; attribute vec3 aAim; varying float vR; varying float vF;
@@ -1204,17 +1204,17 @@
   function pplMats(){
     if(PPL.mf) return;
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
-    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uLip:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, uBod:{value:KNOCK.P}, uSlam:{value:SL.look}, uVit:{value:VITAL.P}, cameraPosition:{value:new T.Vector3()} };
+    PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uLip:{value:0}, uEt:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, uBod:{value:KNOCK.P}, uSlam:{value:SL.look}, uVit:{value:VITAL.P}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_FLESH+PPL_TURN+PPL_PAINT,
       frag:PPL_THIN+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
         if(vLn.w>2.01 && vLn.w<2.5 && pplTips(vLn)) discard;                                             // (hair cut short ends in tips)
-        float ik=pplInk(vLn,cdist,vGd.y), ik2=0.0;
+        float ik=pplInk(pplSewn(vLn),cdist,vGd.y), ik2=0.0;
         if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }
         else if(vLn.w>27.5){ float tn; ik=pplLock(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
         else if(cdist<900.0){ acwDrawn=vFd.w>0.01 ? 1.0-smoothstep(170.0,300.0,cdist) : 0.0; if(vLn.w>5.5 && vLn.w<6.5) pplTel(vLn,c,scr); else pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
         float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), flB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? 1.0 : 0.0, skB=flB*step(0.5,skn), flH=flB>0.5 ? pplFlesh(vLn,vFd,vMw) : 0.0, seam=flB>0.5 && vFd.w>0.01 && vFd.x<1.5 ? acwSeam : -0.4;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too; flB: or a suit painted on it, which takes the same light, so that no edge shows in the slope between them)
-        vec3 Nn=flB>0.5 ? pplTurn(normalize(vSN),1.3*flH*(1.0-smoothstep(170.0,300.0,cdist))*(vFd.x<1.5 ? 1.0-acwPit(vLn.xyz,step(0.5,vFd.y)*step(vFd.y,1.5),1.0-clamp(1.4*(vMw.z+vMw.w),0.0,1.0)) : 1.0)) : pplBump(normalize(vSN),vSW,pplWrinkle(vLn,vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)),1.0);   // (the flesh, or the wrinkles, near to)
+        vec3 Nn=flB>0.5 ? pplTurn(normalize(vSN),1.3*flH*(1.0-smoothstep(170.0,300.0,cdist))*(vFd.x<1.5 ? 1.0-acwPit(vLn.xyz,step(0.5,vFd.y)*step(vFd.y,1.5),1.0-clamp(1.4*(vMw.z+vMw.w),0.0,1.0)) : 1.0)) : pplBump(normalize(vSN),vSW,pplWrinkle(pplSewn(vLn),vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)),1.0);   // (the flesh, or the wrinkles, near to)
         // (THE FORM IS LIT AS A PAINTER LIGHTS IT: from above and from the side the sun is on, as seen from here, so that a muscle has a light side and a
         //  shaded one even when the sun is behind the one who looks. The sun itself falls on the broad form, and so breaks into no patches. His twelve sitters.
         //  The broad light is gentle, l0, and the muscles' own relief, rl, is laid on top of it at full strength and with a ceiling: so they show in the shade as in the sun,
@@ -1406,8 +1406,9 @@
     streetCast();   // (who waits at the stops, sits on a porch, carries the letters: g_street)
     netCast();   // (the net on the Ocean Pier, its men and who looks on: d9_records)
     townCast();   // (who has an umbrella with them: g_town)
+    if(Y87()){ wear87(); boxes87(); }   // (what is in fashion, and the radios on the porches: g4f_wear87)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
-    pplMats(); PPL.u.uLip.value=TODAY() ? .15 : NOW() ? .55 : 1; const by=new Map(); let speakerId=0;
+    pplMats(); PPL.u.uLip.value=TODAY() ? .15 : NOW() ? .55 : 1; PPL.u.uEt.value=Y87() ? 1 : 0; const by=new Map(); let speakerId=0;
     for(const r of PPL.rec){ const k=(r.wear||r.kind)+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
     const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.wear||r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true));
       fines[kind]=personGeo(kind, false, true, true); fineHulls[kind]=pplSlimHull(fines[kind]);

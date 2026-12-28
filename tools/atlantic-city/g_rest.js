@@ -32,7 +32,7 @@
       for(const x of W.groinX||[]) for(let z=MAP.BW_Z1+60;z<shoreZ(x)+170;z+=60) fixed.push(restBox(x,z,0,19,31));   // (the jetties' rocks)
       if(!Y87()) fixed.push(restBox(MACP.x-3,MACP.z+4,-0.2,32,22));   // (Mac, or Dee, and what is theirs)
       for(const x of W.stairs||[]) fixed.push(restBox(x,MAP.BW_Z1+22,0,STAIR_W+4,30));
-      for(const u of W.umbrellas) fixed.push(restBox(u[0],u[2],0,2.5,2.5));
+      for(const u of W.umbrellas) fixed.push(restBox(u[0],u[2],0,2.5,2.5)); if(Y87()) for(const b of beachBoxes87()) fixed.push(restBox(b.x,b.z,b.ry,8,3.4));
       const cells=new Map(), key=x=>Math.floor(x/160), putBox=b=>{ for(let i=key(b.x-64);i<=key(b.x+64);i++){ if(!cells.has(i)) cells.set(i,[]); cells.get(i).push(b); } }, free=b=>!(cells.get(key(b.x))||[]).some(q=>restHit(b,q)); fixed.forEach(putBox);
       const by=new Map(); for(const r of PPL.rec) if(r.um){ if(!by.has(r.um)) by.set(r.um,[]); by.get(r.um).push(r); }
       const laid=[], put=(r,x,z,a,up)=>{ if(!r.h0) r.h0=[r.x,r.z,r.off?r.off[1]:0,r.y]; r.x=x; r.z=z; r.hd=a; r.y=sandY(x,z)+(up||0); };

@@ -7,7 +7,7 @@
   // and duller with distance, duller still through a hall's walls, left or right as it lies. Indoors the rooms keep their own band.
   const acMusic=(()=>{
     const root='ac-music/', M0=0.5, XF=0.06;
-    const PIECES={"ballroom27":{"f":"ballroom27-e1143b60.mp3","L":32.0,"bpm":120,"beats":64},"carousel27":{"f":"carousel27-01a0489e.mp3","L":36.0,"bpm":160,"beats":96},"hipp27":{"f":"hipp27-63e94b60.mp3","L":32.0,"bpm":120,"beats":64},"arcade27":{"f":"arcade27-0d66efb2.mp3","L":38.4,"bpm":100,"beats":64},"radio29":{"f":"radio29-cc7a625f.mp3","L":25.6,"bpm":75,"beats":32},"violin29":{"f":"violin29-89732053.mp3","L":28.8,"bpm":75,"beats":36},"lounge87":{"f":"lounge87-9f62f198.mp3","L":30.0,"bpm":96,"beats":48},"arcade87":{"f":"arcade87-3b26de96.mp3","L":25.6,"bpm":150,"beats":64},"records87":{"f":"records87-c704ab9e.mp3","L":30.72,"bpm":125,"beats":64},"venue":{"f":"venue-e7f6caad.mp3","L":30.0,"bpm":128,"beats":64},"popnow":{"f":"popnow-4cc63863.mp3","L":30.0,"bpm":96,"beats":48}};
+    const PIECES={"ballroom27":{"f":"ballroom27-e1143b60.mp3","L":32.0,"bpm":120,"beats":64},"carousel27":{"f":"carousel27-01a0489e.mp3","L":36.0,"bpm":160,"beats":96},"hipp27":{"f":"hipp27-63e94b60.mp3","L":32.0,"bpm":120,"beats":64},"arcade27":{"f":"arcade27-0d66efb2.mp3","L":38.4,"bpm":100,"beats":64},"radio29":{"f":"radio29-cc7a625f.mp3","L":25.6,"bpm":75,"beats":32},"violin29":{"f":"violin29-89732053.mp3","L":28.8,"bpm":75,"beats":36},"lounge87":{"f":"lounge87-9f62f198.mp3","L":30.0,"bpm":96,"beats":48},"arcade87":{"f":"arcade87-3b26de96.mp3","L":25.6,"bpm":150,"beats":64},"records87":{"f":"records87-c704ab9e.mp3","L":30.72,"bpm":125,"beats":64},"venue":{"f":"venue-e7f6caad.mp3","L":30.0,"bpm":128,"beats":64},"popnow":{"f":"popnow-4cc63863.mp3","L":30.0,"bpm":96,"beats":48},"jump87":{"f":"jump87-a3b1b8ef.mp3","L":36.0,"bpm":160,"beats":96},"trio87":{"f":"trio87-b32941bb.mp3","L":32.0,"bpm":120,"beats":64},"dance87":{"f":"dance87-338dffde.mp3","L":32.0,"bpm":120,"beats":64},"beat87":{"f":"beat87-61ddaf8c.mp3","L":38.4,"bpm":100,"beats":64},"shore87":{"f":"shore87-749969ac.mp3","L":26.88,"bpm":142.857142857,"beats":64},"slow87":{"f":"slow87-32c00188.mp3","L":38.4,"bpm":75,"beats":48},"mall87":{"f":"mall87-7b2cfb2e.mp3","L":38.4,"bpm":100,"beats":64},"oldies87":{"f":"oldies87-79b88d69.mp3","L":36.0,"bpm":80,"beats":48},"salsa87":{"f":"salsa87-f4db3c69.mp3","L":30.0,"bpm":192,"beats":96},"show87":{"f":"show87-be830d5e.mp3","L":30.72,"bpm":125,"beats":64},"sax87":{"f":"sax87-36c015f2.mp3","L":38.4,"bpm":75,"beats":48}};
     const raw=new Map(), bufs=new Map(), wantT=new Map(), busy=new Set(), bad=new Set();
     let srcs=null, bus=null, got=0, tried=0;
     const stat={live:0, fetched:0, decoded:0, failed:0};
@@ -36,9 +36,20 @@
         for(const p of shops('PENNY ARCADE', shopY, shopZ)) at('arcade27', p, {lvl:0.45, R:400, h:[10,22.5]});
         for(const p of shops('ART NEEDLEWORK', TY()+100, -18)) at('violin29', p, {lvl:0.5, R:480, h:[10,18.5]});
       } else if(W.era==='1987'){
-        for(const x of [300, -900, -3600, 4600]) at('lounge87', [x, TY()+40, -70], {lvl:0.7, R:620, hall:2600});      // the casinos' lounges, through the doors
-        for(const p of shops('VIDEO ARCADE', shopY, shopZ)) at('arcade87', p, {lvl:0.5, R:420, h:[10,26]});
-        for(const p of shops('RECORDS • TAPES', shopY, shopZ)) at('records87', p, {lvl:0.55, R:460, h:[10,22]});
+        // (each place has its own tune: the steward, 28 December 2026. The casinos' lounges have a band all day from half past eleven (research FUN-064), each its own kind, and are heard through the doors)
+        const door=x=>[x, TY()+40, -70];
+        at('jump87', door(-3600), {lvl:1.05, R:640, hall:2600, h:[11.5,28]});                                     // the Marigold: a jump band with a tenor saxophone in front
+        at('trio87', door(-900), {lvl:1.0, R:600, hall:2600, h:[11.5,27]});                                      // the Golden Gull: a piano trio
+        at('show87', door(300), {lvl:0.55, R:760, hall:2200, h:[11,28], night:1.4});                              // the Sultana Palace: the showroom's band
+        at('lounge87', door(4600), {lvl:0.7, R:620, hall:2600, h:[11.5,28]});                                     // the Tidewater: a saxophone and an electric piano
+        at('oldies87', door(2600), {lvl:0.7, R:560, hall:2200, h:[12,26]});                                       // the old Pelican's bar: the slow ones from when its people were young
+        at('shore87', door(-6300), {lvl:0.85, R:640, hall:2300, h:[16,26.5], night:1.25});                        // the Sandpiper's bar: a bar band, guitars and a saxophone
+        if(W.ballroom) at('mall87', W.ballroom, {lvl:0.8, R:1000, hall:1700, h:[10,22]});                         // the ship of shops: what is played to people who shop
+        if(W.hipp) at('slow87', [W.hipp[0], DY()+50, W.hipp[2]], {lvl:0.8, R:1000, hall:900, h:[19.5,23.25]});    // the Hippodrome of an evening: a slow number, through the walls
+        at('carousel27', W.carouselAt, {lvl:0.75, R:900, h:[10,23]});                                             // the carousel still has its band organ
+        for(const [sign,piece,lvl,h] of [['VIDEO ARCADE','arcade87',0.5,[10,26]],['RECORDS • TAPES','records87',0.55,[10,22]],['RADIOS • TAPE PLAYERS','dance87',0.4,[10,22]],['AIRBRUSHED T-SHIRTS','beat87',0.48,[10,24]],['PIZZA BY THE SLICE','shore87',0.36,[11,26]],['NEON • POSTERS','slow87',0.32,[11,23]],['ICE CREAM','oldies87',0.34,[11,23.5]],['SURF SHOP','shore87',0.38,[9.5,21]],['DISCOUNT SHOES','dance87',0.34,[10,21]]])
+          for(const p of shops(sign, shopY, shopZ)) at(piece, p, {lvl, R:440, h});                                // the shops, each with a tape or a station of its own by the door
+        for(const p of shops('PSYCHIC • TAROT', TY()+100, -18)) at('sax87', p, {lvl:0.34, R:620, h:[20.5,26.5]}); // upstairs, the window open: somebody with a saxophone, at night, by himself
       } else if(W.era==='now'){
         at('venue', [300, TY()+40, -70], {lvl:0.9, R:850, hall:1500, h:[12,26.5], night:1.35});                         // the club on the boards
         for(const x of [-5200, -3600, 4600]) at('popnow', [x, TY()+40, -70], {lvl:0.45, R:520, hall:3000});           // the casinos still open play the hits
