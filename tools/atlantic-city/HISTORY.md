@@ -1160,6 +1160,22 @@ The steward, 2026-12-27: "With the hierarchy of accents, i would try defer to hi
   in the old years, three letters, two figures and a letter in the middle of the 1980s (same page). The blue plate with buff letters of 1987 is from general knowledge: that page's table gave no
   colours for the year. There are two or three numbers to a year, one for each make of car.
 
+### The diving horse and the carousel (`d1_horse.js`, `d_piers.js`; the act from a record, the drawing invented)
+
+- **The act.** The state guide of 1939 has three horses that "four times a day, gallop up a runway 45 ft. high and dive into a pool of water, a girl rider perched on each back" [FUN-028].
+  The game keeps the ramp, the platform at the top, the tank and the girl. **Not from the record:** one horse instead of three; a show every seventy-two seconds, so that a bird passing by sees one
+  (the note in the journal says four times a day); that the girl climbs a ladder and waits on top for the horse; how he swims out and walks round to the foot of the ramp; her suit and cap.
+- **The years.** The record puts the horses on the pier from 1928 or 1929, as a summer act. The game has the horse in 1927 already, a year or two early, and in July 1932; in 1929, once the season is over, the ramp is empty. Nobody is seen to hurt or to drive the horse.
+- **The carousel** is invented: sixteen carved horses in two rows, all of them rising and falling on twisted brass poles, two seats like shells, rounding boards with mirrors and bulbs, a drum of mirrors and painted views in the middle,
+  and riders who sit astride. It turns against the clock, as such machines do in America (general knowledge, not looked up). No real one was measured or copied. It stands still in the autumn of 1929.
+
+### The cars (`d3b_cars.js`; the kinds partly from records, the shapes general knowledge)
+
+- **1927, 1929, 1932:** closed sedans, open touring cars and delivery vans, upright, with running boards, wheel spokes, drum lamps and the spare wheel behind. The jitneys of the twenties were such sedans and touring cars
+  [TRN-010]. In the summer of 1927 the country was waiting for a new car it had not seen [TOP-086], so the cars of 1927 are of the older sort. More closed cars and fewer open ones by 1932: a judgment.
+- **1987:** long square sedans with chrome bumpers, wagons with wood on their sides, small hatchbacks. **2027:** rounder sedans, tall family cars, pickups. The jitney of both years is a small bus.
+- No car is a maker's: no name, no badge, no grille that belongs to one. The sizes are the game's: every car is drawn a little narrow, so that two fit side by side in the lanes.
+
 ## Noises of the place (invented)
 
 The steward asked for environmental noises. All of these are made by the game as it runs; none is a recording, and none
