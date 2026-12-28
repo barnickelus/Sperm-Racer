@@ -955,9 +955,21 @@ through a shop door. What comes from a record names it; the rest is the game's o
 
 - **Traffic lights (every year).** The first went up on Pacific Avenue in August 1923 and on Atlantic Avenue in July
   1924, worked by hand; they went automatic in May 1925 and reached Arctic Avenue that year (TRN-017). So in 1927 and 1929
-  every crossing of the three avenues has a light on a green post at the kerb, red over green. In 1989 and today they are
+  the three avenues have lights, on green posts at the kerb, red over green. In 1989 and today they are
   yellow heads of three lamps on arms over the road. How the lights looked is the game's own drawing, and so is the timing
-  (thirty seconds round, all of an avenue at once).
+  (thirty seconds round).
+  **How many, and in what order** (since 28 December 2026, at the steward's word: they stood "extremely close to each other" and
+  were "all the same color"). The game's blocks are about a sixth as long as the city's, so with a light at every crossing they
+  hung one behind another. One crossing in four has them now, the two towers' own among them; that is a choice for the picture, not
+  a record. In the old years all the lights of an avenue still change as one, because they were worked together from a tower; the
+  first staggered system in the country is given as Sixteenth Street, Washington, D.C., in 1926 [TLH]. In 1987 and 2027 each comes
+  17 seconds after the one before it, so up the avenue there is green, amber and red at once; the number is ours.
+- **Stop signs (every year).** At the crossings without a light, on the right hand of whoever comes down the side street. Eight
+  sides from a recommendation of 1923; yellow with black letters, because no red would last on a sign, until the national manual
+  of 1954 made them red with white letters [STP]. So they are yellow in 1927, 1929 and 1932, red in 1987 and 2027. That Atlantic
+  City had any at these corners is not in the records we have. The cars stop, look, and go when the avenue is clear.
+  [TLH] Wikipedia, "History of traffic lights". [STP] Wikipedia, "Stop sign"; Federal Highway Administration, "The Evolution of
+  MUTCD" (mutcd.fhwa.dot.gov/kno-history.htm). Both read as search summaries only.
 - **The towers (1927 and 1929).** Pacific Avenue's lights were worked together from a tower at Tennessee Avenue, and
   Atlantic Avenue's from a tower in the middle of the street at South Carolina Avenue (TRN-018, from a damaged scan, so
   held at medium). Each now stands at its crossing, an officer inside. The Atlantic Avenue one is set at the kerb

@@ -72,6 +72,11 @@
       if(!on){ let {dl,st}=actBegin(M[0]); if(c.sp*(st-0.17)>Math.max(u0,0)+3) st=Math.round(clamp(u0/c.sp+0.17,0.2,Math.max(st,0.2))*40)/40; const t1=now+st+0.8; for(const r of M){ r.act={id:15, t0:now, t1, dl, st, tr:0, ax:0, az:0, sp:0, free:t1, chair:1}; mindPut(r); } WAITS.n++; }
       else if(a.t1-now<0.45) for(const r of M){ r.act.t1=r.act.free=now+0.7; mindPut(r); } } }   // (they stop on their own foot where there is room for it, at once where there is none)
   const tramWaits=c=>WAITS.O.some(o=>{ const u=(o.x-c.x)*(c.east ? 1 : -1); return o.down && Math.abs(o.z-c.z)<15+o.R && u>-50 && u-o.R<84; });
-  // is there a chair or a tram here? (m: how near) So that nobody is thrown under one
-  function wheelsAt(x, z, m){ for(const c of W.chairs||[]){ const dx=x-c.px, dz=z-c.pz; if(c.px==null || Math.abs(dx)>70 || Math.abs(dz)>70) continue; const s=Math.sin(c.ph_), k=Math.cos(c.ph_), u=dx*s+dz*k; if(Math.abs(dx*k-dz*s)<16+m && u>-28-m && u<20+m) return true; }
-    for(let i=0;i<3;i++){ const c=tramOn(i); if(c && Math.abs(z-c.z)<15+m && Math.abs(x-c.x)<63+m) return true; } return false; }
+  // who is down and half under a chair or a tram: which way is out, and how far (a unit vector and a length). Whatever is on wheels is a solid thing, and
+  // pushes them off to its side (knockTick). m: how much room they take
+  function wheelsOff(x, z, m){ const out=(px,pz,s,k,v,w)=>{ const d=w+m-Math.abs(v); for(const g of v<0 ? [-1,1] : [1,-1]){ const X=x+k*g*(g*v<0 ? w+m-g*v : d), Z=z-s*g*(g*v<0 ? w+m-g*v : d); if(roomFor(X,Z,5)) return [k*g,-s*g,g*v<0 ? w+m-g*v : d]; } return null; };
+    for(const c of W.chairs||[]){ if(c.px==null) continue; const dx=x-c.px, dz=z-c.pz; if(Math.abs(dx)>50 || Math.abs(dz)>50) continue; const s=Math.sin(c.ph_), k=Math.cos(c.ph_), u=dx*s+dz*k, v=dx*k-dz*s; if(Math.abs(v)<16+m && u>-30-m && u<21+m) return out(c.px,c.pz,s,k,v,16); }
+    for(let i=0;i<3;i++){ const c=tramOn(i); if(!c || Math.abs(x-c.x)>63+m || Math.abs(z-c.z)>=15+m) continue; const s=c.east ? 1 : -1; return out(c.x,c.z,s,0,-(z-c.z)*s,15); } return null; }
+  // is there a chair or a tram here, or will there be in so many seconds? (m: how near) So that nobody is thrown under one
+  function wheelsAt(x, z, m, soon){ for(const c of W.chairs||[]){ const dx=x-c.px, dz=z-c.pz; if(c.px==null || Math.abs(dx)>70 || Math.abs(dz)>70) continue; const s=Math.sin(c.ph_), k=Math.cos(c.ph_), u=dx*s+dz*k; if(Math.abs(dx*k-dz*s)<16+m && u>-28-m && u<20+m+(soon && !c.on && c.L>0.5 ? c.sp*soon : 0)) return true; }
+    for(let i=0;i<3;i++){ const c=tramOn(i); if(!c || Math.abs(z-c.z)>=15+m) continue; const u=(x-c.x)*(c.east ? 1 : -1); if(u>-63-m && u<63+m+(soon||0)*c.sp) return true; } return false; }
