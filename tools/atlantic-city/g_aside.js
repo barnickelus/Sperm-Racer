@@ -8,9 +8,10 @@
   // their company (pplOffPut, pplPos).
   const ASIDE={ on:true, t:0, rec:null, U:new Map(), MAX:17, V:9, give:[], stat:{near:0, over:0, gave:0} }, ASIDE_T=[0.05,0.5,0.95,1.4,1.9,2.4,3.1], ASIDE_W=[1.5,1.25,1,0.8,0.6,0.4,0.25], ASIDE_C=[0,2,-2,4,-4,6.5,-6.5,9,-9,12,-12,15,-15];
   const asideR=r=>r.where==='chair' ? 9.5 : 6.6*(r.sc||1);
-  function asideLook(){ const A=ASIDE, E=camera.matrixWorld.elements, cx=E[12]-E[8]*140, cz=E[14]-E[10]*140, P=[], now=W.t, units=new Map();
+  function asideLook(){ const A=ASIDE, E=camera.matrixWorld.elements, cx=E[12]-E[8]*140, cz=E[14]-E[10]*140, P=A.P=[], now=W.t, units=new Map();
     for(const r of attention.around(cx,cz)){ if(r.away || r.where==='ride' || r.where==='surf' || r.pose===6 || r.pose===4 || !r.gA) continue; const o=r._as||(r._as={}); pplPos(r,o); if(Math.abs(o.x-cx)>330 || Math.abs(o.z-cz)>330) continue;
-      const a=r.act, busy=!!(a && now<a.t1+0.05 && now>=a.t0 && a.id), walks=r.L>0.5 && !busy, sp=walks ? r.sp : 0; o.r=r; o.sx=Math.sin(o.hd); o.cx=Math.cos(o.hd); o.vx=o.sx*sp; o.vz=o.cx*sp; o.R=asideR(r); o.go=0;
+      const a=r.act, busy=!!(a && now<a.t1+0.05 && now>=a.t0 && a.id), walks=r.L>0.5 && !busy, sp=walks ? r.sp : 0; o.r=r; o.busy=busy; o.sx=Math.sin(o.hd); o.cx=Math.cos(o.hd); o.vx=o.sx*sp; o.vz=o.cx*sp; o.R=a && a.body && a.body.fell ? 13 : asideR(r); o.go=0;   // (who sits on the ground has legs, too)
+     
       if(busy && a.sp>0){ const dx=a.ax-o.x, dz=a.az-o.z, d=Math.hypot(dx,dz)||1; if(d>2){ o.vx=dx/d*a.sp; o.vz=dz/d*a.sp; } }
       P.push(o); if(walks && r.where!=='chair' && !r.wk){ const k=r.grp||r, u=units.get(k); if(u) u.push(o); else units.set(k,[o]); } }
     // (a bird on the ground is somebody too: they walk round him. Until 24 December 2026 the people's shader pushed them off him, without a step)
@@ -45,9 +46,32 @@
         if(Math.abs(_ta.x-c.x)>176 || Math.abs(d)>60 || Math.abs(Math.cos(_ta.hd))>0.6 && r.L>0.5) continue; r.ts=ts+(d<0 ? 1 : 2)*TS3[i]; TRSIDE.add(r); pplOffPut(r); } } }   // (who is crossing the boards goes on by where they are)
   const _ta={x:0,z:0,y:0,hd:0};
   function asideTick(dt){ const A=ASIDE; if(A.rec!==PPL.rec){ A.rec=PPL.rec; A.U.clear(); A.give.length=0; TRSIDE.clear(); A.t=0.5; } if(!(dt>0) || !PPL.rec.length) return;
-    if((A.t-=dt)<=0){ A.t=0.12; tramSides(); if(A.on) asideLook(); }
+    if((A.t-=dt)<=0){ A.t=0.12; tramSides(); if(A.on) asideLook(); waitLook(); }
     let n=0; for(const [key,U] of A.U){ if(W.t-U.at>0.6 || !A.on) U.to=0; const back=Math.abs(U.to)<0.1, w=back ? 1.8 : 3.6, lim=Math.min(back ? 4 : 9.5, 0.5*U.m[0].sp); if(U.m.some(r=>r.act && r.act.id && W.t<r.act.t1+(r.act.tr||0)+0.1 && W.t>=r.act.t0)){ U.v=0; for(const r of U.m) if(r.sh){ r.sh*=Math.max(0,1-6*dt); if(Math.abs(r.sh)<0.02) r.sh=0; pplOffPut(r); } n++; continue; }   // (nobody who has stopped goes over to the side)
       U.v+=((U.to-U.sd)*w*w-2*w*U.v)*Math.min(dt,0.05); U.v=clamp(U.v,-lim,lim); const d=U.v*Math.min(dt,0.05);
       if(back && Math.abs(U.sd)<0.05 && Math.abs(U.v)<0.2){ for(const r of U.m){ r.sd=0; r.sh=0; pplOffPut(r); } A.U.delete(key); continue; }
       n++; if(Math.abs(d)<0.0015 && !U.m[0].sh) continue; U.sd+=d; for(const r of U.m) if(r.L>0.5){ r.sd=U.sd; r.sh=Math.abs(U.v)>0.15 ? Math.atan2(U.v,r.sp) : 0; pplOffPut(r); } }   // (sh: they go there the way they face, not crabwise)
     A.stat.over=n; }
+
+  // ---------- NOBODY IS RUN OVER: a rolling chair and a little tram wait for whoever is in their way ----------
+  // (A woman sat dazed on the boards, and a rolling chair went through her: a film of 28 December 2026.) A chair is three people and a
+  // thing on wheels, all going by the same clock. The same act holds them all, "making room" (15, which moves neither hand nor foot), for
+  // as long as it takes, and the chair's own place is reckoned with the same wait (chairHeld, d6_chairs.js). It waits for who is down, for
+  // who has stopped in its lane over something, and for a bird on the boards. A tram has a wait of its own (d2_details.js: hold), and
+  // waits for who is down; everybody else steps out of its way.
+  const WAITS={O:[], n:0, k:0}, chairHeld=c=>c.mem && c.mem[0].act ? actHeld(c.mem[0].act) : 0;
+  function waitLook(){ const O=WAITS.O, now=W.t; O.length=0; if(!W.chairs && !W.trams) return;
+    for(const q of KNOCK.S){ const a=q && q.act, b=a && a.body; if(b) O.push({x:a.px+(b.fell ? 7*Math.sin(a.phd) : 0), z:a.pz+(b.fell ? 7*Math.cos(a.phd) : 0), y:q.y+a.py, R:b.fell ? 15 : 8, down:1}); }
+    for(const o of ASIDE.P||[]){ const a=o.r.act; if(o.busy && !a.body && o.r.where!=='chair' && (o.r.L>0.5 || a.sp>0) && Math.hypot(o.vx,o.vz)<6) O.push({x:o.x, z:o.z, y:o.y, R:6}); }
+    for(const B of W.birds||[]) if(B.mode==='ground' && !B.perch && !B.slap && Math.abs(B.v)<30) O.push({x:B.r.x, z:B.r.z, y:B.g, R:8});
+    for(const c of W.chairs||[]) if(c.on) O.push({x:c.px-8*Math.sin(c.ph_), z:c.pz-8*Math.cos(c.ph_), y:MAP.DECK_Y, R:24, S:11, c});   // (and a chair that waits, for the one behind it)
+    WAITS.k=0; for(const c of W.chairs||[]){ if(c.px==null || !(c.L>0.5)) continue; if(!c.mem){ c.mem=PPL.rec.filter(r=>r.where==='chair' && r.ph===c.ph).sort((a,b)=>a.pose-b.pose); if(!c.mem.length) c.mem=[{}]; }
+      const M=c.mem, a=M[0].act, on=c.on=!!(a && a.chair && now<a.t1); if(!M[0].gA || M[0].away || !on && !O.length) continue; const s=Math.sin(c.ph_), k=Math.cos(c.ph_); let u0=1e9;
+      for(const o of O){ const dx=o.x-c.px, dz=o.z-c.pz, u=dx*s+dz*k-o.R; if(o.c && (o.c===c || u+o.R<4 || Math.cos(o.c.ph_-c.ph_)<0.7)) continue; if(Math.abs(o.y-MAP.DECK_Y)<20 && Math.abs(dx*k-dz*s)<16+(o.S||o.R) && u+o.R>-14 && u<u0) u0=u; } u0-=20;   // (how far its front is from them)
+      if(u0>(on ? 13 : 6+1.4*c.sp)) continue; WAITS.k++;
+      if(!on){ let {dl,st}=actBegin(M[0]); if(c.sp*(st-0.17)>Math.max(u0,0)+3) st=Math.round(clamp(u0/c.sp+0.17,0.2,Math.max(st,0.2))*40)/40; const t1=now+st+0.8; for(const r of M){ r.act={id:15, t0:now, t1, dl, st, tr:0, ax:0, az:0, sp:0, free:t1, chair:1}; mindPut(r); } WAITS.n++; }
+      else if(a.t1-now<0.45) for(const r of M){ r.act.t1=r.act.free=now+0.7; mindPut(r); } } }   // (they stop on their own foot where there is room for it, at once where there is none)
+  const tramWaits=c=>WAITS.O.some(o=>{ const u=(o.x-c.x)*(c.east ? 1 : -1); return o.down && Math.abs(o.z-c.z)<15+o.R && u>-50 && u-o.R<84; });
+  // is there a chair or a tram here? (m: how near) So that nobody is thrown under one
+  function wheelsAt(x, z, m){ for(const c of W.chairs||[]){ const dx=x-c.px, dz=z-c.pz; if(c.px==null || Math.abs(dx)>70 || Math.abs(dz)>70) continue; const s=Math.sin(c.ph_), k=Math.cos(c.ph_), u=dx*s+dz*k; if(Math.abs(dx*k-dz*s)<16+m && u>-28-m && u<20+m) return true; }
+    for(let i=0;i<3;i++){ const c=tramOn(i); if(c && Math.abs(z-c.z)<15+m && Math.abs(x-c.x)<63+m) return true; } return false; }

@@ -45,7 +45,7 @@
   function walkHold(q){ const K=q.wk; if(K.lock || K.hid) return false; if(K.sat || K.held && !(q.act && q.act.wk)){ K.held=true; return true; } const p=walkAt(q); walkStand(q, p.x, p.z, p.hd, walkY(p.x,p.z), 0); q.act=null; K.held=true; K.go=false; K.left=Math.max(1.5,K.end-W.t); return true; }
   function walksTick(dt){ const K=WK; if(K.rec!==PPL.rec){ if(!PPL.rec.length || !PPL.rec[0].gA) return; K.rec=PPL.rec; K.on.length=0; K.near.length=0; K.t=2; walkSeats(); }
     for(let i=K.on.length-1;i>=0;i--){ const q=K.on[i], k=q.wk; if(!k) { K.on.splice(i,1); continue; }
-      if(k.held){ if(q.act && W.t<q.act.free) continue; k.held=false; if(k.sat) continue; const s=k.steps[k.i]; if(s.re) s.re(q,s); else s.do(q,s); continue; }
+      if(k.held){ if(q.act && W.t<q.act.free) continue; k.held=false; if(k.sat) continue; const s=k.steps[k.i]; if(!s) walkNext(q); else if(s.re) s.re(q,s); else s.do(q,s); continue; }   // (no step yet: they had only just been told to leave the line, and were called away. It stopped the town, 28 December 2026)
       if(W.t>=k.end) walkNext(q); }
     for(const d of W.doors||[]){ if(d.want!==d.o || d.want){ let want=d.hook||0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
     walkProps(dt);
