@@ -151,6 +151,7 @@
     const fl=solid(bwMerge([{g:new T.CylinderGeometry(6,9,9,12), m:bwM(0,180,0,1), c:BW.GOLD},{g:new T.SphereGeometry(7,10,8), m:bwM(0,190,0,1), c:BW.GOLD},{g:new T.CylinderGeometry(0.9,0.9,34,6), m:bwM(0,212,0,1), c:BW.WHITE},{g:new T.BoxGeometry(22,11,0.8), m:bwM(11.5,222,0,1), c:BW.RED},{g:new T.BoxGeometry(22,3.4,1), m:bwM(11.5,222,0,1), c:BW.CREAM}]), 0xffffff, {}); G.add(fl);
     hfDisc(x,z,120,Y+150,1,false,Y+90); hfDisc(x,z,104,Y+90,1);   // (the horses going round are no way through)
     // the horses: ten outside, eight within, of four carvings and six coats; brass poles; two seats like shells for those who won't ride
+    for(let i=0;i<12;i++) rnd();   // (the old carousel's twelve colours: drawn still, or the whole town after it is dealt out anew and people sit in one another)
     const RW=[]; for(let i=0;i<10;i++) RW.push({r:99,a:i/10*6.28318,s:0.8,v:i%6,k:i}); for(let i=0;i<8;i++) if(i%4!==3) RW.push({r:64,a:(i+0.5)/8*6.28318,s:0.68,v:(i*5+2)%6,k:i+3});
     const by=new Map(); for(const h of RW){ const q=h.v; (by.get(q)||by.set(q,[]).get(q)).push(h); } const bs=[]; for(const [v,l] of by) bs.push([batch(carouselHorse(v,CR_SET[v]), l.map(()=>({x,y:Y+8,z,s:0.8,c:0xffffff})), {key:'chorse', noCull:true, noChunk:true, inkW:0.8}), l]);
     const tw=hbNew(), ts=[]; for(let i=0;i<=22;i++) ts.push([0,i/22,0,0.5,0.32,BW.GOLD]); hbTube(tw,ts,4,{twist:0.55}); const poles=batch(hbGeo(tw), RW.map(()=>({x, y:Y+8, z, s:2.6, sy:88, c:0xffffff})), {key:'cpole', noCull:true, noChunk:true, ink:false});
