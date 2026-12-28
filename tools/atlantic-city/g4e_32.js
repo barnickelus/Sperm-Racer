@@ -53,7 +53,11 @@
   // (nobody is taken away by the shuffle: who is missing is drawn from each one's own numbers. The colours are 1927's, washed three summers)
   const KEEP_32={ bw:0.84, rail:0.95, bench:1, chair:0.4, ride:0.6, beach:1, surf:1, shore:1, guard:1, pier:0.7, stand:0.6, angler:1, town:0.8 };
   function people32(){
-    PPL.rec=PPL.rec.filter(r=>{ const k=KEEP_32[r.where]; return h29(r,1)<(k==null ? 1 : k) || r.where==='chair' && r.pose===1 && h29(r,1)<0.4; });
+    // (a rolling chair and its three go together: two in five are hired, one in five more goes up and down empty, its pusher looking for a fare,
+    //  and the rest are not out. Until 28 December 2026 only the people were taken away, and their chairs rolled on by themselves)
+    const out=new Set(), ck=ph=>Math.round(ph*1e6);
+    PPL.rec=PPL.rec.filter(r=>{ const k=KEEP_32[r.where], h=h29(r,1); if(r.where==='chair'){ if(h<k) return true; if(h<k+0.2) return r.pose===1; out.add(ck(r.ph)); return false; } return h<(k==null ? 1 : k); });
+    W.chairs=W.chairs.filter(c=>!out.has(ck(c.ph)));
     const fade=(c,k)=>{ if(!c) return c; const l=c[0]*0.3+c[1]*0.59+c[2]*0.11, w=[0.95,0.93,0.86]; return [0,1,2].map(i=>lerp(lerp(c[i],l*w[i],k), 0.36*w[i], k*0.35)); };
     for(const r of PPL.rec){ if(r.kind==='guard' || (r.where==='chair' && r.pose===1)) continue; const k=0.18+0.3*h29(r,2), b=r.kind==='bather' || r.kind==='bathw' ? 0.5 : 1; r.c1=fade(r.c1,k*b); r.c2=fade(r.c2,k*b); }
     newsBoys([PORT.x+160, PORT.x-1300, 2400]); }
