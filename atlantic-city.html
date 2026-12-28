@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='0acef2bb';window.ACW_CAST='147b5eec';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='707daf66';window.ACW_CAST='147b5eec';</script>
 <style>
   @font-face{font-family:'Goudy Bookletter 1911';font-style:normal;font-weight:400;font-display:swap;src:url(ac-fonts/goudy-bookletter-1911-400.woff2) format('woff2');}
   @font-face{font-family:'Josefin Sans';font-style:normal;font-weight:600;font-display:swap;src:url(ac-fonts/josefin-sans-600.woff2) format('woff2');}
@@ -2437,7 +2437,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; 0acef2bb</small>
+    <small class="ed">Version of 23 December 2026 &middot; 707daf66</small>
   </div>
 </div>
 <script>
@@ -128214,7 +128214,7 @@ const ACW=(function(){
   function hfBox(x0,x1,z0,z1,top,kind,rough){ if(!HF.h || W.noHF) return;
     const i0=clamp(Math.floor((Math.min(x0,x1)-HF.X0)/HF.C),0,HF.nx-1), i1=clamp(Math.floor((Math.max(x0,x1)-HF.X0)/HF.C),0,HF.nx-1);
     const j0=clamp(Math.floor((Math.min(z0,z1)-HF.Z0)/HF.C),0,HF.nz-1), j1=clamp(Math.floor((Math.max(z0,z1)-HF.Z0)/HF.C),0,HF.nz-1);
-    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const q=j*HF.nx+i; if(top>HF.h[q]){ HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=rough?1:0; } } }
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const q=j*HF.nx+i; if(HF.u.size){ const o=HF.u.get(q); if(o && top>o.s){ o.s=top; o.k=kind||1; hfFold(q,o); } } if(top>HF.h[q]){ HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=rough?1:0; } } }
   // WHAT IS DRAWN IS WHAT IS STOOD ON. A building's own faces, those that look up, are laid into the cells where something solid is
   // known to be: a roof gets the slab that lies on it, a gable its slope, a chimney, a tank and a dome their own heights; and a cell the
   // building only just reaches into is let go, so that nobody stands on the air beside a roof. Nothing is made solid here that was not
@@ -128232,24 +128232,45 @@ const ACW=(function(){
       if(list) for(const o of list){ d.position.set(o.x,o.y,o.z); if(o.q) d.quaternion.copy(o.q); else d.rotation.set(o.rx||0,o.ry||0,o.rz||0,o.o||'YXZ'); d.scale.set(o.s, o.sy!=null?o.sy:o.s, o.sz!=null?o.sz:o.s); d.updateMatrix(); for(let q=0;q<n;q+=9){ for(let m=0;m<9;m+=3){ v.set(P[q+m],P[q+m+1],P[q+m+2]).applyMatrix4(d.matrix); A[m]=v.x; A[m+1]=v.y; A[m+2]=v.z; } tri(); } }
       else for(let q=0;q<n;q+=9){ for(let m=0;m<9;m++) A[m]=P[q+m]; tri(); }
       if(g!==geo) g.dispose(); }
-    const was=new Map(); for(const [q,y] of D){ if(HF.k[q]!==1 && !(solid && !HF.k[q])) continue; const h=HF.h[q]; if(HF.s[q]===1 || y>h){ was.set(q,h); HF.h[q]=y; HF.k[q]=1; HF.s[q]=S.has(q)?2:0; } }
-    for(let j=Math.max(1,j0-2);j<=Math.min(HF.nz-2,j1+2);j++) for(let i=Math.max(1,i0-2);i<=Math.min(HF.nx-2,i1+2);i++){ const q=j*HF.nx+i; if(HF.s[q]!==1 || D.has(q)) continue; for(const e of [1,-1,HF.nx,-HF.nx,HF.nx+1,HF.nx-1,1-HF.nx,-1-HF.nx]) if(was.has(q+e) && Math.abs(was.get(q+e)-HF.h[q])<0.01){ HF.h[q]=0; HF.k[q]=0; HF.s[q]=0; break; } } }
+    const was=new Map(); for(const [q,y] of D){ if(HF.k[q]!==1 && !(solid && !HF.k[q])) continue; const h=HF.h[q]; if(HF.s[q]===1 || y>h){ was.set(q,h); hfLid(q,y); HF.k[q]=1; HF.s[q]=S.has(q)?2:0; } }
+    for(let j=Math.max(1,j0-2);j<=Math.min(HF.nz-2,j1+2);j++) for(let i=Math.max(1,i0-2);i<=Math.min(HF.nx-2,i1+2);i++){ const q=j*HF.nx+i; if(HF.s[q]!==1 || D.has(q)) continue; for(const e of [1,-1,HF.nx,-HF.nx,HF.nx+1,HF.nx-1,1-HF.nx,-1-HF.nx]) if(was.has(q+e) && Math.abs(was.get(q+e)-HF.h[q])<0.01){ hfLid(q,0); HF.s[q]=0; break; } } }
   // a thing that hangs or stands on posts, with room under it (a street's name board, a canopy over a door): its top is a perch like any
   // other, and a bird lower than its underside goes beneath it. (Until 23 December 2026 each was a wall down to the ground.)
-  function hfHang(x0,x1,z0,z1,top,under,kind){ if(!HF.h || W.noHF) return; const c=HF.C, i0=Math.floor((x0-HF.X0)/c), i1=Math.floor((x1-HF.X0)/c), j0=Math.floor((z0-HF.Z0)/c), j1=Math.floor((z1-HF.Z0)/c);
-    for(let j=Math.max(0,j0);j<=Math.min(HF.nz-1,j1);j++) for(let i=Math.max(0,i0);i<=Math.min(HF.nx-1,i1);i++){ const q=j*HF.nx+i; if(top<=HF.h[q]) continue; HF.u.set(q,[top,under,HF.h[q],HF.k[q]]); HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=0; } }
+  // One square can hold several, one over the other (a sign over an awning over a step): HF.u keeps, for a square with air in it, what
+  // stands from the ground up (s, of kind k) and each thing that hangs, [top, underside, kind]. HF.h is always the top of it all.
+  // (28 December 2026, the steward before the Grand Pier's gate: "You cant fly through this currently, theres an invisible boundary".
+  // Until then a square held one hanging thing, a second one over it made the first a wall, and every beam drawn as a box was a wall.)
+  const HF_GAP=15;   // (the headroom a bird asks for: less than that under a thing, and it stands on what is below it)
+  function hfTop(q, o){ let h=o.s, k=o.k; for(const l of o.L) if(l[0]>h){ h=l[0]; k=l[2]; } HF.h[q]=h; HF.k[q]=k; }
+  function hfFold(q, o){ for(let n=1;n;){ n=0; for(let i=o.L.length-1;i>=0;i--){ const l=o.L[i]; if(l[1]-o.s>=HF_GAP) continue; if(l[0]>o.s){ o.s=l[0]; o.k=l[2]; n=1; } o.L.splice(i,1); } } if(!o.L.length) HF.u.delete(q); }
+  // (the top of a square turns out to be at y, or, y=0, not to be there at all)
+  function hfLid(q, y){ const o=HF.u.get(q); if(!o){ HF.h[q]=y; if(!y) HF.k[q]=0; return; } let t=null; for(const l of o.L) if(l[0]>o.s && (!t || l[0]>t[0])) t=l;
+    if(!t){ o.s=y; if(!y) o.k=0; } else if(y>t[1]) t[0]=y; else { o.L.splice(o.L.indexOf(t),1); if(y>o.s || o.k===1) o.s=y || o.s; if(o.s && !o.k) o.k=1; } hfFold(q,o); hfTop(q,o); }
+  function hfClear(q){ HF.h[q]=0; HF.k[q]=0; HF.u.delete(q); }
+  function hfHang(x0,x1,z0,z1,top,under,kind,rough){ if(!HF.h || W.noHF) return; const c=HF.C, i0=Math.floor((x0-HF.X0)/c), i1=Math.floor((x1-HF.X0)/c), j0=Math.floor((z0-HF.Z0)/c), j1=Math.floor((z1-HF.Z0)/c);
+    for(let j=Math.max(0,j0);j<=Math.min(HF.nz-1,j1);j++) for(let i=Math.max(0,i0);i<=Math.min(HF.nx-1,i1);i++){ const q=j*HF.nx+i, o=HF.u.get(q)||{s:HF.h[q],k:HF.k[q],L:[]}, over=top>HF.h[q]; if(top<=o.s) continue;
+      // (what touches a thing that hangs there already is one with it)
+      const l=o.L.find(l=>under<l[0]+2 && top>l[1]-2); if(l){ if(top>l[0]){ l[0]=top; l[2]=kind||1; } l[1]=Math.min(l[1],under); } else o.L.push([top,under,kind||1]);
+      HF.u.set(q,o); hfFold(q,o); if(over){ HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=rough?1:0; } } }
+  // a part of something, drawn from y0 up to y1: from the ground if it starts there, and hanging if there is air under it
+  const hfAir=(x,z,y)=>HF.h && !W.noHF && y>=baseAt(x,z).y+44;
+  function hfPart(x0,x1,y0,y1,z0,z1,kind,rough){ if(hfAir((x0+x1)/2,(z0+z1)/2,y0)) hfHang(Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1),y1,y0,kind,rough); else hfBox(x0,x1,z0,z1,y1,kind,rough); }
   // (a shop's awning, sloping down to its edge; a beach umbrella. Kind 5: on the buildings' shade map they are not walls: g_sun.js)
   function hfAwning(a){ for(let x=a.x0+4;x<a.x1;x+=HF.C) for(let o=4;o<a.d+4;o+=HF.C/2){ const e=Math.min(o,a.d-1), z=a.z+a.f*e, y=a.y-e*a.k; hfHang(x,x,z,z,y,y-7,5); } }   // (by half squares, from the wall out, so none under a narrow one is missed; the first to reach a square is the highest)
   function hfUmbrella(x,z,r,y,h){ for(let b=z-r;b<=z+r;b+=HF.C*0.9) for(let a=x-r;a<=x+r;a+=HF.C*0.9){ const d=Math.hypot(a-x,b-z); if(d<=r) hfHang(a,a,b,b,y+h*(1-d/r),y,5); } }
+  const hfHung=(x,z)=>{ const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); return i<0||j<0||i>=HF.nx||j>=HF.nz ? null : HF.u.get(j*HF.nx+i); };
+  // (of a square with air in it, what is in the way of one whose feet are at a height: [how high it goes, its kind])
+  const _way=[0,0]; function hfWay(o, feet){ _way[0]=o.s; _way[1]=o.k; for(const l of o.L) if(feet>l[1]-HF_GAP && l[0]>_way[0]){ _way[0]=l[0]; _way[1]=l[2]; } return _way; }
   // what stands there from the ground up, whatever hangs over it
-  function hfSolid(x,z){ const h=hfAt(x,z); if(!h || !HF.u.size) return h; const q=Math.floor((z-HF.Z0)/HF.C)*HF.nx+Math.floor((x-HF.X0)/HF.C), o=HF.u.get(q); return o && Math.abs(o[0]-HF.h[q])<0.01 ? o[2] : h; }
+  function hfSolid(x,z){ const h=hfAt(x,z); if(!h || !HF.u.size) return h; const o=hfHung(x,z); return o ? o.s : h; }
   // the ground for one whose feet are at a height: what hangs above him is not in his way
-  function groundFor(x,z,feet){ const g=groundAt(x,z); if(!HF.u.size || IN.room || feet>=g) return g; const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C), o=HF.u.get(j*HF.nx+i); if(!o || Math.abs(o[0]-HF.h[j*HF.nx+i])>0.01 || feet>o[1]-15) return g; return Math.max(baseAt(x,z).y, o[2], landTop(x,z)); }
-  function kindFor(x,z,feet){ const g=groundAt(x,z), q=groundFor(x,z,feet); if(q===g) return groundKind(x,z); const b=baseAt(x,z); if(q<=b.y) return b.k; const o=HF.u.get(Math.floor((z-HF.Z0)/HF.C)*HF.nx+Math.floor((x-HF.X0)/HF.C)); return o[3]===2 ? 'rail' : o[3]===3 ? 'lamp' : 'roof'; }
+  function groundFor(x,z,feet){ const g=groundAt(x,z); if(!HF.u.size || IN.room || feet>=g) return g; const o=hfHung(x,z); if(!o) return g; return Math.max(baseAt(x,z).y, hfWay(o,feet)[0], landTop(x,z)); }
+  function kindFor(x,z,feet){ const g=groundAt(x,z), q=groundFor(x,z,feet); if(q===g) return groundKind(x,z); const b=baseAt(x,z); if(q<=b.y) return b.k; const k=hfWay(hfHung(x,z),feet)[1]; return k===2 ? 'rail' : k===3 ? 'lamp' : 'roof'; }
   // a rotated rectangle (centre, half sizes, angle about y)
   function hfRot(cx,cz,hx,hz,a,top,kind){ const c=Math.cos(a), s=Math.sin(a), R=Math.hypot(hx,hz);
     for(let z=cz-R; z<=cz+R; z+=HF.C*0.7) for(let x=cx-R; x<=cx+R; x+=HF.C*0.7){ const dx=x-cx, dz=z-cz, u=dx*c-dz*s, v=dx*s+dz*c; if(Math.abs(u)<=hx && Math.abs(v)<=hz) hfBox(x,x,z,z,top,kind); } }
-  function hfDisc(cx,cz,r,top,kind,rough){ for(let z=cz-r; z<=cz+r; z+=HF.C*0.7) for(let x=cx-r; x<=cx+r; x+=HF.C*0.7) if((x-cx)*(x-cx)+(z-cz)*(z-cz)<=r*r) hfBox(x,x,z,z,top,kind,rough); }
+  // (from: the height it starts at, if there is air under it)
+  function hfDisc(cx,cz,r,top,kind,rough,from){ const hung=from!=null && hfAir(cx,cz,from); for(let z=cz-r; z<=cz+r; z+=HF.C*0.7) for(let x=cx-r; x<=cx+r; x+=HF.C*0.7) if((x-cx)*(x-cx)+(z-cz)*(z-cz)<=r*r){ if(hung) hfHang(x,x,z,z,top,from,kind,rough); else hfBox(x,x,z,z,top,kind,rough); } }
   function hfAt(x,z){ const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i<0||j<0||i>=HF.nx||j>=HF.nz) return 0; const q=j*HF.nx+i; return HF.s[q]===2 ? hfSlope(x,z,q) : HF.h[q]; }
   // (a slope runs from one cell to the next, it does not go up in steps)
   function hfSlope(x,z,q){ const u=(x-HF.X0)/HF.C-0.5, v=(z-HF.Z0)/HF.C-0.5, i=Math.floor(u), j=Math.floor(v), a=u-i, b=v-j, h=HF.h[q], w=j*HF.nx+i, f=e=>{ const y=HF.h[w+e]; return Math.abs(y-h)<16 ? y : h; }; return (f(0)*(1-a)+f(1)*a)*(1-b)+(f(HF.nx)*(1-a)+f(HF.nx+1)*a)*b; }
@@ -130589,13 +130610,13 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   //  pole: a bird can still stand on it, but the buildings' shade leaves it out. The map's squares are 10 units, so a post 3 wide
   //  was shading as a block 10 wide, a broad stepped band across the ground and up the wall next to it: g_sun.js)
   const P_={
-    box:(L,x0,x1,y0,y1,z0,z1,c,w)=>{ L.push({g:new T.BoxGeometry(x1-x0,y1-y0,z1-z0), m:bwM((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1), c, w}); hfBox(x0,x1,z0,z1,y1,(Math.abs(x1-x0)<8 && Math.abs(z1-z0)<8)?4:1, Math.abs(x1-x0)>=8 && Math.abs(z1-z0)>=8); },
-    cyl:(L,x,y,z,r,h,c,w,seg,r2)=>{ L.push({g:new T.CylinderGeometry(r2==null?r:r2,r,h,seg||16), m:bwM(x,y+h/2,z,1), c, w}); hfDisc(x,z,r,y+h,r<4?4:1,r>=6); },
-    dome:(L,x,y,z,r,sy,c)=>{ L.push({g:new T.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI/2), m:bwM(x,y,z,1,sy||1,1), c}); hfDisc(x,z,r*0.7,y+r*(sy||1)*0.8,1,true); },
+    box:(L,x0,x1,y0,y1,z0,z1,c,w)=>{ L.push({g:new T.BoxGeometry(x1-x0,y1-y0,z1-z0), m:bwM((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,1), c, w}); hfPart(x0,x1,y0,y1,z0,z1,(Math.abs(x1-x0)<8 && Math.abs(z1-z0)<8)?4:1, Math.abs(x1-x0)>=8 && Math.abs(z1-z0)>=8); },
+    cyl:(L,x,y,z,r,h,c,w,seg,r2)=>{ L.push({g:new T.CylinderGeometry(r2==null?r:r2,r,h,seg||16), m:bwM(x,y+h/2,z,1), c, w}); hfDisc(x,z,r,y+h,r<4?4:1,r>=6,y); },
+    dome:(L,x,y,z,r,sy,c)=>{ L.push({g:new T.SphereGeometry(r,20,10,0,Math.PI*2,0,Math.PI/2), m:bwM(x,y,z,1,sy||1,1), c}); hfDisc(x,z,r*0.7,y+r*(sy||1)*0.8,1,true,y); },
     onion:(L,x,y,z,r,h,c)=>{ const p=[]; for(let i=0;i<=18;i++){ const t=i/18, rr=Math.sin(Math.PI*Math.min(1,t*1.16))*(1-0.5*t)+0.03*(1-t); p.push(new T.Vector2(Math.max(0.002,rr)*r*1.25, t*h)); }
-      L.push({g:new T.LatheGeometry(p,18), m:bwM(x,y,z,1), c}); hfDisc(x,z,r*0.8,y+h*0.6,1,true); },
-    pyr:(L,x,y,z,w,d,h,c,top)=>{ const g=new T.CylinderGeometry((top||0)*0.7071,0.7071,1,4,1); g.rotateY(Math.PI/4); L.push({g, m:bwM(x,y+h/2,z,w,h,d), c}); hfBox(x-w/2,x+w/2,z-d/2,z+d/2,y+h*0.5,1,true); },
-    gable:(L,x,y,z,w,d,h,c,ry)=>{ L.push({g:bwGeo('gable'), m:bwM(x,y,z,w,h,d,0,ry||0,0), c}); hfBox(x-w/2,x+w/2,z-d/2,z+d/2,y+h*0.6,1,true); },
+      L.push({g:new T.LatheGeometry(p,18), m:bwM(x,y,z,1), c}); hfDisc(x,z,r*0.8,y+h*0.6,1,true,y); },
+    pyr:(L,x,y,z,w,d,h,c,top)=>{ const g=new T.CylinderGeometry((top||0)*0.7071,0.7071,1,4,1); g.rotateY(Math.PI/4); L.push({g, m:bwM(x,y+h/2,z,w,h,d), c}); hfPart(x-w/2,x+w/2,y,y+h*0.5,z-d/2,z+d/2,1,true); },
+    gable:(L,x,y,z,w,d,h,c,ry)=>{ L.push({g:bwGeo('gable'), m:bwM(x,y,z,w,h,d,0,ry||0,0), c}); hfPart(x-w/2,x+w/2,y,y+h*0.6,z-d/2,z+d/2,1,true); },
     sph:(L,x,y,z,r,c)=>L.push({g:new T.SphereGeometry(r,10,8), m:bwM(x,y,z,1), c}),
     spire:(L,x,y,z,r,h,c)=>L.push({g:new T.ConeGeometry(r,h,10), m:bwM(x,y+h/2,z,1), c}) };
   // a storey count to a height over the town's ground
@@ -130673,7 +130694,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   const SIGN_ROWS=[];   // {x,y,z,w,h,ry,slot}
   function roofSign(x,y,z,w,h,text,o,dark){ const s=signSlot(text,o); SIGN_ROWS.push({x,y,z,w,h,ry:0,slot:s,bulbs:dark?0:1});   // (dark: its bulbs out, on a casino that shut)
     // its frame: two legs and a bar behind
-    W.signFrames.push({x:x-w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440},{x:x+w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440}); hfBox(x-w/2,x+w/2,z-8,z+2,y+h/2,2); }
+    W.signFrames.push({x:x-w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440},{x:x+w*0.4, y:y-h/2-40, z:z-8, s:5, sy:h+40, c:0x3a3440}); hfPart(x-w/2,x+w/2,y-h/2,y+h/2,z-8,z+2,2); for(const s of [-1,1]) hfPart(x+s*w*0.4-2.5,x+s*w*0.4+2.5,y-h/2-40,y+h/2,z-9,z-7,2); }
   // a blade sign: a board standing out from a corner building over the sidewalk, its word reading down (BRD-014: blade signs on
   // the corner towers of the 1926 Boardwalk fronts; the town's corners had them as well). Its words are its trade, by year
   const BLADE_WORDS={ old:['HOTEL','ROOMS','DRUGS','LUNCH','BILLIARDS','CAFE','DANCING','BARBER','TAILOR','BAKERY','GARAGE','SHOES','JEWELER','FURS'],
@@ -130834,6 +130855,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     P_.box(L,p.x-hw,p.x+hw,Y+140,Y+176,z-10,z+10,r,0);
     winMesh(L,{name:'acw-arch'});
     SIGN_ROWS.push({x:p.x, y:Y+158, z:z-12, w:hw*2-70, h:34, ry:Math.PI, slot:signSlot(p.name,{bg:'#d6452f',fg:'#f6eee0',font:'Monoton'}), bulbs:1});
+    if(sub) hfHang(p.x-hw*0.75,p.x+hw*0.75,z-13,z-9,Y+130,Y+106,2);   // (the board hangs under the beam; below it a bird goes through)
     if(sub) SIGN_ROWS.push({x:p.x, y:Y+118, z:z-12, w:hw*1.5, h:24, ry:Math.PI, slot:signSlot(sub,{bg:'#f3e3c0',fg:'#2c3a6b'}), bulbs:0});
   }
   function buildPiers(){
@@ -130918,7 +130940,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     P_.cyl(L,x,Y,z,120,8,BW.CREAM,0,28); P_.cyl(L,x,Y+8,z,14,82,BW.GOLD,0,12); P_.cyl(L,x,Y+90,z,128,14,BW.RED,0,28);
     winMesh(L,{name:'acw-carousel'});
     const roof=solid(new T.ConeGeometry(134,70,28,1).translate(0,35,0), 0xffffff, {key:'stripes', frag:`{ float a=atan(vSW.z-(${z.toFixed(1)}), vSW.x-(${x.toFixed(1)})); diffuseColor.rgb=mix(${bwG3(BW.RED)}, ${bwG3(BW.CREAM)}, step(0.5,fract(a*14.0/6.2832))); }`});
-    roof.position.set(x, Y+104, z); add(roof); hfDisc(x,z,120,Y+150,1);
+    roof.position.set(x, Y+104, z); add(roof); hfDisc(x,z,120,Y+150,1,false,Y+90); hfDisc(x,z,104,Y+90,1);   // (the horses going round are no way through)
     const fl=new T.Mesh(new T.SphereGeometry(6,8,6), mat({color:BW.GOLD})); fl.position.set(x,Y+176,z); add(fl);
     const N=12, list=[]; for(let i=0;i<N;i++) list.push({x, y:Y+8, z, s:0.7, c:PICK([BW.WHITE,0xf0c050,0xc8a0e0,0x9fd8bc,0xf0b8a8])});
     const b=batch(horseGeo(0xffffff,0x6a5a4a), list, {key:'chorse', noCull:true, noChunk:true});
@@ -130958,7 +130980,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // from the town's blocks, once the row laid over it is left out: the ground there is cleared, then the tower's own put back
   function lighthouseYard(){ const YD=W.lhYard, Y=MAP.TOWN_Y, x=6150, z=-900, now=NOW(); if(!YD || !HF.h) return;
     const i0=Math.max(0,Math.floor((YD[0]-HF.X0)/HF.C)), i1=Math.min(HF.nx-1,Math.floor((YD[1]-HF.X0)/HF.C)), j0=Math.max(0,Math.floor((YD[2]-HF.Z0)/HF.C)), j1=Math.min(HF.nz-1,Math.floor((YD[3]-1-HF.Z0)/HF.C));
-    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ HF.h[j*HF.nx+i]=0; HF.k[j*HF.nx+i]=0; }
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++) hfClear(j*HF.nx+i);
     if(W.lhHF) W.lhHF();
     const L=[{g:new T.BoxGeometry(YD[1]-YD[0]-8,1,YD[3]-YD[2]-6), m:bwM((YD[0]+YD[1])/2,Y+0.5,(YD[2]+YD[3])/2-2,1), c:now?0x8ab070:0x9ab878},
       {g:new T.BoxGeometry(30,1.2,96), m:bwM(x,Y+0.7,-795,1), c:0xb5634a}, {g:new T.CylinderGeometry(70,70,1.1,28), m:bwM(x,Y+0.6,z,1), c:0xb5634a}];
@@ -130995,7 +131017,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     const P={}, keep=BW_GRP; BW_GRP=G;
     try{ bwLucy(P, 0, 0); } catch(e){ console.warn('acw lucy', e); } finally { BW_GRP=keep; }
     W.lucyP=P; W.lucy=[x, y+330, z];
-    hfDisc(x,z,120,y+290,1); hfDisc(x,z,64,y+380,1);
+    // (she stands on four legs: a bird can go between them, under her belly. Measured off her own model)
+    if(P.lucy){ const g=P.lucy.G, v=new T.Vector3(), at=(a,b,c)=>v.set(a,b,c).applyMatrix4(g.matrixWorld); g.updateWorldMatrix(true,false);
+      const egg=(cx,cy,cz,rx,ry,rz)=>{ for(let a=-1;a<=1;a+=0.11) for(let b=-1;b<=1;b+=0.07){ const h=1-a*a-b*b; if(h<=0) continue; const k=Math.sqrt(h)*ry, lo=at(cx+a*rx,cy-k,cz+b*rz).y, hi=at(cx+a*rx,cy+k,cz+b*rz).y; hfHang(v.x,v.x,v.z,v.z,hi,lo-10,1); } };
+      egg(0,43,0,18.5,17,30); egg(0,50,29,15,14.5,14);
+      for(const [a,c] of [[-10,-17],[10,-17],[-10,15],[10,15]]){ at(a,35,c); hfDisc(v.x,v.z,33,v.y,1); } { at(0,30,42); hfDisc(v.x,v.z,10,v.y,4); }
+      { const lo=at(0,59.6,-1).y, hi=at(0,83,-1).y; hfDisc(v.x,v.z,56,hi,1,false,lo); } }
     W.anim.push(dt=>{ const P=W.lucyP; if(!P || !P.ears) return; const t=W.t; for(const e of P.ears) if(e.g) e.g.rotation.y=e.s*(0.12+0.3*Math.max(0,Math.sin(t*1.9+e.s))); if(P.tail) P.tail.rotation.z=Math.sin(t*2.2)*0.4;
       if(P.lucy && P.lucy.B) P.lucy.B.position.y=Math.abs(Math.sin(t*Math.PI*0.5))*0.8; });
   }
@@ -131194,7 +131221,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     for(const lx of [-120,-40,40,120]){ S.push(bwStick([p.x+lx,Y,z+12],[p.x+lx,y1,z+12],4,0x3a3440)); S.push(bwStick([p.x+lx,Y,z+44],[p.x+lx,y1-30,z+12],2.4,0x3a3440)); }   // (its legs stand on the pier; the board overhangs it)
     for(let k=0;k<4;k++){ const y=y0+(y1-y0)*k/3; S.push(bwStick([p.x-w*0.47,y,z+12],[p.x+w*0.47,y,z+12],2,0x3a3440)); }
     batch(bwGeo('boxc'), S, {key:'specframe'});
-    hfBox(p.x-w/2,p.x+w/2,z+6,z+14,y1,2);
+    hfHang(p.x-w/2,p.x+w/2,z+4,z+14,y1,y0,2); for(const lx of [-120,-40,40,120]) hfBox(p.x+lx-2,p.x+lx+2,z+10,z+14,y1,4);
     SIGN_ROWS.push({x:p.x, y:Y+250, z:z+4, w, h:92, ry:Math.PI, slot:signSlot('SURFWHITE DENTAL CREAM',{bg:'#141016',fg:'#fff6d8',inner:'#f0c050',font:'Anton'}), bulbs:1});
     SIGN_ROWS.push({x:p.x, y:Y+165, z:z+4, w:w*0.86, h:50, ry:Math.PI, slot:signSlot('FOR TEETH AS WHITE AS THE SURF',{bg:'#a3301f',fg:'#fff6d8',font:'Anton'}), bulbs:1});
     W.spectacular=[p.x, Y+220, z]; }
@@ -131460,7 +131487,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       b(30,3,30,0,75,0,GR); b(28,19,28,0,86,0,GR); b(29,1.6,29,0,96,0,0xf0dcc0);
       for(const sx of [-1,1]) for(const sz of [-1,1]) b(2.4,25,2.4,sx*12.8,108,sz*12.8,0xf0dcc0);
       b(35,2.6,35,0,121.5,0,GR); L.push({g:new T.ConeGeometry(24,13,4).rotateY(Math.PI/4), m:bwM(x,Y+129,z,1), c:0x8a3a30});
-      hfBox(x-15,x+15,z-15,z+15,Y+124,1);
+      hfHang(x-15,x+15,z-15,z+15,Y+124,Y+73,1); hfBox(x-3,x+3,z-3,z+3,Y+74,4);   // (the box is up on its post: a bird goes under it)
       const m=solid(bwMerge(L), 0xffffff, {key:'sigtower', inkW:0.9}); m.material.vertexColors=true; add(m);
       // the officer: summer blues, a cap; he turns to look up and down the avenue
       const O=[], o=(g,dx,y,dz,c)=>O.push({g, m:bwM(dx,y,dz,1), c}); o(new T.CylinderGeometry(4.6,5.2,19,10),0,9.5,0,0x24305a); o(new T.SphereGeometry(3.4,12,9),0,23,0,0xe0b090); o(new T.CylinderGeometry(4.2,3.6,2.8,12),0,26.4,0,0x1c2448); o(new T.BoxGeometry(4.6,.6,3),0,25.2,3.4,0x101018);
@@ -131512,7 +131539,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     winMesh(L,{name:'acw-granite'}); }
   // a yard is cleared of the row laid out over it: the ground goes back to bare, to be built on again
   function yardClear(YD){ if(!HF.h) return; const i0=Math.max(0,Math.floor((YD[0]-HF.X0)/HF.C)), i1=Math.min(HF.nx-1,Math.floor((YD[1]-HF.X0)/HF.C)), j0=Math.max(0,Math.floor((YD[2]-HF.Z0)/HF.C)), j1=Math.min(HF.nz-1,Math.floor((YD[3]-1-HF.Z0)/HF.C));
-    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ HF.h[j*HF.nx+i]=0; HF.k[j*HF.nx+i]=0; } }
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++) hfClear(j*HF.nx+i); }
 
   // ---- the bell buoy off the inlet: a red can with a cage on it, a bell in the cage, a lamp on top; the swell rings it (g_noise.js)
   function buildBuoy(){ const L=[], IRN=0x8a2a24, c=(r0,r1,h,y,col)=>L.push({g:new T.CylinderGeometry(r0,r1,h,14), m:bwM(0,y,0,1), c:col});
@@ -135127,7 +135154,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       else if(feet<g){
         if(g-was>16 && slapWall(B, nx, nz, g-was)) return;
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
-          const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
+          const gl=groundFor(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40, was), gr=groundFor(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40, was);
           r.x-=Math.sin(r.head)*3; r.z-=Math.cos(r.head)*3;   // (he backs off it, turns away, and can still beat up and over it)
           r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v=Math.max(60, B.v*0.45); B.vy=Math.max(B.vy,30); r.y+=B.vy*dt;
           if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); if(!(W.t-B.ouchT<14) && !BT.play){ B.ouchT=W.t; say(B, birdOne(B,'bump'), 2.4); } } }
@@ -136986,6 +137013,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     P_.box(L,p.x-hw,p.x+hw,Y+150,Y+184,z-8,z+8,0x2a2a32,0); P_.box(L,p.x-hw-6,p.x+hw+6,Y+184,Y+188,z-10,z+10,0x40e0ff,7);
     winMesh(L,{name:'acw-arch'});
     SIGN_ROWS.push({x:p.x, y:Y+167, z:z-9, w:hw*2-50, h:30, ry:Math.PI, slot:signSlot(p.name,{bg:'#141016',fg:'#ffffff',font:'Anton'}), bulbs:0});
+    if(sub) hfHang(p.x-hw*0.75,p.x+hw*0.75,z-10,z-6,Y+135,Y+113,2);   // (the board hangs under the beam; below it a bird goes through)
     if(sub) SIGN_ROWS.push({x:p.x, y:Y+124, z:z-9, w:hw*1.5, h:22, ry:Math.PI, slot:signSlot(sub,{bg:'#ff4a8a',fg:'#ffffff',font:'Anton'}), bulbs:0});
   }
   function buildPiersNow(){
@@ -140002,7 +140030,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   LUR.band=()=>0.05; LHR.band=()=>0;
   SUR.doorsMake=function(R){ const now=NOW(), Y=MAP.TOWN_Y, x=now?SU.x:SU.x+41, F=[];
     // (the way in: the arcade over the boards, or the casino's canopy, is cleared above the ground at the doors)
-    for(let z=-46; z<=-12; z+=6) for(let xx=x-12; xx<=x+12; xx+=6){ const i=Math.floor((xx-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i>=0 && j>=0 && i<HF.nx && j<HF.nz) HF.h[j*HF.nx+i]=0; }
+    for(let z=-46; z<=-12; z+=6) for(let xx=x-12; xx<=x+12; xx+=6){ const i=Math.floor((xx-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i>=0 && j>=0 && i<HF.nx && j<HF.nz) hfClear(j*HF.nx+i); }
     if(now){ F.push({g:new T.BoxGeometry(56,74,2), m:bwM(x,Y+37,-60,1), c:0xd8b060}, {g:new T.BoxGeometry(50,68,2), m:bwM(x,Y+36,-59.4,1), c:0x2a2034}); }
     else F.push({g:new T.BoxGeometry(22,62,2), m:bwM(x,Y+31,-60,1), c:0xe6a83a}, {g:new T.BoxGeometry(18,56,2), m:bwM(x,Y+28,-59.4,1), c:0x5a3020});
     W.noHF=true; add(things(F,'sudoor')); W.noHF=false;
@@ -140753,7 +140781,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   MGR.doorsMake=function(R){ R.doors=[]; if(NOW()) return;
     const Y=MAP.TOWN_Y, x=MG.x, F=[];
     // (the way in: the arcade over the boards is cleared above the ground at the doors, as at the Sultana)
-    for(let z=-46; z<=-8; z+=6) for(let xx=x-12; xx<=x+12; xx+=6){ const i=Math.floor((xx-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i>=0 && j>=0 && i<HF.nx && j<HF.nz) HF.h[j*HF.nx+i]=0; }
+    for(let z=-46; z<=-8; z+=6) for(let xx=x-12; xx<=x+12; xx+=6){ const i=Math.floor((xx-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i>=0 && j>=0 && i<HF.nx && j<HF.nz) hfClear(j*HF.nx+i); }
     F.push({g:new T.BoxGeometry(24,64,2), m:bwM(x,Y+32,-60,1), c:0xe6a83a}, {g:new T.BoxGeometry(19,58,2), m:bwM(x,Y+29,-59.4,1), c:0x2f5a46});
     W.noHF=true; add(things(F,'mgdoor')); W.noHF=false;
     R.doors=[{x, z:-44, y:Y, hd:0, r:14, h:70, ent:0, hint:()=>'The Marigold’s doors, under the arcade. Walk in.'}];
@@ -141466,7 +141494,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     else { const a=makeBooth(e==='1987' ? {wall:0xf4ece0, trim:0xd02a6a, roof:0x2a1c3a, awn:0xd02a6a} : {wall:0x5a4636, trim:0x2c3a6b, roof:0x2c3a6b, awn:0xd8c8a0}, false, H.slice(0,3), [H[3], e==='1987'?'#f4ece0':'#f3e3c0', H[1]]); a.position.set(x,y,z); G.add(a); hfBox(x-26,x+26,z-22,z+2,y+60.2,1);
       // the board is up on the roof, where a bird can read it from the air (on the ground a street sign stood before it)
       const f=mobSolid([ pt(BOX(59,45,1.8), bwM(x,y+87,z-6, 1,1,1, 0.1,0,0), e==='1987' ? 0x2a2a34 : 0x5a3a22), pt(BOX(2,44,2), bwM(x-23,y+80,z-11, 1,1,1, 0.1,0,0), 0x4a3020), pt(BOX(2,44,2), bwM(x+23,y+80,z-11, 1,1,1, 0.1,0,0), 0x4a3020) ]); G.add(f);
-      const m=new T.Mesh(new T.PlaneGeometry(56,42), mat({key:'mkboard', cel:false, map:mkBoardTex()})); m.position.set(x,y+87-0.1,z-4.95); m.rotation.x=0.1; G.add(m); hfBox(x-30,x+30,z-14,z-1,y+109,1);
+      const m=new T.Mesh(new T.PlaneGeometry(56,42), mat({key:'mkboard', cel:false, map:mkBoardTex()})); m.position.set(x,y+87-0.1,z-4.95); m.rotation.x=0.1; G.add(m); hfHang(x-30,x+30,z-14,z-1,y+109,y+64,2);
       const fig=makeCrumb(); fig.root.position.set(x,y,z-9); G.add(fig.root); MKP.p={fig, x, y, z:z-9, hd:0, key:'road:brok', bank:'broker', speaking:false, ph:0, v:0}; }
     mkBoardDraw(); }
 
@@ -149235,7 +149263,7 @@ C|Does it say where to eat?
     // the counters: enamelled boards in the old years, laminate and a steel rim later; an urn or a machine, a jar, napkins
     const C=PLAY.stands; if(C.length){ const top=old?0xe8e2d4:0xc8ccd2, g=old ? bwMerge([box(0,9.2,3.4,36,18.4,6.4,WHT), box(0,19,3.4,38,1.3,8.4,top), box(0,2,6.7,36,1,0.4,0x3a3440), box(0,16,6.8,36,1.6,0.3,0xf4ead2), ...[-12,0,12].map(x=>box(x,9,6.75,9.6,10,0.3,0xf4ead2)), cyl(14.6,24.4,2.6,2.6,2.9,9.6,0xc8ccd0,12), cyl(14.6,29.8,2.6,1.1,2.4,1.4,0xb8862c,10), box(14.6,22,5.6,0.7,0.7,1.6,0xb8862c), cyl(-13.6,21.8,3,1.7,1.7,4.2,0xd8e4e0,10), cyl(-13.6,24.2,3,1.4,1.4,0.7,0xb8862c,10)])
         : bwMerge([box(0,9.2,3.4,36,18.4,6.4,WHT), box(0,19,3.4,38,1.3,8.4,top), box(0,17.4,7.4,38,1.1,0.5,0xe8ecf0), box(0,2,6.7,36,3,0.4,0x2a2a30), box(14,24.2,2.2,7,9,5.6,0xd8dce0), box(14,25.4,5.1,4.8,3.6,0.4,0x2a2c34), box(-13,21.4,3.4,4.4,3.4,3.4,0x3a3c44), cyl(-8.6,21.8,3.6,1.3,1.3,4.2,0xd0342c,8)]);
-      const cc=old ? [0x2f6a5c,0x9a342c,0x2c4a7a,0xc8963a] : [0xe85a2c,0x2ca0a8,0xe0a020,0xc83a5a]; batch(g, C.map((s,i)=>({x:s.x, y:Y, z:0, s:1, c:cc[i%4]})), {key:'counter'});
+      const cc=old ? [0x2f6a5c,0x9a342c,0x2c4a7a,0xc8963a] : [0xe85a2c,0x2ca0a8,0xe0a020,0xc83a5a]; batch(g, C.map((s,i)=>({x:s.x, y:Y, z:0, s:1, c:cc[i%4]})), {key:'counter'}); for(const s of C) hfBox(s.x-18,s.x+18,0.2,6.6,Y+19.7,1);
       C.forEach((s,i)=>{ const tx=standBoard(s), m=new T.Mesh(new T.PlaneGeometry(20,18), mat({map:tx, key:'standboard'})); m.position.set(s.x-7.6,Y+34.5,-12.9); m.name='acw-standboard'; add(m); }); }
     WK.m2=new T.Matrix4(); }
   // the board behind the counter: what there is, lettered as the year lettered. No prices: those that are known are on the shops' own signs
@@ -149930,7 +149958,7 @@ C|Does it say where to eat?
     // which way the wall faces: along x or along z (the town is square to the shore), whichever way alone is open
     const ax=blk(hx+Math.sign(sx||1)*3, hz), az=blk(hx, hz+Math.sign(cz||1)*3); let ex, ez; if(ax && !az){ ex=-Math.sign(sx||1); ez=0; } else if(az && !ax){ ex=0; ez=-Math.sign(cz||1); } else if(Math.abs(sx)>Math.abs(cz)){ ex=-Math.sign(sx); ez=0; } else { ex=0; ez=-Math.sign(cz); }
     if(-(sx*ex+cz*ez)<0.72) return false;   // (a glancing blow)
-    const top=groundAt(hx-ex*4, hz-ez*4), low=top-feet<26; let y=Math.min(r.y, top-10); { const a=slapAwning(hx+ex*6.4, hz+ez*6.4); if(y<a+12 && y>a-24) y=a+13; }
+    const top=groundFor(hx-ex*4, hz-ez*4, feet), low=top-feet<26; let y=Math.min(r.y, top-10); { const a=slapAwning(hx+ex*6.4, hz+ez*6.4); if(y<a+12 && y>a-24) y=a+13; }
     const F=slapFace(hx, y+7, hz, ex, ez); if(!F) return false; const wide=F.flat && !low, at=F.d+6.4, out=Math.max(6.4,at);   // (at: flat against the real face; out: clear of the coarse one, where he comes away)
     slapStart(B, 'wall', {n:[ex,ez], wide, at:[hx+ex*at,hz+ez*at], out:[hx+ex*out,hz+ez*out], y, v:B.v}); B.wallT=W.t+SLAP_REST; r.x=B.slap.at[0]; r.z=B.slap.at[1]; r.y=y; r.head=Math.atan2(-ex,-ez); B.mode='air';
     const fx=hx+ex*F.d, fz=hz+ez*F.d; sfxSplat(slapVol(B)); burst(fx+ex*4, r.y+8, fz+ez*4, B.gull?0xf6f2ea:0x2c3a6b, 16, 60, 0.7, 4); if(wide) slapPrint(fx, r.y+7, fz, ex, ez, B.gull); slapFlash(fx+ex*9, r.y+9, fz+ez*9, 46); if(B===me()) W.cam.jolt=1;

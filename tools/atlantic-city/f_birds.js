@@ -102,7 +102,7 @@
       else if(feet<g){
         if(g-was>16 && slapWall(B, nx, nz, g-was)) return;
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
-          const gl=groundAt(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40), gr=groundAt(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40);
+          const gl=groundFor(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40, was), gr=groundFor(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40, was);
           r.x-=Math.sin(r.head)*3; r.z-=Math.cos(r.head)*3;   // (he backs off it, turns away, and can still beat up and over it)
           r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v=Math.max(60, B.v*0.45); B.vy=Math.max(B.vy,30); r.y+=B.vy*dt;
           if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); if(!(W.t-B.ouchT<14) && !BT.play){ B.ouchT=W.t; say(B, birdOne(B,'bump'), 2.4); } } }

@@ -391,6 +391,7 @@
     P_.box(L,p.x-hw,p.x+hw,Y+150,Y+184,z-8,z+8,0x2a2a32,0); P_.box(L,p.x-hw-6,p.x+hw+6,Y+184,Y+188,z-10,z+10,0x40e0ff,7);
     winMesh(L,{name:'acw-arch'});
     SIGN_ROWS.push({x:p.x, y:Y+167, z:z-9, w:hw*2-50, h:30, ry:Math.PI, slot:signSlot(p.name,{bg:'#141016',fg:'#ffffff',font:'Anton'}), bulbs:0});
+    if(sub) hfHang(p.x-hw*0.75,p.x+hw*0.75,z-10,z-6,Y+135,Y+113,2);   // (the board hangs under the beam; below it a bird goes through)
     if(sub) SIGN_ROWS.push({x:p.x, y:Y+124, z:z-9, w:hw*1.5, h:22, ry:Math.PI, slot:signSlot(sub,{bg:'#ff4a8a',fg:'#ffffff',font:'Anton'}), bulbs:0});
   }
   function buildPiersNow(){

@@ -110,7 +110,7 @@ const ACW=(function(){
   function hfBox(x0,x1,z0,z1,top,kind,rough){ if(!HF.h || W.noHF) return;
     const i0=clamp(Math.floor((Math.min(x0,x1)-HF.X0)/HF.C),0,HF.nx-1), i1=clamp(Math.floor((Math.max(x0,x1)-HF.X0)/HF.C),0,HF.nx-1);
     const j0=clamp(Math.floor((Math.min(z0,z1)-HF.Z0)/HF.C),0,HF.nz-1), j1=clamp(Math.floor((Math.max(z0,z1)-HF.Z0)/HF.C),0,HF.nz-1);
-    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const q=j*HF.nx+i; if(top>HF.h[q]){ HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=rough?1:0; } } }
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const q=j*HF.nx+i; if(HF.u.size){ const o=HF.u.get(q); if(o && top>o.s){ o.s=top; o.k=kind||1; hfFold(q,o); } } if(top>HF.h[q]){ HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=rough?1:0; } } }
   // WHAT IS DRAWN IS WHAT IS STOOD ON. A building's own faces, those that look up, are laid into the cells where something solid is
   // known to be: a roof gets the slab that lies on it, a gable its slope, a chimney, a tank and a dome their own heights; and a cell the
   // building only just reaches into is let go, so that nobody stands on the air beside a roof. Nothing is made solid here that was not
@@ -128,24 +128,45 @@ const ACW=(function(){
       if(list) for(const o of list){ d.position.set(o.x,o.y,o.z); if(o.q) d.quaternion.copy(o.q); else d.rotation.set(o.rx||0,o.ry||0,o.rz||0,o.o||'YXZ'); d.scale.set(o.s, o.sy!=null?o.sy:o.s, o.sz!=null?o.sz:o.s); d.updateMatrix(); for(let q=0;q<n;q+=9){ for(let m=0;m<9;m+=3){ v.set(P[q+m],P[q+m+1],P[q+m+2]).applyMatrix4(d.matrix); A[m]=v.x; A[m+1]=v.y; A[m+2]=v.z; } tri(); } }
       else for(let q=0;q<n;q+=9){ for(let m=0;m<9;m++) A[m]=P[q+m]; tri(); }
       if(g!==geo) g.dispose(); }
-    const was=new Map(); for(const [q,y] of D){ if(HF.k[q]!==1 && !(solid && !HF.k[q])) continue; const h=HF.h[q]; if(HF.s[q]===1 || y>h){ was.set(q,h); HF.h[q]=y; HF.k[q]=1; HF.s[q]=S.has(q)?2:0; } }
-    for(let j=Math.max(1,j0-2);j<=Math.min(HF.nz-2,j1+2);j++) for(let i=Math.max(1,i0-2);i<=Math.min(HF.nx-2,i1+2);i++){ const q=j*HF.nx+i; if(HF.s[q]!==1 || D.has(q)) continue; for(const e of [1,-1,HF.nx,-HF.nx,HF.nx+1,HF.nx-1,1-HF.nx,-1-HF.nx]) if(was.has(q+e) && Math.abs(was.get(q+e)-HF.h[q])<0.01){ HF.h[q]=0; HF.k[q]=0; HF.s[q]=0; break; } } }
+    const was=new Map(); for(const [q,y] of D){ if(HF.k[q]!==1 && !(solid && !HF.k[q])) continue; const h=HF.h[q]; if(HF.s[q]===1 || y>h){ was.set(q,h); hfLid(q,y); HF.k[q]=1; HF.s[q]=S.has(q)?2:0; } }
+    for(let j=Math.max(1,j0-2);j<=Math.min(HF.nz-2,j1+2);j++) for(let i=Math.max(1,i0-2);i<=Math.min(HF.nx-2,i1+2);i++){ const q=j*HF.nx+i; if(HF.s[q]!==1 || D.has(q)) continue; for(const e of [1,-1,HF.nx,-HF.nx,HF.nx+1,HF.nx-1,1-HF.nx,-1-HF.nx]) if(was.has(q+e) && Math.abs(was.get(q+e)-HF.h[q])<0.01){ hfLid(q,0); HF.s[q]=0; break; } } }
   // a thing that hangs or stands on posts, with room under it (a street's name board, a canopy over a door): its top is a perch like any
   // other, and a bird lower than its underside goes beneath it. (Until 23 December 2026 each was a wall down to the ground.)
-  function hfHang(x0,x1,z0,z1,top,under,kind){ if(!HF.h || W.noHF) return; const c=HF.C, i0=Math.floor((x0-HF.X0)/c), i1=Math.floor((x1-HF.X0)/c), j0=Math.floor((z0-HF.Z0)/c), j1=Math.floor((z1-HF.Z0)/c);
-    for(let j=Math.max(0,j0);j<=Math.min(HF.nz-1,j1);j++) for(let i=Math.max(0,i0);i<=Math.min(HF.nx-1,i1);i++){ const q=j*HF.nx+i; if(top<=HF.h[q]) continue; HF.u.set(q,[top,under,HF.h[q],HF.k[q]]); HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=0; } }
+  // One square can hold several, one over the other (a sign over an awning over a step): HF.u keeps, for a square with air in it, what
+  // stands from the ground up (s, of kind k) and each thing that hangs, [top, underside, kind]. HF.h is always the top of it all.
+  // (28 December 2026, the steward before the Grand Pier's gate: "You cant fly through this currently, theres an invisible boundary".
+  // Until then a square held one hanging thing, a second one over it made the first a wall, and every beam drawn as a box was a wall.)
+  const HF_GAP=15;   // (the headroom a bird asks for: less than that under a thing, and it stands on what is below it)
+  function hfTop(q, o){ let h=o.s, k=o.k; for(const l of o.L) if(l[0]>h){ h=l[0]; k=l[2]; } HF.h[q]=h; HF.k[q]=k; }
+  function hfFold(q, o){ for(let n=1;n;){ n=0; for(let i=o.L.length-1;i>=0;i--){ const l=o.L[i]; if(l[1]-o.s>=HF_GAP) continue; if(l[0]>o.s){ o.s=l[0]; o.k=l[2]; n=1; } o.L.splice(i,1); } } if(!o.L.length) HF.u.delete(q); }
+  // (the top of a square turns out to be at y, or, y=0, not to be there at all)
+  function hfLid(q, y){ const o=HF.u.get(q); if(!o){ HF.h[q]=y; if(!y) HF.k[q]=0; return; } let t=null; for(const l of o.L) if(l[0]>o.s && (!t || l[0]>t[0])) t=l;
+    if(!t){ o.s=y; if(!y) o.k=0; } else if(y>t[1]) t[0]=y; else { o.L.splice(o.L.indexOf(t),1); if(y>o.s || o.k===1) o.s=y || o.s; if(o.s && !o.k) o.k=1; } hfFold(q,o); hfTop(q,o); }
+  function hfClear(q){ HF.h[q]=0; HF.k[q]=0; HF.u.delete(q); }
+  function hfHang(x0,x1,z0,z1,top,under,kind,rough){ if(!HF.h || W.noHF) return; const c=HF.C, i0=Math.floor((x0-HF.X0)/c), i1=Math.floor((x1-HF.X0)/c), j0=Math.floor((z0-HF.Z0)/c), j1=Math.floor((z1-HF.Z0)/c);
+    for(let j=Math.max(0,j0);j<=Math.min(HF.nz-1,j1);j++) for(let i=Math.max(0,i0);i<=Math.min(HF.nx-1,i1);i++){ const q=j*HF.nx+i, o=HF.u.get(q)||{s:HF.h[q],k:HF.k[q],L:[]}, over=top>HF.h[q]; if(top<=o.s) continue;
+      // (what touches a thing that hangs there already is one with it)
+      const l=o.L.find(l=>under<l[0]+2 && top>l[1]-2); if(l){ if(top>l[0]){ l[0]=top; l[2]=kind||1; } l[1]=Math.min(l[1],under); } else o.L.push([top,under,kind||1]);
+      HF.u.set(q,o); hfFold(q,o); if(over){ HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=rough?1:0; } } }
+  // a part of something, drawn from y0 up to y1: from the ground if it starts there, and hanging if there is air under it
+  const hfAir=(x,z,y)=>HF.h && !W.noHF && y>=baseAt(x,z).y+44;
+  function hfPart(x0,x1,y0,y1,z0,z1,kind,rough){ if(hfAir((x0+x1)/2,(z0+z1)/2,y0)) hfHang(Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1),y1,y0,kind,rough); else hfBox(x0,x1,z0,z1,y1,kind,rough); }
   // (a shop's awning, sloping down to its edge; a beach umbrella. Kind 5: on the buildings' shade map they are not walls: g_sun.js)
   function hfAwning(a){ for(let x=a.x0+4;x<a.x1;x+=HF.C) for(let o=4;o<a.d+4;o+=HF.C/2){ const e=Math.min(o,a.d-1), z=a.z+a.f*e, y=a.y-e*a.k; hfHang(x,x,z,z,y,y-7,5); } }   // (by half squares, from the wall out, so none under a narrow one is missed; the first to reach a square is the highest)
   function hfUmbrella(x,z,r,y,h){ for(let b=z-r;b<=z+r;b+=HF.C*0.9) for(let a=x-r;a<=x+r;a+=HF.C*0.9){ const d=Math.hypot(a-x,b-z); if(d<=r) hfHang(a,a,b,b,y+h*(1-d/r),y,5); } }
+  const hfHung=(x,z)=>{ const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); return i<0||j<0||i>=HF.nx||j>=HF.nz ? null : HF.u.get(j*HF.nx+i); };
+  // (of a square with air in it, what is in the way of one whose feet are at a height: [how high it goes, its kind])
+  const _way=[0,0]; function hfWay(o, feet){ _way[0]=o.s; _way[1]=o.k; for(const l of o.L) if(feet>l[1]-HF_GAP && l[0]>_way[0]){ _way[0]=l[0]; _way[1]=l[2]; } return _way; }
   // what stands there from the ground up, whatever hangs over it
-  function hfSolid(x,z){ const h=hfAt(x,z); if(!h || !HF.u.size) return h; const q=Math.floor((z-HF.Z0)/HF.C)*HF.nx+Math.floor((x-HF.X0)/HF.C), o=HF.u.get(q); return o && Math.abs(o[0]-HF.h[q])<0.01 ? o[2] : h; }
+  function hfSolid(x,z){ const h=hfAt(x,z); if(!h || !HF.u.size) return h; const o=hfHung(x,z); return o ? o.s : h; }
   // the ground for one whose feet are at a height: what hangs above him is not in his way
-  function groundFor(x,z,feet){ const g=groundAt(x,z); if(!HF.u.size || IN.room || feet>=g) return g; const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C), o=HF.u.get(j*HF.nx+i); if(!o || Math.abs(o[0]-HF.h[j*HF.nx+i])>0.01 || feet>o[1]-15) return g; return Math.max(baseAt(x,z).y, o[2], landTop(x,z)); }
-  function kindFor(x,z,feet){ const g=groundAt(x,z), q=groundFor(x,z,feet); if(q===g) return groundKind(x,z); const b=baseAt(x,z); if(q<=b.y) return b.k; const o=HF.u.get(Math.floor((z-HF.Z0)/HF.C)*HF.nx+Math.floor((x-HF.X0)/HF.C)); return o[3]===2 ? 'rail' : o[3]===3 ? 'lamp' : 'roof'; }
+  function groundFor(x,z,feet){ const g=groundAt(x,z); if(!HF.u.size || IN.room || feet>=g) return g; const o=hfHung(x,z); if(!o) return g; return Math.max(baseAt(x,z).y, hfWay(o,feet)[0], landTop(x,z)); }
+  function kindFor(x,z,feet){ const g=groundAt(x,z), q=groundFor(x,z,feet); if(q===g) return groundKind(x,z); const b=baseAt(x,z); if(q<=b.y) return b.k; const k=hfWay(hfHung(x,z),feet)[1]; return k===2 ? 'rail' : k===3 ? 'lamp' : 'roof'; }
   // a rotated rectangle (centre, half sizes, angle about y)
   function hfRot(cx,cz,hx,hz,a,top,kind){ const c=Math.cos(a), s=Math.sin(a), R=Math.hypot(hx,hz);
     for(let z=cz-R; z<=cz+R; z+=HF.C*0.7) for(let x=cx-R; x<=cx+R; x+=HF.C*0.7){ const dx=x-cx, dz=z-cz, u=dx*c-dz*s, v=dx*s+dz*c; if(Math.abs(u)<=hx && Math.abs(v)<=hz) hfBox(x,x,z,z,top,kind); } }
-  function hfDisc(cx,cz,r,top,kind,rough){ for(let z=cz-r; z<=cz+r; z+=HF.C*0.7) for(let x=cx-r; x<=cx+r; x+=HF.C*0.7) if((x-cx)*(x-cx)+(z-cz)*(z-cz)<=r*r) hfBox(x,x,z,z,top,kind,rough); }
+  // (from: the height it starts at, if there is air under it)
+  function hfDisc(cx,cz,r,top,kind,rough,from){ const hung=from!=null && hfAir(cx,cz,from); for(let z=cz-r; z<=cz+r; z+=HF.C*0.7) for(let x=cx-r; x<=cx+r; x+=HF.C*0.7) if((x-cx)*(x-cx)+(z-cz)*(z-cz)<=r*r){ if(hung) hfHang(x,x,z,z,top,from,kind,rough); else hfBox(x,x,z,z,top,kind,rough); } }
   function hfAt(x,z){ const i=Math.floor((x-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i<0||j<0||i>=HF.nx||j>=HF.nz) return 0; const q=j*HF.nx+i; return HF.s[q]===2 ? hfSlope(x,z,q) : HF.h[q]; }
   // (a slope runs from one cell to the next, it does not go up in steps)
   function hfSlope(x,z,q){ const u=(x-HF.X0)/HF.C-0.5, v=(z-HF.Z0)/HF.C-0.5, i=Math.floor(u), j=Math.floor(v), a=u-i, b=v-j, h=HF.h[q], w=j*HF.nx+i, f=e=>{ const y=HF.h[w+e]; return Math.abs(y-h)<16 ? y : h; }; return (f(0)*(1-a)+f(1)*a)*(1-b)+(f(HF.nx)*(1-a)+f(HF.nx+1)*a)*b; }

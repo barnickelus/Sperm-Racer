@@ -7,12 +7,25 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 28 December 2026** at his word ("Make those improvements, then go live"): the twenty-fifth round, whole (people at play and in line, women's figures that
-vary, shop windows that hold what the sign sells, accents by the record, the net haul and the other street details, people who walk upright). Edition `aa6abfc5`, main at
-`3b80f00`. All 1,493 live files (388 MB) match the build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry
-below says "not live", it was so when written.
+**Live since 28 December 2026** at his word ("Yes put both live once the tests pass"): the fixes of the morning (the freeze "Can't find variable: r" among them) and the twenty-sixth round, whole. Edition `0acef2bb`,
+main at `afc1d78`, the branch up to `8fc06f9`. All 1,493 live files (388 MB) match the build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry below says "not
+live", it was so when written.
 
-## 2026-12-28, twenty-sixth round: the streets behind the boards, and people who mind the road (not live yet)
+## 2026-12-28, twenty-seventh round: no unseen walls (not live yet)
+
+His picture of Tony before the Grand Pier's gate in 2027: "You cant fly through this currently, theres an invisible boundary".
+
+- **Why.** The birds' map (`HF`, `a_head.js`) knew of most things only how high they go: whatever was drawn as a box, wherever it hung, was solid down to the ground (`P_.box`). So the beam and the board of the gate shut the whole pier.
+  A square could also hold only one hanging thing: a sign over an awning, or an umbrella's own rings, made the lower one a wall. About 1,500 squares of six units in each year kept the birds out with nothing there.
+- **What was done.** `HF.u` keeps, for a square with air in it, what stands on the ground and every thing that hangs over it, each with its top and its underside; `groundFor` leaves out whatever is well overhead. A part drawn 44 or more over the
+  ground hangs (`hfPart`, `hfAir`; `hfDisc` takes a `from`). So one can fly under the gates of all the piers, the porches and canopies of the hotels, signs on legs, the billboards of the empty lots, the electric sign on the pier, the
+  policeman's box over the crossing, and between the legs of the elephant. `HF.h` is still the top of it all, so roofs and shade are as they were.
+- **The other way round**: the carousel's horses and the counters of the stands were open to a bird once nothing hung over them as a wall; both are solid as far as they are drawn.
+- **`air-test.mjs`**, the tenth browser test, looks straight up from the ground, in all five years, and asks both questions: is there anything where the birds are kept out, and is there nothing where they are let through? Left over: 11 to 54 squares
+  a year, the margin round corners (the map's squares are twelve wide).
+- Looked at on the way, and right: Tony turned back behind the gate had met a woman walking there, not a wall.
+
+## 2026-12-28, twenty-sixth round: the streets behind the boards, and people who mind the road (live)
 
 His word: "Keep enhancing the city details and npc movements". Until now nearly all of the work had gone into the boardwalk; a street back, the fronts had no doors, the pavements no lamps, and people
 walked through the cars.

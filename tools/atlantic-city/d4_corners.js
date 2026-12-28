@@ -90,7 +90,7 @@
       b(30,3,30,0,75,0,GR); b(28,19,28,0,86,0,GR); b(29,1.6,29,0,96,0,0xf0dcc0);
       for(const sx of [-1,1]) for(const sz of [-1,1]) b(2.4,25,2.4,sx*12.8,108,sz*12.8,0xf0dcc0);
       b(35,2.6,35,0,121.5,0,GR); L.push({g:new T.ConeGeometry(24,13,4).rotateY(Math.PI/4), m:bwM(x,Y+129,z,1), c:0x8a3a30});
-      hfBox(x-15,x+15,z-15,z+15,Y+124,1);
+      hfHang(x-15,x+15,z-15,z+15,Y+124,Y+73,1); hfBox(x-3,x+3,z-3,z+3,Y+74,4);   // (the box is up on its post: a bird goes under it)
       const m=solid(bwMerge(L), 0xffffff, {key:'sigtower', inkW:0.9}); m.material.vertexColors=true; add(m);
       // the officer: summer blues, a cap; he turns to look up and down the avenue
       const O=[], o=(g,dx,y,dz,c)=>O.push({g, m:bwM(dx,y,dz,1), c}); o(new T.CylinderGeometry(4.6,5.2,19,10),0,9.5,0,0x24305a); o(new T.SphereGeometry(3.4,12,9),0,23,0,0xe0b090); o(new T.CylinderGeometry(4.2,3.6,2.8,12),0,26.4,0,0x1c2448); o(new T.BoxGeometry(4.6,.6,3),0,25.2,3.4,0x101018);
@@ -142,7 +142,7 @@
     winMesh(L,{name:'acw-granite'}); }
   // a yard is cleared of the row laid out over it: the ground goes back to bare, to be built on again
   function yardClear(YD){ if(!HF.h) return; const i0=Math.max(0,Math.floor((YD[0]-HF.X0)/HF.C)), i1=Math.min(HF.nx-1,Math.floor((YD[1]-HF.X0)/HF.C)), j0=Math.max(0,Math.floor((YD[2]-HF.Z0)/HF.C)), j1=Math.min(HF.nz-1,Math.floor((YD[3]-1-HF.Z0)/HF.C));
-    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ HF.h[j*HF.nx+i]=0; HF.k[j*HF.nx+i]=0; } }
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++) hfClear(j*HF.nx+i); }
 
   // ---- the bell buoy off the inlet: a red can with a cage on it, a bell in the cage, a lamp on top; the swell rings it (g_noise.js)
   function buildBuoy(){ const L=[], IRN=0x8a2a24, c=(r0,r1,h,y,col)=>L.push({g:new T.CylinderGeometry(r0,r1,h,14), m:bwM(0,y,0,1), c:col});

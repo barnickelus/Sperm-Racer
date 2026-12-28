@@ -8,6 +8,7 @@
     P_.box(L,p.x-hw,p.x+hw,Y+140,Y+176,z-10,z+10,r,0);
     winMesh(L,{name:'acw-arch'});
     SIGN_ROWS.push({x:p.x, y:Y+158, z:z-12, w:hw*2-70, h:34, ry:Math.PI, slot:signSlot(p.name,{bg:'#d6452f',fg:'#f6eee0',font:'Monoton'}), bulbs:1});
+    if(sub) hfHang(p.x-hw*0.75,p.x+hw*0.75,z-13,z-9,Y+130,Y+106,2);   // (the board hangs under the beam; below it a bird goes through)
     if(sub) SIGN_ROWS.push({x:p.x, y:Y+118, z:z-12, w:hw*1.5, h:24, ry:Math.PI, slot:signSlot(sub,{bg:'#f3e3c0',fg:'#2c3a6b'}), bulbs:0});
   }
   function buildPiers(){
@@ -92,7 +93,7 @@
     P_.cyl(L,x,Y,z,120,8,BW.CREAM,0,28); P_.cyl(L,x,Y+8,z,14,82,BW.GOLD,0,12); P_.cyl(L,x,Y+90,z,128,14,BW.RED,0,28);
     winMesh(L,{name:'acw-carousel'});
     const roof=solid(new T.ConeGeometry(134,70,28,1).translate(0,35,0), 0xffffff, {key:'stripes', frag:`{ float a=atan(vSW.z-(${z.toFixed(1)}), vSW.x-(${x.toFixed(1)})); diffuseColor.rgb=mix(${bwG3(BW.RED)}, ${bwG3(BW.CREAM)}, step(0.5,fract(a*14.0/6.2832))); }`});
-    roof.position.set(x, Y+104, z); add(roof); hfDisc(x,z,120,Y+150,1);
+    roof.position.set(x, Y+104, z); add(roof); hfDisc(x,z,120,Y+150,1,false,Y+90); hfDisc(x,z,104,Y+90,1);   // (the horses going round are no way through)
     const fl=new T.Mesh(new T.SphereGeometry(6,8,6), mat({color:BW.GOLD})); fl.position.set(x,Y+176,z); add(fl);
     const N=12, list=[]; for(let i=0;i<N;i++) list.push({x, y:Y+8, z, s:0.7, c:PICK([BW.WHITE,0xf0c050,0xc8a0e0,0x9fd8bc,0xf0b8a8])});
     const b=batch(horseGeo(0xffffff,0x6a5a4a), list, {key:'chorse', noCull:true, noChunk:true});
@@ -132,7 +133,7 @@
   // from the town's blocks, once the row laid over it is left out: the ground there is cleared, then the tower's own put back
   function lighthouseYard(){ const YD=W.lhYard, Y=MAP.TOWN_Y, x=6150, z=-900, now=NOW(); if(!YD || !HF.h) return;
     const i0=Math.max(0,Math.floor((YD[0]-HF.X0)/HF.C)), i1=Math.min(HF.nx-1,Math.floor((YD[1]-HF.X0)/HF.C)), j0=Math.max(0,Math.floor((YD[2]-HF.Z0)/HF.C)), j1=Math.min(HF.nz-1,Math.floor((YD[3]-1-HF.Z0)/HF.C));
-    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ HF.h[j*HF.nx+i]=0; HF.k[j*HF.nx+i]=0; }
+    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++) hfClear(j*HF.nx+i);
     if(W.lhHF) W.lhHF();
     const L=[{g:new T.BoxGeometry(YD[1]-YD[0]-8,1,YD[3]-YD[2]-6), m:bwM((YD[0]+YD[1])/2,Y+0.5,(YD[2]+YD[3])/2-2,1), c:now?0x8ab070:0x9ab878},
       {g:new T.BoxGeometry(30,1.2,96), m:bwM(x,Y+0.7,-795,1), c:0xb5634a}, {g:new T.CylinderGeometry(70,70,1.1,28), m:bwM(x,Y+0.6,z,1), c:0xb5634a}];
@@ -169,7 +170,12 @@
     const P={}, keep=BW_GRP; BW_GRP=G;
     try{ bwLucy(P, 0, 0); } catch(e){ console.warn('acw lucy', e); } finally { BW_GRP=keep; }
     W.lucyP=P; W.lucy=[x, y+330, z];
-    hfDisc(x,z,120,y+290,1); hfDisc(x,z,64,y+380,1);
+    // (she stands on four legs: a bird can go between them, under her belly. Measured off her own model)
+    if(P.lucy){ const g=P.lucy.G, v=new T.Vector3(), at=(a,b,c)=>v.set(a,b,c).applyMatrix4(g.matrixWorld); g.updateWorldMatrix(true,false);
+      const egg=(cx,cy,cz,rx,ry,rz)=>{ for(let a=-1;a<=1;a+=0.11) for(let b=-1;b<=1;b+=0.07){ const h=1-a*a-b*b; if(h<=0) continue; const k=Math.sqrt(h)*ry, lo=at(cx+a*rx,cy-k,cz+b*rz).y, hi=at(cx+a*rx,cy+k,cz+b*rz).y; hfHang(v.x,v.x,v.z,v.z,hi,lo-10,1); } };
+      egg(0,43,0,18.5,17,30); egg(0,50,29,15,14.5,14);
+      for(const [a,c] of [[-10,-17],[10,-17],[-10,15],[10,15]]){ at(a,35,c); hfDisc(v.x,v.z,33,v.y,1); } { at(0,30,42); hfDisc(v.x,v.z,10,v.y,4); }
+      { const lo=at(0,59.6,-1).y, hi=at(0,83,-1).y; hfDisc(v.x,v.z,56,hi,1,false,lo); } }
     W.anim.push(dt=>{ const P=W.lucyP; if(!P || !P.ears) return; const t=W.t; for(const e of P.ears) if(e.g) e.g.rotation.y=e.s*(0.12+0.3*Math.max(0,Math.sin(t*1.9+e.s))); if(P.tail) P.tail.rotation.z=Math.sin(t*2.2)*0.4;
       if(P.lucy && P.lucy.B) P.lucy.B.position.y=Math.abs(Math.sin(t*Math.PI*0.5))*0.8; });
   }

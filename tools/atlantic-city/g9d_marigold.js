@@ -147,7 +147,7 @@
   MGR.doorsMake=function(R){ R.doors=[]; if(NOW()) return;
     const Y=MAP.TOWN_Y, x=MG.x, F=[];
     // (the way in: the arcade over the boards is cleared above the ground at the doors, as at the Sultana)
-    for(let z=-46; z<=-8; z+=6) for(let xx=x-12; xx<=x+12; xx+=6){ const i=Math.floor((xx-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i>=0 && j>=0 && i<HF.nx && j<HF.nz) HF.h[j*HF.nx+i]=0; }
+    for(let z=-46; z<=-8; z+=6) for(let xx=x-12; xx<=x+12; xx+=6){ const i=Math.floor((xx-HF.X0)/HF.C), j=Math.floor((z-HF.Z0)/HF.C); if(i>=0 && j>=0 && i<HF.nx && j<HF.nz) hfClear(j*HF.nx+i); }
     F.push({g:new T.BoxGeometry(24,64,2), m:bwM(x,Y+32,-60,1), c:0xe6a83a}, {g:new T.BoxGeometry(19,58,2), m:bwM(x,Y+29,-59.4,1), c:0x2f5a46});
     W.noHF=true; add(things(F,'mgdoor')); W.noHF=false;
     R.doors=[{x, z:-44, y:Y, hd:0, r:14, h:70, ent:0, hint:()=>'The Marigold’s doors, under the arcade. Walk in.'}];

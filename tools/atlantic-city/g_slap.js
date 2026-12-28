@@ -78,7 +78,7 @@
     // which way the wall faces: along x or along z (the town is square to the shore), whichever way alone is open
     const ax=blk(hx+Math.sign(sx||1)*3, hz), az=blk(hx, hz+Math.sign(cz||1)*3); let ex, ez; if(ax && !az){ ex=-Math.sign(sx||1); ez=0; } else if(az && !ax){ ex=0; ez=-Math.sign(cz||1); } else if(Math.abs(sx)>Math.abs(cz)){ ex=-Math.sign(sx); ez=0; } else { ex=0; ez=-Math.sign(cz); }
     if(-(sx*ex+cz*ez)<0.72) return false;   // (a glancing blow)
-    const top=groundAt(hx-ex*4, hz-ez*4), low=top-feet<26; let y=Math.min(r.y, top-10); { const a=slapAwning(hx+ex*6.4, hz+ez*6.4); if(y<a+12 && y>a-24) y=a+13; }
+    const top=groundFor(hx-ex*4, hz-ez*4, feet), low=top-feet<26; let y=Math.min(r.y, top-10); { const a=slapAwning(hx+ex*6.4, hz+ez*6.4); if(y<a+12 && y>a-24) y=a+13; }
     const F=slapFace(hx, y+7, hz, ex, ez); if(!F) return false; const wide=F.flat && !low, at=F.d+6.4, out=Math.max(6.4,at);   // (at: flat against the real face; out: clear of the coarse one, where he comes away)
     slapStart(B, 'wall', {n:[ex,ez], wide, at:[hx+ex*at,hz+ez*at], out:[hx+ex*out,hz+ez*out], y, v:B.v}); B.wallT=W.t+SLAP_REST; r.x=B.slap.at[0]; r.z=B.slap.at[1]; r.y=y; r.head=Math.atan2(-ex,-ez); B.mode='air';
     const fx=hx+ex*F.d, fz=hz+ez*F.d; sfxSplat(slapVol(B)); burst(fx+ex*4, r.y+8, fz+ez*4, B.gull?0xf6f2ea:0x2c3a6b, 16, 60, 0.7, 4); if(wide) slapPrint(fx, r.y+7, fz, ex, ez, B.gull); slapFlash(fx+ex*9, r.y+9, fz+ez*9, 46); if(B===me()) W.cam.jolt=1;
