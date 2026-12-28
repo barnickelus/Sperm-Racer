@@ -52,7 +52,14 @@
       // (a walk goes somewhere: over a crossing or two, where the lane is free so far)
       if(mh(m[0],76)<0.8){ const l0=lat!=null ? lat : ax ? r.z : r.x, w=0.5+Math.max(...m.map(q=>Math.abs(q.off[1])+6+4.8*(q.sc||1))), e=16+Math.max(...m.map(q=>Math.abs(q.off[0]))), want=(ax?420:480)+(ax?420:360)*mh(m[0],77); if(hi-lo<want) for(const u of roomRuns(ax,lo-700,hi+700,l0,w)){ if(u[0]>lo+1 || u[1]<hi-1) continue; const a=Math.max(u[0]+e,ax?A.X0+620:-2200), b=Math.min(u[1]-e,ax?A.INLET_X-260:-186); if(b-a<=hi-lo) break; const more=Math.min(want,b-a)-(hi-lo); let up=clamp(more*mh(m[0],78), more-(lo-a), b-hi); up=clamp(up,0,more); const lo1=lo, hi1=hi; lo=lo1-(more-up); hi=hi1+up; if(!trim() || hi-lo<hi1-lo1){ lo=lo1; hi=hi1; } else S.longer=(S.longer||0)+1; break; } }
       if(lo===lo0 && hi===hi0) continue;
-      for(const q of m){ if(!q.h0) q.h0=[q.x,q.z,q.off[1],q.y]; q.L=hi-lo; if(ax) q.x=dir>0?lo:hi; else q.z=dir>0?lo:hi; if(lat!=null) q.z=lat; roomPut(q); const k=Math.floor(q.h0[0]/2600); far.set(k,Math.max(far.get(k)||0,Math.hypot(q.x-q.h0[0],q.z-q.h0[1])+q.L)); } n++; }
+      // (they turn in a half circle, and whoever is behind swings out to the side by as much as he is behind: an end is where there is room for that)
+      { const l0=lat!=null ? lat : ax ? r.z : r.x, side=ax ? Math.sign(l0-stAve(l0))||1 : 0, w=0.5+Math.max(...m.map(q=>Math.abs(q.off[1])+6+4.8*(q.sc||1))), out=(at,b,L,c)=>{ for(let d=-10;d<=10;d+=4){ const p=pplBeat(b+d,L,r.hd), s=Math.sin(p[2]), k=Math.cos(p[2]); for(const q of m) if(!roomFor((ax?at:c)+p[0]+s*q.off[0]+k*q.off[1], (ax?c:at)+p[1]+k*q.off[0]-s*q.off[1], 4.8*(q.sc||1))) return true; } return false; };
+        let good=false; for(const o of [0,-2,-4,-6,2,-8,4]){ const n=l0+o*(side||1); if(o){ const u=roomRuns(ax,lo-5,hi+5,n,w); if(u.length!==1 || u[0][1]-u[0][0]<hi-lo+9) continue; } let a=lo, b=hi, k=0; const near=v=>Math.abs(v-c(v))<H;
+          while(k<9 && b-a>70 && (near(a) || out(dir>0?a:b, dir>0?0:b-a, b-a, n))){ a+=6; k++; } if(k===9 || b-a<=70) continue; k=0; while(k<9 && b-a>70 && (near(b) || out(dir>0?a:b, dir>0?b-a:0, b-a, n))){ b-=6; k++; } if(k===9 || b-a<=70) continue;
+          lo=a; hi=b; if(o){ lat=n; S.aside=(S.aside||0)+1; } good=true; break; }
+        if(!good){ let at=null; const s=Math.sin(r.hd), k=Math.cos(r.hd), md=(lo+hi)/2; for(let d=0;d<=(hi-lo)/2 && at==null;d+=6) for(const v of [md+d,md-d]) if(Math.abs(v-c(v))>=H && m.every(q=>roomFor((ax?v:l0)+s*q.off[0]+k*q.off[1], (ax?l0:v)+k*q.off[0]-s*q.off[1], 5))){ at=v; break; }   /* (no room to turn: they have stopped there, and stand) */
+          if(at!=null){ for(const q of m){ if(!q.h0) q.h0=[q.x,q.z,q.off[1],q.y]; q.L=0; if(q.pose===1) q.pose=0; if(q.grp) q.grp.still=true; q[ax?'x':'z']=at; q[ax?'z':'x']=l0; roomPut(q); const z=Math.floor(q.h0[0]/2600); far.set(z,Math.max(far.get(z)||0,Math.hypot(q.x-q.h0[0],q.z-q.h0[1]))); } S.stand=(S.stand||0)+1; continue; } } }
+      for(const q of m){ if(!q.h0) q.h0=[q.x,q.z,q.off[1],q.y]; q.L=hi-lo; if(ax) q.x=dir>0?lo:hi; else q.z=dir>0?lo:hi; if(lat!=null) q[ax?'z':'x']=lat; roomPut(q); const k=Math.floor(q.h0[0]/2600); far.set(k,Math.max(far.get(k)||0,Math.hypot(q.x-q.h0[0],q.z-q.h0[1])+q.L)); } n++; }
     for(const m of PPL.meshes){ const q=/(?:ppl-\w+:|pplsh-)(-?\d+)/.exec(m.name), b=m.geometry.boundingSphere; if(q && b && far.get(+q[1])) b.radius+=far.get(+q[1])+20; }
     S.ends=n; S.file=file; }
 
@@ -72,7 +79,8 @@
       if(along){ D=Math.sign(s); X1=Math.round((x+D*52)/MAP.STREET)*MAP.STREET; line=X1-D*52; far=X1+D*42; if(Math.abs(dz)>h+40 || X1<MAP.X0+900 || X1>MAP.INLET_X-200) continue; }
       else { D=Math.sign(c); a1=stAve(z+D*78); line=a1-D*78; far=a1+D*h; if(Math.abs(z+D*78-a1)>70 || Math.abs(dx)>74 || Math.abs(dx)<43) continue; }
       const p0=along ? x : z, b=along ? r.x : r.z, end=D===dir ? b+dir*r.L : b; if((end-far)*D<4) continue;
-      const m=G || [r]; let lead=r, best=-1e9; for(const q of m){ pplPos(q,_sr); const v=(along ? _sr.x : _sr.z)*D; if(v>best){ best=v; lead=q; } } const rem=(line-best*D)*D; if(rem<-13 || rem>64) continue; done.add(key); if(now<(r.kerbT||0)) continue;
+      const m=G || [r]; let lead=r, best=-1e9; if(m.some(q=>q!==r && q.act && (q.act.body || q.act.id && now<q.act.t1))) continue;   // (one of them is down, or busy with a bird: nobody stands up to wait for a car)
+      for(const q of m){ pplPos(q,_sr); const v=(along ? _sr.x : _sr.z)*D; if(v>best){ best=v; lead=q; } } const rem=(line-best*D)*D; if(rem<-13 || rem>64) continue; done.add(key); if(now<(r.kerbT||0)) continue;
       const T=SIG.T, lit=SIG.at(a1,X1), p=((now+SIG.off(a1,X1))%T+T)%T; if(!lit){ ok=stClear(along,X1,a1,x,z); wait=0.9; } else if(along){ ok=p<clamp(19.5-104/lead.sp,8,12); wait=T-p; } else { ok=p>=SIG.C && p<clamp(31-150/lead.sp,18.6,23); wait=((SIG.C-p)%T+T)%T; }   // (there is time enough to get over)
       if(ok || lit && wait<Math.max(0.6,rem/lead.sp)){ if(rem<8) for(const q of m) q.kerbT=now+9; continue; }
       if(lit && mh(m[0],71)<(NOW()?0.3:0.2) && WX.rain<0.4 && stClear(along,X1,a1,x,z)){ if(rem<8){ for(const q of m) q.kerbT=now+9; S.bold=(S.bold||0)+1; } continue; }

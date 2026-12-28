@@ -21,11 +21,15 @@ walked through the cars.
   on plates; letter boxes, fire alarms, baskets, news boxes, telephones and meters in the colours of their day; parked cars; stops for the trolley and the jitney; yards with wash on the line; hopscotch chalked on the side streets.
   All of it is placed by a number from the place itself (`avH`), never from the town's dice, and is not drawn from farther than it can be made out (`avFarLook`).
 - **The traffic lights of the old years hang over the middle of the crossing** (STR-007 had said so all along; the game had them on posts at the kerb).
-- **People and the road** (`g_street.js`): who comes to a kerb against the light finishes the step, stands, looks left, right and left, and goes when it changes; a few bold ones cross when nothing comes. Cars stop for whoever is in the road Where there is no light (three crossings in four) they stand until nothing is coming (`r.act.gap`), or, after nine to sixteen seconds, until there is room for a car to stop for them.
-  (`carMind`; `check-corners` has a rule for it). Measured in 1987 at Atlantic and the middle of the town for 90 s: cars through people 48 to 71 times before, 0 now.
+- **People and the road** (`g_street.js`): who comes to a kerb against the light finishes the step, stands, looks left, right and left, and goes when it changes; a few bold ones cross when nothing comes. Cars stop for whoever is in the road
+  (`carMind`; `check-corners` has a rule for it). Where there is no light (three crossings in four) they stand until nothing is coming (`r.act.gap`), or, after nine to sixteen seconds, until there is room for a car to stop for them. Measured in 1987 at Atlantic and the middle of the town for 90 s: cars through people 48 to 71 times before, 0 now.
 - **The stops**: people wait, the trolley or the jitney halts for them, its doors fold back, some get on, others get off and go in at a door near by, and come out again later.
 - **Errands along the avenues** (`streetErrand`): a letter to post, a paper, a shop, their own door. A letter carrier goes from door to door. Sweepers, sitters on the porches, children with a rope or a ball where no car goes.
 - **Nobody's walk ends in the road** (`streetEnds`): two or three abreast had found no lane on the pavement and been put into the mouths of the side streets, among the cars.
+- **What the browser tests found, and what was done** (six of nine passed at first): shoulders went through the new doors, because the doors had been left off the map of what is solid (`ROOM_SKIP`): they are on it now. One of
+  a pair who walk one behind the other swings out as they turn round, by as much as he is behind, into the wall: `streetEnds` looks for an end where there is room for that, a lane nearer the road, or lets them stand and talk. The birds knew
+  a parked car as a box half its width: now it is its own shape (`hfDrawn` with `avTops`), and the hoods over the doors, the lamp brackets and the yard fences can be stood on. One of a couple knocked down near a kerb was stood up again to wait for
+  a car with the other (`kerbLook` looked at one of them only): one dive in about 250 showed it. `overlap-test` and `roof-test` now count the street things that are not drawn from afar; `dive-test` comes at people from the open side.
 - Costs: the boardwalk 1.59M to 1.68M triangles; Atlantic Avenue 2.74M to 3.11M, 2.2 to 2.8 ms a picture here.
 - Open: an iceman with his block (he needs a way of walking with one arm up to the shoulder), a jitney shelter for 2027.
 
