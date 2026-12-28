@@ -230,7 +230,7 @@
       PA=now?[0xf0c8b8,0xb8e0d0,0xd0c8e8,0xa8c8e0,0xf8e0a0,0xf6f4ee,0xe8a8b8]:[0xf0b8a8,0xb8dcc4,0xc0b0d8,0x9eb0c8,0xf2d88a,0xe8a890];
     const SHOPS_M=Y87() ? SHOPS_87 : SHOPS_NOW, shopTexts=now?SHOPS_M.map(q=>q[0]):['SALT WATER TAFFY','FORTUNE TELLER','FROZEN CUSTARD','HOT FRANKFURTERS 5¢','AUCTION TODAY','PHOTOGRAPHS','BATHING SUITS FOR HIRE','PEANUTS • POPCORN','CANDY KITCHEN','SOUVENIRS','ORANGE JUICE 5¢','PALM READING','SHOOTING GALLERY','ROLLING CHAIRS','CIGARS','OYSTER BAR','LUNCHEONETTE','PENNY ARCADE','KEWPIE DOLLS','LEMONADE','SALT WATER BATHS','FUDGE','TEA ROOM','ICE CREAM SODAS','CAMERAS • FILM','BOOTBLACK','SAND ART','ART NEEDLEWORK','LINENS','ROASTED PEANUTS','CLAMS • CHOWDER','DOUGHNUTS'];
     const shopCols=now?SHOPS_M.map(q=>q[1]):[{bg:'#f3e3c0',fg:'#a3301f'},{bg:'#2c3a6b',fg:'#f3e3c0'},{bg:'#d6452f',fg:'#f6eee0'},{bg:'#1d5f63',fg:'#f0c050'},{bg:'#f6eee0',fg:'#2c3a6b'},{bg:'#e6a83a',fg:'#141016'}];
-    let si=0, si2=0;
+    let si=0, si2=0; W.fronts=[];   // (every front as it is laid out, for what stands before it: d10_avenues.js)
     // (lots: the row may have empty lots in it, later on. A building that is gone is still laid out, dice and all, and only left
     //  undrawn, so every other one stands where it stood; on the boards a shop stands empty instead, FOR LEASE behind a gate)
     // (2027: at the end of Ohio Avenue, beside the shut hotel, the shop on the corner has been pulled down: that is the way Ray takes them to his door)
@@ -239,7 +239,7 @@
     const block=(x0,x1,z0,z1,face,nMin,nMax,pal,roofs,shops,lots)=>{   // a row of buildings along x, fronts facing face (+1 the sea side, -1 inland)
       let x=x0; while(x<x1-40){ let w=Math.min(x1-x, R1(90,200)); if(x1-x-w<60) w=x1-x; const n=RI(nMin,nMax), top=ST(n)+(rnd()<0.5?0:R1(8,24)), d=R1(z1-z0-80,z1-z0)*1, zc=face>0 ? z1-d/2 : z0+d/2;
         const c=PICK(pal), win=shops ? 3 : 1, way=TODAY() && x<RAY_LANE[1] && x+w>RAY_LANE[0] && zc>-160, hall=way || hallHides(x+w/2, zc) || brightHides(x+w/2, zc, x, x+w, zc-d/2, zc+d/2), gone=(!!lots && vacant(x+w/2, zc)) || hall, put=(L,o)=>{ if(!gone) L.push(o); }, hb=(a,b,c,d,e)=>{ if(!gone) hfBox(a,b,c,d,e,1,true); };
-        put(bodies, {x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top);
+        put(bodies, {x:x+w/2, y:Y, z:zc, s:w-4, sy:top-Y, sz:d, c, win}); if(!gone) W.fronts.push({x:x+w/2, w:w-4, z0:zc-d/2, z1:zc+d/2, s:face, shop:shops?1:0, top, c, boards:z1===-14}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top);
         if(roofs && rnd()<(now?0.2:0.55)){ put(gables, {x:x+w/2, y:top, z:zc, s:w-2, sy:R1(40,70), sz:d+4, c:PICK([0x5a4a6a,0x8a3a3a,0x3d5a6a,0x6a5a4a])}); hb(x+2,x+w-2,zc-d/2,zc+d/2,top+30); }
         else { put(flats, {x:x+w/2, y:top, z:zc, s:w+6, sy:9, sz:d+6, c:BW.CREAM}); if(rnd()<0.22 && n>2){ put(now?hvac:tanks, {x:x+w/2+R1(-w/4,w/4), y:now?top+9:top+22, z:zc+R1(-d/4,d/4), s:R1(30,42), sy:now?R1(12,20):R1(34,50), c:now?0xa8acb4:0x8a6a4a}); } }
         if(rnd()<0.4 && !now) put(chims, {x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});

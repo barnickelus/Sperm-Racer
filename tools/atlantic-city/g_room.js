@@ -7,7 +7,7 @@
   // (mindPath). Checked by overlap-test.mjs, which looks at the town from above and knows nothing of this file.
   const ROOM={ C:4, g:null, nx:0, nz:0, X0:0, Z0:0, ms:0, stat:null };
   // left out: people, birds, what moves along (cars, horses, the rolling chairs), ink lines, and what can be picked up
-  const ROOM_SKIP=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn|tram|trolley|car\b|car-|carnow|jitney|chair|sail|horse|ponycart|kerb|beachmat|shopdoor|hand|blanket|duneboards)|ink$/, ROOM_OUT=/^acw-(finds|flock|sky|sea|sand|town|land|liner|cruise)/;
+  const ROOM_SKIP=/^(acw-ppl|tgl-|vinny-|tony-|far-|pgn|tram|trolley|car\b|car-|carnow|jitney|chair|sail|horse|ponycart|kerb|beachmat|shopdoor|avdoor|avleaf|avwash|hand|blanket|duneboards)|ink$/, ROOM_OUT=/^acw-(finds|flock|sky|sea|sand|town|land|liner|cruise)/;
   const roomMark=(i,j)=>{ if(i<0||j<0||i>=ROOM.nx||j>=ROOM.nz) return; const q=j*ROOM.nx+i; ROOM.g[q>>3]|=1<<(q&7); };
   function roomAt(x,z){ const R=ROOM; if(!R.g) return false; const i=Math.floor((x-R.X0)/R.C), j=Math.floor((z-R.Z0)/R.C); if(i<0||j<0||i>=R.nx||j>=R.nz) return false; const q=j*R.nx+i; return (R.g[q>>3]>>(q&7)&1)===1; }
   // is there room for somebody of this radius here?
@@ -43,7 +43,7 @@
     const patch=(x0,x1,z0,z1,ok)=>{ for(let x=x0;x<=x1;x+=C) for(let z=z0;z<=z1;z+=C) if(!ok || ok(x,z)) roomMark(Math.floor((x-R.X0)/C),Math.floor((z-R.Z0)/C)); };
     if(W.wheelAt){ const [x,,z]=W.wheelAt; patch(x-140,x+140,z-32,z+32); } if(W.carouselAt){ const [x,,z]=W.carouselAt; patch(x-102,x+102,z-102,z+102,(a,b)=>Math.hypot(a-x,b-z)<102); }
     // the roadway of the three avenues: people keep to the pavements, and the traffic to the road
-    for(const av of [MAP.PACIFIC,MAP.ATLANTIC,MAP.ARCTIC]) for(let z=av-MAP.AVE_W/2;z<=av+MAP.AVE_W/2;z+=C) for(let i=0;i<R.nx;i++) roomMark(i,Math.floor((z-R.Z0)/C));
+    for(const av of [MAP.PACIFIC,MAP.ATLANTIC,MAP.ARCTIC]) for(let z=av-MAP.AVE_W/2;z<=av+MAP.AVE_W/2;z+=C) for(let i=0;i<R.nx;i++){ const d=R.X0+(i+.5)*C, q=Math.abs(d-Math.round(d/MAP.STREET)*MAP.STREET); if(q>46 && q<72) continue; roomMark(i,Math.floor((z-R.Z0)/C)); }   // (but where the crossings are painted)
     R.ms=Math.round(performance.now()-t0); }
   // the free stretches of a lane (along x, or along z), c its middle, w half its width, from a to b
   function roomRuns(alongX, a, b, c, w, sand){ const R=ROOM, C=R.C, out=[]; let s=null; const A0=alongX?R.X0:R.Z0, B0=alongX?R.Z0:R.X0, n=alongX?R.nx:R.nz, m=alongX?R.nz:R.nx, k0=Math.floor((c-w-B0)/C), k1=Math.floor((c+w-B0)/C); if(k0<0 || k1>=m) return out;

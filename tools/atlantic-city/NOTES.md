@@ -12,6 +12,23 @@ vary, shop windows that hold what the sign sells, accents by the record, the net
 `3b80f00`. All 1,493 live files (388 MB) match the build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry
 below says "not live", it was so when written.
 
+## 2026-12-28, twenty-sixth round: the streets behind the boards, and people who mind the road (not live yet)
+
+His word: "Keep enhancing the city details and npc movements". Until now nearly all of the work had gone into the boardwalk; a street back, the fronts had no doors, the pavements no lamps, and people
+walked through the cars.
+
+- **What stands there** (`d10_avenues.js`; `HISTORY.md`, "The avenues behind the boards"): a door, a step and a light on every front, porches with chairs where there is room; street lamps by year, with their pools of light; the streets' names
+  on plates; letter boxes, fire alarms, baskets, news boxes, telephones and meters in the colours of their day; parked cars; stops for the trolley and the jitney; yards with wash on the line; hopscotch chalked on the side streets.
+  All of it is placed by a number from the place itself (`avH`), never from the town's dice, and is not drawn from farther than it can be made out (`avFarLook`).
+- **The traffic lights of the old years hang over the middle of the crossing** (STR-007 had said so all along; the game had them on posts at the kerb).
+- **People and the road** (`g_street.js`): who comes to a kerb against the light finishes the step, stands, looks left, right and left, and goes when it changes; a few bold ones cross when nothing comes. Cars stop for whoever is in the road Where there is no light (three crossings in four) they stand until nothing is coming (`r.act.gap`), or, after nine to sixteen seconds, until there is room for a car to stop for them.
+  (`carMind`; `check-corners` has a rule for it). Measured in 1987 at Atlantic and the middle of the town for 90 s: cars through people 48 to 71 times before, 0 now.
+- **The stops**: people wait, the trolley or the jitney halts for them, its doors fold back, some get on, others get off and go in at a door near by, and come out again later.
+- **Errands along the avenues** (`streetErrand`): a letter to post, a paper, a shop, their own door. A letter carrier goes from door to door. Sweepers, sitters on the porches, children with a rope or a ball where no car goes.
+- **Nobody's walk ends in the road** (`streetEnds`): two or three abreast had found no lane on the pavement and been put into the mouths of the side streets, among the cars.
+- Costs: the boardwalk 1.59M to 1.68M triangles; Atlantic Avenue 2.74M to 3.11M, 2.2 to 2.8 ms a picture here.
+- Open: an iceman with his block (he needs a way of walking with one arm up to the shoulder), a jitney shelter for 2027.
+
 ## 2026-12-28, the hard hit, and three faults he found in the live game (not live yet)
 
 His messages, with six iPad pictures: "Bald spots on head / when i dive bomb them into a building it freezes and reference #149247 pops up / the exchange with the line with 'You were

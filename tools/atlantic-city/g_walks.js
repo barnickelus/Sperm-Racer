@@ -15,7 +15,7 @@
   // where they are and which way they face, now, without the step aside for a tram
   const walkWait=a=>a.id>18.999 && a.id<21 ? 0.3 : 0;   // (who starts from rest turns to where they are going first, and then goes)
   function walkAt(q){ const a=q.act; pplPos(q,_wp); if(a && a.id>16.5){ const dx=a.ax-q.x, dz=a.az-q.z, dl=Math.hypot(dx,dz), go=a.sp>0 && dl>0.01 ? Math.min(dl,a.sp*Math.max(0,W.t-a.t0-walkWait(a)))/dl : 0; _wp.x=q.x+dx*go; _wp.z=q.z+dz*go; } return _wp; }
-  const walkY=(x,z)=>z<0 ? MAP.DECK_Y : roomY(x,z);
+  const walkY=(x,z)=>z<-100 ? MAP.TOWN_Y+avY(x,z) : z<0 ? MAP.DECK_Y : roomY(x,z);
   function walkStand(q, x, z, hd, y, pose){ q.x=x; q.z=z; q.hd=wrapA(hd); q.y=y; q.L=0; q.pose=pose||0; roomPut(q); }
   function walkSet(q, id, t0, dl, ax, az, sp){ q.act={id, t0, t1:1e9, dl, ax, az, sp, free:0, wk:true}; mindPut(q); }
   // a straight stretch from here to there. stop: the feet come together at the end; the start is from rest unless they are walking already
@@ -27,7 +27,7 @@
   // the pictures of their stretch of shore take in where they are going (its round of sight: e_people.js)
   function walkReach(q, x, z){ const k=q.wk.cell; for(const m of PPL.meshes){ if(m.name!=='acw-pplsh-'+k && !(m.name.startsWith('acw-ppl-'+(q.wear||q.kind)+':'+k) && /:-?\d+(-|$)/.test(m.name))) continue; const b=m.geometry.boundingSphere; if(!b) continue; const d=Math.hypot(x-b.center.x, z-b.center.z)+60; if(d>b.radius) b.radius=d; } }
   // is the straight way free, for somebody of ordinary width?
-  function walkFree(x0,z0,x1,z1,r){ const l=Math.hypot(x1-x0,z1-z0), n=Math.ceil(l/4); for(let i=0;i<=n;i++){ const f=n?i/n:0, x=x0+(x1-x0)*f, z=z0+(z1-z0)*f; if(z<5) continue; if(l*f>7 && !roomFor(x,z,r||4.4)) return false; } return true; }
+  function walkFree(x0,z0,x1,z1,r){ const l=Math.hypot(x1-x0,z1-z0), n=Math.ceil(l/4); for(let i=0;i<=n;i++){ const f=n?i/n:0, x=x0+(x1-x0)*f, z=z0+(z1-z0)*f; if(z<5 && z>-100) continue; if(l*f>7 && !roomFor(x,z,r||4.4)) return false; } return true; }
   // ---- setting out, being interrupted, and going home ----
   function walkStart(q, steps, what){ const run=q.L>0.5 && q.pose===1; if(run) steps.unshift({do(q){ const now=W.t, {dl,st}=actBegin(q); q.act={id:15, t0:now, t1:now+st+9, dl, st, tr:0, ax:0, az:0, sp:0, free:0, wk:true}; mindPut(q); q.wk.end=now+st+0.04; }});   // (they finish the step they are in)
     q.wk={ home:{x:q.x, z:q.z, hd:q.hd, y:q.y, L:q.L, pose:q.pose, do:q.do||0}, steps, i:-1, end:0, go:false, held:false, lock:false, cell:Math.floor((q.h0 ? q.h0[0] : q.x)/2600), what }; WK.on.push(q); WK.did[what]=(WK.did[what]||0)+1; WK.last=what;
@@ -49,7 +49,7 @@
       if(W.t>=k.end) walkNext(q); }
     for(const d of W.doors||[]){ if(d.want!==d.o || d.want){ let want=d.hook||0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
     walkProps(dt);
-    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()-playOwn()<WALK_MAX()) walkLook(); }
+    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()-playOwn()-streetOwn()<WALK_MAX()) walkLook(); }
   // ---- who sets out, and on what ----
   function walkSeats(){ const S=WK.seat=[]; if(!W.benches) return; const z0=W.benchBack?-2:2; for(const [bx,bz] of W.benches) for(const dx of [-11,11]){ const x=bx+dx, z=bz+z0; if(PPL.rec.some(r=>r.where==='bench' && Math.abs(r.x-x)<6 && Math.abs(r.z-z)<8)) continue; S.push({x, z, hd:W.benchBack?Math.PI:0, q:null}); } }
   const walkCan=q=>q.gA && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && !q.phone && mindFree(q) && !(q.act && W.t<actHome(q.act)) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
@@ -59,6 +59,7 @@
         if(!wet && Math.random()<0.3 && walkMeet(q,x,z,Math.sign(dx))) return;
         if(!wet && Math.random()<0.5 && walkWatch(q,x,z,Math.sign(dx))) return;
         if(z<104 && open && walkShop(q,x,z,Math.sign(dx),wet)) return; if(z>150 && !wet && h>7 && h<18.4 && Math.random()<(OFFS()?0.2:0.45) && walkSand(q,x,z,Math.sign(dx))) return; if(z>196 && !wet && (Math.random()<0.5 ? walkRail(q,x,z,Math.sign(dx)) || walkBench(q,x,z,Math.sign(dx)) : walkBench(q,x,z,Math.sign(dx)) || walkRail(q,x,z,Math.sign(dx)))) return; }
+      else if(q.where==='town' && q.L>120 && !kid){ if(streetErrand(q,cx,cz,wet,open)) return; }
       else if(q.where==='beach' && q.pose===7 && !kid && !wet && !OFFS() && h>8.5 && h<17.6 && WX.ft<4.6 && Math.hypot(q.x-cx,q.z-cz)<700 && WK.on.filter(p=>p.wk && p.wk.what==='water').length<4 && walkWater(q)) return; } }
   // the steps, as they are strung together
   const wkTo=(x,z,stop,o)=>Object.assign({do:walkLeg, x, z, stop}, o||{}), wkDo=(n,ax,az,t,o)=>Object.assign({do:walkDwell, re:(q,s)=>walkDwell(q,Object.assign({},s,{t:q.wk.left||s.t})), n, ax, az, t}, o||{});
@@ -84,7 +85,7 @@
   // complexity and believability"): a greeting each, in a recorded voice, from the same store as the talk of people in company; a
   // moment more; and each goes on their own way. Whoever gets there first waits for the other, but not for ever.
   function walkMeet(q, x, z, dir){ if(W.t<(WK.meetT||0) || !q.speakerId) return false; let p=null, px=0, pz=0;
-    for(const o of attention.around(x+dir*70, z)){ if(o===q || !walkCan(o) || o.where!=='bw' || !(o.L>140) || o.kind==='kid' || o.kind==='nkid' || !o.speakerId) continue;
+    for(const o of attention.around(x+dir*70, z)){ if(o===q || !walkCan(o) || o.where!==q.where || !(o.L>140) || o.kind==='kid' || o.kind==='nkid' || !o.speakerId) continue;
       pplPos(o,_wp); const odx=Math.sin(_wp.hd), a=(_wp.x-x)*dir; if(Math.abs(odx)<0.98 || Math.sign(odx)===dir || a<50 || a>130 || Math.abs(_wp.z-z)>34 || tramPart(_wp.x,_wp.z)!==_wp.z) continue; p=o; px=_wp.x; pz=_wp.z; break; }
     if(!p) return false;
     const mx=(x+px)/2, mz=(z+pz)/2, ax=mx-dir*10.5, bx=mx+dir*10.5; if(!roomFor(ax,mz,4.6) || !roomFor(bx,mz,4.6) || !walkFree(x,z,ax,mz) || !walkFree(px,pz,bx,mz)) return false;   // (an arm's length and a bit between them)
@@ -205,7 +206,7 @@
   const _we=new T.Euler(0,0,0,'YXZ'), _wq=new T.Quaternion(), _wv=new T.Vector3(), _ws=new T.Vector3();
   const walkEats=q=>!!(q.wk && q.wk.eat==='cone' && !q.wk.held && q.act && q.act.wk && Math.floor(q.act.id+0.004)===29 && W.t-q.act.t0>0.7);   // (served at a counter: g_play.js)
   function walkProps(dt){ const K=WK; if(!K.prop) return; const e=camera.matrixWorld.elements, cx=e[12], cz=e[14];
-    if((K.nT-=dt)<=0){ K.nT=0.4; K.near.length=0; const n={}; const L=[]; for(const q of attention.around(cx,cz)){ const k=q.pose===2 ? (q.do%16===3 && q.where==='bench' ? 'paper' : null) : q.wk ? (walkEats(q) ? 'cone' : null) : q.pose===0 && !(q.L>0.5) ? WK_HAND[q.do] : null; if(k && !q.away) L.push([Math.hypot(q.x-cx,q.z-cz),q,k]); } L.sort((a,b)=>a[0]-b[0]); for(const [d,q,k] of L){ if(d>640) break; if((n[k]=(n[k]||0)+1)<=WK_N) K.near.push([q,k]); } }
+    if((K.nT-=dt)<=0){ K.nT=0.4; K.near.length=0; const n={}; const L=[]; for(const q of attention.around(cx,cz)){ const k=q.pose===2 ? (q.do%16===3 && (q.where==='bench' || q.where==='stoop') ? 'paper' : null) : q.wk ? (walkEats(q) ? 'cone' : null) : q.pose===0 && !(q.L>0.5) ? WK_HAND[q.do] : null; if(k && !q.away) L.push([Math.hypot(q.x-cx,q.z-cz),q,k]); } L.sort((a,b)=>a[0]-b[0]); for(const [d,q,k] of L){ if(d>640) break; if((n[k]=(n[k]||0)+1)<=WK_N) K.near.push([q,k]); } }
     const used={}; for(const [q,k] of K.near){ const eat=walkEats(q); if(q.away || !eat && (q.act && q.act.id && W.t<actHome(q.act) || q.wk)) continue; const P=K.prop[k], i=used[k]=(used[k]||0), s=q.sc||1, t=W.t, h=q.ph; let x=0, y=0, z=0, rx=0, ry=0, rz=0, g=1; used[k]++;
       if(k==='paper'){ g=0.74; if(q.pose===2){ y=12.25; z=9.4; rx=-0.16; } else { y=29.6; z=9.6; rx=-0.3; } }
       else if(k==='cam'){ g=0.74; y=35.4; z=7.9; }

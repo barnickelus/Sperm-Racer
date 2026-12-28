@@ -8,9 +8,11 @@ const src=read('d4_corners.js'), street=read('d3_street.js'), life=read('g_life.
 assert(read('../../atlantic-city.html').includes(src.trim()),'Rebuild after editing d4_corners.js');
 const rules=[], rule=(s,ok)=>{ rules.push(s); assert(ok,'Broken rule: '+s); };
 const MAP=vm.runInNewContext('('+read('a_head.js').match(/const MAP=(\{[\s\S]*?\});/)[1]+')');
-const lane=street.match(/function laneZ[^\n]*/)[0], clampLerp='const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;';
-const W={fire:null}; let late=false; const NOW=()=>late;
-const {SIG,SIG_STREETS,TOWER,CHURCH,drive,driveStart,sideCars}=vm.runInNewContext(clampLerp+lane+src+'\n({SIG,SIG_STREETS,TOWER,CHURCH,drive,driveStart,sideCars})',{MAP,W,Math,NOW});
+const lane=street.match(/function laneZ[^\n]*/)[0]+'\n'+read('d10_avenues.js').match(/const AVN_STOP=[^\n]*/)[0]+'\n', clampLerp='const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;';
+// what they do for whoever is in the road, a trolley that stands, and their own stop (g_street.js), looked at from (0,-1320)
+const sts=read('g_street.js'), mind='const stLens=()=>[0,-1320];\n'+sts.slice(sts.indexOf('  function carMind('),sts.indexOf('  // ---- doors:'))+'\n';
+const W={fire:null, inRoad:[], avStops:[], trolleys:[]}; let late=false; const NOW=()=>late;
+const {SIG,SIG_STREETS,TOWER,CHURCH,drive,driveStart,sideCars}=vm.runInNewContext(clampLerp+lane+mind+src+'\n({SIG,SIG_STREETS,TOWER,CHURCH,drive,driveStart,sideCars})',{MAP,W,Math,NOW});
 const AVS=[MAP.PACIFIC,MAP.ATLANTIC,MAP.ARCTIC], LIT=av=>SIG_STREETS().filter(X=>SIG.at(av,X)); let both=false, every=true, one=0, all1=0, mix=0, all2=0;
 for(late of [false,true]) for(const av of AVS){ const L=LIT(av); for(const X of L){ let a=0,s=0; for(let t=0;t<SIG.T*3;t+=.1){ const x=SIG.ave(av,t,X)===0, y=SIG.str(av,t,X)===0; both||=x&&y; a+=x; s+=y; } every&&=a>0&&s>0; }
   for(let t=0;t<SIG.T;t+=.5) for(let i=2;i<L.length;i++){ const c=new Set([0,1,2].map(k=>SIG.ave(av,t,L[i-k]))).size; if(late){ all2++; mix+=c>1; } else { all1++; one+=c===1; } } }
@@ -34,12 +36,12 @@ for(const y in years){ const sets=years[y](), all=sets.flat(), S=seen[y]={ran:0,
       // the front of the car over the line: was it the avenue's turn, or had it only just changed?
       const W2=c.vert?MAP.AVE_W/2:42, f0=op+c.hd*c.len, f1=p+c.hd*c.len, lines=c.vert?[MAP.ATLANTIC,MAP.ARCTIC]:[Math.round((f1+c.hd*W2)/MAP.STREET)*MAP.STREET];
       if(c.v<1) c.stood=t;
-      for(const X of lines){ const L=X-c.hd*W2; if((L-f0)*c.hd>0 && (L-f1)*c.hd<=0 && (c.vert || (X>MAP.X0+900 && X<MAP.INLET_X-200))){ if(!SIG.at(c.vert?X:c.av,c.vert?c.av:X)){ if(c.vert){ S.signs++; if(!(t-c.stood<4)) S.rolled++; } continue; } S.passes++; const go=u=>(c.vert?SIG.str(X,u,c.av):SIG.ave(c.av,u,X))===0; if(!go(t) && !go(t-1)) S.ran++; } } });
+      for(const X of lines){ const L=X-c.hd*W2; if((L-f0)*c.hd>0 && (L-f1)*c.hd<=0 && (c.vert || (X>MAP.X0+900 && X<MAP.INLET_X-200))){ if(!SIG.at(c.vert?X:c.av,c.vert?c.av:X)){ if(c.vert){ S.signs++; if(!(t-c.stood<4)) S.rolled++; } continue; } S.passes++; const go=u=>(c.vert?SIG.str(X,u,c.av):SIG.ave(c.av,u,X))===0; if(!go(t) && !go(t-2)) S.ran++; } } });
     if(k%5===0 && t>40) for(const a of all) if(a.vert) for(const b of all) if(!b.vert && Math.abs(a.px-b.px)<b.len+16 && Math.abs(a.pz-b.pz)<a.len+16) S.cross++;
     if(k%10===0 && t>40) for(let i=0;i<all.length;i++) for(let j=i+1;j<all.length;j++){ const a=all[i], b=all[j]; if(a.av!==b.av || !!a.vert!==!!b.vert || a.hd!==b.hd || Math.abs(a.off-b.off)>20) continue; const d=Math.abs((a.vert?a.pz:a.px)-(b.vert?b.pz:b.px)); if(d<700) S.pairs++; if(d<a.len+b.len-2) S.touch++; } }
   S.least=Math.min(...[...S.far].map(([c,v])=>v/(20*60*c.sp))); }
 console.log(JSON.stringify(Object.fromEntries(Object.entries(seen).map(([k,s])=>[k,{passes:s.passes,ran:s.ran,touch:+(s.touch/s.pairs).toFixed(4),slowest:+s.least.toFixed(2),waiting:+(s.wait/s.n).toFixed(2),jump:+s.jump.toFixed(1),signs:s.signs,rolled:s.rolled,cross:s.cross}]))));
-rule('Cars cross on the go: of a thousand crossings, fewer than five are later than a second after the light has changed.',Object.values(seen).every(s=>s.passes>1500 && s.ran/s.passes<.005));
+rule('Cars cross on the go: of a thousand crossings, fewer than five are later than two seconds after the light has changed (it is amber for three and a half, and the line is well back).',Object.values(seen).every(s=>s.passes>1500 && s.ran/s.passes<.005));
 rule('Cars in one lane keep behind each other: they touch in under 1 look in 50, where one turns round into the lane.',Object.values(seen).every(s=>s.touch/s.pairs<.02));
 rule('Whoever comes to a stop sign stops, and goes over when the avenue is clear: no two cars are ever in one place on a crossing.',Object.values(seen).every(s=>s.signs>100 && s.rolled===0 && s.cross===0));
 rule('Nobody is stuck: in twenty minutes every car covers at least a fifth of the way it could.',Object.values(seen).every(s=>s.least>.2));
@@ -47,5 +49,10 @@ rule('No car leaps: it never moves further in a step than its pace allows.',Obje
 // the engine comes through
 { const sets=years.old(), all=sets.flat(); for(let k=0;k<20*60;k++) drive(sets,.05,k*.05); W.fire={on:true,x:-3000,dir:1}; let near=1e9, moved=0; for(let k=0;k<20*30;k++){ W.fire.x+=150*.05; drive(sets,.05,60+k*.05); if(k>100) for(const c of all) if(c.av===MAP.PACIFIC && !c.vert && Math.abs(c.px-W.fire.x)<90 && c.off===26){ const z=Math.abs(c.pz-(MAP.PACIFIC+20)); near=Math.min(near,z); if(c.v>1) moved++; } } W.fire.on=false;
   rule('When the fire engine comes, what is beside it stands at the kerb and out of its way.',near>28 && moved===0); }
+// somebody in the road before a car
+{ const sets=years.late(), all=sets.flat(); for(let k=0;k<20*60;k++) drive(sets,.05,k*.05); let t=60, asked=0, hit=0, stood=0, on=0;
+  for(const c of [...all,...all,...all,...all]){ if(asked>9) break; if(c.vert || c.v<20) continue; const D=c.hd, x=c.px+D*(c.len+70), z=c.pz+6; if(Math.abs(x-MAP.STREET*Math.round(x/MAP.STREET))<135 || Math.abs(x)>6000) continue; asked++; W.inRoad=[{x,z,vx:0,vz:0}]; let least=1e9; const hd=c.hd;
+    for(let k=0;k<20*8;k++){ t+=.05; drive(sets,.05,t); if(c.hd===hd) least=Math.min(least,(x-c.px)*D-c.len); } if(least<4) hit++; if(c.v<1) stood++; W.inRoad=[]; const p=c.px; for(let k=0;k<20*25;k++){ t+=.05; drive(sets,.05,t); } if(Math.abs(c.px-p)>40 || c.v>20) on++; }
+  rule('A car stops for whoever is in the road before it, short of them, and goes on when they are over.',asked>5 && hit===0 && stood===asked && on===asked); }
 if(process.argv.includes('--rules')) console.log(rules.map((r,i)=>(i+1)+'. '+r).join('\n'));
 console.log(rules.length+' rules of the corners hold (the lights, the cars that mind them, the towers, the fire engine).');
