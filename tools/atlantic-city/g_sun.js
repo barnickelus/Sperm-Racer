@@ -98,10 +98,25 @@
     //  picture's own alpha there. Half of the sheet the signs are painted on is empty, so the lower half of every sign in town
     //  was taken for the deepest shade and glazed over. The steward's screenshots of 2026-12-22.)
     sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>', '$&\n  gl_FragColor.rgb=max(gl_FragColor.rgb,vec3(0.0));'+(!cast && !m.transparent ? ' gl_FragColor.a=1.0;' : ''));   // (and no colour is less than black: glow-test.mjs)
+    sh.fragmentShader=sh.fragmentShader.replace('#include <encodings_fragment>', 'gl_FragColor=max(gl_FragColor,vec4(0.0));\n$&');   // (and before the display's curve, which has no answer for less than nothing)
+    farLine(sh);
     if(m._acwSnow && !cast) sh.fragmentShader=sh.fragmentShader.replace('if(uCelOn>0.5) diffuseColor.rgb=bwCel(', 'if(uCelOn>0.5) diffuseColor.rgb=acwSnowOn(diffuseColor.rgb, normalize(vSN)); $&');
   }
+  // THE LINE FAR OFF. The race game's kit breaks its line into dashes and then dots as it goes away, and draws the pieces bolder. Over a
+  // town, against the sky, that came out as purple blocks down the edges of buildings and round every lamp ("some strange outlining
+  // effect": the steward, 28 December 2026). Here it stays whole: it thins as it goes away, takes the haze's colour, and is gone where
+  // the haze has the thing itself.
+  const FAR_W='(1.0+0.6*(1.0-smoothstep(30.0,240.0,dd))-0.55*smoothstep(240.0,900.0,dd)-0.43*smoothstep(900.0,2500.0,dd))*mix(0.7+0.6*wob,1.0,smoothstep(100.0,500.0,dd))';
+  function farLine(sh){ const v=/\(1\.0\+0\.6\*\(1\.0-smoothstep\(30\.0,240\.0,dd\)\)\+0\.3\*[^;]*?\*\(0\.7\+0\.6\*wob\)/, f=/\{ float d=vInk\.x, oct=[\s\S]*?\) discard;/;
+    if(!v.test(sh.vertexShader) || !f.test(sh.fragmentShader)) return; sh.vertexShader=sh.vertexShader.replace(v,FAR_W); sh.fragmentShader=sh.fragmentShader.replace(f,'{ float d=vInk.x;'); SUN.lines=(SUN.lines||0)+1; }
+  // A plain material of three's own (a beam of light, a glow) whose colour fades to nothing at an edge: worked out at a sliver of a face
+  // the colour can come a hair below nothing, the display's curve has no number for that, and an iPad draws a black speck (his
+  // picture of the light over the drainpipe, the same day).
+  function colourGuard(o){ for(const m of Array.isArray(o.material)?o.material:[o.material]){ if(!m || m._acwSun || m._acwOk || !(m.isMeshBasicMaterial||m.isSpriteMaterial) || m.onBeforeCompile!==T.Material.prototype.onBeforeCompile) continue; m._acwOk=true;
+    m.onBeforeCompile=acwNotBelow; m.needsUpdate=true; } }
+  const acwNotBelow=sh=>{ sh.fragmentShader=sh.fragmentShader.replace('#include <encodings_fragment>','gl_FragColor=max(gl_FragColor,vec4(0.0));\n#include <encodings_fragment>'); };
   // (what goes about, or is lit, or is under a roof, has no snow lie on it)
-  const SUN_DRY=/^acw-(sea|surf|swirl|dumpswirl|ppl|pgn|flock|bd|mob|find|chair|chorse|cpole|dropring|wcar|tram|train|car|jitney|sail|jetski|buoy|globe|siglamp|win$|screen|ledball|cast|in-)/;
+  const SUN_DRY=/^acw-(sea|surf|swirl|dumpswirl|ppl|pgn|flock|bd|mob|find|chair|chorse|cpole|horse1|crfloor|crdrum|crcrown|crribs|crlid|dropring|wcar|tram|train|car|jitney|sail|jetski|buoy|globe|siglamp|win$|screen|ledball|cast|in-)/;
   // patch one material (once): its program keeps the kit's key with this world's mark in front
   function sunPatch(m){
     if(!m || m._acwSun || typeof m.onBeforeCompile!=='function') return m;
@@ -130,7 +145,7 @@
   function sunCastAdd(mesh){ mesh.renderOrder=-30; mesh.name=(mesh.name||'acw')+'-cast'; mesh.visible=SUN.castOn; SUN.casts.push(mesh); return mesh; }
   // what stands on the ground and is drawn in batches: lamps, benches, poles, rails, umbrellas, tents, stands, boats, chairs,
   // booths, cars. Each instance keeps the ground it stands on (aGnd).
-  const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rowboat','chair','chairw','bchair','dchair','booth','boothnow','stsign','cpole','car','car-t','car-v','carnow','carnow-b','jitney','trolley','groin','wcar','gate','sculpt','horse','horseleg','ponycart','coach','lamptall','dunefence']);   // (not the land's woods: their ground is not the town's)
+  const SUN_CASTERS=new Set(['lamp','lpole','bench','benchold','pole','rail','umb','tent','tentr','stand','lattice','rampdeck','rowboat','chair','chairw','bchair','dchair','booth','boothnow','stsign','cpole','car','car-t','car-v','carnow','carnow-b','carnow-c','jitney','trolley','groin','wcar','gate','sculpt','ponycart','coach','lamptall','dunefence']);   // (not the land's woods: their ground is not the town's)
   // (one shadow material for each height things sway from: the kit's lean grows as (height/danceH) squared, so a shadow
   //  drawn with another batch's danceH sways that much more. A lamp's, at 1 in place of 88, swung its shadow's tip some
   //  190 units across the ground on every beat.)
@@ -145,6 +160,8 @@
       const c=new T.InstancedMesh(m.geometry, sm, m.count); c.instanceMatrix=m.instanceMatrix; c.frustumCulled=m.frustumCulled; c.name=m.name;
       (m.parent||W.root).add(c); sunCastAdd(c); }
   }
+  // one thing that is worked out again as it moves (a horse, a rider): what comes back holds the height of the ground under it (on sand: -1000 and the height)
+  function sunLive(m){ const u={value:MAP.DECK_Y}, c=new T.Mesh(m.geometry, sunCastMat('live', {vdecl:'uniform float acwBG;\n', castGround:'acwBG', uniforms:{acwBG:u}})); c.frustumCulled=false; m.add(c); sunCastAdd(c); return u; }
   // the birds: each part drawn again, flat on the ground under the sun; the shadow fades as the bird climbs
   function sunBirdTwins(B){
     if(!B || !B.o) return;
@@ -219,7 +236,7 @@
   // ---------- EACH FRAME ----------
   function sunReset(){ SUN.casts.length=0; SUN.twins.length=0; SUN.quad=null; SUN.built=false; SUN.castOn=false; _sunInst=null; SUNU.acwShT.value=null; SUNU.acwShK.value.set(0,0,0,0); SUN.ks=SUN.kc=0; }
   function sunBuild(){
-    W.root.traverse(sunPatchObj);   // (what the kit built for this world directly: the birds, and anything not made through mat)
+    W.root.traverse(o=>{ sunPatchObj(o); colourGuard(o); });   // (what the kit built for this world directly: the birds, and anything not made through mat)
     for(const B of W.birds) sunBirdTwins(B);
     const gm=new T.ShaderMaterial({vertexShader:'void main(){ gl_Position=vec4(position.xy,0.0,1.0); }', fragmentShader:'uniform vec3 uC; void main(){ gl_FragColor=vec4(uC,1.0); }',
       uniforms:{uC:{value:new T.Vector3(0.11,0.07,0.24)}}, transparent:true, depthTest:false, depthWrite:false,

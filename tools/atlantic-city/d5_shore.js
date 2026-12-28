@@ -68,40 +68,31 @@
   const rideZ=r=>{ let z=1e9; for(let x=r.x-r.L;x<=r.x+r.L;x+=20) z=Math.min(z,shoreZ(x)); return z-r.in; };
   function buildRiders(){
     W.riders=null; if(!(Y29() && FALL())) return;
-    const COAT=[0x6a4128,0x3a2a24,0x9a6a40,0x8a8078], MANE=[0x1c1418,0x14101a,0xe0cfa8,0x4a4448];
-    const leg=(up)=>{ const g=up ? bwMerge([{g:new T.CylinderGeometry(3.7,1.9,14,7), m:bwM(0,-5.6,0,1,1,1.15), c:0xffffff}, {g:new T.SphereGeometry(2.05,7,5), m:bwM(0,-12.4,0.2,1), c:0xffffff}]) : bwMerge([{g:new T.CylinderGeometry(1.75,1.25,11,6), m:bwM(0,-5,0,1), c:0xffffff}, {g:new T.SphereGeometry(1.75,7,5), m:bwM(0,-10.2,0.2,1), c:0xffffff}, {g:new T.CylinderGeometry(1.6,2.5,2.6,7), m:bwM(0,-12,0.8,1), c:0x201820}]); return g; };
-    const parts=[], put=(c,g,m)=>parts.push({g,m,c}), WHT=0xffffff, B=0x2a2230;
-    put(WHT,new T.SphereGeometry(1,12,9),bwM(0,37,-1,8.2,9.2,21)); put(WHT,new T.SphereGeometry(1,10,8),bwM(0,38.5,-15,8.6,9.6,9.5)); put(WHT,new T.SphereGeometry(1,10,8),bwM(0,38,13,7.6,10,9));
-    put(WHT,new T.CylinderGeometry(3.6,6.6,24,8),bwM(0,50,20.5,0.9,1,1.25,0.72,0,0)); put(WHT,new T.SphereGeometry(1,10,8),bwM(0,59.5,30.5,3.6,4.6,5.2)); put(WHT,new T.CylinderGeometry(3.4,2.3,12,8),bwM(0,55.5,36,0.95,1,1.1,2.25,0,0));
-    for(const s of [-1,1]) put(WHT,new T.ConeGeometry(1.3,4.6,5),bwM(s*2.1,64.6,28.6,1,1,0.7,-0.2,0,-s*0.2));
-    const mg=[{g:new T.BoxGeometry(1.8,22,6), m:bwM(0,54,16.6,1,1,1,0.72,0,0), c:WHT}, {g:new T.ConeGeometry(2.1,7,5), m:bwM(0,63,33.6,1,1,0.6,2.5,0,0), c:WHT}, {g:new T.ConeGeometry(3.2,25,7), m:bwM(0,30,-26.5,0.9,1,1,0.24,0,0), c:WHT}];
-    // the saddle, and the rider's own legs astride (the rider above is one of the crowd's, sitting)
-    const tack=[{g:new T.BoxGeometry(15.5,2,13), m:bwM(0,46,-1,1), c:0x5a3420}], rein=[-1,1].flatMap(s=>[{g:new T.CylinderGeometry(0.32,0.32,30,4), m:bwM(s*4.9,55,21,1,1,1,1.52,0,s*0.05), c:B}, {g:new T.CylinderGeometry(0.42,0.42,8.6,4), m:bwM(s*3.7,58.6,31.6,1,1,1,0.62,0,0), c:B}]);
-    for(const s of [-1,1]) tack.push({g:new T.CylinderGeometry(2.7,2.1,15,7), m:bwM(s*8.2,41.5,3.4,1,1,1,-0.85,0,s*0.16), c:0xcdbb98}, {g:new T.CylinderGeometry(2.1,1.7,15,7), m:bwM(s*9.6,30.5,4.6,1,1,1,0.24,0,s*0.05), c:0x2a1c18}, {g:new T.BoxGeometry(3,2.6,7.4), m:bwM(s*9.8,23.4,4.8,1), c:0x2a1c18});
-    const RUNS=RIDES.map(r=>Object.assign({},r));
-    const n=RUNS.length, U=()=>({x:0,y:0,z:0,s:1,c:0xffffff,gy:-998}), col=(L,A)=>L.map((_,i)=>Object.assign(U(),{c:A[RUNS[i].c]}));
-    const o={noCull:true,noChunk:true}, body=batch(bwMerge(parts), col(RUNS,COAT), Object.assign({key:'horse'},o)), mane=batch(bwMerge(mg), col(RUNS,MANE), Object.assign({key:'horsemane'},o)),
-      rn=batch(bwMerge(rein), RUNS.filter(r=>!r.cart).map(U), Object.assign({key:'horserein',ink:false},o)), tk=batch(bwMerge(tack), RUNS.filter(r=>!r.cart).map(U), Object.assign({key:'horsetack'},o));
-    const legs4=[]; for(const r of RUNS) for(let k=0;k<4;k++) legs4.push(Object.assign(U(),{c:COAT[r.c]})); const thigh=batch(leg(1), legs4, Object.assign({key:'horseleg'},o)), shin=batch(leg(0), legs4.map(q=>Object.assign({},q)), Object.assign({key:'horseleg'},o));
+    const RUNS=RIDES.map(r=>Object.assign({},r)), U=()=>({x:0,y:0,z:0,s:1,c:0xffffff,gy:-998}), o={noCull:true,noChunk:true}, LE=0x5a3420, DK=0x2a2230;
+    // each horse is drawn from its joints (d1_horse.js) and worked out again as it goes: the bridle, the saddle and its girth, the reins to the
+    // rider's hands; the pony has a collar and the traces to the cart
+    const girth=(B,u,z,g,w,c)=>{ const st=[]; for(let i=0;i<=12;i++){ const a=i/12*6.28318, k=Math.cos(a); st.push([Math.sin(a)*(7.1+g),28.4+u+k*(k>0?8.2:9.8)+k*g,z,0.45,w,c]); } hbTube(B,st,4); };
+    const tack=r=>(B,q)=>{ const u=q.up; if(r.cart){ const st=[]; for(let i=0;i<=12;i++){ const a=i/12*6.28318, k=Math.cos(a); st.push([Math.sin(a)*6.4,29+u+k*9.4,12.4+1.6*k,1.3,1.3,LE]); } hbTube(B,st,5); girth(B,u,0,0.3,1.0,LE); return; }
+      girth(B,u,2.6,0.3,1.1,DK); hbTube(B,[[0,37.0+u,-8.6,1.0,4.6,LE],[0,37.6+u,-6.6,2.0,5.4,LE],[0,37.0+u,-1.5,1.4,5.4,LE],[0,37.6+u,3.4,1.7,3.6,LE],[0,38.0+u,5.0,0.6,1.6,LE]],8); };
+    const reins=r=>(B,q)=>{ const u=q.up, e=r.cart ? [3.4,44+u,-34] : [1.4,49.5+u,11.4]; hsStrap(B,q,3.2,[2.9,2.95],DK); hsStrap(B,q,9.8,[2.3,1.95],DK); for(const s of [-1,1]){ hbTube(B,[[...q.at(3.2,0.2,s*2.95),0.3,0.3,DK],[...q.at(9.8,0,s*2.0),0.3,0.3,DK]],4); hbTube(B,[[...q.at(9.8,0,s*2.0),0.24,0.24,DK],[s*3.4,46.5+u,17.5,0.24,0.24,DK],[s*e[0],e[1],e[2],0.24,0.24,DK]],4);
+        if(!r.cart){ hbTube(B,[[s*7.9,33+u,1.5,0.7,0.3,LE],[s*8.5,24+u,3.4,0.5,0.3,LE]],4); hbTube(B,[[s*8.5,23.4+u,1.8,0.4,1.4,0xb8b0a0],[s*8.5,23.4+u,5.0,0.4,1.4,0xb8b0a0]],4); } } };
+    RUNS.forEach(r=>{ const H=r.H=hsLive({coat:['bay','black','chest','grey'][r.c], also:tack(r), thin:reins(r), flow:r.sp>45?0.3:0.05}); H.m.rotation.order='YXZ'; H.m.scale.setScalar(r.s); H.g=sunLive(H.m); add(H.m); });
     const cart=batch(bwMerge([{g:new T.BoxGeometry(24,2.4,26), m:bwM(0,19,-46,1), c:0x7a4a30}, {g:new T.BoxGeometry(24,9,2), m:bwM(0,24,-59,1), c:0xa8362a}, {g:new T.BoxGeometry(2,8,26), m:bwM(-12,23.5,-46,1), c:0xa8362a}, {g:new T.BoxGeometry(2,8,26), m:bwM(12,23.5,-46,1), c:0xa8362a}, {g:new T.BoxGeometry(22,2,8), m:bwM(0,26,-50,1), c:0x5a3420},
       ...[-1,1].flatMap(s=>[{g:new T.TorusGeometry(13,1.1,6,22), m:bwM(s*15,13.5,-46,1,1,1,0,Math.PI/2,0), c:0x2a2228}, ...[0,1,2,3].map(k=>({g:new T.BoxGeometry(0.9,25,0.9), m:bwM(s*15,13.5,-46,1,1,1,k*Math.PI/4,0,0), c:0xa8362a})), {g:new T.CylinderGeometry(0.9,0.9,52,5), m:bwM(s*8,22,-12,1,1,1,Math.PI/2+0.12,0,0), c:0x5a3420}])]), [U()], Object.assign({key:'ponycart'},o));
-    for(const b of [body,mane,rn,tk,thigh,shin,cart]) if(b){ b.m.frustumCulled=false; if(b.h) b.h.frustumCulled=false; }
+    if(cart){ cart.m.frustumCulled=false; if(cart.h) cart.h.frustumCulled=false; }
     // the riders: people of the crowd, who go exactly where the horse goes (the same beat, read off the same clock)
     const keep=rnd; rnd=bwRnd(0x1929B0); RUNS.forEach((r,i)=>{ const zz=rideZ(r); Object.assign(r,{hd:Math.PI/2, ph:0.13+i*0.23, wz:zz}); if(i===1) r.ph=RUNS[0].ph;
-      const seat=r.cart ? 26+3 : 47*r.s+1, y=sandY(r.x,zz);
-      const p=person(i===1?'woman':'man', r.x, zz, r.hd, y+seat, r.L, r.sp, 2, {ph:r.ph, off:r.cart?[-37,-5]:[-2*r.s,0]}); p.where='ride'; p.say='bw';
+      const seat=r.cart ? 26+3 : 38.4*r.s+0.2, y=sandY(r.x,zz);
+      const p=person(i===1?'woman':'man', r.x, zz, r.hd, y+seat, r.L, r.sp, 2, {ph:r.ph, off:r.cart?[-37,-5]:[-1.4*r.s,0]}); p.where='ride'; p.say='bw'; if(!r.cart){ p.do=6; p.L=0; p.off=[0,0]; p.reach=r.L+20; r.p=p; }   // (astride, and carried by the horse: e_people.js)
       if(r.cart){ const k=person('kid', r.x, zz, r.hd, y+seat, r.L, r.sp, 2, {ph:r.ph, off:[-37,6]}); k.where='ride'; } }); rnd=keep;
     PPL.rec=PPL.rec.filter(q=>q.where!=='shore' || !RUNS.some(r=>Math.abs(q.x-r.x)<r.L+q.L+30 && q.z>r.wz-60));   // (whoever walks there goes elsewhere: nobody is ridden over)
-    W.riders=RUNS; const d=new T.Object3D(), M=new T.Matrix4(), Q=new T.Matrix4(), HIP=[[-4.6,13.5],[4.6,13.5],[-4.8,-16],[4.8,-16]];
-    const set=(b,i,m)=>{ if(!b) return; b.m.setMatrixAt(i,m); if(b.h && b.h.setMatrixAt && b.h.instanceMatrix!==b.m.instanceMatrix) b.h.setMatrixAt(i,m); };
-    W.anim.push(()=>{ const t=W.t; let ti=0; RUNS.forEach((r,i)=>{ const q=pplBeat(t*r.sp+r.ph*r.L*2, r.L, r.hd), x=r.x+q[0], z=r.wz+q[1], y=sandY(x,z); r.px=x; r.pz=z;
-        // (a walk to 40, a canter past it: the fore pair and the hind pair closer together, and the back rocks)
-        const can=r.sp>45, w=t*(can?7.6:r.sp/(9.5*r.s))+i, rock=can?Math.sin(w+0.6)*0.055:Math.sin(w*2)*0.012, up=(can?1.5+1.5*Math.sin(w):0.4*Math.sin(w*2))*r.s;
-        d.position.set(x,y+up,z); d.rotation.set(0,q[2],0); d.rotateX(rock); d.scale.setScalar(r.s); d.updateMatrix(); M.copy(d.matrix); set(body,i,M); set(mane,i,M); if(!r.cart){ set(rn,ti,M); set(tk,ti++,M); } else { d.position.y=y; d.rotation.set(0,q[2],0); d.scale.setScalar(1); d.updateMatrix(); set(cart,0,d.matrix); }
-        HIP.forEach(([hx,hz],k)=>{ const off=can ? [0,0.7,2.9,3.6][k] : [0,3.14,4.7,1.57][k], a=w+off, amp=can?0.62:0.36, sw=Math.sin(a)*amp, lift=Math.max(0,Math.cos(a)), front=k<2, kn=front?lift*(can?1.25:0.8):-lift*(can?1.0:0.6), h0=30;
-          d.position.set(hx,h0,hz); d.rotation.set(-sw,0,0); d.scale.setScalar(1); d.updateMatrix(); Q.multiplyMatrices(M,d.matrix); set(thigh,i*4+k,Q);
-          const S1=Math.sin(-sw), C1=Math.cos(-sw); d.position.set(hx,h0-12.5*C1,hz-12.5*S1); d.rotation.set(-sw+kn,0,0); d.updateMatrix(); d.matrix.scale(new T.Vector3(1,1.36,1)); Q.multiplyMatrices(M,d.matrix); set(shin,i*4+k,Q); }); });
-      for(const b of [body,mane,rn,tk,thigh,shin,cart]) if(b){ b.m.instanceMatrix.needsUpdate=true; if(b.h) b.h.instanceMatrix.needsUpdate=true; } }); }
+    W.riders=RUNS; const d=new T.Object3D(); let fr=0;
+    W.anim.push(()=>{ const t=W.t, cam=camera.position; fr++; RUNS.forEach((r,i)=>{ const q=pplBeat(t*r.sp+r.ph*r.L*2, r.L, r.hd), x=r.x+q[0], z=r.wz+q[1], y=sandY(x,z); r.px=x; r.pz=z;
+        // (a walk to 40, a canter past it; the feet keep pace with the sand under them)
+        const can=r.sp>45, w=t*(can?9.4:r.sp/(7.2*r.s))+i, H=r.H, g=H.m; g.position.set(x,y+(can?1.4+1.4*Math.sin(w+0.5):0)*r.s,z); g.rotation.set(can?0.05*Math.sin(w+1.4):0,q[2],0,'YXZ'); H.g.value=-1000+y; if(r.p && r.p.gA) pplRide(r.p, x-Math.sin(q[2])*1.4*r.s, g.position.y+38.6*r.s, z-Math.cos(q[2])*1.4*r.s, q[2]);
+        if(r.cart){ d.position.set(x,y,z); d.rotation.set(0,q[2],0); d.updateMatrix(); cart.m.setMatrixAt(0,d.matrix); if(cart.h && cart.h.instanceMatrix!==cart.m.instanceMatrix) cart.h.setMatrixAt(0,d.matrix); }
+        const far=Math.hypot(cam.x-x,cam.z-z); if(far>3200 || far>1300 && (fr+i)%4) return; const p=hsGait(w,can?0.75:0,1); p.neck=(can?-0.18:-0.1)+0.05*Math.sin(can?w:w*2); p.head=0.02; p.tail=can?0.6:0.25; p.sway=0.6; p.t=t; H.pose(p); });
+      if(cart){ cart.m.instanceMatrix.needsUpdate=true; if(cart.h) cart.h.instanceMatrix.needsUpdate=true; } }); }
 
   // --- today: a low line of dunes at the quiet ends of the beach, planted with beach grass behind a slatted fence, with board walks over
   //     them, as the government's engineers laid out for the island (STR-083, MAP-066: which stretches have one the records do not say,
