@@ -11,7 +11,7 @@
       'ICED COFFEE','TACOS','POKE BOWLS','VR ARCADE','SNEAKERS','SURF SHOP','BIKE RENTALS','ROLLING CHAIRS'].map((t,i)=>[t, Object.assign({font:'Anton'}, P[(i*3)%P.length])]); })();
   // what a world leaves on W when it is built, cleared before the next one is (so nothing of one year haunts the other)
   const WORLD_KEYS=['ballroom','horseRig','hipp','anglers','carousel','carouselAt','wheel','wheelAt','lighthouse','beam','lucyP','lucy','umbrellas','guards','sculpts','chairs','chairB',
-    'trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','ways','booth','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt','lots87','lotsNow','shutAt','shutTown','burnt','emptyAt'];
+    'fronts','avDoors','avLeaf','avSeats','avPlates','avMail','avNews','avStops','avGate','avFar','avParked','avFree','inRoad','trolleys','trolB','cars','carB','liner','sails','sailB','rum','flock','flockB','planeAt','jitneys','jitB','cruise','jets','jetB','drop','dropAt','screenAt','statue','portal','ways','booth','lamps','benches','flagSpots','horseSplashT','finch','lots','pawnAt','lots87','lotsNow','shutAt','shutTown','burnt','emptyAt'];
 
   // ---------- what they say today ----------
   // (the winter of early 2027, since the steward's word of 2026-12-22: before that it was the summer)
@@ -214,19 +214,20 @@
     return `{ vec2 p=vSW.xz; vec3 N=normalize(vSN); vec3 c=${bwG3(0x9c8ca8)};
       if(N.y>0.5){
         float ink=0.0, lh=bwH(floor(p/180.0));
+        float av=1e5, az=0.0; for(int i=0;i<3;i++){ float zz=i==0?${AV[0]}:i==1?${AV[1]}:${AV[2]}; float d=abs(p.y-zz); if(d<av){ av=d; az=zz; } }
+        if(av<130.0${Y87() ? ` || p.y<${(A.ARCTIC-100).toFixed(1)}` : ''}) lh=0.43+0.57*lh;   // (no bays painted at the houses' front steps, nor in the yards with the washing)
         c=lh<0.42 ? mix(${bwG3(0x6e6a74)}, ${bwG3(0x78747e)}, step(0.5,bwH(floor(p/9.0)))*0.5) : mix(${bwG3(0xa2aa88)}, ${bwG3(0xa8a490)}, step(0.72,lh));
         if(lh<0.42){ float by=fract(p.y/110.0), bay=bwLine((fract(p.x/24.0)-0.5)*24.0,0.5);
           c=mix(c, ${bwG3(0xe6e4dc)}, bay*(step(0.18,by)*step(by,0.46)+step(0.56,by)*step(by,0.84))*0.85*bwRange(p.x)); }
-        float av=1e5, az=0.0; for(int i=0;i<3;i++){ float zz=i==0?${AV[0]}:i==1?${AV[1]}:${AV[2]}; float d=abs(p.y-zz); if(d<av){ av=d; az=zz; } }
         float st=abs(mod(p.x+${S2}, ${S})-(${S2})), bw=abs(p.y-(${(A.BW_Z0-30).toFixed(1)}));
         float road=min(av-(${AW}), st-42.0), walk=min(min(av-(${(A.AVE_W/2+30).toFixed(1)}), st-70.0), bw-40.0);
         if(walk<0.0){ c=${bwG3(0xd4d0c8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.3*bwRange(p.x+p.y); `+NEAR_WALK+(TODAY() ? WORN_WALK() : '')+` }
-        if(road<0.0){ c=mix(${bwG3(0x4a4652)}, ${bwG3(0x524e5a)}, step(0.5,bwH(floor(p/7.0)))*0.6); `+NEAR_ROAD+(TODAY() ? WORN_ROAD() : '')+` ink=max(ink, bwLine(road+1.0,0.9));
+        if(road<0.0){ ink=0.0; c=mix(${bwG3(0x4a4652)}, ${bwG3(0x524e5a)}, step(0.5,bwH(floor(p/7.0)))*0.6); `+NEAR_ROAD+(TODAY() ? WORN_ROAD() : '')+` ink=max(ink, bwLine(road+1.0,0.9));
           float onA=step(av, ${AW}), cross=step(st,42.0), dy=p.y-az;
           float yl=bwLine(abs(dy)-2.4,0.8)*onA*(1.0-cross);
           float wl=bwLine(abs(dy)-(${(A.AVE_W/4).toFixed(1)}),0.8)*step(0.5,fract(p.x/40.0))*onA*(1.0-cross);
-          float zb=onA*step(28.0,st)*step(st,42.0)*step(0.5,fract(p.x/7.0))*step(abs(dy), ${(A.AVE_W/2-6).toFixed(1)});
-          c=mix(c, ${bwG3(0xf0c838)}, yl); c=mix(c, ${bwG3(0xeeeee8)}, max(wl, zb*0.9)*bwRange(p.x)); }
+          c=mix(c, ${bwG3(0xf0c838)}, yl*step(78.0,st)); c=mix(c, ${bwG3(0xeeeee8)}, wl*step(78.0,st)*bwRange(p.x)); }
+        `+avGround()+`
         c=mix(c, BW_INK, ink*0.8);
       } else { c=${bwG3(0x8a7a6a)}; vec2 q=vec2(p.x+p.y, vSW.y)/vec2(26.0,13.0); c=mix(c, ${bwG3(0x6a5a50)}, max(bwLine(fract(q.y)-0.5,0.04), bwLine(fract(q.x+0.5*floor(q.y))-0.5,0.03))*0.7); }
       diffuseColor.rgb=c; }`;

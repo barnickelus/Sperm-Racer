@@ -13,20 +13,27 @@
     str:(av,t,X)=>{ const p=((t+SIG.off(av,X))%SIG.T+SIG.T)%SIG.T; return p<SIG.C ? 2 : p<SIG.S ? 0 : 1; } };
   const SIG_STREETS=()=>{ const out=[]; for(let k=Math.ceil((MAP.X0+900)/MAP.STREET); k*MAP.STREET<MAP.INLET_X-200; k++) out.push(k*MAP.STREET); return out; };
   function buildSignals(){
-    const A=MAP, Y=A.TOWN_Y, now=NOW(), posts=[], stops=[], lamps=[], half=A.AVE_W/2, IR=0x2a3a34;
+    const A=MAP, Y=A.TOWN_Y, now=NOW(), posts=[], poles=[], heads=[], stops=[], lamps=[], half=A.AVE_W/2, IR=0x2a3a34;
     const lamp=(x,y,z,ry,kind,side,av,X)=>lamps.push({x,y,z,ry,s:now?3.6:3.3,c:0xffffff,kind,side,ph:SIG.off(av,X)});
     for(const av of [A.PACIFIC,A.ATLANTIC,A.ARCTIC]) for(const X of SIG_STREETS()) for(const q of [-1,1]){
       // (two to a crossing, on opposite corners, each on the right hand of one stream)
-      const x=X+q*49, z=av+q*(half+6);
-      if(!SIG.at(av,X)){ stops.push({x,y:Y,z,s:1,ry:q>0?0:Math.PI,c:0xffffff}); hfBox(x-2,x+2,z-2,z+2,Y+(now?62:53),4); continue; }
+      const x=X+q*45.5, z=av+q*(half+6);
+      if(!SIG.at(av,X)){ stops.push({x,y:Y,z,s:1,ry:q>0?0:Math.PI,c:0xffffff}); hfBox(x-2,x+2,z-2,z+2,Y+(now?74:53),4); continue; }
+      // the old years: a lantern with four faces hung on a wire over the middle of the crossing, between poles on two of its corners. The
+      // city hung its lights over the roadway from the first (STR-007). Where the tower stands in the middle they are on the corners
+      if(!now && !(av===A.PACIFIC && X===TOWER.pac)){ poles.push({x,y:Y,z,s:1,ry:0,c:0xffffff}); hfBox(x-2,x+2,z-2,z+2,Y+107,4); if(q>0) continue; heads.push({x:X,y:Y,z:av,s:1,ry:0,c:0xffffff});
+        for(const a of [0,1,2,3]){ const ry=a*Math.PI/2, dx=Math.sin(ry)*5.2, dz=Math.cos(ry)*5.2, side=a%2 ? 0 : 1; lamp(X+dx,Y+86.5,av+dz,ry,0,side,av,X); lamp(X+dx,Y+78.5,av+dz,ry,2,side,av,X); } continue; }
       posts.push({x,y:Y,z,s:1,ry:q>0?0:Math.PI,c:0xffffff}); hfBox(x-2,x+2,z-2,z+2,Y+(now?122:72),4);
       if(!now){ for(const a of [0,1,2,3]){ const ry=a*Math.PI/2, dx=Math.sin(ry)*5.2, dz=Math.cos(ry)*5.2, side=a%2 ? 0 : 1; lamp(x+dx,Y+65.5,z+dz,ry,0,side,av,X); lamp(x+dx,Y+57.5,z+dz,ry,2,side,av,X); } }
       // (the later kind: one head out on the arm over the lanes, one on the pole for the side street)
       else { const hz=z-q*50; for(const s of [-1,1]) for(let i=0;i<3;i++){ lamp(x+s*3.8,Y+114-i*8,hz,s*Math.PI/2,i,0,av,X); lamp(x,Y+78-i*8,z+s*3.8,s>0?0:Math.PI,i,1,av,X); } } }
     const cyl=(r,h,x,y,z,c,rx)=>({g:new T.CylinderGeometry(r,r,h,7), m:bwM(x,y,z,1,1,1,rx||0,0,0), c, fix:1});
     const g=carGeo(now ? [cyl(2,122,0,61,0,0x8a9094), cyl(1.3,56,0,120,-27,0x8a9094,Math.PI/2), cBox(7,27,7,0,106,-50,TODAY()?0x1c1c20:0xd8a828,1), cBox(7,27,7,0,70,0,TODAY()?0x1c1c20:0xd8a828,1), cBox(6,3,6,0,1.5,0,0x9a9ca0,1)]
-      : [cyl(2,54,0,27,0,IR), cyl(3.6,5,0,2.5,0,IR), cyl(2.8,2,0,40,0,IR), cBox(10,18,10,0,61.5,0,IR,1), {g:new T.ConeGeometry(7,5,8), m:bwM(0,73,0,1), c:0x3a4a42, fix:1}, {g:new T.SphereGeometry(1.4,6,5), m:bwM(0,76.5,0,1), c:0xc8a040, fix:1}]);
-    batch(g, posts, Object.assign({key:'sigpost', inkW:0.7, chunk:5000}, CAR_PAINT));
+      : [cyl(2,54,0,27,0,IR), cyl(3.4,3.9,0,2,0,IR), cyl(2.8,2,0,40,0,IR), cBox(10,18,10,0,61.5,0,IR,1), {g:new T.ConeGeometry(7,5,8), m:bwM(0,73,0,1), c:0x3a4a42, fix:1}, {g:new T.SphereGeometry(1.4,6,5), m:bwM(0,76.5,0,1), c:0xc8a040, fix:1}]);
+    if(posts.length) batch(g, posts, Object.assign({key:'sigpost', inkW:0.7, chunk:5000}, CAR_PAINT));
+    if(poles.length){ const wire=k=>({g:new T.BoxGeometry(0.7,0.7,84.5).translate(0,0,42.2).rotateX(-0.06).rotateY(Math.atan2(45.5,71)+k*Math.PI), m:bwM(0,99.5,0,1), c:0x141016, fix:1});   // (it hangs a little)
+      batch(carGeo([cyl(1.9,106,0,53,0,IR), cyl(3.4,3.9,0,2,0,IR), cyl(2.7,2,0,40,0,IR), {g:new T.SphereGeometry(2.4,7,5), m:bwM(0,107,0,1), c:0xc8a040, fix:1}]), poles, Object.assign({key:'sigpole', inkW:0.7, chunk:5000}, CAR_PAINT));
+      batch(carGeo([wire(0), wire(1), cyl(0.5,6,0,97,0,0x141016), cBox(10,18,10,0,82.5,0,IR,1), {g:new T.ConeGeometry(7.4,4.4,8), m:bwM(0,93.6,0,1), c:0x3a4a42, fix:1}, cBox(5,1.6,5,0,72.8,0,0x3a4a42,1)]), heads, Object.assign({key:'sighead', inkW:0.7, chunk:5000}, CAR_PAINT)); }
     batch(new T.CircleGeometry(1,10), lamps, {key:'siglamp', ink:false, cel:false, chunk:5000, attr:{aLamp:v=>v.kind+4*v.side, aSigP:v=>v.ph},
       vdecl:'attribute float aLamp; attribute float aSigP; varying float vLamp; varying float vSigP;\n', vtx:'vLamp=aLamp; vSigP=aSigP;', fdecl:'varying float vLamp; varying float vSigP;\n',
       frag:`{ float l=floor(vLamp+0.5), sd=step(3.5,l), k=l-4.0*sd, p=mod(uT+vSigP,${SIG.T.toFixed(1)}), st;
@@ -34,12 +41,12 @@
         else st=p<${SIG.C.toFixed(1)} ? 0.0 : p<${SIG.S.toFixed(1)} ? 2.0 : ${now?'1.0':'0.0'};
         vec3 c=k<0.5 ? vec3(1.0,0.09,0.06) : k<1.5 ? vec3(1.0,0.6,0.05) : vec3(0.08,0.95,0.42);
         diffuseColor.rgb=abs(st-k)<0.5 ? c*mix(1.5,3.4,uNight) : c*0.13; }`});
-    W.stats.signals=posts.length; stopSigns(stops, now, cyl); W.stats.stops=stops.length;
+    W.stats.signals=posts.length+heads.length; stopSigns(stops, now, cyl); W.stats.stops=stops.length;
   }
   // the stop signs, on the right hand of whoever comes down the side street: eight-sided, yellow with black letters in the old years (red would not
   // last on a sign then), red with white ones from 1954 (HISTORY.md)
   function stopSigns(L, now, cyl){ if(!L.length) return; const R=now?8.6:7, h=now?53:45.5, oct=(r,z,b)=>new T.CircleGeometry(r,8,Math.PI/8).rotateY(b?Math.PI:0).translate(0,h,z);
-    batch(carGeo([cyl(now?0.8:1,h+(now?6:5),0,(h+(now?6:5))/2,0,now?0x8a9094:0x3a4a42), {g:oct(R,1.05,1), m:bwM(0,0,0,1), c:0x9a9ca0, fix:1}]), L, Object.assign({key:'stoppost', inkW:0.6, chunk:5000}, CAR_PAINT));
+    batch(carGeo([cyl(now?0.8:1,h+(now?10.2:5),0,(h+(now?10.2:5))/2,0,now?0x8a9094:0x3a4a42), {g:oct(R,1.05,1), m:bwM(0,0,0,1), c:0x9a9ca0, fix:1}]), L, Object.assign({key:'stoppost', inkW:0.6, chunk:5000}, CAR_PAINT));
     const face=tex(now?'stop':'stopold',256,256,(g,w)=>{ const bg=now ? (TODAY()?'#b3262a':'#b8242a') : '#d9a520', fg=now ? '#f6f2e6' : '#141016', P=r=>{ g.beginPath(); for(let i=0;i<8;i++) g.lineTo(w/2+r*Math.cos((i+0.5)*Math.PI/4), w/2+r*Math.sin((i+0.5)*Math.PI/4)); g.closePath(); }; g.fillStyle=bg; g.fillRect(0,0,w,w); P(w*0.468); g.lineWidth=w*0.022; g.strokeStyle=fg; g.stroke(); g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle'; let f=112; const font=()=>g.font=(now ? '700 '+f+'px "Arial Narrow", Helvetica, Arial, sans-serif' : '700 '+f+'px "Gill Sans", "Trebuchet MS", Arial, sans-serif'); font(); while(g.measureText('STOP').width>w*0.76){ f--; font(); } g.fillText('STOP',w/2,w/2+4); }, {clamp:true});
     batch(oct(R,1.3), L, {key:'stopface', map:face, ink:false, cel:false, chunk:5000}); }
 
@@ -51,15 +58,16 @@
     for(const c of all){ const u=c.q, s=u<1?u:2-u; c.hd=u<1?1:-1; c.at=c.x0+s*c.L; }
     for(const c of all){ let want=c.sp; const D=c.hd;
       // the next crossing: the front of the car stops short of it
-      const lines=c.vert ? [MAP.ATLANTIC,MAP.ARCTIC] : null, reach=(c.vert?MAP.AVE_W/2:42)+13+c.len;
+      const lines=c.vert ? [MAP.ATLANTIC,MAP.ARCTIC] : null, reach=(c.vert ? AVN_STOP.str : AVN_STOP.ave)+c.len;   // (short of the painted lines, where people cross: d10_avenues)
       const stopFor=(cross,red)=>{ const d=(cross-c.at)*D-reach; if(d>-9 && d<150 && red) want=Math.min(want, d<3 ? 0 : Math.max(5,d*.9)); };
       // (no light: the side street has the sign. They stop, look, and go when nothing is coming; whoever is in the avenue waits for a car that is over it already)
-      const sign=av=>{ const d=(av-c.at)*D-reach; if(d<=-9 || d>=150){ if(c.go===av) c.go=null; return; } if(c.go===av) return; c.look=d<4 && c.v<1 ? (c.look||0)+dt : 0;
+      const sign=av=>{ const d=(av-c.at)*D-reach; if(d<=-9 || d>=150){ if(c.go===av) c.go=null; return; } if(c.go===av){ c.hs=c.v<1 && d>-6 ? (c.hs||0)+dt : 0; if(c.hs>0.6) c.go=null; return; } c.look=d<4 && c.v<1 ? (c.look||0)+dt : 0;
         if(c.look>0.9 && !all.some(o=>{ if(o.vert || o.av!==av) return false; const u=(c.av-o.at)*o.hd, w=54+o.len, far=o.v>1 ? o.sp*6.5+o.len : 0; return u>-w ? u<Math.max(w,far) : 2*(o.hd>0 ? o.x0+o.L-o.at : o.at-o.x0)-u<far; })) c.go=av; else stopFor(av,true); };
       if(c.vert) for(const av of lines){ if(SIG.at(av,c.av)) stopFor(av, SIG.str(av,t,c.av)!==0 || all.some(o=>!o.vert && o.av===av && Math.abs(o.at-c.av)<50+o.len)); else sign(av); }   // (the last ones over are let go first)
-      else { const k=D>0 ? Math.ceil((c.at+reach-9)/MAP.STREET) : Math.floor((c.at-reach+9)/MAP.STREET), X=k*MAP.STREET; if(X>MAP.X0+900 && X<MAP.INLET_X-200) stopFor(X, SIG.at(c.av,X) ? SIG.ave(c.av,t,X)!==0 : all.some(o=>o.vert && o.av===X && o.v>1 && Math.abs(o.at-c.av)<MAP.AVE_W/2+o.len)); }
+      else { const k=D>0 ? Math.ceil((c.at+reach-9)/MAP.STREET) : Math.floor((c.at-reach+9)/MAP.STREET), X=k*MAP.STREET; if(X>MAP.X0+900 && X<MAP.INLET_X-200) stopFor(X, SIG.at(c.av,X) && SIG.ave(c.av,t,X)!==0 || all.some(o=>o.vert && o.av===X && Math.abs(o.at-c.av)<MAP.AVE_W/2+6+o.len)); }
       // whoever is in front, in the same lane, going the same way
       for(const o of all){ if(o===c || o.av!==c.av || !!o.vert!==!!c.vert || o.hd!==D || Math.abs(o.off-c.off)>20) continue; const d=(o.at-c.at)*D; if(d<0 || d>c.len+o.len+120 || (d===0 && o.i>c.i)) continue; const gap=d-c.len-o.len-12; want=Math.min(want, gap<1 ? 0 : o.v+gap*.8); }
+      want=carMind(c, D, want, t);   // (people in the road, a trolley standing, their own stop: g_street.js)
       // a fire engine: over to the kerb, and stand until it is by (TRN-019)
       let pull=0; if(F && c.av===MAP.PACIFIC && !c.vert){ const d=(c.at-F.x)*F.dir; if(d>-200 && d<1200){ pull=1; if(c.pull>.8) want=0; else want=Math.min(want,28); } }
       c.pull+=clamp(pull-c.pull,-dt*.6,dt*.9);

@@ -85,3 +85,7 @@ file and read its first lines before you edit it, because the code moves faster 
 - December 2026, the winter of early 2027: the present-day town in snow. Its news keeps the pieces that hold in any season (TOP-024, TOP-025,
   TOP-026, TOP-070, TOP-072, STR-050, TRN-067); the summer's own are out of the game but stay in the database. Records for a winter by the sea
   (coats, what stays open, how the boards are ploughed) have not been looked for yet.
+- December 2026, the avenues behind the boards (`d10_avenues.js`, `g_street.js`, `d4_corners.js`): doors and porches (ARC-017, ARC-047), traffic
+  lights hung over the middle of the crossing (STR-007), no meters before 1937 (STR-010), the trolley on Atlantic and the jitney on Pacific
+  with their stops (TRN-005, TRN-009, TRN-011, TRN-035), and the worn pavements of 2027 (ECO-039). Not built: the safety islands of 1921
+  (STR-008), for want of room.

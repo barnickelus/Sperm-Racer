@@ -955,9 +955,13 @@ through a shop door. What comes from a record names it; the rest is the game's o
 
 - **Traffic lights (every year).** The first went up on Pacific Avenue in August 1923 and on Atlantic Avenue in July
   1924, worked by hand; they went automatic in May 1925 and reached Arctic Avenue that year (TRN-017). So in 1927 and 1929
-  the three avenues have lights, on green posts at the kerb, red over green. In 1989 and today they are
-  yellow heads of three lamps on arms over the road. How the lights looked is the game's own drawing, and so is the timing
-  (thirty seconds round).
+  the three avenues have lights, red over green. A writer of 1952 says the city had hung its lights
+  "over the driveway ... since the inception of stationary lights", against the state's law, which wanted them on the
+  corners (STR-007); so since 28 December 2026 one lantern with four faces hangs on a wire over the middle of each old
+  crossing, between poles on two of its corners. (Until then the game had them on posts at the kerb. Where the tower stands in
+  the middle, at Pacific and Tennessee, they still are.) In 1987 and today they are yellow, later black, heads of three
+  lamps on arms over the road. How the lights looked is the game's own drawing, and so is the timing (thirty seconds
+  round).
   **How many, and in what order** (since 28 December 2026, at the steward's word: they stood "extremely close to each other" and
   were "all the same color"). The game's blocks are about a sixth as long as the city's, so with a light at every crossing they
   hung one behind another. One crossing in four has them now, the two towers' own among them; that is a choice for the picture, not
@@ -967,7 +971,7 @@ through a shop door. What comes from a record names it; the rest is the game's o
 - **Stop signs (every year).** At the crossings without a light, on the right hand of whoever comes down the side street. Eight
   sides from a recommendation of 1923; yellow with black letters, because no red would last on a sign, until the national manual
   of 1954 made them red with white letters [STP]. So they are yellow in 1927, 1929 and 1932, red in 1987 and 2027. That Atlantic
-  City had any at these corners is not in the records we have. The cars stop, look, and go when the avenue is clear.
+  City had any at these corners is not in the records we have. The cars stop, look, and go when the avenue is clear, and so do the people on foot. In the later years the street names stand on top.
   [TLH] Wikipedia, "History of traffic lights". [STP] Wikipedia, "Stop sign"; Federal Highway Administration, "The Evolution of
   MUTCD" (mutcd.fhwa.dot.gov/kno-history.htm). Both read as search summaries only.
 - **The towers (1927 and 1929).** Pacific Avenue's lights were worked together from a tower at Tennessee Avenue, and
@@ -989,6 +993,43 @@ through a shop door. What comes from a record names it; the rest is the game's o
   hats on stands, dresses on forms, and about one bay in four is a door. Seashells were a souvenir trade (FUN-033, from a
   1939 guide, held at low); which shop shows what is invented.
 - **A bell buoy (every year).** Off the inlet, rocking, with a bell. Invented: no record of one there was looked for.
+
+## The avenues behind the boards, and who is about there (some history, the drawing invented)
+
+Until December 2026 the house fronts along Pacific, Atlantic and Arctic Avenues had no doors and the pavements stood empty.
+(`d10_avenues.js` is what stands there, `g_street.js` what people do.)
+
+- **Doors, steps and porches (every year).** Behind the big hotels stood older frame houses: small hotels, boarding houses,
+  restaurants (ARC-047), and the largest of them had a porch along three of its sides (ARC-017). So every front has a door, a
+  low step, a light over it, and there are porches with turned posts where the ground gives room. Which house has what is
+  invented. In 2027 some doors are boarded, and the pavements are cracked (ECO-039).
+- **Street lamps (every year).** Nothing was found on how the lamps of Pacific or Atlantic Avenue looked in the 1920s. The
+  globes on iron posts, and the shaded lamps on the trolley's poles, are ours. The tall steel poles of 1987 and today are
+  the common American kind. In 2027 one in six is dark; that is ours too.
+- **The streets' names.** Blue enamel plates on the corner houses in the old years, green blades on the signals' poles
+  later. The names are the real ones; the plates are invented.
+- **At the kerb.** Letter boxes: the Post Office painted them green from 1909, olive drab from the First World War until
+  1955, red, white and blue then, and one deep blue from about 1970 [USPS, BLU]; so they are olive in the old years and blue in
+  1987 and today. Newspaper boxes: they spread over American pavements after 1982 [CSM], so they stand there in 1987, and
+  few are left in 2027. Parking meters: none before 2 August 1937 (STR-010), so only in 1987. Red fire-alarm posts, wire
+  baskets and telephone hoods are the ordinary kind of their day; where they stand is invented.
+- **The stops.** The trolley kept Atlantic Avenue and the jitney Pacific, by an ordinance of 1917 (TRN-011). The trolley of
+  the old years halts at every second street, at a white wooden sign, "CARS STOP HERE". Such white wooden car-stop signs are
+  told of near Chicago [CAR]; none from Atlantic City was found. The jitney of 1987 and today stops at every corner on
+  Pacific, as the city's own sheet says today [JIT]. People wait there, it halts for them, some get on and others get off.
+- **People and the road.** Whoever comes to a kerb looks at the light and waits if it is against them; a few cross against
+  it. Cars stop for whoever is in the road, and they do not pass a trolley that stands. **Left out, against the record:**
+  Atlantic Avenue had safety islands for walkers from 1 September 1921 (STR-008). The game's avenue is much narrower than the
+  real one and leaves no room for them; that the cars wait behind a standing trolley is ours in their place.
+- **Who is about.** A letter carrier goes from door to door, somebody sweeps the gutter, people sit on their porches in the
+  warm months, wash hangs in the yards behind Arctic Avenue, and on the side streets without traffic children turn a rope and
+  throw a ball, with hopscotch chalked on the roadway. Hopscotch, jump rope and ball games in the street are well recorded for American cities of the time [GAM, CIN]; where and
+  who is invented. Cars stand at the kerb on those streets in every year.
+
+Sources: [USPS] about.usps.com/who/profile/history/pdf/mail-collection-boxes.pdf. [BLU]
+mentalfloss.com/history/why-us-mailboxes-are-blue. [CSM] csmonitor.com/1983/0609/060949.html. [CAR]
+friedman.cs.illinois.edu/canal/Pic272.htm. [JIT] atlanticcitynj.com, fact sheet on transportation and parking. [GAM]
+Wikipedia, *Traditional games of New York City*. [CIN] cincinnatimagazine.com, "No parks or playgrounds? No problem".
 
 ## The shore's own things (some history, the drawing invented)
 

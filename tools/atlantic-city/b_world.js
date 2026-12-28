@@ -164,10 +164,11 @@
         float road=min(av-(${(A.AVE_W/2).toFixed(1)}), st-42.0), walk=min(av-(${(A.AVE_W/2+30).toFixed(1)}), st-70.0);
         walk=min(walk, bw-40.0);
         if(walk<0.0){ c=${bwG3(0xd8ccb8)}; vec2 q=fract(p/22.0); ink=max(bwLine(q.x-0.5,0.02), bwLine(q.y-0.5,0.02))*0.35*bwRange(p.x+p.y); `+NEAR_WALK+` }
-        if(road<0.0){ c=mix(${bwG3(0x6c6478)}, ${bwG3(0x746a7e)}, step(0.5,bwH(floor(p/7.0)))*0.6); `+NEAR_ROAD+`
+        if(road<0.0){ ink=0.0; c=mix(${bwG3(0x6c6478)}, ${bwG3(0x746a7e)}, step(0.5,bwH(floor(p/7.0)))*0.6); `+NEAR_ROAD+`
           ink=max(ink, bwLine(road+1.0,0.9)); }
         // the trolley's rails down the middle of Atlantic Avenue
         { float d=abs(p.y-(${AV[1]})); c=mix(c, ${bwG3(0xb8b0c0)}, (1.0-step(1.1,abs(d-12.0)))+(1.0-step(1.1,abs(d-26.0))) ); }
+        `+avGround()+`
         c=mix(c, BW_INK, ink*0.8);
       } else { c=${bwG3(0x8a7a6a)}; vec2 q=vec2(p.x+p.y, vSW.y)/vec2(26.0,13.0); c=mix(c, ${bwG3(0x6a5a50)}, max(bwLine(fract(q.y)-0.5,0.04), bwLine(fract(q.x+0.5*floor(q.y))-0.5,0.03))*0.7); }
       diffuseColor.rgb=c; }`}));

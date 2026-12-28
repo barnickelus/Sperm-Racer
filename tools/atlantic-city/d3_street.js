@@ -57,9 +57,9 @@
 
   // the jitney today and in 1987: a little bus, its windows in a band, a white roof
   function jitneyGeo(){ const GL=0x384858;
-    return carGeo([cBox(36,34,120,0,25,0,0xffffff), cBox(36.6,11,104,0,35,-4,GL,1), cBox(34,14,1,0,33,60.2,GL,1), cBox(37,3,121,0,43.5,0,0xf8f8f8,1),
+    return carGeo([cBox(36,34,120,0,25,0,0xffffff), cBox(36.6,11,96,0,35,-8,GL,1), cBox(0.8,11,12,18,35,50,GL,1), cBox(0.8,31,13,-18.1,24.6,51,0xe4e4e4), cBox(1.2,31,0.6,-18.1,24.6,51,0x141016,1), cBox(1.2,14,4.4,-18.1,32,47.6,GL,1), cBox(1.2,14,4.4,-18.1,32,54.4,GL,1), cBox(34,14,1,0,33,60.2,GL,1), cBox(37,3,121,0,43.5,0,0xf8f8f8,1),
       cBox(36.8,4,121,0,10,0,0x2a2a30,1), cBox(6,3,1,-12,16,60.4,0xfff6dc,1), cBox(6,3,1,12,16,60.4,0xfff6dc,1),
-      ...cWheel(-17,40,7,0xb0b0b4), ...cWheel(17,40,7,0xb0b0b4), ...cWheel(-17,-40,7,0xb0b0b4), ...cWheel(17,-40,7,0xb0b0b4)]); }
+      ...cWheel(-17,32,7,0xb0b0b4), ...cWheel(17,32,7,0xb0b0b4), ...cWheel(-17,-40,7,0xb0b0b4), ...cWheel(17,-40,7,0xb0b0b4)]); }
 
   // the trolley on Atlantic Avenue: a streetcar about 33 feet long and 10 high, green below, cream at the windows
   function trolleyGeo(){ const GL=0x4a5866;
@@ -67,9 +67,9 @@
       cBox(41.2,2,226,0,38.5,0,0x141016,1), cBox(42,3,234,0,59.5,0,0x5a4a6a,1), cBox(30,6,200,0,64,0,BW.CREAM,1), cBox(32,1.6,202,0,67.6,0,0x5a4a6a,1),
       cBox(34,10,3,0,47,113.6,GL,1), cBox(34,10,3,0,47,-113.6,GL,1), cBox(12,7,2,0,28,116,0xffe0a0,1), cBox(12,7,2,0,28,-116,0xffe0a0,1),
       cBox(36,6,6,0,8,119,0x3a3440,1), cBox(36,6,6,0,8,-119,0x3a3440,1),
-      {g:new T.CylinderGeometry(0.8,0.8,66,5), m:bwM(0,84,-72,1,1,1,-1.03,0,0), c:0x141016, fix:1}]); }
-  // (the trolley's frame between the windows: posts down the band)
-  const TROLLEY_FRAG=`{ float wy=vSW.y-${MAP.TOWN_Y.toFixed(1)}; if(wy>43.5 && wy<54.5 && vFix.r<0.0 && abs(vFix.b+${bwLin(0x4a5866).b.toFixed(4)})<0.002) diffuseColor.rgb=mix(diffuseColor.rgb, ${bwG3(BW.CREAM)}, step(fract(vSW.x/17.0),0.16)); }`;
+      {g:new T.CylinderGeometry(0.8,0.8,66,5), m:bwM(0,84,-72,1,1,1,-1.03,0,0), c:0x141016, fix:1},
+      // (the posts between the windows; and the folding doors at both ends, on both sides: it ran either way)
+      ...[-85,-68,-51,-34,-17,0,17,34,51,68,85].map(z=>cBox(41.4,12,1.7,0,49,z,BW.CREAM,1)), ...[-1,1].flatMap(q=>[cBox(41.8,44,15,0,34,q*100,0xdedede), cBox(42.2,44,0.6,0,34,q*100,0x141016,1), cBox(42.2,18,4.6,0,45,q*100-3.7,GL,1), cBox(42.2,18,4.6,0,45,q*100+3.7,GL,1)])]); }
 
   // a car's lane: right-hand traffic (going towards the Inlet, the sea on its right), crossing to the other side at the end of
   // its run in a long U-turn

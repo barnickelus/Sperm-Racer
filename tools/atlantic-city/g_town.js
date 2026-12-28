@@ -54,10 +54,11 @@
       else if(r.pl===2 && !out){ if(!snap && walkBeach(r,false)) continue; townReturn(r, snap); if(snap){ r.pl=0; if(r.pose0!=null && r.pose0!==r.pose) townPose(r, r.pose0); if(r.act) r.act.free=0; } } } }
   // ---- on the boards: how many of those who could be here are, by the hour and the weather ----
   // (each has their own number; whoever's number is above the share goes, and comes back when it rises again: only out of sight)
-  const TOWN_WET={bw:0.5, rail:0.18, bench:0, pier:0.3, town:0.62, guard:0};
+  const TOWN_WET={stoop:0.35, bw:0.5, rail:0.18, bench:0, pier:0.3, town:0.62, guard:0};
   function townShare(where, dry){ const h=W.hour, late=TODAY() ? 0.2 : Y87() ? 0.42 : Y29() && FALL() ? 0.16 : 0.26;
     let p=h>=7.5 && h<22 ? 1 : h>=22 ? lerp(1, 0.5, (h-22)/2) : h<1 ? lerp(0.5, late, h) : h<5 ? late : lerp(late, 1, (h-5)/2.5);
     if(where==='guard') return h>=(TODAY() ? 10 : 9) && h<18 && WX.rain<0.22 && WX.kind!=='storm' ? 1 : 0;   // (today the patrol guards from ten to six: the city's own notice)
+    if(where==='street') return h>=7.5 && h<19.4 && WX.rain<0.2 ? 1 : 0; if(where==='stoop') p*=h>=9 && h<22.3 ? 1 : 0.1;   // (children at their games, sweepers; and those on the porches)
     if(where==='bench' && (h>=23 || h<6)) p*=0.5;
     if(Y87() && (h>=19.6 || h<7.5)) p*=0.78;   // (1987: the bus people came for the day and most went home at sundown)
     const r=sm(0.15, 0.4, WX.rain); if(r>0 && dry!==true) p*=lerp(1, TOWN_WET[where]!=null ? TOWN_WET[where] : 0.5, r)*(WX.kind==='storm' ? 0.7 : 1)*(dry===false ? lerp(1, 0.75, r) : 1);
@@ -77,7 +78,7 @@
       for(const r of PPL.rec){ if(!r.gA) continue; r.tu=townU(r,41);
         if(r.where==='beach'||r.where==='surf'||r.where==='shore') T.sand.push(r);
         else if(r.stall) continue;   // (who sells over a counter keeps the shop's hours: g_play.js)
-        else if(r.where==='guard' || (!r.say && (r.where==='bw'||r.where==='rail'||r.where==='bench'||r.where==='pier'||r.where==='town'))) T.boards.push(r); }
+        else if(r.where==='guard' || (!r.say && (r.where==='bw'||r.where==='rail'||r.where==='bench'||r.where==='pier'||r.where==='town'||r.where==='stoop'||r.where==='street'))) T.boards.push(r); }
       newsReset(); }
     if(WX.rain>0.22){ T.wetT+=dt; T.dryT=0; } else { T.dryT+=dt; if(WX.rain<0.05) T.wetT=0; }
     newsTick(dt);

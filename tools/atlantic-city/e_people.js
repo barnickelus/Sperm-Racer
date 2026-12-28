@@ -644,7 +644,7 @@
     float ftL=0.0, ftR=0.0, toL=0.0, toR=0.0, frL=0.0, frR=0.0, tout=0.16, wrL=0.0, wrR=0.0, gpL=0.05, gpR=0.05, ptF=0.0, thA=0.0, thM=0.0, fxR=0.0, roR=0.0, fxL=0.0, roL=0.0, prp=0.0;   // (prp: propped on the hands)
     if(walk>0.5){ float run=smoothstep(40.0,62.0,vv), C=acwStride(vv,aSk.w,old)*(1.0-0.08*fatP)*(1.0-0.12*abs(limp))/aSk.w, b=mix(0.62+0.03*old,0.38,run), c=d/(C*aSk.w)+h2;
       if(acwGo>1.5){ float n=max(1.0,floor(acwLg/(0.5*C*aSk.w)+0.75)); C=2.0*acwLg/(n*aSk.w); c=d/(C*aSk.w)+0.5*b-acwOff(run)/C; }   // (so many whole steps: each begins with one foot flat right under the hip, where it stood, and the other passing it)
-      wph=6.28318*fract(c)-1.5708; float sw=sin(wph), cw=cos(wph), H=acwHip(c,C,b,run)-0.3*old-0.6*max(0.0,limp*sw)*abs(limp);
+      wph=6.28318*fract(c)-1.5708; float sw=sin(wph), cw=cos(wph), H=acwHip(c,C,b,run)-0.06*old-0.10*max(0.0,limp*sw)*abs(limp);   // (a hair lower in age and on a sore side: on a leg this straight 0.3 and 0.6, as it was, bent an old knee to 41 degrees, and whole parties went crouched)
       // (setting off and stopping, ez on its way between 0 and 1: the foot that is down stays where it is and only the other one moves, out
       //  of the stand or into it. Both were brought to their places at once until 2026-12-24, and the shoes slid under everyone who started
       //  or stopped. es: those whose steps are not fitted to the way they go, on an errand or in the story, still ease the lot)
@@ -816,6 +816,7 @@
     float gz=clamp(1.7*(sin(uT*0.37+ph*13.0)+0.55*sin(uT*0.83+ph*29.0)),-1.0,1.0);
     float headY=mix(0.36*gz*(1.0-walk*0.6)*(1.0-0.8*phn), clamp(rel,-1.35,1.35), look);
     float headP=mix(0.45*phn+0.05*sin(uT*0.23+ph*31.0)*(1.0-phn), -clamp(atan(tb.y-38.0, max(bd,1.0)),-0.2,0.7), look);
+    if(acwId>14.5 && acwId<15.5 && aAim.z<-1.5){ float k=acwOn*(1.0-look), c=fract((acwTa-acwSt+0.2)*0.15), lr=smoothstep(0.02,0.08,c)*(1.0-smoothstep(0.24,0.31,c))-smoothstep(0.31,0.39,c)*(1.0-smoothstep(0.55,0.62,c))+0.8*smoothstep(0.62,0.68,c)*(1.0-smoothstep(0.74,0.8,c)); headY=mix(headY,(0.95+0.2*h1)*lr,k); headP=mix(headP,0.05,k); }   // (at the kerb: left, right, and left again: g_street.js)
     if(kd>0.5 && pose<0.5){ float o=(1.0-look)*st; headP+=dP*o+0.55*lean*o*step(2.5,kd); headY*=mix(1.0,dY,o); }
     // one who is speaking talks with the hands: they come up as the line begins (uTalk, eased by pplTalk), beat with the forearm
     // while it lasts, a little more on a loud syllable, and go down after the last word; the trunk a little forward
@@ -1402,6 +1403,7 @@
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     walksCast();   // (what those who stand still are about: g_walks)
     playCast();   // (who plays, and who stands in line: g_play)
+    streetCast();   // (who waits at the stops, sits on a porch, carries the letters: g_street)
     netCast();   // (the net on the Ocean Pier, its men and who looks on: d9_records)
     townCast();   // (who has an umbrella with them: g_town)
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
