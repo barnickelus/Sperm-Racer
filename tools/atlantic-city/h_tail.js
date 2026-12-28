@@ -250,7 +250,7 @@
 
   // ---------- ONE FRAME (frameRun hands the canvas over while the world is open) ----------
   function frame(now){
-    W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05); paceTick(ts);
+    W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05); dt=slamTime(dt); paceTick(ts);
     { const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize(); if(camera.aspect!==_vw/_vh){ camera.aspect=_vw/_vh; camera.updateProjectionMatrix(); } }
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     W.t+=dt; W.now=ts;

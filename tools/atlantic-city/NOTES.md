@@ -12,6 +12,38 @@ vary, shop windows that hold what the sign sells, accents by the record, the net
 `3b80f00`. All 1,493 live files (388 MB) match the build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry
 below says "not live", it was so when written.
 
+## 2026-12-28, the hard hit, and three faults he found in the live game (not live yet)
+
+His messages, with six iPad pictures: "Bald spots on head / when i dive bomb them into a building it freezes and reference #149247 pops up / the exchange with the line with 'You were
+most of it. That's the problem.' Come up too much, it's a good line, theres just not enough alternatives". And then: "Even though they are 2 pounds, I want the impact a high
+speed to be more impactful to the npc and it should crank their personality types' surprise, confusement, bafflement/daze, and subsequent reactions to an extreme state."
+
+- **The freeze** was Claude's own fault of the twenty-fifth round: a note put in the middle of a line in `slapWall` (`g_slap.js`) swallowed the code behind it (`const r=B.r, ...`), and so did one
+  in `bumpTick`. 24 of 24 hard dives into a wall stopped the game. New check, in `check-all`: **`check-undef.mjs`** reads the page with the parser that comes inside node; every
+  name must be made somewhere it can be seen from, nothing written out as `{a:..., b:...}` may be asked for what is not in it, and no code may stand behind a note. On the live page it names line 149247.
+- **Bald spots:** only the women in swimsuits near the lens, whose long hair was slimmed until the crown showed. They get some 40 points back (`F.cbLong`, `e_people.js`), and the
+  hair check now looks at the near figures and counts a missing patch as bare; before, it looked at the far figure only.
+- **Talk that came back too often** (`g_events_lines.js`): pulling out of a dive had three exchanges for Tony and two for Vinny; now 16 and 15. High up, rain, dry again, dusk, standing still, walking,
+  a clean landing, fed, filmed, chased, shooed, pigeons and spray have two to four times what they had. And a remark of any event that was heard within the last 240 lines is left unsaid
+  (`birdEvent`, `g_events.js`): better nothing than the same one again.
+- **Out of a dive into somebody** (`g_slam.js`, the fall itself in `g_body.js`). From 300 units a second along and down together (13 metres a second; a dive goes to 500) the blow is no longer a bump:
+  - *Body.* 105 to 240 newton-seconds, far more than two pounds can carry: it is a cartoon's blow, at his word, and stays a force on a body with weight. The legs give way, they fly one or two metres, come down on
+    their seat facing where it came from, lean back on their hands, sway with the head going round, feel for their head, draw in their feet and push themselves up. `BODY.fall(b,{to,daze,sd,ph,kick})`, then `BODY.hit`.
+    `slamWay` picks the way that leaves them clear of walls, benches, edges and people, as near the blow's own as it can, and softens it where there is no room. The very old and whoever pushes a chair stagger and stay up; who sits already
+    stays seated and sees the stars; **a child is never struck hard.**
+  - *Face* (`a.face`, sent with the bend of the toes in the eighth row of `uBod`: +10 the shock, +20 dazed, +30 the ground; for one who kept their seat or their feet, `uSlam`: whose number and which look): eyes as wide as they go with the iris a dot in them, the mouth
+    a hole; then no iris at all but a line that winds inward and goes round, each eye its own way, and a slack mouth. Stars and two small birds circle the head. A first version was only a little wistful from close by, and reached nobody but those who fell: **look at a face from close by before calling it done.**
+  - *Skirt* (`PPL_VTX`, "the cloth"): who is struck down in one sits like anybody on the ground, the cloth over the knees (`lap`), not under her like a bell.
+  - *Words* follow what happened: who stayed up or seated never says a line about going down (`SLAM_DOWN`).
+  - *Mind.* Three words each: at the blow, sitting there, and after; all nine natures have their own (`SLAM`), and the nature sets how long they sit (1.1 s for the fighter to 4.6 s for the easy one). Then what they are, with nothing held back (`SLAM_DO`): the stickler makes a citizen's
+    arrest, the helper wants a blanket for the bird, the star meant to do it, the romantic swoons a second time, on purpose, the thinker wants a second reading, the worrier runs, the one for fun wants it again, the fighter hunts the bird, the easy one stays where he is.
+  - *Everyone else.* Who stands by jumps; the kind come running (two at most), some laugh, some film it in 2027, the worriers run. The town tells it on (`TOWN_L.rep.hit`): an eagle with a motor by the third mouth. Whoever was struck knows that bird again (`FK.HIT`; `SLAM.again`).
+  - *The birds* have 32 exchanges for it: Tony proud, Vinny appalled at himself.
+  - *Felt:* the moment is held for a fifth of a second (`slamTime` on the world's clock), the lens jolts, feathers, a thump when they land. `slamSweep` looks along the whole way a fast bird goes in one step, or he would be through them between two pictures.
+- 1,246 new takes, and 186 more in the old accents, with the free local voice model and the same settings as before; nothing of Vinny's is touched. (`pack-scenes.py pack` needs the same `--want` as `jobs` had, or it packs nothing.)
+- For whoever films this: the page draws two or three times for each picture taken, some 20 seconds a frame in the test browser; let it draw once for each picture (3 seconds). And stand across the walk, never in line with it, or everybody walks into the lens.
+- `body-test.mjs` now strikes people down as well (432 blows), and **`dive-test.mjs`** is new, a ninth browser test: walls and people, five years.
+
 ## 2026-12-27, twenty-fifth round (live): what people do, windows close to, who speaks how
 
 He asked "Still open?" and answered the open questions: women's hips and breasts "should vary amongst characters"; accents: "i would try defer to historical accuracy";

@@ -226,7 +226,7 @@
   // ---------- 3. MEMORY: anyone a bird has had dealings with knows it again, today and on another day ----------
   // Kept in the browser (acw_folk), by year and by who they are (where they keep to, and their kind): what each bird
   // has been to them. The last few hundred in each year are kept; the oldest are forgotten first.
-  const FK={FED:1, ROB:2, PAID:4, CAUGHT:8, SEEN:16, SAW:32};
+  const FK={FED:1, ROB:2, PAID:4, CAUGHT:8, SEEN:16, SAW:32, HIT:64};
   const FOLK={db:null, dirty:false, t:0, seq:0, max:360};
   function folkDb(){ if(FOLK.db) return FOLK.db; let d=null; try{ d=JSON.parse(localStorage.getItem('acw_folk')||'{}'); }catch(_){ d=null; }
     if(!d || typeof d!=='object' || Array.isArray(d)) d={};
@@ -248,6 +248,7 @@
   // (g_mind.js: and for the choice of what to do. The robbed guard their food and shoo; the fed come closer and feed again;
   //  those who have only heard do the same, less.)
   function townBias(q, mi, w, stim, B){ if(!B || (stim!=='n' && stim!=='l' && stim!=='b')) return; const f=folkOf(q), g=B.gull ? 'G' : 'V', b=f[g], kn=q.kn, mul=(a,k)=>{ if(w[a]) w[a]*=k; };
+    if((b&FK.HIT) || (kn && kn['hit'+g])){ const k=b&FK.HIT ? 1 : 0.5; w.back=(w.back||0)+2.5*k; w.guard=(w.guard||0)+1.2*k; w.flee=(w.flee||0)+(mi.e===6 ? 3 : 1)*k; mul('toss',0.5); mul('closer',mi.e===7 || mi.e===2 ? 1.4 : 0.4); }   // (this is the one that knocks people down)
     const kind=b&(FK.FED|FK.PAID), bad=(b&FK.ROB) || (!kind && ((b&FK.SAW) || (kn && kn['th'+g])));
     if(bad){ const k=b&FK.ROB ? 1 : 0.6; if(!mi.kid) w.guard=(w.guard||0)+2*k; mul('shoo',1+1.5*k); mul('scold',1+k); mul('chase',1+0.6*k); mul('toss', b&FK.ROB ? 0 : 0.4); mul('closer',0.3); mul('clap',0.5); mul('film',0.6); }
     else if(kind || (kn && kn['pl'+g])){ const k=kind ? 1 : 0.6; mul('toss',1+0.9*k); mul('closer',1+0.7*k); mul('clap',1+0.4*k); mul('film',1+0.6*k); mul('shoo',0.3); mul('flee',0.5); mul('scold',0.4); mul('back',0.6); } }

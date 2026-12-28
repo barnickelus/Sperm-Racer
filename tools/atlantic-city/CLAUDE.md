@@ -43,7 +43,8 @@ sounds to judge, not code.
   - `overlap-test.mjs`: nobody stands in or walks through anything. After moving people, benches, kiosks or buildings.
   - `rest-test.mjs`: nobody at rest goes through what is under them (it asks the graphics card where every point is). After changing the figure, seats, towels or sand.
   - `foot-test.mjs`: nobody slides; a foot on the ground stays where it is, and whoever is bumped takes a step.
-  - `body-test.mjs` (no browser, half a minute): who is knocked is a body with weight, and catches themselves. After any change to `g_body.js`.
+  - `body-test.mjs` (no browser, half a minute): who is knocked is a body with weight, and catches themselves; struck out of a dive they sit down and get up again. After any change to `g_body.js`.
+  - `dive-test.mjs`: both birds are flown hard into walls and people in every year: the game goes on, whoever is struck goes down clear of walls and gets up, no child is knocked over. After any change to `g_slap.js`, `g_slam.js` or `g_knock.js`.
   - `ground-test.mjs`: nothing unseen stops a bird on foot, and the two birds are never in one place.
   - `roof-test.mjs`: a bird on a roof stands on what is drawn. `glow-test.mjs`: nothing glows from far away by day.
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
@@ -107,6 +108,8 @@ sounds to judge, not code.
 - Nobody moves without a step. A push moves the body over its feet first, and then the feet follow.
 - **Whoever is near has a heart and lungs** (`g_vital.js`, his idea of 2026-12-24): what they do (1 to 10), then the heart, the breath, the voice, and what they do next, in that order. A new gesture that costs effort gets its number in `VT_WORK`
   or `VT_KD`; how winded somebody looks, sounds or acts is read from `vitalOf(q)`, never written for one scene. `check-vital.mjs` holds it (no browser, a second).
+- **A note goes at the end of a line, never in the middle.** "// (a note) const r=B.r;" is a note from end to end: the code in it is never run, the page still reads as good grammar, and the game stops only when a bird
+  comes to that spot (28 December 2026: every hard dive into a wall stood still). `check-undef.mjs` finds it, and any name nobody made.
 - **A push is a force, not a written movement** ("youre trying to puppet the look of gravity when a force needs to be applied", 2026-12-24). Who is knocked is a body with weight (`g_body.js`): change its weights, muscles or limits, never
   its poses. The feet it starts from are the walker's own (`gaitFeet` in `g_knock.js`): what changes a step in `PPL_VTX` is changed there and in `gaitOf` too. `node check-figure.mjs` holds the knees of a walk to a walker's.
 

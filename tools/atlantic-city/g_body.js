@@ -10,7 +10,7 @@
   // A leg can push, never pull: when it is too short for where the hips have gone, its foot leaves the ground and comes along until the
   // other one has landed.
   // (What is simplified, honestly: the legs weigh nothing of their own, so a foot in the air is carried to its place, not swung there;
-  // and who is past what any step could catch is held back a little, as by a hand at the collar, because nobody in the game falls flat, yet.)
+  // and who is past what any step could catch is held back a little, as by a hand at the collar. Only a bird out of a dive takes that hand away: fall, below.)
   // Metres, kilograms, seconds. One unit of the game is 0.044 m. BODY knows nothing of the game: body-test.mjs runs it alone.
   const BODY=(()=>{
     const G=9.81, U=0.044, DT=1/600, LAG=0.09, AH=0.7, REST=0.95;   // AH: standing, the drawn figure's hips are so many of its units ahead of its ankles; REST: where they come to rest
@@ -68,14 +68,27 @@
 
     function reach1(b, q){ const {P,k}=b, a=roll(q.pit,k), s=Math.sin(b.yaw), c=Math.cos(b.yaw), sy=Math.sin(q.yaw), cy=Math.cos(q.yaw), hx=P.x+c*q.s*b.hw, hz=P.z-s*q.s*b.hw, y=P.y-b.gy(P.x,P.z)-q.y-a[1], far=Math.sqrt(Math.max(0.01,b.lmax*b.lmax*0.998-y*y)), dx=q.x+sy*a[0]-hx, dz=q.z+cy*a[0]-hz, d=Math.hypot(dx,dz); if(d>far){ q.x-=dx*(1-far/d); q.z-=dz*(1-far/d); } }
 
-    function tick(b, h){
+    function trunk(b){ const {P,S,H}=b, side=Math.hypot(b.tr,b.sh); rod(P,S[0],side); rod(P,S[1],side); rod(S[0],S[1],2*b.sh);
+        { const mx=(S[0].x+S[1].x)/2, my=(S[0].y+S[1].y)/2, mz=(S[0].z+S[1].z)/2, dx=H.x-mx, dy=H.y-my, dz=H.z-mz, d=Math.hypot(dx,dy,dz)||1e-6, wh=1/H.m, ws=0.25/S[0].m+0.25/S[1].m, e=(d-b.nk)/d/(wh+ws); H.x-=dx*e*wh; H.y-=dy*e*wh; H.z-=dz*e*wh; for(const s of S){ const w=0.5/s.m; s.x+=dx*e*w; s.y+=dy*e*w; s.z+=dz*e*w; } } }
+    function blow(b, h, gy, f){ const {P,S,H,M}=b;
+      for(let i=b.push.length;i--;){ const p=b.push[i]; p.t+=h; const w=Math.min(h,Math.max(0,p.T-p.t+h))/p.T/h*2*Math.pow(Math.sin(Math.PI*cl(p.t/p.T,0,1)),2), l=(p.h-(P.y-gy))/b.tr, hd=0.4*ss(1.05,1.35,l), up1=cl(l,0,1)*(1-hd), lo=(1-cl(l,0,1))*(1-hd), sd=cl(0.5+0.5*p.off/b.sh,-0.25,1.25);
+        for(const [q,a] of [[H,hd],[S[0],up1*(1-sd)],[S[1],up1*sd],[P,lo]]){ q.fx+=p.jx*w*a; q.fy+=p.jy*w*a; q.fz+=p.jz*w*a; } b.yt=(b.yt||0)+0; b.yv+=-(p.off*(p.jx*f[0]+p.jz*f[2]))*w*lo*h/(0.012*M); if(p.t>=p.T) b.push.splice(i,1); } }
+    // the head on its neck: the muscles hold it level and over the trunk (ox, oz: or that much off it)
+    function neck(b, m, td, tw, late, ox, oz){ const {P,H,M}=b, hd=unit([H.x-m.x,H.y-m.y,H.z-m.z]), hw=spin(m,H), a=Math.acos(cl(dot(hd,td),-1,1)), t=muscle(hd,unit([td[0]*0.45+ox,0.55+td[1]*0.45,td[2]*0.45+oz]),[hw[0]-tw[0]*0.6,hw[1]-tw[1]*0.6,hw[2]-tw[2]*0.6],0.081*M*b.nk*b.nk,a>0.55 ? 26 : 13*(0.45+0.55*late),0.55,(a>0.55 ? 1.2 : 0.42)*M*b.sc); turn(m,H,t); turn(P,m,[-t[0],-t[1],-t[2]]); }
+    // an arm: the upper one is brought to the direction w, the forearm to g (or as it hangs), so far braced (e), within what the joints let it
+    function arm(b, i, w, g, e, n, td, tw, bar, fw, react){ const {S,E,W,M,F}=b, s=F[i].s, a=S[i], el=E[i], ha=W[i], ud=unit([el.x-a.x,el.y-a.y,el.z-a.z]), fd=unit([ha.x-el.x,ha.y-el.y,ha.z-el.z]), uw=spin(a,el), fv=spin(el,ha), Iu=(0.022+0.022)*M*b.ua*b.ua, If=0.014*M*b.fa*b.fa;
+        const tf=muscle(fd,g ? g : unit([ud[0]*(1-0.25*e)+fw[0]*(0.16+0.5*e),ud[1]*(1-0.25*e)+fw[1]*(0.16+0.5*e)+0.25*e,ud[2]*(1-0.25*e)+fw[2]*(0.16+0.5*e)]),[fv[0]-uw[0]*0.7,fv[1]-uw[1]*0.7,fv[2]-uw[2]*0.7],If,8+6*e,0.5,0.2*M*b.sc), tu=muscle(ud,w,[uw[0]-tw[0]*0.5,uw[1]-tw[1]*0.5,uw[2]-tw[2]*0.5],Iu,n,0.45,0.62*M*b.str*b.sc);
+        { const x=dot(ud,bar)*s, z=dot(ud,fw); if(x<0.02){ const q=cross(ud,[bar[0]*s,bar[1]*s,bar[2]*s]), g=Iu*900*(0.02-x); for(let j=0;j<3;j++) tu[j]+=q[j]*g-uw[j]*Iu*12; } if(z<-0.75){ const q=cross(ud,fw), g=Iu*700*(-0.75-z); for(let j=0;j<3;j++) tu[j]+=q[j]*g; } }   // (an arm does not go into the ribs, nor farther back than a shoulder lets it)
+        { const x=dot(fd,fw)-dot(ud,fw), z=dot(fd,ud); if(x<0 && z<0.995){ const q=cross(fd,unit([ud[0]+fw[0]*0.15,ud[1]+fw[1]*0.15,ud[2]+fw[2]*0.15])), g=If*900; for(let j=0;j<3;j++) tf[j]+=q[j]*g-(fv[j]-uw[j])*If*18; } }   // (nor does an elbow bend the wrong way)
+        turn(el,ha,tf); turn(a,el,[tu[0]-tf[0],tu[1]-tf[1],tu[2]-tf[2]]); for(let j=0;j<3;j++) react[j]-=tu[j]; }
+
+    function tick(b, h){ if(b.fl) return fallTick(b,h);
       const {P,S,H,E,W,F,k,M,all}=b, f=[Math.sin(b.yaw),0,Math.cos(b.yaw)], r=[f[2],0,-f[0]], up=[0,1,0]; b.t+=h;
       // the weight, where it is and where it is going (a tenth of a second ago is what the muscles know of it)
       let cx=0, cy=0, cz=0, vx=0, vy=0, vz=0; for(const p of all){ cx+=p.x*p.m; cy+=p.y*p.m; cz+=p.z*p.m; vx+=p.vx*p.m; vy+=p.vy*p.m; vz+=p.vz*p.m; p.fx=0; p.fy=-G*p.m; p.fz=0; } const mt=b.mt; cx/=mt; cy/=mt; cz/=mt; vx/=mt; vy/=mt; vz/=mt; b.cx=cx; b.cz=cz; b.sp=Math.hypot(vx,vz);
       const gy=b.gy(P.x,P.z), om=Math.sqrt(G/Math.max(0.4*b.y0,cy-gy)), now=[cx+vx/om,cz+vz/om]; b.hist.push(now); const xi=b.hist.length>LAG*b.ts/h ? b.hist.shift() : b.hist[0];
       // the blow
-      for(let i=b.push.length;i--;){ const p=b.push[i]; p.t+=h; const w=Math.min(h,Math.max(0,p.T-p.t+h))/p.T/h*2*Math.pow(Math.sin(Math.PI*cl(p.t/p.T,0,1)),2), l=(p.h-(P.y-gy))/b.tr, hd=0.4*ss(1.05,1.35,l), up1=cl(l,0,1)*(1-hd), lo=(1-cl(l,0,1))*(1-hd), sd=cl(0.5+0.5*p.off/b.sh,-0.25,1.25);
-        for(const [q,a] of [[H,hd],[S[0],up1*(1-sd)],[S[1],up1*sd],[P,lo]]){ q.fx+=p.jx*w*a; q.fy+=p.jy*w*a; q.fz+=p.jz*w*a; } b.yt=(b.yt||0)+0; b.yv+=-(p.off*(p.jx*f[0]+p.jz*f[2]))*w*lo*h/(0.012*M); if(p.t>=p.T) b.push.splice(i,1); }
+      blow(b,h,gy,f);
       // the feet: do they still hold it? If not, one has to go
       const need=hold(b,xi[0],xi[1],0.35), out=need ? need.out : 0; b.wob+=(cl(out*9+Math.hypot(xi[0]-(b.ref?b.ref[0]:(F[0].x+F[1].x)/2),xi[1]-(b.ref?b.ref[1]:(F[0].z+F[1].z)/2))*2.2-0.2,0,1)-b.wob)*h*(b.wob<0.5 ? 14 : 5);
       const tr=F.find(q=>q.trail); if((!b.go || b.go.wait) && !b.end && need && (tr || out>0.004 && b.t-(b.wake||0)>0.1*b.ts && b.t-Math.max(F[0].since,F[1].since)>0.05*b.ts)){ b.go=null; const p=plan(b,[cx,cz],xi,om); if(p){ const q=F[p.i]; b.go={i:p.i,t:0,T:(0.17+0.12*Math.min(1,p.d/0.5))*b.ts,x:q.x,z:q.z,h:q.y,yaw:q.yaw,p0:q.pit,kind:'catch',tx:p.L[0],tz:p.L[1],ty:b.yaw}; q.on=false; q.trail=false; b.last=p.i; b.steps++; b.calm=0; b.ref=null; } }
@@ -101,23 +114,18 @@
         // (the hand at the collar: the one force here that is not theirs, nor the ground's)
         if(need && out>0.3*b.y0){ const e=(out-0.3*b.y0)*mt*10, x=xi[0]-need.x, z=xi[1]-need.z, q=Math.hypot(x,z)||1; b.stat.hand=Math.max(b.stat.hand||0,e/M/G); for(const p of all){ p.fx-=x/q*e*p.m/mt; p.fz-=z/q*e*p.m/mt; } } }   // (a sole holds three quarters of what presses on it, no more)
       // the head on its neck: it is left behind, and then held level
-      { const hd=unit([H.x-m.x,H.y-m.y,H.z-m.z]), hw=spin(m,H), a=Math.acos(cl(dot(hd,td),-1,1)), t=muscle(hd,unit([td[0]*0.45,0.55+td[1]*0.45,td[2]*0.45]),[hw[0]-tw[0]*0.6,hw[1]-tw[1]*0.6,hw[2]-tw[2]*0.6],0.081*M*b.nk*b.nk,a>0.55 ? 26 : 13*(0.45+0.55*late),0.55,(a>0.55 ? 1.2 : 0.42)*M*b.sc); turn(m,H,t); turn(P,m,[-t[0],-t[1],-t[2]]); }
+      neck(b,m,td,tw,late,0,0);
       // the arms hang, and are thrown about; then they go out, to the side and against the fall, to hold the balance
       const bar=unit([S[1].x-S[0].x,S[1].y-S[0].y,S[1].z-S[0].z]), fw=cross(bar,td), fall=need && out>0 ? [xi[0]-need.x,0,xi[1]-need.z] : [vx*0.12,0,vz*0.12], fl=Math.min(1,len(fall)*5), fu=unit(fall); let react=[0,0,0];
-      for(let i=0;i<2;i++){ const s=F[i].s, e=b.wob*(late>0.5 ? 1 : 0), side=dot(fu,bar)*s*fl, fwd=dot(fu,fw)*fl, ou=0.09+e*(0.75-0.55*side), fo=0.02+e*(0.32-0.5*fwd), w=unit([-td[0]+bar[0]*s*ou+fw[0]*fo,-td[1]+bar[1]*s*ou+fw[1]*fo+e*Math.max(0,0.5-0.8*side)*0.9,-td[2]+bar[2]*s*ou+fw[2]*fo]);
-        const a=S[i], el=E[i], ha=W[i], ud=unit([el.x-a.x,el.y-a.y,el.z-a.z]), fd=unit([ha.x-el.x,ha.y-el.y,ha.z-el.z]), uw=spin(a,el), fv=spin(el,ha), Iu=(0.022+0.022)*M*b.ua*b.ua, If=0.014*M*b.fa*b.fa, n=4.5+7.5*e;
-        const tf=muscle(fd,unit([ud[0]*(1-0.25*e)+fw[0]*(0.16+0.5*e),ud[1]*(1-0.25*e)+fw[1]*(0.16+0.5*e)+0.25*e,ud[2]*(1-0.25*e)+fw[2]*(0.16+0.5*e)]),[fv[0]-uw[0]*0.7,fv[1]-uw[1]*0.7,fv[2]-uw[2]*0.7],If,8+6*e,0.5,0.2*M*b.sc), tu=muscle(ud,w,[uw[0]-tw[0]*0.5,uw[1]-tw[1]*0.5,uw[2]-tw[2]*0.5],Iu,n,0.45,0.62*M*b.str*b.sc);
-        { const x=dot(ud,bar)*s, z=dot(ud,fw); if(x<0.02){ const q=cross(ud,[bar[0]*s,bar[1]*s,bar[2]*s]), g=Iu*900*(0.02-x); for(let j=0;j<3;j++) tu[j]+=q[j]*g-uw[j]*Iu*12; } if(z<-0.75){ const q=cross(ud,fw), g=Iu*700*(-0.75-z); for(let j=0;j<3;j++) tu[j]+=q[j]*g; } }   // (an arm does not go into the ribs, nor farther back than a shoulder lets it)
-        { const x=dot(fd,fw)-dot(ud,fw), z=dot(fd,ud); if(x<0 && z<0.995){ const q=cross(fd,unit([ud[0]+fw[0]*0.15,ud[1]+fw[1]*0.15,ud[2]+fw[2]*0.15])), g=If*900; for(let j=0;j<3;j++) tf[j]+=q[j]*g-(fv[j]-uw[j])*If*18; } }   // (nor does an elbow bend the wrong way)
-        turn(el,ha,tf); turn(a,el,[tu[0]-tf[0],tu[1]-tf[1],tu[2]-tf[2]]); for(let j=0;j<3;j++) react[j]-=tu[j]; }
+      for(let i=0;i<2;i++){ const s=F[i].s, e=b.wob*(late>0.5 ? 1 : 0), side=dot(fu,bar)*s*fl, fwd=dot(fu,fw)*fl, ou=0.09+e*(0.75-0.55*side), fo=0.02+e*(0.32-0.5*fwd), n=4.5+7.5*e, w=unit([-td[0]+bar[0]*s*ou+fw[0]*fo,-td[1]+bar[1]*s*ou+fw[1]*fo+e*Math.max(0,0.5-0.8*side)*0.9,-td[2]+bar[2]*s*ou+fw[2]*fo]);
+        arm(b,i,w,null,e,n,td,tw,bar,fw,react); }
       turn(P,m,react); for(const s of S){ s.fx+=m.fx/2; s.fy+=m.fy/2; s.fz+=m.fz/2; }
       // the twist of the shoulders over the hips, and the hips over the feet
       { const ys=Math.atan2(-bar[2],bar[0]), a=wr(ys-b.yaw), w=spin(S[0],S[1])[1], I=2*0.157*M*b.sh*b.sh, ax=dot(react,up), T=cl(-I*81*a-2*0.6*I*9*(w-b.yv),-0.8*M*b.sc,0.8*M*b.sc), q=(T+ax*0.8)/(2*b.sh); S[1].fx+=bar[2]*q; S[1].fz-=bar[0]*q; S[0].fx-=bar[2]*q; S[0].fz+=bar[0]*q;
         const Ip=0.012*M*b.sc*b.sc, my=on.length>1 ? on[0].yaw+wr(on[1].yaw-on[0].yaw)/2 : on.length ? on[0].yaw : b.yaw, to=b.face!=null ? my+cl(wr(b.face-my),-0.45,0.45) : my, tq=on.length ? cl(Ip*90*wr(to-b.yaw)-2*Ip*9*b.yv,-0.45*M*b.sc,0.45*M*b.sc) : 0; b.yv+=(-T+tq)*h/Ip; b.yaw+=b.yv*h; b.twist=a; }
       // they go where the forces take them, and the bones hold
       for(const p of all){ p.ox=p.x; p.oy=p.y; p.oz=p.z; p.vx+=p.fx/p.m*h; p.vy+=p.fy/p.m*h; p.vz+=p.fz/p.m*h; p.x+=p.vx*h; p.y+=p.vy*h; p.z+=p.vz*h; }
-      const side=Math.hypot(b.tr,b.sh); for(let n=0;n<5;n++){ rod(P,S[0],side); rod(P,S[1],side); rod(S[0],S[1],2*b.sh);
-        { const mx=(S[0].x+S[1].x)/2, my=(S[0].y+S[1].y)/2, mz=(S[0].z+S[1].z)/2, dx=H.x-mx, dy=H.y-my, dz=H.z-mz, d=Math.hypot(dx,dy,dz)||1e-6, wh=1/H.m, ws=0.25/S[0].m+0.25/S[1].m, e=(d-b.nk)/d/(wh+ws); H.x-=dx*e*wh; H.y-=dy*e*wh; H.z-=dz*e*wh; for(const s of S){ const w=0.5/s.m; s.x+=dx*e*w; s.y+=dy*e*w; s.z+=dz*e*w; } }
+      for(let n=0;n<5;n++){ trunk(b);
         for(let i=0;i<2;i++){ rod(S[i],E[i],b.ua); rod(E[i],W[i],b.fa); }
         // (a leg is no longer than it is. First the heel comes up, or the toe; then the hips have to go down to it)
         for(const q of F){ if(!q.on) continue; const hx=P.x+r[0]*q.s*b.hw, hz=P.z+r[2]*q.s*b.hw; if(n===0){ const ahead=(hx-q.x)*Math.sin(q.yaw)+(hz-q.z)*Math.cos(q.yaw); let t=0, d=0; for(;t<1.0;t+=0.04){ const a=roll(t,k); d=Math.hypot(hx-q.x-Math.sin(q.yaw)*a[0],P.y-a[1]-b.gy(q.x,q.z),hz-q.z-Math.cos(q.yaw)*a[0]); if(d<=b.lmax*0.999 || ahead<-0.02) break; } q.lp=(q.lp||0)*Math.exp(-h*22); const w=Math.abs(q.lp)>t ? q.lp : t; q.pit+=(w-q.pit)*(1-Math.exp(-h*60)); }
@@ -126,6 +134,48 @@
       for(const p of all){ p.vx=(p.x-p.ox)/h; p.vy=(p.y-p.oy)/h; p.vz=(p.z-p.oz)/h; } for(let i=0;i<2;i++){ const q=F[i]; if(q.on && q.over>0.012*b.y0 && (!F[1-i].on || (i ? b.share : 1-b.share)<0.5)){ q.on=false; q.trail=true; } } ankles(b);   // (a leg pushes, it cannot pull: when it is too short the foot leaves the ground)
       b.stat.tilt=Math.max(b.stat.tilt,Math.acos(cl(td[1],-1,1))); b.stat.low=Math.min(b.stat.low,(P.y-gy)/b.y0);
       settle(b,h,out,xi); }
+
+    // ---- KNOCKED OFF THEIR FEET ----
+    // "I want the impact a high speed to be more impactful" (the steward, 28 December 2026). Out of a dive the blow is more than any step can
+    // catch: the legs give way, they go back and down as they are thrown, turned to where it came from, and the ground stops them: the seat first,
+    // then the hands behind them, and the heels fly up. They sit there with the head going round. Then they lean forward, draw the feet in
+    // under them and push themselves up; from there on they stand and step like anybody (settle).
+    //   st 0 going down, 1 sitting, 2 getting up; daze: how long they sit; thud: how fast they met the ground (metres a second), for who listens
+    function fall(b, o){ o=o||{}; if(b.fl){ if(b.fl.st===1) b.fl.daze=Math.max(b.fl.daze,b.fl.t+(o.daze||1.5)); else if(b.fl.st===2){ b.fl.st=0; b.fl.t=0; } return b; }
+      b.fl={st:0,t:0,daze:o.daze==null ? 2 : o.daze,to:o.to==null ? b.yaw : o.to,sd:o.sd||1,ph:o.ph||0,kick:o.kick==null ? 1 : o.kick,thud:0,thudT:0,vy:0}; b.fell=(b.fell||0)+1; b.go=null; b.ref=null; b.tid=null; b.end=0; b.done=false; for(const q of b.F){ q.trail=false; q.on=false; } return b; }
+    const SEAT=3.35;   // (sitting on the ground, the hips' balls are so many of the figure's units over it)
+    function fallTick(b, h){ const {P,S,H,E,W,F,k,M,all}=b, L=b.fl, f=[Math.sin(b.yaw),0,Math.cos(b.yaw)], r=[f[2],0,-f[0]], gy=b.gy(P.x,P.z), Rp=SEAT*k; b.t+=h; L.t+=h; b.wob+=(0.6-b.wob)*h*8; b.aw+=(1-b.aw)*h*20;
+      let cx=0, cz=0; for(const p of all){ cx+=p.x*p.m; cz+=p.z*p.m; p.fx=0; p.fy=-G*p.m; p.fz=0; } b.cx=cx/b.mt; b.cz=cz/b.mt; b.sp=Math.hypot(P.vx,P.vz); blow(b,h,gy,f);
+      const m={x:(S[0].x+S[1].x)/2,y:(S[0].y+S[1].y)/2,z:(S[0].z+S[1].z)/2,vx:(S[0].vx+S[1].vx)/2,vy:(S[0].vy+S[1].vy)/2,vz:(S[0].vz+S[1].vz)/2,fx:0,fy:0,fz:0}, td=unit([m.x-P.x,m.y-P.y,m.z-P.z]), tw=spin(P,m), It=0.118*M*Math.pow(b.tr/0.47,2), hgt=P.y-gy, t=L.t;
+      let lean=0, tilt=0, str=1, nx=0, nz=0, zz=[0,0], fy=[0,0], fp=[0,0], rate=12;
+      if(L.st===0){ const low=1-cl((hgt-Rp)/(b.y0-Rp),0,1); P.fy+=b.mt*G*(0.8*(1-ss(0.0,0.14,t))+0.28*ss(0.35,0.7,low)); lean=0.25-0.45*low; str=0.35+0.5*ss(0.1,0.35,t); zz=[14.4*low-1,14.4*low-1.6]; fy=[1.5*low*L.kick,2.6*low*L.kick]; fp=[-0.5*low,-0.6*low]; rate=9+10*low; L.vy=Math.min(P.vy,L.vy);
+        if(hgt<Rp*1.05){ L.thud=-L.vy; L.thudT=b.t; L.st=1; L.t=0; } }
+      else if(L.st===1){ const c=ss(0.45,1.1,t), a=t*3.7+L.ph, w=0.15*c*Math.exp(-0.12*t), up=L.kick*Math.sin(Math.PI*cl(t/0.55,0,1))*Math.exp(-1.4*t); lean=-0.5*Math.exp(-3*t)-0.1+0.12*c+w*Math.cos(a); tilt=w*Math.sin(a); nx=0.42*c*Math.sin(a-0.7)*Math.exp(-0.1*t); nz=0.34*c*Math.cos(a-0.7)*Math.exp(-0.1*t)+0.12*c; zz=[14.6,13.4]; fy=[7*up,9.5*up]; fp=[-0.32-0.3*up,-0.26-0.4*up]; rate=20;
+        if(t>L.daze){ L.st=2; L.t=0; L.p0=[P.x,P.z]; L.T=(1.25+0.5*(1-b.str)/0.3+0.35*(M/Math.pow(b.sc,2.4)/74-1)/0.34)*b.ts; L.f=F.map(q=>((q.x-P.x)*f[0]+(q.z-P.z)*f[2])/k); } }
+      else { const u=t/L.T; lean=0.72*ss(0,0.3,u)*(1-ss(0.5,1,u)); nz=0.1; const a0=ss(0,0.24,u), a1=ss(0.14,0.4,u); if(u<0.42){ zz=[L.f[0]+(4.3-L.f[0])*a0,L.f[1]+(6.4-L.f[1])*a1]; fy=[1.6*Math.sin(Math.PI*a0),1.6*Math.sin(Math.PI*a1)]; fp=[-0.3*(1-a0),-0.26*(1-a1)]; rate=26; } else zz=null;
+        const tx=(F[0].x+F[1].x)/2+f[0]*REST*k, tz=(F[0].z+F[1].z)/2+f[2]*REST*k, s=ss(0.3,0.92,u), sv=ss(0.34,1,u), n=15, go=u<0.3 ? ss(0.05,0.3,u) : 1, w=[L.p0[0]+(tx-L.p0[0])*s,gy+Rp+(b.y0-Rp)*sv,L.p0[1]+(tz-L.p0[1])*s], q=cap([b.mt*(n*n*(w[0]-P.x)-1.7*n*P.vx),b.mt*(n*n*(w[1]-P.y)-1.7*n*P.vy+G*ss(0.3,0.42,u)),b.mt*(n*n*(w[2]-P.z)-1.7*n*P.vz)],3*M*G); P.fx+=q[0]*go; P.fy+=q[1]*go; P.fz+=q[2]*go;
+        if(u>=1.12 && Math.abs(P.y-gy-b.y0)<0.03*b.y0){ b.fl=null; b.wake=b.t-1; b.hist.length=0; b.calm=0; b.share=0.5; b.qx=b.qz=null; b.steps=Math.max(1,b.steps); b.wob=0.1; for(const q of F){ q.on=true; q.trail=false; q.y=0; q.since=b.t; q.lp=q.pit; } return; } }
+      // the feet: carried to where the legs want them (a leg weighs nothing here), never farther than it is long
+      if(zz){ const a=1-Math.exp(-h*rate); F.forEach((q,i)=>{ const s=q.s, wd=L.st===2 ? 1.1 : 1.45, tx=P.x+f[0]*zz[i]*k+r[0]*s*b.hw*wd, tz=P.z+f[2]*zz[i]*k+r[2]*s*b.hw*wd; q.x+=(tx-q.x)*a; q.z+=(tz-q.z)*a; q.y+=(fy[i]*k-q.y)*a; q.pit+=(fp[i]-q.pit)*a; q.yaw+=wr(b.yaw-q.yaw)*a; reach1(b,q); }); } else for(const q of F){ q.y*=Math.exp(-h*20); q.pit*=Math.exp(-h*12); }
+      // the back
+      { const w=unit([f[0]*lean+r[0]*tilt,1,f[2]*lean+r[2]*tilt]), T=muscle(td,w,tw,It,9.5*str,0.8,2.6*M*b.str*b.sc*str); turn(P,m,T); const back=dot(td,f), over=Math.abs(back)-0.72; if(over>0){ const q=cross(td,[-f[0]*Math.sign(back),0,-f[2]*Math.sign(back)]), g=It*1400*over; turn(P,m,[q[0]*g-tw[0]*It*14,q[1]*g-tw[1]*It*14,q[2]*g-tw[2]*It*14]); } }
+      neck(b,m,td,tw,L.st===0 && t<0.2 ? 0.2 : L.st===1 ? 0.75 : 1,f[0]*nz+r[0]*nx,f[2]*nz+r[2]*nx);
+      // the arms: thrown up as they go, then back and down to the ground behind them; one hand comes to the head to see whether it is still there
+      const bar=unit([S[1].x-S[0].x,S[1].y-S[0].y,S[1].z-S[0].z]), fw=cross(bar,td), react=[0,0,0];
+      for(let i=0;i<2;i++){ const s=F[i].s, hold=L.st===1 && s===L.sd ? ss(0.75,1.15,t)*(1-ss(L.daze-0.35,L.daze,t)) : 0; let w, g=null, n=11, e=0.4;
+        if(L.st===0 && t<0.26){ w=unit([fw[0]*0.9+bar[0]*s*0.75,0.55,fw[2]*0.9+bar[2]*s*0.75]); n=9; e=0.8; } else if(L.st===2){ const u=t/L.T, a=1-ss(0.3,0.7,u); w=unit([-td[0]+bar[0]*s*(0.12+0.25*a)+fw[0]*(0.05+0.55*a),-td[1],-td[2]+bar[2]*s*(0.12+0.25*a)+fw[2]*(0.05+0.55*a)]); e=0.25*a; n=8; } else { w=unit([-fw[0]*0.42+bar[0]*s*0.42,-1,-fw[2]*0.42+bar[2]*s*0.42]); g=unit([-fw[0]*0.12+bar[0]*s*0.12,-1,-fw[2]*0.12+bar[2]*s*0.12]); }
+        if(hold>0){ const q=unit([fw[0]*0.72+bar[0]*s*0.62,0.28,fw[2]*0.72+bar[2]*s*0.62]), to=unit([H.x+bar[0]*s*2.4*k+fw[0]*0.9*k-E[i].x,H.y+2.2*k-E[i].y,H.z+bar[2]*s*2.4*k+fw[2]*0.9*k-E[i].z]); w=unit([w[0]+(q[0]-w[0])*hold,w[1]+(q[1]-w[1])*hold,w[2]+(q[2]-w[2])*hold]); g=unit([g[0]+(to[0]-g[0])*hold,g[1]+(to[1]-g[1])*hold,g[2]+(to[2]-g[2])*hold]); e=0.6; n=12; }
+        arm(b,i,w,g,e,n,td,tw,bar,fw,react); }
+      turn(P,m,react); for(const s of S){ s.fx+=m.fx/2; s.fy+=m.fy/2; s.fz+=m.fz/2; }
+      // they are turned as they go down; the shoulders come round with the hips
+      { const ys=Math.atan2(-bar[2],bar[0]), a=wr(ys-b.yaw), w=spin(S[0],S[1])[1], I=2*0.157*M*b.sh*b.sh, q=cl(-I*150*a-1.4*I*12*(w-b.yv),-1.6*M*b.sc,1.6*M*b.sc)/(2*b.sh); S[1].fx+=bar[2]*q; S[1].fz-=bar[0]*q; S[0].fx-=bar[2]*q; S[0].fz+=bar[0]*q; b.yv+=((L.st===0 ? cl(wr(L.to-b.yaw)*8,-8.5,8.5) : 0)-b.yv)*(1-Math.exp(-h*(L.st===0 ? 22 : 12))); b.yaw+=b.yv*h; b.twist=a; }
+      // the ground: it holds up whatever comes down on it, gives a little, and rubs
+      const touch=(p,R,me,w,z,mu)=>{ const d=R-(p.y-b.gy(p.x,p.z)); if(d<=0) return; const N=Math.max(0,me*(w*w*d-2*z*w*p.vy)), v=Math.hypot(p.vx,p.vz); p.fy+=N; if(v>1e-4){ const q=Math.min(mu*N,me*v*40); p.fx-=p.vx/v*q; p.fz-=p.vz/v*q; } };
+      touch(P,Rp,0.8*M,62,0.42,0.5); for(const p of S) touch(p,2.6*k,p.m*2,80,0.5,0.6); touch(H,3.1*k,H.m*2,80,0.5,0.6); for(const p of E) touch(p,1.1*k,p.m*3,90,0.6,0.7); for(const p of W) touch(p,0.7*k,p.m*4,90,0.6,0.9);
+      for(const p of all){ p.ox=p.x; p.oy=p.y; p.oz=p.z; p.vx+=p.fx/p.m*h; p.vy+=p.fy/p.m*h; p.vz+=p.fz/p.m*h; p.x+=p.vx*h; p.y+=p.vy*h; p.z+=p.vz*h; }
+      for(let n=0;n<5;n++){ trunk(b); for(let i=0;i<2;i++){ rod(S[i],E[i],b.ua); rod(E[i],W[i],b.fa); } }
+      if(b.open && !b.open(P.x/U,P.z/U) && b.open(P.ox/U,P.oz/U)){ const dx=P.x-P.ox, dz=P.z-P.oz; for(const p of all){ p.x-=dx; p.z-=dz; p.ox=p.x-(p.x-p.ox+dx)*0.2; p.oz=p.z-(p.z-p.oz+dz)*0.2; } }   // (against a bench, a wall or the edge they stop)
+      for(const p of all){ p.vx=(p.x-p.ox)/h; p.vy=(p.y-p.oy)/h; p.vz=(p.z-p.oz)/h; } ankles(b); }
 
     // when it has been caught: the feet are put under the hips again, one after the other, and they turn, a step at a time, to where they mean to face
     function settle(b, h, out, xi){ const F=b.F, k=b.k; b.aw+=((b.wob>0.04 || b.t-(b.wake||0)<0.7 ? 1 : 0)-b.aw)*h*(b.wob>0.04 || b.t-(b.wake||0)<0.7 ? 20 : 4.5);
@@ -152,4 +202,4 @@
       o.foot=F.map(q=>{ const dy=wr(q.yaw-b.yaw), v=loc([q.ax-X,0,q.az-Z]), ex=Math.cos(dy)*q.s*b.hw, ez=-Math.sin(dy)*q.s*b.hw; return [(v[0]-ex)/k,(q.ay-gy)/k,(v[2]-ez)/k,q.pit,dy,q.on ? Math.max(q.pit,0) : Math.max(q.pit,0)*0.25]; });
       o.w=b.aw; if(b.end){ const e=1-ss(0,0.3,b.end), T=b.tid; o.w*=e; o.x=T.x/U+(o.x-T.x/U)*e; o.z=T.z/U+(o.z-T.z/U)*e; o.hd=T.y+wr(o.hd-T.y)*e; o.dip*=e; o.lean*=e; o.roll*=e; o.twist*=e; o.nod*=e; o.tip*=e; for(const f of o.foot){ f[0]*=e; f[1]=1.7+(f[1]-1.7)*e; for(const j of [2,3,4,5]) f[j]*=e; } }
       return o; }
-    return {make, hit, step, pose, U}; })();
+    return {make, hit, fall, step, pose, U}; })();
