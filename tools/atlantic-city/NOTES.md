@@ -21,6 +21,7 @@ His picture of Tony before the Grand Pier's gate in 2027: "You cant fly through 
   ground hangs (`hfPart`, `hfAir`; `hfDisc` takes a `from`). So one can fly under the gates of all the piers, the porches and canopies of the hotels, signs on legs, the billboards of the empty lots, the electric sign on the pier, the
   policeman's box over the crossing, and between the legs of the elephant. `HF.h` is still the top of it all, so roofs and shade are as they were.
 - **The other way round**: the carousel's horses and the counters of the stands were open to a bird once nothing hung over them as a wall; both are solid as far as they are drawn.
+- **A ceiling** (`hfCeil`, `f_birds.js`): who beats upward under a roof, a beam or the elephant's belly is held under it, and climbs again when he is out. The other bird goes under what his leader went under.
 - **`air-test.mjs`**, the tenth browser test, looks straight up from the ground, in all five years, and asks both questions: is there anything where the birds are kept out, and is there nothing where they are let through? Left over: 11 to 54 squares
   a year, the margin round corners (the map's squares are twelve wide).
 - Looked at on the way, and right: Tony turned back behind the gate had met a woman walking there, not a wall.

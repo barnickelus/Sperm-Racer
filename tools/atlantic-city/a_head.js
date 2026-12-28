@@ -161,6 +161,8 @@ const ACW=(function(){
   function hfSolid(x,z){ const h=hfAt(x,z); if(!h || !HF.u.size) return h; const o=hfHung(x,z); return o ? o.s : h; }
   // the ground for one whose feet are at a height: what hangs above him is not in his way
   function groundFor(x,z,feet){ const g=groundAt(x,z); if(!HF.u.size || IN.room || feet>=g) return g; const o=hfHung(x,z); if(!o) return g; return Math.max(baseAt(x,z).y, hfWay(o,feet)[0], landTop(x,z)); }
+  // how high his feet may go before what hangs over him stops him (1e9: nothing over him)
+  function hfCeil(x,z,feet){ const o=HF.u.size && !IN.room ? hfHung(x,z) : null; let c=1e9; if(o) for(const l of o.L){ const u=l[1]-HF_GAP; if(u>=feet && u<c) c=u; } return c; }
   function kindFor(x,z,feet){ const g=groundAt(x,z), q=groundFor(x,z,feet); if(q===g) return groundKind(x,z); const b=baseAt(x,z); if(q<=b.y) return b.k; const k=hfWay(hfHung(x,z),feet)[1]; return k===2 ? 'rail' : k===3 ? 'lamp' : 'roof'; }
   // a rotated rectangle (centre, half sizes, angle about y)
   function hfRot(cx,cz,hx,hz,a,top,kind){ const c=Math.cos(a), s=Math.sin(a), R=Math.hypot(hx,hz);
