@@ -1,7 +1,7 @@
 # Atlantic City's music
 
-Eleven short loops that play from places in the game, and in `pd/` twenty-four old records, (see "Music from places" in `tools/atlantic-city/VOICES.md`).
-Every piece was written for this game by `tools/atlantic-city/music/compose.py`: the notes are chosen by rules from a
+Twenty-two short loops that play from places in the game, and in `pd/` twenty-four old records, (see "Music from places" in `tools/atlantic-city/VOICES.md`).
+Every piece was written for this game by `tools/atlantic-city/music/compose.py` (the eleven of 1987 added on 28 December 2026: `eighties.py`): the notes are chosen by rules from a
 seed, over the ordinary chord changes of each style. No melody, arrangement or recording is taken from anywhere.
 
 The instruments are the FluidR3 GM sound bank by Frank Wen, released under the MIT licence, played by FluidSynth.
@@ -12,7 +12,7 @@ file's bytes, so a changed piece is a new name and browsers never keep an old on
 | File | Where it plays | Year |
 | --- | --- | --- |
 | ballroom27 | the dance band in the Grand Pier's ballroom (a foxtrot) | 1927, and 1929 at night |
-| carousel27 | the carousel's band organ (a waltz) | 1927 |
+| carousel27 | the carousel's band organ (a waltz) | 1927 and 1987 |
 | hipp27 | the circus band in the Hippodrome (a march) | 1927 |
 | arcade27 | the coin piano in a penny arcade (a rag) | 1927 |
 | radio29 | a radio on a lunch counter (a slow ballad) | 1929 |
@@ -20,6 +20,17 @@ file's bytes, so a changed piece is a new name and browsers never keep an old on
 | lounge87 | the casino lounges (sax and electric piano) | 1987 |
 | arcade87 | the video arcades | 1987 and today |
 | records87 | the record shop's door (synth pop) | 1987 |
+| jump87 | the Marigold's lounge (a jump band, a tenor saxophone in front) | 1987 |
+| trio87 | the Golden Gull's lounge (piano, bass and drums) | 1987 |
+| show87 | the Sultana Palace's showroom (a show band) | 1987 |
+| oldies87 | the old Pelican's bar, the ice cream parlour, some radios (slow, in the manner of about 1960) | 1987 |
+| shore87 | the Sandpiper's bar, the pizza counter, the surf shop, some radios (a bar band) | 1987 |
+| slow87 | the Hippodrome of an evening, the poster shop, some radios (a slow ballad) | 1987 |
+| mall87 | the ship of shops (soft, for shopping) | 1987 |
+| dance87 | the radio shop, the shoe shop, some radios (a dance beat) | 1987 |
+| beat87 | the airbrush shop, some radios, a box on a porch (a drum machine and scratches) | 1987 |
+| salsa87 | a box on a porch in the avenues (salsa) | 1987 |
+| sax87 | an upstairs window at night (a saxophone alone) | 1987 |
 | venue | the club on the boards (a rock band) | today |
 | popnow | the karaoke bar, and the casinos still open | today |
 

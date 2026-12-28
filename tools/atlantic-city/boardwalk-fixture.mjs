@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 export const T=createRequire(import.meta.url)('../../three.min.js');
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const peopleSrc=read('e3_muscle.js')+'\n'+read('e2_paint.js')+'\n'+read('e3_tables.js')+'\n'+read('e3_body.js')+'\n'+read('e3_figure.js')+'\n'+read('e5_slim.js')+'\n'+read('e6_base.js')+'\n'+read('e6_cora.js')+'\n'+read('e_people.js'), talkSrc=read('g_fresh.js')+'\n'+read('g_birds_lines.js');
+const peopleSrc=read('e3_muscle.js')+'\n'+read('e2b_paint87.js')+'\n'+read('e2_paint.js')+'\n'+read('e3_tables.js')+'\n'+read('e3_body.js')+'\n'+read('e3_figure.js')+'\n'+read('e5_slim.js')+'\n'+read('e6_base.js')+'\n'+read('e6_cora.js')+'\n'+read('e_people.js'), talkSrc=read('g_fresh.js')+'\n'+read('g_birds_lines.js');
 // (the later years' clothes live with the later years' town: only the people are lifted out of that file)
-const nowAll=read('g4_now.js'), nowSrc=nowAll.slice(nowAll.indexOf('  function personPartsWinter(kind, F){'),nowAll.indexOf('  const NC_TODAY={'));
+const nowAll=read('g4_now.js'), nowSrc=nowAll.slice(nowAll.indexOf('  function personPartsWinter(kind, F){'),nowAll.indexOf('  const NC_TODAY={'))+'\n'+read('e4_cast.js').match(/  const castHex=.*/)[0]+'\n'+read('g4f_wear87.js');
 const bwM=read('../../atlantic-city.html').match(/const bwM=.*$/m)[0];
 export function boardwalk(){
   const camera=new T.PerspectiveCamera(55,1.3,1,500);

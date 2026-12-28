@@ -11,6 +11,27 @@ were moved here on that day, lightly edited to leave out that project's own chec
 main at `afc1d78`, the branch up to `8fc06f9`. All 1,493 live files (388 MB) match the build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry below says "not
 live", it was so when written.
 
+## 2026-12-28, twenty-eighth round: 1987's clothes, hair and music (not live yet)
+
+His word: "Work on 87's clothing, hairstyles and locational music". What was looked up and what is invented: `HISTORY.md`, "Clothes and hair of 1987" and "The music of
+each place in 1987".
+
+- **Ten outfits of the year**, for 1,461 of 1987's 4,365 people, one in three (`g4f_wear87.js`, painted in `e2b_paint87.js`; the counts are in `W.stats.wear87`): muscle
+  shirt and faded jeans; a sweatshirt off one shoulder with leggings and rolled socks; a pastel jacket with the sleeves pushed up; a jean jacket and denim skirt; the
+  tracksuit; high-waisted jeans with a wide belt; collars turned up and loud shirts; a suit with big shoulders; a child's version; a fur coat for October. In October
+  the shares move to jackets and tracksuits. The surfers, lifeguards, postmen and the rest keep the clothes of their work. `wear87()` gives them out after the crowd is
+  placed, by each person's own number, so nobody's place moved.
+- **Seven haircuts** (`hair87`): long at the back, blown, flat top, side ponytail, teased bangs over crimped lengths, big and set, a long clip. The flat top and the
+  bangs were first made too high (a loaf and a crown, from far off) and were cut down. The rule that no scalp shows holds for all of them (1.7 % at the worst).
+- **Music for each place**: eleven new pieces, all the game's own (`music/eighties.py`), so each casino has a band of its own, each shop with a tape its own tune, the ship
+  of shops soft music, the Hippodrome a slow number in the evening, and one saxophone plays at an upstairs window after dark. **The radios can be seen**: portable
+  stereos by umbrellas (they go home at dusk and are gone in October) and on porch chairs, each on a station of its own. Recorded out of the running game at fourteen
+  places: every one played what it should; the piano trio and the showroom were some 4 dB over the others and were turned down.
+- Cost, tablet mode, same place, old against new: game work 3.4 and 3.6 ms a picture, draw calls 355 and 371, triangles the same, loading 2.6 and 3.1 s here.
+- The other four years were photographed from one spot with the page of `529cc80` and with this one: the same.
+- `check-casting` and `check-attention` load parts of the game by themselves and had to be told the new names; nothing in them was loosened.
+- I can measure the tunes but not hear them. He must say whether they please.
+
 ## 2026-12-28, twenty-seventh round: no unseen walls (not live yet)
 
 His picture of Tony before the Grand Pier's gate in 2027: "You cant fly through this currently, theres an invisible boundary".
@@ -24,6 +45,7 @@ His picture of Tony before the Grand Pier's gate in 2027: "You cant fly through 
 - **A ceiling** (`hfCeil`, `f_birds.js`): who beats upward under a roof, a beam or the elephant's belly is held under it, and climbs again when he is out. The other bird goes under what his leader went under.
 - **`air-test.mjs`**, the tenth browser test, looks straight up from the ground, in all five years, and asks both questions: is there anything where the birds are kept out, and is there nothing where they are let through? Left over: 11 to 54 squares
   a year, the margin round corners (the map's squares are twelve wide).
+- **Tested:** all ten browser tests passed on `529cc80`.
 - Looked at on the way, and right: Tony turned back behind the gate had met a woman walking there, not a wall.
 
 ## 2026-12-28, twenty-sixth round: the streets behind the boards, and people who mind the road (live)
@@ -184,6 +206,8 @@ Done so far:
 - **A fault that came and went**: three times in about eight test runs some of the birds' parts had positions that were not numbers. Not caught in the act. The
   likeliest way in was a bird told to look at a person who had gone (`birdsPlay` → `B.look` → `birdTurn`); both now refuse a position that is not a number, and
   `perchTop`/`buzzStep` check theirs. Twelve runs since without it. The test harness lists such parts as `broken`; watch that line.
+  *(Found on 28 December: the birds' own clock ran backwards for a moment after a test had wound the game forward, so it happened to tests only. Mended in `4cf337a`:
+  they now keep a clock of their own, `W.kit`.)*
 - Tried in the browser (scratch scripts, not in the repo): head (natures that keep him and that throw him off), tram and car roofs in 1987, plunge and duck in
   1927, nine crashes in a row, flirting on the 1987 beach. 338 new takes of the birds recorded (3,518 in all).
 

@@ -138,7 +138,7 @@
     const fem=kind==='ntank'||kind==='nsun'||kind==='nleg'||kind==='nsenw'||kind==='nbikini', kid=kind==='nkid', sen=kind==='nsen'||kind==='nsenw';
     const tee=kind==='ntee'||kind==='nteeh'||kid, bare=kind==='ntrunks'||kind==='nbikini', ax=fem?FB_PX_F:FB_PX_M;                                                            // (ln: what is painted on it, a neckline, a pocket, a print: e2_paint.js)
     if(tee){                                                                                               // a T-shirt worn out over shorts to the knee; socks, white sneakers
-      const chest=nfDress(F,false,{top:'tee',kid,hem:18.9,amp:.026,dip:.07,ln:12,leg:12.6,loose:.42,sock:7,shoe:7,arm:27.6});
+      const chest=nfDress(F,false,{top:'tee',kid,hem:18.9,amp:.026,dip:.07,ln:12,leg:12.6,loose:.42,lln:Y87()?25:0,sock:7,shoe:7,arm:27.6});   // (1987: washed denim, or a loud print: e2b_paint87)
       nfPack(F,chest); }                                                                                          // a backpack, for some, and its straps
     else if(kind==='nhood'||kind==='nsen'){                                                                 // a hoodie and joggers (today); a windbreaker and slacks (1987, off the bus)
       const hood=kind==='nhood';

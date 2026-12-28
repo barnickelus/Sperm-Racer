@@ -22,7 +22,7 @@
       'avalon','songofindia','tootsie','lazydaisies','sugarwalks','loosefeet','allalone','midnightwaltz','merrywidow'], ON_AIR_GAP=7;
     const PILES={tea:['hawaiiandreams','kamehameha','allalone','waltzlongago','merrywidow','midnightwaltz','herbertwaltzes','songsofyesterday','adoration','whispering','margie','songofindia'],
       soda:['tootsie','lazydaisies','sugarwalks','loosefeet','avalon','charleston','aprilshowers','copenhagen','whispering']}, PILE_GAP=10;
-    const SR=24000;
+    const SR=24000, EVEN={dance87:.7, slow87:.6, shore87:.7, oldies87:.66, beat87:.86, salsa87:.86};   // (the game's pieces are not all as loud as each other: brought to the record shop's)
     // the patter, made once: a calm run and a hot one (the play is on), each a loop of some seconds
     function patter(){ if(M) return M;
       const mk=(sec,seed,heat)=>{ const x=airPatter(SR,sec,seed,heat), b=actx.createBuffer(1,x.length,SR); b.copyToChannel(x,0); return b; };
@@ -32,7 +32,7 @@
     // what each set is, by its speaker: the old cabinet set (narrow, a little broken up, with static), a transistor (thin, bright),
     // a telephone (thinnest, no bass at all)
     // and a phonograph: a horn, fuller than the radio, no static (the record's own surface hiss is enough)
-    const SETS={am:{hp:330, lp:2600, drive:2.2, hiss:0.035}, tiny:{hp:520, lp:4200, drive:1.4, hiss:0.012}, phone:{hp:900, lp:6500, drive:1.1, hiss:0}, horn:{hp:190, lp:4600, drive:1.15, hiss:0}};
+    const SETS={am:{hp:330, lp:2600, drive:2.2, hiss:0.035}, tiny:{hp:520, lp:4200, drive:1.4, hiss:0.012}, box:{hp:150, lp:7200, drive:1.5, hiss:0.006}, phone:{hp:900, lp:6500, drive:1.1, hiss:0}, horn:{hp:190, lp:4600, drive:1.15, hiss:0}};
     function shaper(k){ const n=512, c=new Float32Array(n); for(let i=0;i<n;i++){ const x=i/(n-1)*2-1; c[i]=Math.tanh(k*x)/Math.tanh(k); } const w=actx.createWaveShaper(); w.curve=c; return w; }
 
     // ---- where the sets are, and what each plays by the hour ----
@@ -53,7 +53,9 @@
         const hs=(x,z,k)=>{ const v=Math.sin(x*0.01731+z*0.02719+k*7.13)*43758.5453; return v-Math.floor(v); };
         const U=(W.umbrellas||[]).filter(u=>hs(u[0],u[2],61)<(Y87() ? 0.07 : 0.05));
         for(const u of U.slice(0,14)){ const x=u[0], z=u[2], ball=hs(x,z,62)<0.35;
-          spot([x+8, sandY(x+8,z+6)+4, z+6], Y87() ? 'tiny' : 'phone', h=>h>=9.5 && h<18.5 ? (ball && h>=13 && h<16.5 ? 'ball' : Y87() ? 'records87' : 'popnow') : null, {R:300, lvl:Y87() ? 1 : 0.75, beach:true}); }
+          if(Y87()) continue; spot([x+8, sandY(x+8,z+6)+4, z+6], 'phone', h=>h>=9.5 && h<18.5 ? (ball && h>=13 && h<16.5 ? 'ball' : 'popnow') : null, {R:300, lvl:0.75, beach:true}); }
+        // (1987: a radio with two speakers and a handle, to be seen as well as heard, each on a station of its own; on the sand by day, on a porch in the avenues till late: g4f_wear87.js)
+        if(Y87()) for(const b of W.boxes||[]) spot([b.x, b.y+4, b.z], b.sand ? 'tiny' : 'box', h=>b.sand ? (h>=9.5 && h<18.5 ? (b.ball && h>=13 && h<16.5 ? 'ball' : b.prog) : null) : h>=11 && h<22.5 ? b.prog : null, {R:b.sand ? 300 : 380, lvl:b.sand ? 1 : 0.9, beach:b.sand});
       }
       // (a set too near a place with its own music is left quiet, so two tunes are not heard over each other)
       const mus=acMusic.places||[];
@@ -87,7 +89,7 @@
         s.evT=t+R1(3,9); stat[what]++;
       } else {
         const buf=acMusic.need(what); if(!buf){ s.now=null; return; }   // (not fetched yet: tried again on a later tick)
-        const b=actx.createBufferSource(); b.buffer=buf; b.loop=true; b.loopStart=0.5; b.loopEnd=0.5+acMusic.length(what); b.connect(s.in); b.start(t+0.05, 0.5+Math.random()*acMusic.length(what)); P.push(b); stat.music++;
+        const b=actx.createBufferSource(); b.buffer=buf; b.loop=true; b.loopStart=0.5; b.loopEnd=0.5+acMusic.length(what); { const g=gain(EVEN[what]||1); b.connect(g); g.connect(s.in); } b.start(t+0.05, 0.5+Math.random()*acMusic.length(what)); P.push(b); stat.music++;
       }
       s.prog_=P;
     }
