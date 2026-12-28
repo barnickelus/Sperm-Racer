@@ -31,7 +31,8 @@ walked through the cars.
   a parked car as a box half its width: now it is its own shape (`hfDrawn` with `avTops`), and the hoods over the doors, the lamp brackets and the yard fences can be stood on. One of a couple knocked down near a kerb was stood up again to wait for
   a car with the other (`kerbLook` looked at one of them only): one dive in about 250 showed it. A fifth person struck while four were still falling only jumped: the place of whoever is
   farthest off is freed for them (`knock`). A trolley held a few steps short of its stop by the light stood there with its doors shut: it opens where it stands (`carMind`, `s.slip`; seen on a film, by no test). The shop awnings on the avenues ran out over the roadway, with the lamps and the
-  trolley's poles standing up through them, and cut CARS STOP HERE in half: they end over the pavement now, 79 from the avenue's middle (`c_build.js`, `over`). `overlap-test` and `roof-test` now count the street things that are not drawn from afar; `dive-test` comes at people from the open side.
+  trolley's poles standing up through them, and cut CARS STOP HERE in half: they end over the pavement now, 79 from the avenue's middle (`c_build.js`, `over`). The birds' height map
+  takes an awning by half squares since (`hfAwning`): the outer edge of so narrow a one was missed, and `roof-test` said so. `overlap-test` and `roof-test` now count the street things that are not drawn from afar; `dive-test` comes at people from the open side.
 - Costs: the boardwalk 1.59M to 1.68M triangles; Atlantic Avenue 2.74M to 3.11M, 2.2 to 2.8 ms a picture here.
 - Open: an iceman with his block (he needs a way of walking with one arm up to the shoulder), a jitney shelter for 2027.
 

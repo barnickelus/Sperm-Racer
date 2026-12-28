@@ -135,7 +135,7 @@ const ACW=(function(){
   function hfHang(x0,x1,z0,z1,top,under,kind){ if(!HF.h || W.noHF) return; const c=HF.C, i0=Math.floor((x0-HF.X0)/c), i1=Math.floor((x1-HF.X0)/c), j0=Math.floor((z0-HF.Z0)/c), j1=Math.floor((z1-HF.Z0)/c);
     for(let j=Math.max(0,j0);j<=Math.min(HF.nz-1,j1);j++) for(let i=Math.max(0,i0);i<=Math.min(HF.nx-1,i1);i++){ const q=j*HF.nx+i; if(top<=HF.h[q]) continue; HF.u.set(q,[top,under,HF.h[q],HF.k[q]]); HF.h[q]=top; HF.k[q]=kind||1; HF.s[q]=0; } }
   // (a shop's awning, sloping down to its edge; a beach umbrella. Kind 5: on the buildings' shade map they are not walls: g_sun.js)
-  function hfAwning(a){ for(let x=a.x0+4;x<a.x1;x+=HF.C) for(let o=4;o<a.d+2;o+=HF.C){ const z=a.z+a.f*Math.min(o,a.d-1), y=a.y-o*a.k; hfHang(x,x,z,z,y,y-7,5); } }
+  function hfAwning(a){ for(let x=a.x0+4;x<a.x1;x+=HF.C) for(let o=4;o<a.d+4;o+=HF.C/2){ const e=Math.min(o,a.d-1), z=a.z+a.f*e, y=a.y-e*a.k; hfHang(x,x,z,z,y,y-7,5); } }   // (by half squares, from the wall out, so none under a narrow one is missed; the first to reach a square is the highest)
   function hfUmbrella(x,z,r,y,h){ for(let b=z-r;b<=z+r;b+=HF.C*0.9) for(let a=x-r;a<=x+r;a+=HF.C*0.9){ const d=Math.hypot(a-x,b-z); if(d<=r) hfHang(a,a,b,b,y+h*(1-d/r),y,5); } }
   // what stands there from the ground up, whatever hangs over it
   function hfSolid(x,z){ const h=hfAt(x,z); if(!h || !HF.u.size) return h; const q=Math.floor((z-HF.Z0)/HF.C)*HF.nx+Math.floor((x-HF.X0)/HF.C), o=HF.u.get(q); return o && Math.abs(o[0]-HF.h[q])<0.01 ? o[2] : h; }
