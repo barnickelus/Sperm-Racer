@@ -29,11 +29,11 @@
   }
   function birdPlace(B, x, z, hd){ const g=groundAt(x,z); B.r.x=x; B.r.z=z; B.r.head=hd||0; B.g=g; B.gk=groundKind(x,z); B.r.y=g+HOVER_H+(B.gk==='sea'?-5:0); B.r.surfY=g; B.mode=B.gk==='sea'?'water':'ground'; B.v=0; B.vy=0; B.fall=0; B.fv=0; }
   function flap(B, k){ B.r.flapN=(B.r.flapN|0)+1; B.r.flapK=k==null?1:k; B.flapT=FLT.FLAP; if(B===me()){ sfxWing(0.5); wayFlap(B); } }
-  // the stroke the kit is drawing (its clock is the frame's, in seconds: W.last). Each beat starts a stroke from wherever the
+  // the stroke the kit is drawing (its clock is W.kit, in seconds: the game's own steps added up, so it never runs backwards, which breaks the wings, and it slows when the game does). Each beat starts a stroke from wherever the
   // wing is; asked for again before that stroke is done, beat after beat, the wing never gets back up and only trembles. So
   // a run of beats (Flap held, the take-off, the glide's rhythm, the flare, the companion's) waits for the last stroke to
   // finish, and every beat is a whole one, up and down. A press of Flap never waits: it is the player's, and shows at once
-  function strokeDone(B){ const N=B.o && B.o.userData.neo, S=N && N.tgl && N.tgl.sk; return !S || !(S.T>0) || !(S.n>0) || W.last>=S.t0+S.T*S.n-0.02; }
+  function strokeDone(B){ const N=B.o && B.o.userData.neo, S=N && N.tgl && N.tgl.sk; return !S || !(S.T>0) || !(S.n>0) || W.kit>=S.t0+S.T*S.n-0.02; }
   const me=()=>W.birds[W.me], mate=()=>W.birds[1-W.me];
   // one step of one bird under an input {turn, pitch, flapHeld, flapPress, dive, landPress} (a player's or the companion's)
   // ON FOOT: the player's keys and stick, shaped for walking (the companion's own steering, with no stick, goes straight through).
