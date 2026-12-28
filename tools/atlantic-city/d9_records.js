@@ -6,7 +6,7 @@
   // The figures are strokes, seven to a cell, laid on the plate: at a few feet they are read, further off the plate is a chip of colour.
   const PLT_SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg',A:'abcefg',C:'adef',E:'adefg',F:'aefg',H:'bcefg',J:'bcd',L:'def',P:'abefg',U:'bcdef','-':'g'};
   const pltLook=()=>Y87() ? {bg:0x24488c,ed:0x24488c,fg:0xecd9a4,w:7.7,h:3.8} : NOW() ? {bg:0xf2dc8a,ed:0xd8d4c4,fg:0x17171b,w:7.7,h:3.8} : W.era==='1927' ? {bg:0x1f5a38,ed:0x17442a,fg:0xf4f0e4,w:8.8,h:3.6} : {bg:0x15141a,ed:0x2a2830,fg:0xf4f0e4,w:8.8,h:3.6};
-  // (dir 1 for the front of the car, -1 for the back)
+  // (dir 1 for the front of the car, -1 for the back. A letter that is not in PLT_SEG leaves a gap; and read a new one aloud before it is used)
   function plateBits(x, y, z, dir, serial){ const K=pltLook(), out=[], ry=dir>0 ? 0 : Math.PI, n=serial.length, cw=Math.min(1.3,(K.w-0.9)/n), ch=1.75, a=cw*0.62, t=0.26, y0=y-0.32;
     out.push(cBox(K.w,K.h,0.35,x,y,z,K.bg,1)); const q=(w,h,dx,dy)=>out.push({g:new T.PlaneGeometry(w,h), m:bwM(x+dir*dx,dy,z+dir*0.3,1,1,1,0,ry,0), c:K.fg, fix:1});
     q(K.w*0.42,0.42,0,y+K.h/2-0.55);   // (the state and the year along the top: too small to read, so a line of it)
