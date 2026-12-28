@@ -17,7 +17,10 @@
   // q is struck: a push of j (newton-seconds, a vector), at a height h over the ground they stand on, off to one side of their middle (all in the game's units and axes)
   function knock(q, jx, jy, jz, h, off, fall){ const K=KNOCK, now=W.t; if(!q.gA || q.pose>1 && q.pose!==3) return false;
     if(q.act && q.act.body){ if(fall){ BODY.fall(q.act.body,fall); if(!q.act.body.fl.thud) q.act.body.fl.to=fall.to; } BODY.hit(q.act.body,jx,jy,jz,h,off); return true; }
-    const s=K.S.findIndex(x=>!x); if(s<0 || q.wk && !walkHold(q)) return false;
+    let s=K.S.findIndex(x=>!x);
+    // (all four places taken, by a bird who strikes faster than they get up: whoever is farthest off, and well out of the way, is on their feet again)
+    if(s<0 && fall){ let best=null, bd=260; pplPos(q,_kn); const x=_kn.x, z=_kn.z; for(const p of K.S){ const d=p.act && p.act.body ? Math.hypot(p.act.px-x, p.act.pz-z) : 1e9; if(d>bd){ bd=d; best=p; } } if(best){ s=K.S.indexOf(best); if(best.act && best.act.body) knockEnd(best); K.S[s]=null; } }
+    if(s<0 || q.wk && !walkHold(q)) return false;
     pplPos(q,_kn); const x=_kn.x, z=_kn.z, y=_kn.y; let hd=_kn.hd; const o=q.act, g=gaitOf(q,paceOf(q)), A=q.gA.getAttribute('aOff'), tw=A ? Math.floor(A.array[q.gi*4+3]/131072) : 0; if(tw>0.5 && !(o && now<o.t1)) hd+=(tw-32)/31*0.7;
     // (a walker is struck in the middle of a step: the body starts with the feet where they are and the pace they have. Their walk waits at the next moment when the feet pass each other, to be taken up again from there)
     let dl=actHeld(o), v=0, feet=null, dip=0; const walking=q.L>0.5 && q.pose===1 && !(o && o.id && now<actHome(o)-0.3);

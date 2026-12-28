@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='6f1e3eb1';window.ACW_CAST='147b5eec';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='bf6f5774';window.ACW_CAST='147b5eec';</script>
 <style>
   @font-face{font-family:'Goudy Bookletter 1911';font-style:normal;font-weight:400;font-display:swap;src:url(ac-fonts/goudy-bookletter-1911-400.woff2) format('woff2');}
   @font-face{font-family:'Josefin Sans';font-style:normal;font-weight:600;font-display:swap;src:url(ac-fonts/josefin-sans-600.woff2) format('woff2');}
@@ -2437,7 +2437,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 23 December 2026 &middot; 6f1e3eb1</small>
+    <small class="ed">Version of 23 December 2026 &middot; bf6f5774</small>
   </div>
 </div>
 <script>
@@ -133210,7 +133210,10 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // q is struck: a push of j (newton-seconds, a vector), at a height h over the ground they stand on, off to one side of their middle (all in the game's units and axes)
   function knock(q, jx, jy, jz, h, off, fall){ const K=KNOCK, now=W.t; if(!q.gA || q.pose>1 && q.pose!==3) return false;
     if(q.act && q.act.body){ if(fall){ BODY.fall(q.act.body,fall); if(!q.act.body.fl.thud) q.act.body.fl.to=fall.to; } BODY.hit(q.act.body,jx,jy,jz,h,off); return true; }
-    const s=K.S.findIndex(x=>!x); if(s<0 || q.wk && !walkHold(q)) return false;
+    let s=K.S.findIndex(x=>!x);
+    // (all four places taken, by a bird who strikes faster than they get up: whoever is farthest off, and well out of the way, is on their feet again)
+    if(s<0 && fall){ let best=null, bd=260; pplPos(q,_kn); const x=_kn.x, z=_kn.z; for(const p of K.S){ const d=p.act && p.act.body ? Math.hypot(p.act.px-x, p.act.pz-z) : 1e9; if(d>bd){ bd=d; best=p; } } if(best){ s=K.S.indexOf(best); if(best.act && best.act.body) knockEnd(best); K.S[s]=null; } }
+    if(s<0 || q.wk && !walkHold(q)) return false;
     pplPos(q,_kn); const x=_kn.x, z=_kn.z, y=_kn.y; let hd=_kn.hd; const o=q.act, g=gaitOf(q,paceOf(q)), A=q.gA.getAttribute('aOff'), tw=A ? Math.floor(A.array[q.gi*4+3]/131072) : 0; if(tw>0.5 && !(o && now<o.t1)) hd+=(tw-32)/31*0.7;
     // (a walker is struck in the middle of a step: the body starts with the feet where they are and the pace they have. Their walk waits at the next moment when the feet pass each other, to be taken up again from there)
     let dl=actHeld(o), v=0, feet=null, dip=0; const walking=q.L>0.5 && q.pose===1 && !(o && o.id && now<actHome(o)-0.3);
@@ -149032,7 +149035,9 @@ C|Does it say where to eat?
     if(!c.halt){ const [cx]=stLens(); for(const s of W.avStops||[]){ if(s.D!==D || s.av!==c.av || s===c.done || s.here || Math.abs(s.X-cx)>1300) continue; const d=(s.at-c.at)*D; if(d<0 || d>150 || d<c.v*c.v/230) continue; if((s.riders||[]).some(q=>!q.wk && (q.rd.st==='wait' && !q.away || q.rd.st==='ride' && t-q.rd.t>24))){ c.halt=s; c.open=0; } break; } }
     const s=c.halt; if(!s) return want; const d=(s.at-c.at)*D;
     if(s.D!==D || d<-14){ c.halt=null; c.open=0; if(s.here===c) s.here=null; c.done=s; return want; }
-    if(!c.open){ if(d<2.2){ if(c.v<1){ c.open=t; s.here=c; s.n=0; } return 0; } return Math.min(want, Math.max(4,d*0.75)); }
+    // (a few steps short of its place, and held there by whoever waits before it at the light: it opens where it stands. Its doors were shut for
+    //  twelve seconds, with people waiting beside it: seen on the film of 28 December 2026)
+    if(!c.open){ c.stood=c.v<1 && d<34 ? c.stood||t : 0; if(d<2.2 || c.stood && t-c.stood>0.8){ if(c.v<1){ c.open=t; c.stood=0; s.here=c; s.n=0; s.slip=Math.max(0,d); } return 0; } return Math.min(want, Math.max(4,d*0.75)); }
     if(t-c.open>3 && s.n<=0 && !(s.riders||[]).some(q=>q.rd.st==='wait' && !q.wk && !q.away && t-c.open<4.5) || t-c.open>17){ s.here=null; c.halt=null; c.open=0; c.done=s; return want; }
     return 0; }
 
@@ -149049,9 +149054,9 @@ C|Does it say where to eat?
 
   // ---- the stops ----
   function rideOver(q){ const R=q.rd; Object.assign(q,{L:0,pose:0,do:0}); R.t=W.t; if(R.off){ R.off=false; R.s.n=Math.max(0,R.s.n-1); } if(R.d && R.st!=='in'){ R.d.busy=false; R.d=null; } }
-  function rideBoard(q, s, k){ const R=q.rd, x=s.door+s.D*(k%2?6:-6), side=Math.sign(s.z-s.av), kerb=s.av+side*(MAP.AVE_W/2+7); s.n++; R.off=true;
+  function rideBoard(q, s, k){ const R=q.rd, x=s.door-s.D*(s.slip||0)+s.D*(k%2?6:-6), side=Math.sign(s.z-s.av), kerb=s.av+side*(MAP.AVE_W/2+7); s.n++; R.off=true;
     walkStart(q,[wkTo(x,kerb,false,{lock:true}), wkTo(x,s.side+side*7,false,{lock:true}), wkTo(x,s.side-side*13,false,{lock:true}), {lock:true,do(q){ R.st='ride'; q.wk.hid=true; q.away=true; townShade(q,false); rideOver(q); walkDone(q); }}],'ride'); q.wk.over=()=>{ R.st='wait'; rideOver(q); }; STR.stat.on=(STR.stat.on||0)+1; }
-  function rideAlight(q, s, k){ const R=q.rd, x=s.door+s.D*(k%2?6:-6), side=Math.sign(s.z-s.av), z=s.av+side*(MAP.AVE_W/2+16); let d=null, bd=1e9; for(const D of W.avDoors||[]){ if(D.av!==s.av || D.s!==-side || stBusy(D)) continue; const u=Math.abs(D.x-x); if(u<bd && u>18 && u<300 && walkFree(x,z,D.x,D.z+D.s*(D.D+17))){ bd=u; d=D; } }
+  function rideAlight(q, s, k){ const R=q.rd, x=s.door-s.D*(s.slip||0)+s.D*(k%2?6:-6), side=Math.sign(s.z-s.av), z=s.av+side*(MAP.AVE_W/2+16); let d=null, bd=1e9; for(const D of W.avDoors||[]){ if(D.av!==s.av || D.s!==-side || stBusy(D)) continue; const u=Math.abs(D.x-x); if(u<bd && u>18 && u<300 && walkFree(x,z,D.x,D.z+D.s*(D.D+17))){ bd=u; d=D; } }
     s.n++; R.off=true; if(d){ d.busy=true; R.d=d; } R.st='busy'; Object.assign(q,{x, z:s.side-side*13, y:MAP.TOWN_Y});
     walkStart(q,[{lock:true,do(q){ q.wk.hid=true; walkStand(q,x,s.side-side*13,side>0?0:Math.PI,MAP.TOWN_Y,0); walkDwell(q,{n:0,ax:x,az:z,t:0.2+0.9*k}); }}, wkTo(x,s.side+side*7,false,{lock:true,do(q,o){ q.wk.hid=false; q.away=false; townShade(q,true); walkLeg(q,o); }}), wkTo(x,z,false,{lock:true}), {do(q){ R.off=false; s.n--; walkNext(q); }},
       ...(d ? stIn(d,q=>{ R.st='in'; rideOver(q); walkDone(q); }) : [wkTo(R.x,R.z,true), {do(q){ rideWait(q); }}])],'ride'); q.wk.home={x:R.x,z:R.z,hd:R.hd,y:MAP.TOWN_Y,L:0,pose:0,do:0}; q.wk.over=()=>{ if(R.d) R.d.busy=false; R.d=null; R.st='wait'; rideOver(q); q.away=false; townShade(q,true); }; STR.stat.off=(STR.stat.off||0)+1; }
