@@ -191,7 +191,7 @@
   // ---------- THE SIGHTS: a little journal of what the two of them have found ----------
   const SIGHTS=[
     {id:'lucy', name:'Lucy the Elephant', at:()=>W.lucy, r:700, note:'Six storeys of tin elephant on the sand at Margate. You can go up inside her.'},
-    {id:'horse', name:'The Diving Horse', at:()=>W.horseRig&&[W.horseRig.tx,W.horseRig.top,W.horseRig.tz], r:520, note:'Twice a day a horse and his rider dive forty feet into a tank. The crowd goes wild.'},
+    {id:'horse', name:'The Diving Horse', at:()=>W.horseRig&&[W.horseRig.tx,W.horseRig.top,W.horseRig.tz], r:520, note:'Four times a day a horse and his rider dive forty feet into a tank. The crowd goes wild.'},
     {id:'ballroom', name:'The Ballroom', at:()=>W.ballroom, r:520, note:'Under the red barrel roof the band plays till midnight.'},
     {id:'hipp', name:'The Hippodrome', at:()=>W.hipp, r:560, note:'The circus, a revue, and a great green dome over the sea.'},
     {id:'wheel', name:'The Big Wheel', at:()=>W.wheelAt, r:460, note:'Sixteen cars, round and round, lit up like a necklace at night.'},

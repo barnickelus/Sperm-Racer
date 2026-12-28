@@ -2,6 +2,7 @@
   // g4f_wear87.js, the records in HISTORY.md). Every number of the paint was taken, so in that year (uEt) six of them mean something else:
   //   11 a big sweatshirt, off one shoulder on a woman    15 a blouse, a wide belt and jeans that come up to the waist
   //   16 a jacket open over a T-shirt or a blouse         17 (sleeves and legs only) the stripes of a tracksuit
+  //   (where a jacket's side runs over from the body to the leg the number for the part goes from 0 to 2 by way of 1, a sleeve's: there no stripe is a sleeve's)
   //   24 denim washed pale with acid: jeans, skirt, sleeve, and on the trunk the short jacket
   //   25 a man's collared shirt, plain or loud, and shorts that are loud on some; on a woman, a fur coat
   const PPL_87=`
@@ -22,7 +23,7 @@
       return vec4(L.xyz, go>2.5 ? 0.0 : go>1.5 ? 9.0 : go>0.8 ? 8.0 : fk ? 12.0 : k<15.5 ? 14.0 : k<16.5 ? 0.0 : k); }
     bool pplDress87(vec4 L, inout vec3 c, inout float ink){ float k=L.w; if(uEt<0.5 || k<10.5 || k>25.5 || (k>11.5 && k<14.5) || (k>17.5 && k<23.5)) return false;
       float x=L.x, y=L.y, ax=abs(x), f=max(0.7*length(vec2(fwidth(x),fwidth(y))),0.004), fy=0.7*fwidth(y)+0.003, fr=step(0.0,L.z), h=vFc.z, P=0.04, go=vFd.x, fem=step(0.5,vFd.y)*step(vFd.y,1.5); vec2 q=vec2(ax,y); vec3 CRM=${bwG3(0xf4eee2)}, tr=vTrm; bool leg=go>1.5 && go<2.5, slv=go>0.8 && go<1.5, skt=go>2.5; pfZ=L.z;
-      if(k>16.5 && k<17.5){ if(!leg && !slv) return false; float u=L.z+(leg ? 0.2 : -0.1), d=max(abs(abs(u)-0.36)-0.17,(leg ? 2.15 : 4.2)-ax); c=mix(c,CRM,pfFill(d,0.7*fwidth(L.z)+0.004)); if(slv) ink=max(ink,0.7*pplStroke(y-20.0,P*0.7,fy)); return true; }
+      if(k>16.5 && k<17.5){ if((!leg || y>18.4) && (!slv || fwidth(go)>0.0004)) return false; float u=L.z+(leg ? 0.2 : -0.1), d=max(abs(abs(u)-0.36)-0.17,(leg ? 2.15 : 4.2)-ax); c=mix(c,CRM,pfFill(d,0.7*fwidth(L.z)+0.004)); if(slv) ink=max(ink,0.7*pplStroke(y-20.0,P*0.7,fy)); return true; }
       if(k>24.5){
         if(fem>0.5){ c=p87Fur(L.xyz,c); if(!slv && !skt && fr>0.5){ ink=max(ink,0.8*pplStroke(x-0.2,P,f)); } return true; }
         if(leg && y<19.25){ if(h>0.56) c=p87Print(vec2(atan(ax-2.0,L.z)*2.0,y),h,c,fy*1.4,ink); else c=p87Acid(L.xyz,c); return true; }
