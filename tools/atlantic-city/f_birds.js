@@ -92,7 +92,7 @@
       // move, and meet what is there
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
       if(slamSweep(B, nx, ny, nz)) return;   // (somebody is in the way: g_slam.js)
-      const was=r.y-HOVER_H, g=groundFor(nx,nz,was), feet=ny-HOVER_H;
+      const was=r.y-HOVER_H, g=groundFor(nx,nz,was); let feet=ny-HOVER_H; { const lid=hfCeil(nx,nz,was); if(feet>lid){ feet=lid; ny=lid+HOVER_H; B.vy=Math.min(B.vy,0); } }   // (a roof or a beam over his head: he goes no higher)
       if(B.noLandT>0) B.noLandT-=dt;
       // (Vinny, coming in to land, can set down on what the map of heights does not know: a head, a tram, a car. g_perch.js)
       if(!B.gull && B.landing && feet<was){ const P=perchUnder(B, nx, nz, was, feet); if(P){ perchLand(B, P); return; } }
@@ -104,7 +104,7 @@
         if(g-was>16){ // a wall: he hits it and turns off it, in a puff of feathers
           const gl=groundFor(r.x+Math.sin(r.head-1)*40, r.z+Math.cos(r.head-1)*40, was), gr=groundFor(r.x+Math.sin(r.head+1)*40, r.z+Math.cos(r.head+1)*40, was);
           r.x-=Math.sin(r.head)*3; r.z-=Math.cos(r.head)*3;   // (he backs off it, turns away, and can still beat up and over it)
-          r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v=Math.max(60, B.v*0.45); B.vy=Math.max(B.vy,30); r.y+=B.vy*dt;
+          r.head=wrapA(r.head+(gl<gr?-1.1:1.1)); B.v=Math.max(60, B.v*0.45); B.vy=Math.max(B.vy,30); r.y=Math.min(r.y+B.vy*dt, hfCeil(r.x,r.z,was)+HOVER_H);
           if(!B.bumpT || W.t-B.bumpT>0.6){ B.bumpT=W.t; burst(r.x,r.y+6,r.z,B.gull?0xf6f2ea:0x2c3a6b,10,40,0.5,4); if(B===me()){ sfxBump(); if(!(W.t-B.ouchT<14) && !BT.play){ B.ouchT=W.t; say(B, birdOne(B,'bump'), 2.4); } } }
         } else { // down: on a roof, a rail, a lamp, the boards, the sand, or the sea
           r.x=nx; r.z=nz; const gk=kindFor(nx,nz,was); if(slapGround(B, g, gk, I)) return; if(B===me()) landEvent(B, gk); land(B, g, gk); return; }
@@ -179,8 +179,9 @@
       B.vy+=(clamp((ty-r.y)*2.2,-320,140)-B.vy)*Math.min(1,3*dt);
       B.flapT-=dt; const working=L.r.stoop?false:(B.vy>10 || B.v<130 || L.flapT>0); if(working && B.flapT<=0 && strokeDone(B)) flap(B,0.87);
       r.glide=(!working && !L.r.stoop)?1:0; r.stoop=L.r.stoop && B.vy<-60 ? 1 : 0;
-      const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, ny=r.y+B.vy*dt, g=groundFor(nx,nz,r.y-HOVER_H);
-      if(ny-HOVER_H<g){ if(g-(r.y-HOVER_H)>16){ r.y+=40*dt; B.vy=Math.max(B.vy,60); } else { r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,30); } }
+      const nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt, was=r.y-HOVER_H, ny=Math.min(r.y+B.vy*dt, hfCeil(nx,nz,was)+HOVER_H), g=groundFor(nx,nz,was), low=Math.min(was,lr.y-HOVER_H);
+      // (what is in his way he goes over; but under it, if it hangs and his leader went under)
+      if(ny-HOVER_H<g){ if(g-was>16){ if(groundFor(nx,nz,low)<g-16){ r.y=Math.max(r.y-70*dt, groundFor(r.x,r.z,was)+HOVER_H+2); B.vy=Math.min(B.vy,-60); } else { r.y+=40*dt; B.vy=Math.max(B.vy,60); } } else { r.x=nx; r.z=nz; r.y=g+HOVER_H+0.5; B.vy=Math.max(B.vy,30); } }
       else { r.x=nx; r.z=nz; r.y=ny; }
       r.air=true; r._flyOwn=true; r.surfY=groundFor(r.x,r.z,r.y-HOVER_H); r.spd=clamp(B.v*0.72,20,175); r.vy=B.vy; B.mode='air'; return;
     }
@@ -197,9 +198,9 @@
       B.flapT-=dt; if((B.vy>5 || B.v<100) && B.flapT<=0 && strokeDone(B)) flap(B,0.87);
       r.glide=1; r.stoop=0;
       let nx=r.x+Math.sin(r.head)*B.v*dt, nz=r.z+Math.cos(r.head)*B.v*dt; if(d<B.v*dt){ nx=A.spot[0]; nz=A.spot[1]; }
-      const ny=r.y+B.vy*dt, g=groundFor(nx,nz,r.y-HOVER_H);
+      const was=r.y-HOVER_H, ny=Math.min(r.y+B.vy*dt, hfCeil(nx,nz,was)+HOVER_H), g=groundFor(nx,nz,was);
       if(ny-HOVER_H<=g+0.5 && (d<30 || Math.abs(g-gs)<3)){ r.x=nx; r.z=nz; { const gk=kindFor(nx,nz,r.y-HOVER_H); if(mateFlub(B, g, gk)) return; land(B,g,gk); } return; }
-      if(ny-HOVER_H<g){ if(g-(r.y-HOVER_H)>16){ r.y+=50*dt; B.vy=Math.max(B.vy,60); } else { r.x=nx; r.z=nz; r.y=g+HOVER_H; } } else { r.x=nx; r.z=nz; r.y=ny; }
+      if(ny-HOVER_H<g){ if(g-was>16){ if(groundFor(nx,nz,Math.min(was,gs+2))<g-16){ r.y=Math.max(r.y-70*dt, groundFor(r.x,r.z,was)+HOVER_H+2); B.vy=Math.min(B.vy,-60); } else { r.y+=50*dt; B.vy=Math.max(B.vy,60); } } else { r.x=nx; r.z=nz; r.y=g+HOVER_H; } } else { r.x=nx; r.z=nz; r.y=ny; }
       r.air=true; r._flyOwn=true; r.surfY=groundFor(r.x,r.z,r.y-HOVER_H); r.spd=clamp(B.v*0.72,20,175); r.vy=B.vy; return;
     }
     // on the ground: walk to the spot; there, look about (at the leader now and then), peck, preen
