@@ -485,8 +485,8 @@ const acAir=(()=>{
     // who are not being given a voice of their own just now are counted into it, a little brighter.
     const out=scan.out, kf=Math.min(1,dt*2.5), beds=built && mode!==2 ? (.55+.45*duck)*(1-.3*WX.rain) : 0;   // (rain on the boards covers the far talk)
     M+=(Math.sqrt(out.power)-M)*kf; Mf+=(out.far+.25*out.mid-Mf)*kf; Mm+=(out.mid+.3*out.near-Mm)*kf;
-    A.mur.gain.setTargetAtTime(beds*airBed(Mf,.16),t,.3);
-    A.mid.gain.setTargetAtTime(beds*airBed(Mm,.13),t,.3);
+    A.mur.gain.setTargetAtTime(beds*airBed(Mf,.125),t,.3);   // (a shade under the place's own noises: g_noise.js, NOI_UP)
+    A.mid.gain.setTargetAtTime(beds*airBed(Mm,.1),t,.3);
     A.midLP.frequency.setTargetAtTime(1500+1500*clamp(out.near/(out.mid+out.near+1e-4),0,1),t,.3);
     const side=(x,z)=>{ const l=Math.hypot(x,z); return l>1e-5 ? clamp(1.3*(x*e[0]+z*e[2])/l*Math.min(1,l*8),-.6,.6) : 0; };
     if(A.murPan.pan) A.murPan.pan.setTargetAtTime(side(out.fx,out.fz),t,.3);
@@ -496,7 +496,7 @@ const acAir=(()=>{
     for(const v of heard){
       if(!v.g){ if(t-v.born>3) drop(v); continue; }
       pplPos(v.q,p); const dx=p.x-r.x, dy=p.y+34-r.y, dz=p.z-r.z, d=Math.hypot(dx,dy,dz);
-      v.g.gain.setTargetAtTime(.66*airGain(d),t,.09); v.lp.frequency.setTargetAtTime(airCutoff(d),t,.09);
+      v.g.gain.setTargetAtTime(.5*airGain(d),t,.09); v.lp.frequency.setTargetAtTime(airCutoff(d),t,.09);
       if(v.pan.pan) v.pan.pan.setTargetAtTime(pan(dx,dy,dz,d),t,.09);
     }
     // (a stray line from someone a way off, when few are talking among themselves near the ear: g_scene has first call)
@@ -522,13 +522,13 @@ const acAir=(()=>{
     A.stepT-=dt;
     if(A.stepT<0 && out.walk.length){ A.stepT=Math.max(.16,.55/out.walk.length)*(.6+.8*rnd());
       const w=out.walk[Math.floor(rnd()*out.walk.length)], dx=w[0]-r.x, dy=w[1]-r.y, dz=w[2]-r.z, d=Math.hypot(dx,dy,dz), deck=w[3], sand=!deck && w[2]>MAP.BW_Z1;
-      if(!sand){ airStep(actx,A.bus,A.noise,t+.02,(deck?.085:.05)*Math.pow(airGain(d),.8),pan(dx,dy,dz,d),old?(deck?.7:1):.15,airCutoff(d*.7)); counts.steps++; } }
+      if(!sand){ airStep(actx,A.bus,A.noise,t+.02,(deck?.16:.09)*Math.pow(airGain(d),.8),pan(dx,dy,dz,d),old?(deck?.7:1):.15,airCutoff(d*.7)); counts.steps++; } }
     // a rolling chair's wheels over the planks
     if(W.chairs){ A.chairT-=dt;
       if(A.chairT<0){ A.chairT=.19+.03*rnd(); let best=null, bd=340;
         for(const c of W.chairs){ if(c.px==null) continue; const d=Math.hypot(c.px-r.x,MAP.DECK_Y-r.y,c.pz-r.z); if(d<bd){ bd=d; best=c; } }
-        if(best){ const dx=best.px-r.x, dy=MAP.DECK_Y-r.y, dz=best.pz-r.z; airStep(actx,A.bus,A.noise,t+.02,.05*airGain(bd),pan(dx,dy,dz,bd),.3,airCutoff(bd*.8));
-          if(rnd()<.06) airBurst(actx,A.bus,A.noise,t+.05,'bandpass',R1(700,1100),7,.03*airGain(bd),.03,.12,pan(dx,dy,dz,bd)); } } }
+        if(best){ const dx=best.px-r.x, dy=MAP.DECK_Y-r.y, dz=best.pz-r.z; airStep(actx,A.bus,A.noise,t+.02,.1*airGain(bd),pan(dx,dy,dz,bd),.3,airCutoff(bd*.8));
+          if(rnd()<.06) airBurst(actx,A.bus,A.noise,t+.05,'bandpass',R1(700,1100),7,.055*airGain(bd),.03,.12,pan(dx,dy,dz,bd)); } } }
     // motors on the avenues: the two nearest
     A.roadT-=dt;
     if(A.roadT<0){ A.roadT=.12; const near=vehicles(r); A.road=near[0] && near[0][2]!=='ev' ? airGain(near[0][0]) : near[0] ? .4*airGain(near[0][0]) : 0;
@@ -558,7 +558,7 @@ const acAir=(()=>{
     // the later years: coins and bells from the casinos' open doors, on the land side of the boards
     if(!old){ A.slotT-=dt;
       if(A.slotT<0){ A.slotT=R1(3,9); const k=clamp(1-Math.hypot(Math.max(0,Math.abs(r.z-80)-260),Math.max(0,r.y-60))/500,0,1);
-        if(k>.05){ airSlots(actx,A.bus,t+.05,.03*k,clamp(-e[2]*.6+.3*(2*rnd()-1),-.8,.8)); counts.slots++; } } }
+        if(k>.05){ airSlots(actx,A.bus,t+.05,.06*k,clamp(-e[2]*.6+.3*(2*rnd()-1),-.8,.8)); counts.slots++; } } }
   }
   // Somebody near is out of breath (g_vital.js): the air going in, brighter, and out, duller. w: how badly; half: how long that takes, in seconds
   function pant(q,up,w,half){

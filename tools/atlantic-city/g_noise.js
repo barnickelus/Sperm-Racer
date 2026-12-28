@@ -98,6 +98,10 @@ function noiSiren(sr){ const len=6, n=sr*len, x=new Float32Array(n); let ph=0; f
 // The nearest piles to a place: a pier's flank, or the boards' seaward edge. [x, y, z of the spot, how far, over the water or not]
 function noiPiles(x,z){ let b=null; for(const p of PIERS){ if(z<MAP.BW_Z1+60 || z>p.z1+150) continue; const dx=Math.max(0,Math.abs(x-p.x)-p.w/2), dz=Math.max(0,z-p.z1), d=Math.hypot(dx,dz); if(d<240 && (!b || d<b[3])) b=[clamp(x,p.x-p.w/2,p.x+p.w/2),4,Math.min(z,p.z1),d,z>shoreZ(x)-70]; }
   if(!b && x>MAP.BW_X0 && x<MAP.BW_X1 && z>MAP.BW_Z1-30 && z<MAP.BW_Z1+150) b=[x,20,MAP.BW_Z1-12,Math.max(0,z-MAP.BW_Z1),false]; return b; }
+// How far the place's own noises stand up against the chatter. Measured by the arcade of the Ocean Pier on 28 December 2026: the talk
+// at -25 dB, the noises at -57, so nobody heard them. The steward: "the arcade and other boardwalk noises could be a little louder
+// compared to the background chatter". Twice as strong now, the arcades six times; they step back further while somebody speaks to the birds.
+const NOI_UP=2;
 const NOI_ROOM={lh:.75,lucy:.35,sultana:.8,lobby:.8,pawn:.18};
 const acPlace=(()=>{
   let E=null, due=0, street=0, near=0, loud=0;
@@ -134,7 +138,7 @@ const acNoise=(()=>{
   const MAKERS=[
     {id:'halyard', of:'the flagpoles', at:()=>W.flagSpots, when:()=>wind(), every:[2.5,8], R:420, lv:.05, go:(d,t,l,p)=>noiHalyard(actx,d,t,l,p,WX.wind)},
     {id:'flag', of:'the flags on them', at:()=>W.flagSpots, when:()=>wind()*dry(), every:[1.6,5], R:380, lv:.16, go:(d,t,l,p)=>noiFlag(actx,d,A.nb,t,l,p,WX.wind)},
-    {id:'whistle', of:'the lifeguards’ stands', eras:['1927','1929','1932','1987'], at:()=>FALL() ? [] : W.guards, when:h=>day(9.5,18,h)*dry(), every:[24,70], R:1100, lv:.05, go:(d,t,l,p)=>noiWhistle(actx,d,t,l,p)},
+    {id:'whistle', of:'the lifeguards’ stands', eras:['1927','1929','1932','1987'], at:()=>FALL() ? [] : W.guards, when:h=>day(9.5,18,h)*dry(), every:[24,70], R:1100, lv:.035, go:(d,t,l,p)=>noiWhistle(actx,d,t,l,p)},
     {id:'umbrella', of:'the beach umbrellas', at:()=>W.umbrellas, when:()=>wind(), every:[3,9], R:260, lv:.13, go:(d,t,l,p)=>noiCanvas(actx,d,A.nb,t,l,p)},
     {id:'slosh', of:'the water among the piers’ piles', at:r=>piles(r,true), when:()=>1, every:[1.4,3.6], R:380, lv:.24, go:(d,t,l,p)=>noiSlosh(actx,d,A.nb,t,l,p)},
     {id:'creak', of:'the timbers of the piers and the boards', at:r=>piles(r), when:()=>.5+.5*wind(), every:[4,11], R:300, lv:.12, go:(d,t,l,p)=>noiCreak(actx,d,t,l,p)},
@@ -143,28 +147,28 @@ const acNoise=(()=>{
     {id:'drip', of:'the wet boards, dripping through', at:r=>A.wet>.05 ? piles(r) : [], when:()=>1, every:[.6,2], R:190, lv:.08, go:(d,t,l,p)=>noiDrip(actx,d,t,l,p)},
     {id:'sparrow', of:'the steeples and the shop fronts', at:()=>[...(W.steeples||[]).map(s=>[s[0],MAP.TOWN_Y+90,s[2]]),...lots().filter((_,i)=>i%4===0)], when:h=>dry()*(day(5,9,h)+.35*day(9,18.5,h)), every:[3,10], R:420, lv:.04, go:(d,t,l,p)=>noiSparrow(actx,d,t,l,p)},
     {id:'pigeon', of:'the ledges over the shops, and the flocks on the boards', at:()=>[...lots().filter((_,i)=>i%5===2).map(p=>[p[0],p[1]+70,p[2]]), ...PGN.flocks.filter(f=>!f.up).map(f=>[f.x,f.y+8,f.z])], when:h=>dry()*day(6,19,h), every:[8,22], R:260, lv:.06, go:(d,t,l,p)=>noiCoo(actx,d,t,l,p)},
-    {id:'train', of:'the train on the meadows', at:()=>W.trainAt && W.trainAt.moving ? [W.trainAt] : [], when:h=>day(5,24,h), every:[30,65], R:9000, lv:.3, far:true, go:(d,t,l,p,c)=>noiTrain(actx,d,A.nb,t,l,p,old(),c)},
+    {id:'train', of:'the train on the meadows', at:()=>W.trainAt && W.trainAt.moving ? [W.trainAt] : [], when:h=>day(5,24,h), every:[30,65], R:9000, lv:.2, far:true, go:(d,t,l,p,c)=>noiTrain(actx,d,A.nb,t,l,p,old(),c)},
     {id:'chuff', of:'the train on the meadows', eras:['1927','1929','1932'], at:()=>W.trainAt && W.trainAt.moving ? [W.trainAt] : [], when:()=>1, every:[2.2,2.2], R:1500, lv:.3, go:(d,t,l,p)=>noiChuff(actx,d,A.nb,t,l,p,8)},
     {id:'gong', of:'the trolleys, pulling away', eras:['1927','1929','1932'], at:()=>(W.trolleys||[]).filter(t=>t.v>1 && t.v<32).map(t=>[t.px,MAP.TOWN_Y+20,t.pz]), when:()=>1, every:[3,6], R:1100, lv:.07, go:(d,t,l,p)=>{ const o=noiPan(actx,d,p); for(const k of [0,.24]) noiStrike(actx,o,t+k,690,l,[[1,1,.9],[2.4,.6,.4],[3.9,.3,.15]]); }},
-    {id:'buoy', of:'the bell buoy off the inlet', at:()=>W.buoyAt ? [W.buoyAt] : [], when:()=>.5+wind(), every:[5,12], R:4200, lv:.055, far:true, go:(d,t,l,p)=>noiBuoy(actx,d,t,l,p)},
+    {id:'buoy', of:'the bell buoy off the inlet', at:()=>W.buoyAt ? [W.buoyAt] : [], when:()=>.5+wind(), every:[5,12], R:4200, lv:.04, far:true, go:(d,t,l,p)=>noiBuoy(actx,d,t,l,p)},
     {id:'kitchen', of:'the lunch counters and frying stands', at:()=>shopsAt('LUNCHEONETTE','HOT FRANKFURTERS 5¢','DOUGHNUTS','OYSTER BAR','CLAMS • CHOWDER','CHEESESTEAKS','FUNNEL CAKES','FRESH-CUT FRIES','HOT DOGS','TACOS','CRAB SHACK'), when:h=>day(8,23,h), every:[1.8,5], R:230, lv:.055, go:(d,t,l,p)=>noiSizzle(actx,d,A.nb,t,l,p)},
     {id:'gavel', of:'the auction rooms', eras:['1927','1929','1932'], at:()=>shopsAt('AUCTION TODAY'), when:h=>day(11,22,h), every:[14,34], R:300, lv:.1, go:(d,t,l,p)=>noiGavel(actx,d,A.nb,t,l,p)},
     {id:'gallery', of:'the shooting galleries', eras:['1927','1929','1932'], at:()=>shopsAt('SHOOTING GALLERY'), when:h=>day(11,23,h), every:[4,12], R:420, lv:.07, go:(d,t,l,p)=>noiGallery(actx,d,A.nb,t,l,p)},
-    {id:'arcade', of:'the arcades', at:()=>W.arkAt ? W.arkAt() : [], when:h=>day(9.5,24,h)+day(0,1,h), every:[.35,1.5], R:520, lv:.05, thin:.35, go:(d,t,l,p)=>noiFloor(actx,d,A.nb,t,l,p+(Math.random()-.5)*.5,W.era)},
-    {id:'games', of:'the arcades, a second machine over the first', at:()=>W.arkAt && !TODAY() ? W.arkAt() : [], when:h=>day(12,24,h), every:[.6,2.2], R:360, lv:.034, thin:.3, go:(d,t,l,p)=>noiFloor(actx,d,A.nb,t,l,p+(Math.random()-.5)*.8,W.era)},
+    {id:'arcade', of:'the arcades', at:()=>W.arkAt ? W.arkAt() : [], when:h=>day(9.5,24,h)+day(0,1,h), every:[.22,1], R:620, lv:.15, thin:.2, go:(d,t,l,p)=>noiFloor(actx,d,A.nb,t,l,p+(Math.random()-.5)*.5,W.era)},
+    {id:'games', of:'the arcades, a second machine over the first', at:()=>W.arkAt && !TODAY() ? W.arkAt() : [], when:h=>day(12,24,h), every:[.4,1.5], R:440, lv:.11, thin:.2, go:(d,t,l,p)=>noiFloor(actx,d,A.nb,t,l,p+(Math.random()-.5)*.8,W.era)},
     {id:'doorbell', of:'the shops’ doors', at:()=>shopsAt('CIGARS','TEA ROOM','SOUVENIRS','CANDY KITCHEN','LINENS','GIFT SHOP','FUDGE','SALT WATER TAFFY'), when:h=>day(9,21,h), every:[9,26], R:220, lv:.035, go:(d,t,l,p)=>noiDoor(actx,d,t,l,p)},
     {id:'shutter', of:'the shop fronts, opening and shutting', at:lots, when:h=>day(7.6,9.2,h)+day(22.4,24,h), every:[4,12], R:420, lv:.06, go:(d,t,l,p)=>noiShutter(actx,d,A.nb,t,l,p)},
     {id:'broom', of:'the shop fronts, swept in the morning', at:lots, when:h=>dry()*day(5.6,9,h), every:[5,14], R:260, lv:.05, go:(d,t,l,p)=>noiBroom(actx,d,A.nb,t,l,p)},
     {id:'flasher', of:'the great sign of bulbs on its pier', eras:['1927','1929','1932'], at:()=>W.spectacular ? [W.spectacular] : [], when:()=>W.night>.4 ? 1 : 0, every:[2,2], R:330, lv:.05, go:(d,t,l,p)=>noiFlasher(actx,d,A.nb,t,l,p)},
     {id:'tackle', of:'the boats in the basin', at:()=>W.marina ? [W.marina] : [], when:()=>.4+wind(), every:[1.5,4], R:900, lv:.05, go:(d,t,l,p)=>noiHalyard(actx,d,t,l,p,WX.wind)} ];
   // The church bells strike the hour, by the game's own clock, from the steeple nearest the ear.
-  const STRIKE={id:'strike', of:'the church steeples', at:()=>W.steeples, R:3600, lv:.075};
+  const STRIKE={id:'strike', of:'the church steeples', at:()=>W.steeples, R:3600, lv:.055};
   // What goes on without a stop: crickets in the yards on a warm night; the banner plane; the rum runner; jet skis; rain on canvas.
   const LOOPS=[
-    {id:'siren', of:'the fire engine on Pacific Avenue', eras:['1927','1929','1932'], at:()=>W.fire && W.fire.on ? [W.fire.at] : [], R:3400, lv:.16, soft:1.3, buf:'siren', rate:()=>1, hz:5200, hp:160, dop:1},
+    {id:'siren', of:'the fire engine on Pacific Avenue', eras:['1927','1929','1932'], at:()=>W.fire && W.fire.on ? [W.fire.at] : [], R:3400, lv:.1, soft:1.3, buf:'siren', rate:()=>1, hz:5200, hp:160, dop:1},
     {id:'crickets', of:'the yards and the salt hay', lv:.05, at:r=>{ const z=Math.min(r.z,-420); return warm() && !TODAY() && dry() && W.night>.45 ? [[r.x,MAP.TOWN_Y,z]] : []; }, R:900, buf:'cricket', rate:()=>1, hp:2500},
-    {id:'plane', of:'the banner plane', at:()=>W.planeAt && W.plane && W.plane.g.visible!==false ? [W.planeAt] : [], R:2200, lv:.13, soft:.35, buf:'motor', rate:()=>old() ? 2.7 : 3.4, hz:900},
-    {id:'runner', of:'the rum runner', eras:['1927','1929','1932'], at:()=>W.rum && W.rum.g.visible ? [[W.rum.g.position.x,8,W.rum.g.position.z]] : [], R:1300, lv:.14, soft:.5, buf:'motor', rate:()=>1.7, hz:420},
+    {id:'plane', of:'the banner plane', at:()=>W.planeAt && W.plane && W.plane.g.visible!==false ? [W.planeAt] : [], R:2200, lv:.075, soft:.35, buf:'motor', rate:()=>old() ? 2.7 : 3.4, hz:900},
+    {id:'runner', of:'the rum runner', eras:['1927','1929','1932'], at:()=>W.rum && W.rum.g.visible ? [[W.rum.g.position.x,8,W.rum.g.position.z]] : [], R:1300, lv:.1, soft:.5, buf:'motor', rate:()=>1.7, hz:420},
     {id:'jetski', of:'the jet skis', eras:['1987'], at:()=>W.night<.5 && W.jets ? W.jets.filter(j=>j.px!=null).map(j=>[j.px,6,j.pz]) : [], R:1000, lv:.07, soft:.6, buf:'motor', rate:()=>4.1, hz:1500},
     {id:'canvas', of:'the umbrellas and tents in the rain', at:()=>WX.rain>.12 && !OFFS() ? W.umbrellas : [], R:170, lv:.16, buf:'noise', rate:()=>.7, hz:620, hp:180},
     {id:'fountain', of:'the Fountain of Light', at:()=>W.fountain ? [W.fountain] : [], R:520, lv:.1, buf:'noise', rate:()=>1, hz:5200, hp:900} ];
@@ -188,7 +192,7 @@ const acNoise=(()=>{
     A.wet+=((WX.rain>.15 ? 1 : 0)-A.wet)*Math.min(1,dt/(WX.rain>.15 ? 4 : 50));
     acc+=dt; if(acc<.25) return; const step=acc; acc=0;
     const r=acEar.ok ? acEar : me().r, h=W.hour||12, quiet=!!(IN.room || IN.ph || GATE.ph || acSpeech.mode==null);
-    A.bus.gain.setTargetAtTime(quiet ? 0 : .7+.3*acSpeech.duck,t,.2);
+    A.bus.gain.setTargetAtTime(quiet ? 0 : NOI_UP*(.45+.55*acSpeech.duck),t,.2);
     for(const L of LOOPS) loop(L,r,t,quiet);
     const hr=Math.floor(h); if(lastHour!==null && hr!==lastHour && !quiet && h>=6 && h<21.3 && h-hr<.2){ const hit=nearest(STRIKE.at(),r,STRIKE.R); if(hit){ const [p,d]=hit; noiBell(actx,A.bus,t+.1,(hr+11)%12+1,old() ? 262 : 277,STRIKE.lv*noiFall(d,STRIKE.R),panAt(p[0]-r.x,p[1]-r.y,p[2]-r.z,d),500+2800*Math.pow(clamp(1-d/STRIKE.R,0,1),1.6)); stat.strike=(stat.strike||0)+1; } } lastHour=hr;
     if(quiet) return; crowded=Math.max(0,crowded-.5*step);
@@ -206,8 +210,8 @@ const acNoise=(()=>{
     ark.g.gain.setTargetAtTime(acSpeech.duck<.99 ? .34 : 1,t,.18);
     if(!ark.s){ const p=old() ? 'arcade27' : 'arcade87', b=acMusic.need(p); if(b){ const s=ark.s=actx.createBufferSource(); s.buffer=b; s.loop=true; s.loopStart=.5; s.loopEnd=.5+acMusic.length(p); s.connect(ark.m); s.start(t+.05,.5); } }
     ark.m.gain.setTargetAtTime((typeof musicOn==='undefined' || musicOn) ? (TODAY() ? .1 : .2) : 0,t,.3);
-    if(what){ noiFloor(actx,ark.g,A.nb,t+.02,.07,0,W.era,old() ? (what==='tilt' ? 'gong' : 'reel') : what); ark.in=1.6; return; }
-    if((ark.in-=dt)>0) return; ark.in=(TODAY() ? 1.1 : old() ? .5 : .24)*(.4+1.3*Math.random()); const near=.25+.75*Math.random(); noiFloor(actx,ark.g,A.nb,t+.02,.05*near,(Math.random()-.5)*1.5,W.era); }
+    if(what){ noiFloor(actx,ark.g,A.nb,t+.02,.13,0,W.era,old() ? (what==='tilt' ? 'gong' : 'reel') : what); ark.in=1.6; return; }
+    if((ark.in-=dt)>0) return; ark.in=(TODAY() ? 1.1 : old() ? .5 : .24)*(.4+1.3*Math.random()); const near=.25+.75*Math.random(); noiFloor(actx,ark.g,A.nb,t+.02,.1*near,(Math.random()-.5)*1.5,W.era); }
   function stop(){ arkOff(); for(const L of LOOPS){ if(L.on) try{ L.on.s.stop(); }catch(_){} L.on=null; } try{ A && A.bus.disconnect(); }catch(_){} A=null; era=''; acPlace.stop(); }
   return {tick, stop, arcade, MAKERS, LOOPS, STRIKE, fall:noiFall, get status(){ return Object.assign({place:acPlace.status, going:LOOPS.filter(L=>L.on).map(L=>L.id)}, stat); }};
 })();

@@ -41,7 +41,8 @@
     const tall=(x,z)=>hfSolid(x,z)>MAP.DECK_Y+30; for(let j=0;j<R.nz;j+=3) for(let i=0;i<R.nx;i+=3){ const x=R.X0+i*C+6, z=R.Z0+j*C+6; if(z>MAP.BW_Z1 && !onPier(x,z) || !tall(x,z) || !tall(x-12,z) || !tall(x+12,z) || !tall(x,z-12) || !tall(x,z+12)) continue; for(let a=0;a<3;a++) for(let b=0;b<3;b++) roomMark(i+a,j+b); }
     // what goes round: under the lowest cars of the wheel, and the whole of the carousel
     const patch=(x0,x1,z0,z1,ok)=>{ for(let x=x0;x<=x1;x+=C) for(let z=z0;z<=z1;z+=C) if(!ok || ok(x,z)) roomMark(Math.floor((x-R.X0)/C),Math.floor((z-R.Z0)/C)); };
-    if(W.wheelAt){ const [x,,z]=W.wheelAt; patch(x-140,x+140,z-32,z+32); } if(W.carouselAt){ const [x,,z]=W.carouselAt; patch(x-102,x+102,z-102,z+102,(a,b)=>Math.hypot(a-x,b-z)<102); }
+    if(W.wheelAt){ const [x,,z]=W.wheelAt; patch(x-140,x+140,z-32,z+32); } if(W.carouselAt){ const [x,,z]=W.carouselAt; patch(x-134,x+134,z-134,z+134,(a,b)=>Math.hypot(a-x,b-z)<134); }
+    if(W.horseRig){ const h=W.horseRig; patch(h.tx+104,h.tx+144,h.tankZ-20,h.foot[2]+20); patch(h.tx-22,h.tx+144,h.zf,h.foot[2]+20); patch(h.tx+50,h.tx+104,h.tankZ-20,h.tz+10); }   // (the way the diving horse walks back)
     // the roadway of the three avenues: people keep to the pavements, and the traffic to the road
     for(const av of [MAP.PACIFIC,MAP.ATLANTIC,MAP.ARCTIC]) for(let z=av-MAP.AVE_W/2;z<=av+MAP.AVE_W/2;z+=C) for(let i=0;i<R.nx;i++){ const d=R.X0+(i+.5)*C, q=Math.abs(d-Math.round(d/MAP.STREET)*MAP.STREET); if(q>46 && q<72) continue; roomMark(i,Math.floor((z-R.Z0)/C)); }   // (but where the crossings are painted)
     R.ms=Math.round(performance.now()-t0); }

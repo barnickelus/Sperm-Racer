@@ -439,14 +439,14 @@
   function buildTrafficNow(){
     const A=MAP, Y=A.TOWN_Y;
     // (the cars themselves, by year, are made in d3_street: 1987's long square sedans and wagons, today's sedans and SUVs)
-    W.cars=[]; for(let i=0;i<56;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:(rnd()<0.5?18:48), z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(50,85), ph:rnd(), dir,
+    W.cars=[]; for(let i=0;i<56;i++){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]), dir=rnd()<0.5?1:-1; W.cars.push({av, off:(rnd()<0.5?16.5:48.5), z:av, x0:R1(A.X0+1000, A.INLET_X-3000), L:R1(1400,4200), sp:R1(50,85), ph:rnd(), dir,
       c:PICK(Y87() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a,0xa8a8a0,0x3a5a3a,0xb8783a,0x7a2a4a] : [0xf4f4f2,0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a,0xe8e0d0])}); }   // (1987: wood-brown, tan, maroon, two-tone)
     W.cars.push(...sideCars(20,Y87() ? [0x8a5a3a,0xc8b48a,0x6a1a2a,0xf4f4f2,0x1a1a20,0x2a4a8a] : [0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0xc8202a,0x2a5ab8],44,64,19)); W.cars.forEach((c,i)=>{ c.i=i; driveStart(c,52); });
-    const CG=carsNow(), KEYS=['carnow','carnow-b'];
-    W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=Y87() ? (h<0.78?0:1) : (h<0.55?0:1); });
+    const CG=carsNow(true), KEYS=['carnow','carnow-b','carnow-c'];
+    W.cars.forEach((c,i)=>{ const h=Math.abs(Math.sin(i*12.9898+4.1)*43758.5453)%1; c.k=Y87() ? (h<0.55?0:h<0.75?1:2) : (h<0.46?0:h<0.82?1:2); });
     W.carTop=CG.map(g=>{ g.computeBoundingBox(); return g.boundingBox.max.y; });   // (how high each kind's roof is: Vinny can ride on it, g_perch.js)
     W.carBs=CG.map((g,k)=>{ const L=W.cars.filter(c=>c.k===k); L.forEach((c,j)=>c.j=j); return L.length ? batch(g, L.map(c=>({x:0,y:Y,z:c.z,s:1,c:c.c})), Object.assign({key:KEYS[k], noCull:true, noChunk:true}, CAR_PAINT)) : null; });
-    W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({av:A.PACIFIC, off:46, z:A.PACIFIC, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir, j:i}); }
+    W.jitneys=[]; for(let i=0;i<10;i++){ const dir=i%2?1:-1; W.jitneys.push({av:A.PACIFIC, off:48, z:A.PACIFIC, x0:A.X0+1400, L:A.INLET_X-A.X0-2400, sp:R1(55,72), ph:i/10, dir, j:i}); }
     W.jitB=batch(jitneyGeo(), W.jitneys.map(()=>({x:0,y:Y,z:A.PACIFIC,s:1,c:0x9ad8f4})), Object.assign({key:'jitney', noCull:true, noChunk:true}, CAR_PAINT));
     W.jitneys.forEach((c,i)=>{ c.i=100+i; driveStart(c,62); });
     W.anim.push(dt=>{ drive([W.cars,W.jitneys], dt, W.t); const d=new T.Object3D(), go=(list, bob)=>{ list.forEach((c,i)=>{ const B=list===W.jitneys ? W.jitB : W.carBs[c.k]; if(!B) return;

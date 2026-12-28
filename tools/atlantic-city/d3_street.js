@@ -16,51 +16,6 @@
   const cWheel=(x,z,r,hub)=>[{g:new T.CylinderGeometry(r,r,3.6,14), m:bwM(x,r,z,1,1,1,0,0,Math.PI/2), c:0x1a1618, fix:1},
     {g:new T.CylinderGeometry(r*0.45,r*0.45,4.2,10), m:bwM(x,r,z,1,1,1,0,0,Math.PI/2), c:hub, fix:1}];
 
-  // 1927 and 1929: closed sedans, open touring cars and delivery trucks; tall, upright, on thin wheels with running boards
-  // (TRN-010: the jitneys of the 1920s were ordinary sedans and touring cars; TOP-086: the old Ford going out in 1927)
-  function carsOld(){
-    const GL=0x4a5866, BK=0x141016, NK=0xb8b4a8, front=(hood)=>[
-      cBox(18,13,hood,0,22,34-hood/2,0xffffff), cBox(19.5,17,2.4,0,22.5,35,0x3a3a40,1), cBox(14,11,2.6,0,22.5,35.3,0x6a6a70,1),
-      {g:new T.SphereGeometry(3,8,6), m:bwM(-10.5,27,35.5,1), c:0xf4ecd0, fix:1}, {g:new T.SphereGeometry(3,8,6), m:bwM(10.5,27,35.5,1), c:0xf4ecd0, fix:1},
-      cBox(26,1.6,2,0,13,38.5,NK,1)],
-      chassis=()=>[cBox(22,4,72,0,9,0,BK,1), cBox(31,1.4,28,0,10.5,2,0x2a2428,1),
-        ...[-1,1].flatMap(s=>[cBox(7,2,22,s*13.5,19.5,29,0xffffff), cBox(7,2,13,s*13.5,14.5,15,0xffffff,0,-0.62), cBox(7,2,20,s*13.5,19.5,-25,0xffffff), cBox(7,2,10,s*13.5,14.5,-12,0xffffff,0,0.7)]),
-        ...cWheel(-13.5,29,9,0xd8c8a0), ...cWheel(13.5,29,9,0xd8c8a0), ...cWheel(-13.5,-25,9,0xd8c8a0), ...cWheel(13.5,-25,9,0xd8c8a0)];
-    const sedan=carGeo([...chassis(), ...front(20), cBox(24,14,6,0,22,11,0xffffff),
-      cBox(26,22,40,0,36,-12,0xffffff), cBox(27.4,2.2,42,0,48,-12,BK,1), cBox(26.6,10,30,0,39,-10,GL,1), cBox(22,10,1.2,0,39,8.4,GL,1),
-      {g:new T.CylinderGeometry(8,8,3.4,14), m:bwM(0,25,-34,1,1,1,Math.PI/2,0,0), c:BK, fix:1}, cBox(26,1.6,2,0,13,-38,NK,1), ...plateBits(0,10.6,39.8,1,'C48127'), ...plateBits(-8,14.6,-39.4,-1,'C48127')]);
-    const tour=carGeo([...chassis(), ...front(22), cBox(24,14,6,0,22,9,0xffffff),
-      cBox(26,13,42,0,31.5,-13,0xffffff), cBox(22,1,36,0,38.2,-12,0x3a2a26,1), cBox(22,7,3,0,41,-2,0x3a2a26,1), cBox(22,7,3,0,41,-22,0x3a2a26,1),
-      cBox(25,6,10,0,41,-33,0xb8a888,1), cBox(22,12,1,0,44,8,GL,1), cBox(23,1.2,1.4,0,50.2,8,BK,1),
-      {g:new T.CylinderGeometry(8,8,3.4,14), m:bwM(17,22,-8,1,1,1,0,0,Math.PI/2), c:BK, fix:1}, ...plateBits(0,10.6,39.8,1,'A20563'), ...plateBits(-8,14.6,-36.6,-1,'A20563')]);
-    const truck=carGeo([...chassis(), ...front(18), cBox(24,26,15,0,34,7,0xffffff), cBox(25,2,17,0,48,7,BK,1), cBox(24.6,9,10,0,40,8,GL,1),
-      cBox(30,36,44,0,37,-22,0xffffff), cBox(30.6,3,45,0,56,-22,0xe8dcc0,1), cBox(30.6,3,45,0,20,-22,0xe8dcc0,1), ...plateBits(0,10.6,39.8,1,'H1794'), ...plateBits(-9,15,-44.6,-1,'H1794')]);
-    return [sedan, tour, truck]; }
-
-  // 1987: long, low, square sedans with chrome bumpers; today: smaller rounded sedans and tall SUVs
-  function carsNow(){
-    const GL=0x384858, CH=0xb8b8c0, DK=0x2a2a30, L=(x,z,c)=>cBox(6,3,1,x,13,z,c,1);
-    const wh=(z,r)=>[...cWheel(-15,z,r,0xb0b0b4), ...cWheel(15,z,r,0xb0b0b4)];
-    if(Y87()){
-      const sedan=carGeo([cBox(32,12,104,0,12,0,0xffffff), cBox(28,10,46,0,22,-8,GL,1), cBox(28.6,1.6,44,0,27.8,-8,0xffffff),
-        cBox(33,4,3,0,9,52,CH,1), cBox(33,4,3,0,9,-52,CH,1), cBox(18,5,1,0,13,52.2,DK,1), L(-11,52.4,0xfff6dc), L(11,52.4,0xfff6dc), L(-11,-52.4,0xc8202a), L(11,-52.4,0xc8202a),
-        cBox(32.4,1.4,96,0,14,0,CH,1), ...wh(32,7), ...wh(-32,7), ...plateBits(0,9,53.7,1,'ALP-52C'), ...plateBits(0,14.4,-52.3,-1,'ALP-52C')]);
-      const wagon=carGeo([cBox(32,12,104,0,12,0,0xffffff), cBox(28,11,66,0,22.5,-16,GL,1), cBox(28.6,1.6,66,0,28.6,-16,0xffffff),
-        cBox(32.4,8,70,0,13,-14,0x7a4a2a,1), cBox(33,4,3,0,9,52,CH,1), cBox(33,4,3,0,9,-52,CH,1), L(-11,52.4,0xfff6dc), L(11,52.4,0xfff6dc), ...wh(32,7), ...wh(-32,7), ...plateBits(0,9,53.7,1,'CHE-19F'), ...plateBits(0,14.4,-52.3,-1,'CHE-19F')]);
-      return [sedan, wagon]; }
-    const sedan=carGeo([cBox(32,12,96,0,12,0,0xffffff), cBox(28,10,44,0,22,-4,GL,1), cBox(28.6,1.6,30,0,27.8,-6,0xffffff),
-      cBox(32.6,3,97,0,7.5,0,DK,1), L(-11,48.2,0xfff6dc), L(11,48.2,0xfff6dc), L(-11,-48.2,0xc8202a), L(11,-48.2,0xc8202a), ...wh(30,8), ...wh(-30,8), ...plateBits(0,10,48.8,1,'F92-PEE'), ...plateBits(0,15.4,-48.2,-1,'F92-PEE')]);
-    const suv=carGeo([cBox(34,18,98,0,16,0,0xffffff), cBox(30,12,62,0,31,-10,GL,1), cBox(30.6,2,60,0,38,-10,0xffffff),
-      cBox(34.6,6,99,0,9,0,DK,1), cBox(26,1.2,50,-0,39.6,-10,DK,1), cBox(6,4,1,-12,20,49.2,0xfff6dc,1), cBox(6,4,1,12,20,49.2,0xfff6dc,1), cBox(6,5,1,-13,20,-49.2,0xc8202a,1), cBox(6,5,1,13,20,-49.2,0xc8202a,1),
-      ...wh(32,9), ...wh(-32,9), ...plateBits(0,13.6,49.6,1,'L37-HUJ'), ...plateBits(0,20.6,-49.2,-1,'L37-HUJ')]);
-    return [sedan, suv]; }
-
-  // the jitney today and in 1987: a little bus, its windows in a band, a white roof
-  function jitneyGeo(){ const GL=0x384858;
-    return carGeo([cBox(36,34,120,0,25,0,0xffffff), cBox(36.6,11,96,0,35,-8,GL,1), cBox(0.8,11,12,18,35,50,GL,1), cBox(0.8,31,13,-18.1,24.6,51,0xe4e4e4), cBox(1.2,31,0.6,-18.1,24.6,51,0x141016,1), cBox(1.2,14,4.4,-18.1,32,47.6,GL,1), cBox(1.2,14,4.4,-18.1,32,54.4,GL,1), cBox(34,14,1,0,33,60.2,GL,1), cBox(37,3,121,0,43.5,0,0xf8f8f8,1),
-      cBox(36.8,4,121,0,10,0,0x2a2a30,1), cBox(6,3,1,-12,16,60.4,0xfff6dc,1), cBox(6,3,1,12,16,60.4,0xfff6dc,1),
-      ...cWheel(-17,32,7,0xb0b0b4), ...cWheel(17,32,7,0xb0b0b4), ...cWheel(-17,-40,7,0xb0b0b4), ...cWheel(17,-40,7,0xb0b0b4)]); }
-
   // the trolley on Atlantic Avenue: a streetcar about 33 feet long and 10 high, green below, cream at the windows
   function trolleyGeo(){ const GL=0x4a5866;
     return carGeo([cBox(42,5,236,0,9,0,0x3a3440,1), cBox(40,26,230,0,25,0,0xffffff), cBox(40.6,20,226,0,48,0,BW.CREAM,1), cBox(41,12,206,0,49,0,GL,1),

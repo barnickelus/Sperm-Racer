@@ -123,5 +123,5 @@
 
   // ---------- once the town is built: what does not run in October ----------
   function build29(){
-    if(W.horse){ W.horse.g.visible=false; W.horse=null; }   // (the diving horse is a summer act)
+    if(W.horse){ W.horse.g.visible=W.horse.r.m.visible=false; W.horse=null; }   // (the diving horse is a summer act)
   }
