@@ -30,6 +30,7 @@ each place in 1987".
 - Cost, tablet mode, same place, old against new: game work 3.4 and 3.6 ms a picture, draw calls 355 and 371, triangles the same, loading 2.6 and 3.1 s here.
 - The other four years were photographed from one spot with the page of `529cc80` and with this one: the same.
 - `check-casting` and `check-attention` load parts of the game by themselves and had to be told the new names; nothing in them was loosened.
+- **Tested:** `check-all`, `body-test` and all ten browser tests passed on `876313d`.
 - I can measure the tunes but not hear them. He must say whether they please.
 
 ## 2026-12-28, twenty-seventh round: no unseen walls (not live yet)
