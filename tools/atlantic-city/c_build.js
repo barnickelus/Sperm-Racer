@@ -245,7 +245,9 @@
         if(rnd()<0.4 && !now) put(chims, {x:x+R1(20,w-20), y:top, z:zc+R1(-d/3,d/3), s:12, sy:R1(26,46), sz:12, c:0x8a4a3a});
         if(gone && !hall) empties.push({x:x+w/2, z:zc, w:w-4, d, face});
         if(shops){ const zf=face>0 ? z1 : z0, P2=shops===2, hx=Math.abs(Math.sin(x*0.0293+zf*0.0117+2.3)*43758.5453)%1, pk=a=>P2 ? PICK_H(a, x*1.7+zf) : PICK(a);   // (shops 2: the row added later, every choice by a number from its place)
-          const aw={x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:46, rx:0.32, ry:face>0?0:Math.PI, c:pk([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])};
+          // (on an avenue the awning ends over the pavement, short of the lamps, the trolley's poles and the stop signs along the kerb: it ran out over the
+          //  roadway, the poles stood up through it, and it cut CARS STOP HERE in half: seen on the film of 28 December 2026)
+          const over=z1===-14 ? 99 : Math.min(...[A.PACIFIC,A.ATLANTIC,A.ARCTIC].map(v=>Math.abs(zf-v)))-79, near=over>12 && over<43, aw={x:x+w/2, y:Y+66, z:zf, s:w-14, sy:6, sz:near?over/Math.cos(0.44):46, rx:near?0.44:0.32, ry:face>0?0:Math.PI, c:pk([BW.RED,BW.TEAL,0x2c3a6b,BW.MUST,0x3d6a5a,BW.PINK])};
           const ti=(P2 ? si2++ : si++)%shopTexts.length, front=z1===-14, own=now && front && timeOwned(x+w/2), kit=now && front && !own && macShop(x, x+w), pawn=TODAY() && front && !own && !kit && !W.pawnAt && x+w>PAWNP.x, t=own?OWN_SIGN[0]:kit?KIT_SIGN[0]:pawn?PAWN_SIGN[0]:shopTexts[ti], sc=pk(shopCols); if(front && !hall) (W.lots=W.lots||[]).push({x0:x, x1:x+w, t:shopTexts[ti], own});
           if(pawn) W.pawnAt={x0:x, x1:x+w, z:zf};   // (today, the first shop along from the pipe that is nobody else's is the pawn shop: g9b_pawn)   // (the shops along the boards are lots; one they bought in 1927 has their names over the door today: g5_time)
           const shut=TODAY() && !way && front && !own && !kit && !pawn && Math.abs(Math.sin(x*0.0137+3.1)*43758.5453)%1<0.27;   // (today a shop on the boards in four stands empty)
