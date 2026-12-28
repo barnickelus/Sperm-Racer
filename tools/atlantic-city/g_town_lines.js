@@ -792,7 +792,11 @@
       pl:[
         ['There’s a {bird} with {acc} that stands still for pictures. Tame as a dog.', 'A {bird} down here takes food and says thank you, near enough.', 'That {bird} with {acc}? Posed like a film star.'],
         ['They say there’s a tame {bird} about.', 'Somebody has been feeding a {bird} that poses for pictures.', 'There’s a friendly {bird} on the boards today, I’m told.'],
-        ['I heard there’s a {bird} that does tricks for money.', 'They say a {bird} down the boards can count to ten.', 'Somebody told me a {big} bird wears a hat and bows to ladies.'] ] },
+        ['I heard there’s a {bird} that does tricks for money.', 'They say a {bird} down the boards can count to ten.', 'Somebody told me a {big} bird wears a hat and bows to ladies.'] ],
+      hit:[
+        ['*A {bird} with {acc} knocked a grown person flat. I was standing right there.', 'That {bird} with {acc} comes down like a piano.', 'A {bird} with {acc} sat somebody down so hard the ground jumped.', 'Mind the {bird} with {acc}. It doesn’t stop.'],
+        ['They say a {bird} is knocking people off their feet.', 'Somebody got flattened by a {bird} today. Flat.', 'I heard a {bird} put somebody on the seat of their pants.'],
+        ['They say it was an eagle. With a motor.', 'I heard it knocked down a policeman, his horse, and the man selling peanuts.', 'Somebody told me a {big} bird knocked over a trolley.'] ] },
     // ---- off the sand ----
     dusk:['Come along. It’s getting dark.', 'That’s the sun gone. Up we go.', 'Supper. Everybody up.', 'Shake out the blanket. We’re going.', 'One last look at the water. There.', 'My feet are freezing. Come on.'],
     duskKid:['Five more minutes!', 'But I’m not cold!', 'Can we come back tomorrow?'],

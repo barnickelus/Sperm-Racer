@@ -72,7 +72,8 @@
   // ---- INTO A WALL (f_birds). Only when he was really going (faster than he cruises: leaning forward, or in a dive) and nearly head on,
   // into something solid; and not again for a while. Everything less is the soft bump of old: feathers, and he turns away. ----
   const SLAP_V=205, SLAP_REST=28;
-  function slapWall(B, nx, nz, hgt){ if(slapOff() || W.t<(B.noSlapT||0) || B.v<(B.gull ? SLAP_V : 268) || W.t<(B.wallT||0)) return false;   // (Vinny turns off a wall where Tony would not: only out of a stoop does he meet it) const r=B.r, feet=r.y-HOVER_H, sx=Math.sin(r.head), cz=Math.cos(r.head), blk=(x,z)=>groundFor(x,z,feet)>feet+16;
+  function slapWall(B, nx, nz, hgt){ if(slapOff() || W.t<(B.noSlapT||0) || B.v<(B.gull ? SLAP_V : 268) || W.t<(B.wallT||0)) return false;   // (Vinny turns off a wall where Tony would not: only out of a stoop does he meet it)
+    const r=B.r, feet=r.y-HOVER_H, sx=Math.sin(r.head), cz=Math.cos(r.head), blk=(x,z)=>groundFor(x,z,feet)>feet+16;
     let lo=0, hi=Math.max(2, Math.hypot(nx-r.x, nz-r.z)); for(let i=0;i<7;i++){ const m=(lo+hi)/2; if(blk(r.x+sx*m, r.z+cz*m)) hi=m; else lo=m; } const hx=r.x+sx*lo, hz=r.z+cz*lo;
     // which way the wall faces: along x or along z (the town is square to the shore), whichever way alone is open
     const ax=blk(hx+Math.sign(sx||1)*3, hz), az=blk(hx, hz+Math.sign(cz||1)*3); let ex, ez; if(ax && !az){ ex=-Math.sign(sx||1); ez=0; } else if(az && !ax){ ex=0; ez=-Math.sign(cz||1); } else if(Math.abs(sx)>Math.abs(cz)){ ex=-Math.sign(sx); ez=0; } else { ex=0; ez=-Math.sign(cz); }
@@ -133,7 +134,7 @@
     const f=SLAP.flash; if(f && f.visible){ const a=(W.t-f.userData.t)/0.15; f.visible=a<1; const s=f.userData.s*(0.55+0.6*Math.min(1,a*2.2)); f.scale.set(s,s,1); f.material.rotation=0.3*a; }
     let any=false; for(const B of W.birds) if(B.dz>0){ any=true; B.dz-=dt; B.r.spinT=B.slap || B.dz>0.25 ? 0.5 : 0; if(B.mode==='air' && !B.slap) B.dz=Math.min(B.dz,0.5); }
     if(any || SLAP.stars) for(const S of slapStars()){ const B=S.B, on=B.dz>0 && !B.slap; S.g.visible=on; if(!on) continue; const r=B.r, a0=W.t*5.2, k=clamp(B.dz*3,0,1); S.g.position.set(r.x, r.y+20, r.z); S.g.children.forEach((c,i)=>{ const a=a0+i*Math.PI/2; c.position.set(Math.cos(a)*8.5*k, 1.3*Math.sin(a*2), Math.sin(a)*8.5*k); if(i===3){ c.rotation.y=W.t*4; } }); }
-    bumpTick(dt); }
+    bumpTick(dt); slamTick(dt); }
 
   // ---- somebody saw it ----
   let SAWIT_P=null, BONK_P=null; const linesP=o=>{ const q={}; for(const k in o) q[k]=mindPrep(o[k]); return q; };
@@ -151,11 +152,12 @@
     if(SLAP.nearT<=0){ SLAP.nearT=0.12; const L=SLAP.near=[], R=70+B.v*0.2; if(r.y-groundFor(r.x,r.z,r.y-HOVER_H)<90) for(const q of attention.around(r.x,r.z)){ if(q.away || q.pl || !q.gA || q.pose===4 || q.pose===6 || q.where==='chair' || q.where==='stand' || q.where==='guard') continue; if(Math.abs(q.x-r.x)>(q.L||0)+R+40 || Math.abs(q.z-r.z)>(q.L||0)+R+40) continue; pplPos(q,_slq); if(Math.hypot(_slq.x-r.x,_slq.z-r.z)<R) L.push(q); } }
     // (a person is solid to him: he is the lighter, so it is he who is stopped and goes round. Not off the edge of anything)
     if(!B.slap && B.mode==='ground' && !IN.room) for(const q of SLAP.near){ if(q.pose===2) continue; pplPos(q,_slq); if(Math.abs(_slq.y-B.g)>12) continue; const dx=r.x-_slq.x, dz=r.z-_slq.z, d=Math.hypot(dx,dz)||0.01, R=9*(q.sc||1); if(d<R && W.t-(q.bonkT||-9)>0.5 && (W.t<SLAP.walkT || Math.abs(B.v)<12)){ const u=Math.min(R-d,60*dt), x=r.x+dx/d*u, z=r.z+dz/d*u; if(Math.abs(groundFor(x,z,B.g)-B.g)<3){ r.x=x; r.z=z; } } }
-    if(B.slap || W.t<SLAP.coolT || B.perch || (!B.gull && B.landing)) return; const air=B.mode==='air';   // (Vinny coming in to land sets down on them, he does not bounce off: g_perch.js) if(!air && (B.mode!=='ground' || Math.abs(B.v)<12 || W.t<SLAP.walkT)) return;
+    if(B.slap || W.t<SLAP.coolT || B.perch || (!B.gull && B.landing)) return; const air=B.mode==='air'; if(!air && (B.mode!=='ground' || Math.abs(B.v)<12 || W.t<SLAP.walkT)) return;   // (Vinny coming in to land sets down on them, he does not bounce off: g_perch.js)
     for(const q of SLAP.near){ if(q.bonkT && W.t-q.bonkT<5) continue; pplPos(q,_slq); const dx=r.x-_slq.x, dz=r.z-_slq.z, d=Math.hypot(dx,dz), sc=q.sc||1, h=r.y-HOVER_H-_slq.y+(q.pose===2||q.pose===7?10:0), tall=41*sc;
       if(d>9.2*sc+1.5 || h>tall+3 || h<-6) continue; const sn=Math.sin(r.head), cs=Math.cos(r.head); if(-(dx*sn+dz*cs)<0.2*d && h<tall-7) continue;   // (only if he was heading into them)
       q.bonkT=W.t; bumpDo(B, q, d>0.1 ? dx/d : -sn, d>0.1 ? dz/d : -cs, air && h>tall-9 ? 'top' : air ? 'air' : 'foot'); break; } }
-  function bumpDo(B, q, nx, nz, how){ const r=B.r, fast=B.v>200, was=[Math.sin(r.head),Math.cos(r.head),B.v], hurt=q.pose===2 || q.pose===7 ? false : knockBird(B, q, was[0], was[1], was[2], how, nx, nz);   // (first the person, while the bird is still where it struck and as fast)
+  function bumpDo(B, q, nx, nz, how){ const hard=slamOf(B, q, how); if(hard) return slamDo(B, q, nx, nz, how, hard);   // (out of a dive: g_slam.js)
+    const r=B.r, fast=B.v>200, was=[Math.sin(r.head),Math.cos(r.head),B.v], hurt=q.pose===2 || q.pose===7 ? false : knockBird(B, q, was[0], was[1], was[2], how, nx, nz);   // (first the person, while the bird is still where it struck and as fast)
     if(how==='foot'){ SLAP.walkT=W.t+3.5; SLAP.coolT=W.t+0.8; B.v=0; const x=r.x+nx*9, z=r.z+nz*9; if(Math.abs(groundFor(x,z,B.g)-B.g)<3){ r.x=x; r.z=z; } B.fall=Math.max(B.fall||0,7); B.fv=0; r.head=wrapA(r.head+(Math.random()<0.5?-1:1)*0.7); sfxBoing(0.4); burst(r.x,r.y+8,r.z,B.gull?0xf6f2ea:0x2c3a6b,4,24,0.4,3); }
     else { SLAP.coolT=W.t+1.6; const away=Math.atan2(nx,nz), hd=how==='top' ? wrapA(r.head+(Math.random()-0.5)*0.8) : wrapA(away+(Math.random()-0.5)*0.7), v=how==='top' ? clamp(B.v*0.8,80,190) : clamp(B.v*0.62,75,190);
       const vy=how==='top' ? 150 : 74; slapStart(B,'spin',{hd, v, vy}); B.mode='air'; r.x+=nx*4; r.z+=nz*4; sfxBoing(how==='top'?1:0.8, how==='top'); burst(r.x-nx*3,r.y+6,r.z-nz*3,B.gull?0xf6f2ea:0x2c3a6b,10,44,0.55,4); slapFlash(r.x-nx*4,r.y+8,r.z-nz*4,26); }

@@ -91,6 +91,7 @@
       r.glide=(!I.dive && !working)?1:0; r.stoop=I.dive?1:0;
       // move, and meet what is there
       const nx=r.x+Math.sin(r.head)*B.v*dt*IN.vk, nz=r.z+Math.cos(r.head)*B.v*dt*IN.vk; let ny=r.y+B.vy*dt;
+      if(slamSweep(B, nx, ny, nz)) return;   // (somebody is in the way: g_slam.js)
       const was=r.y-HOVER_H, g=groundFor(nx,nz,was), feet=ny-HOVER_H;
       if(B.noLandT>0) B.noLandT-=dt;
       // (Vinny, coming in to land, can set down on what the map of heights does not know: a head, a tram, a car. g_perch.js)

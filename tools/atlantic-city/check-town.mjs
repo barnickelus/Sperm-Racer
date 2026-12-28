@@ -45,7 +45,7 @@ rule('Every year has its day of news, and every piece has its hour, the way it e
 { const bad=[]; for(const {I} of items){ const ids=String(I.rec||'').match(/\b[A-Z]{3}-\d{3}\b/g)||[]; if(!ids.length && !['bank','snow','heron','dumpster'].includes(I.id)) bad.push(I.id+': none');   /* (the bankers’ meeting was in the game before the database: HISTORY.md; the snow is the almanac's; the Heron and the dumpster are the game's own story) */ for(const id of ids) if(!REC[id]) bad.push(I.id+': '+id); }
   rule('Every piece of news names the research records it was written from, and each of them is in the database.', !bad.length, bad.join(' / ')); }
 { const bad=[]; for(const {e,I,s} of tellings){ const src=(S.TOWN_SRC[I.src]||S.TOWN_SRC.paper)[e]||'the paper', out=S.newsFill(s.replace(/^\*/,''), I, src); if(/[{}]/.test(out) || out.length>90) bad.push(out); }
-  for(const k of ['th','pl']) for(const t of S.TOWN_L.rep[k]) for(const s of t){ const out=S.newsFill(s.replace(/^\*/,''), {gull:true}, null); if(/[{}]/.test(out) || out.length>90) bad.push(out); }
+  for(const k in S.TOWN_L.rep) for(const t of S.TOWN_L.rep[k]) for(const s of t){ const out=S.newsFill(s.replace(/^\*/,''), {gull:true}, null); if(/[{}]/.test(out) || out.length>90) bad.push(out); }
   rule('Every telling comes out a finished sentence, with nothing left blank, and short enough to fit a bubble: at most 90 letters.', !bad.length, bad.slice(0,6).join(' / ')); }
 { const seen=new Set(), twice=[]; for(const {e,I,s} of tellings){ const k=e+'|'+s; if(seen.has(k)) twice.push(s); seen.add(k); }
   rule('No telling stands twice in one year.', !twice.length, twice.join(' / ')); }

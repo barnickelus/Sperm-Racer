@@ -317,6 +317,7 @@
     vitalJolt(q, stim==='s' ? (o.own ? 0.7 : 0.25) : stim==='b' ? 0.45 : stim==='r' ? 0.2 : 0.08);
     // a sack of marvels on the boards: felt by their nature's drives first (g_drives), else the usual
     let act=o.act || null; const mv=!act ? marvelSeen(q, mi, stim) : null; if(mv){ act=mv.act; o.pool=mv.pool; o.marvel=mv.marvel; o.price=mv.price; }
+    { const sl=!act && !o.peer && slamAgain(q, mi, stim, B); if(sl){ act=sl.act; o.pool=sl.pool; o.sure=1; } }   // (it knocked them flat, once: g_slam.js)
     if(!act) act=mindChoose(q, mi, stim, o);
     const casting=mi.kid ? null : acCasting.actor(q,mi);
     const familiar=mi.mem[gl]>1;
@@ -360,10 +361,11 @@
     if(!mindFits(p, act) || !mindFree(p)) act=mindFits(p,'stare') && mindFree(p) ? 'stare' : 'none';
     mindReact(p, cat==='alarm'||cat==='call' ? 'n' : 'w', {act, peer:true, pool:PR[cat]}); }
   // a snack tossed: it flies from the hand and lands between them and the bird, for the bird to take
-  function mindDrop(q, k, why){ pplPos(q,_ms); return foodDrop(k, _ms.x, _ms.y, _ms.z, 40*q.sc, q, why); }
-  function foodDrop(k, hx, hy, hz, up, q, why){ const F=W.finds, B=me(); if(!F || !k || !F.proto[k.id]) return false; let dx=hx-B.r.x, dz=hz-B.r.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
+  function mindDrop(q, k, why, at){ pplPos(q,_ms); return foodDrop(k, _ms.x, _ms.y, _ms.z, 40*q.sc, q, why, at); }
+  function foodDrop(k, hx, hy, hz, up, q, why, at){ const F=W.finds, B=me(); if(!F || !k || !F.proto[k.id]) return false; let dx=hx-B.r.x, dz=hz-B.r.z; const l=Math.hypot(dx,dz)||1; dx/=l; dz/=l;
     const kindAt=(a,b)=>kindFor(a,b,hy), k0=kindAt(hx,hz); let p=null;
-    for(const s of [30, 26, l*0.55, l-8]){ if(s<4 || s>l-4) continue; const x=B.r.x+dx*s, z=B.r.z+dz*s, g=groundFor(x,z,hy); if(kindAt(x,z)===k0 && Math.abs(g-hy)<8){ p=[x,g,z]; break; } }
+    if(at){ const g=groundFor(at[0],at[1],hy); if(kindAt(...at)===k0 && Math.abs(g-hy)<8 && roomFor(at[0],at[1],3)) p=[at[0],g,at[1]]; else return false; }   // (knocked out of their hands, to just there)
+    else for(const s of [30, 26, l*0.55, l-8]){ if(s<4 || s>l-4) continue; const x=B.r.x+dx*s, z=B.r.z+dz*s, g=groundFor(x,z,hy); if(kindAt(x,z)===k0 && Math.abs(g-hy)<8){ p=[x,g,z]; break; } }
     if(!p){ const x=hx-dx*8, z=hz-dz*8, g=groundFor(x,z,hy); if(kindAt(x,z)!==k0 || Math.abs(g-hy)>=8) return false; p=[x,g,z]; }
     // (one of the finds lying about is used: one already taken, or else the farthest from the bird)
     let it=null, far=-1; for(const o of F.list){ if(o.once || o.onTake || o.quiet || o.fly) continue; if(o.gone){ it=o; break; } const d=Math.hypot(o.x-B.r.x,o.z-B.r.z); if(d>far){ far=d; it=o; } }
