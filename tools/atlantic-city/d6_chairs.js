@@ -62,7 +62,7 @@
     const all=B=>{ const o=[]; W.root.traverse(q=>{ if(q.isInstancedMesh && q.instanceMatrix===B.m.instanceMatrix) o.push(q); }); return o; }, D=[far,full,wheel].map(B=>({B, L:all(B)}));
     const d=new T.Object3D(), w=new T.Object3D(), m=new T.Matrix4(), show=(k,n)=>{ D[k].B.m.instanceMatrix.needsUpdate=true; for(const q of D[k].L) q.count=n; }; w.rotation.order='YXZ';
     W.anim.push(()=>{ const E=camera.position; let nf=0;
-      for(const c of C){ const q=c.L>0.5 ? pplBeat(W.t*c.sp+c.ph*c.L*2, c.L, c.hd) : [0,0,c.hd], hd=q[2], x=c.x+q[0]+Math.sin(hd)*20, z=c.z+q[1]+Math.cos(hd)*20;
+      for(const c of C){ const q=c.L>0.5 ? pplBeat((W.t-chairHeld(c))*c.sp+c.ph*c.L*2, c.L, c.hd) : [0,0,c.hd], hd=q[2], x=c.x+q[0]+Math.sin(hd)*20, z=c.z+q[1]+Math.cos(hd)*20;
         if(c.px!=null){ const s=(x-c.px)*Math.sin(hd)+(z-c.pz)*Math.cos(hd); if(Math.abs(s)<30) c.roll=((c.roll||0)+s/CHAIR_R)%(Math.PI*2); } c.px=x; c.pz=z; c.ph_=hd; c.d2=(x-E.x)**2+(z-E.z)**2+(MAP.DECK_Y+25-E.y)**2; c.nr=false; }
       const N=C.filter(c=>c.d2<REACH*REACH).sort((a,b)=>a.d2-b.d2).slice(0,K); N.forEach((c,i)=>{ c.nr=true; d.position.set(c.px,MAP.DECK_Y,c.pz); d.rotation.set(0,c.ph_,0); d.updateMatrix(); full.m.setMatrixAt(i,d.matrix);
         [[-16.2,CHAIR_R,-1,1],[16.2,CHAIR_R,-1,1],[0,3.6,13.6,0.42]].forEach(([wx,wy,wz,s],j)=>{ w.position.set(wx,wy,wz); w.rotation.set((c.roll||0)/s,0,0); w.scale.setScalar(s); w.updateMatrix(); m.multiplyMatrices(d.matrix,w.matrix); wheel.m.setMatrixAt(i*3+j,m); }); });

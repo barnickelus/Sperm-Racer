@@ -153,8 +153,9 @@
     const d=new T.Object3D(), open=h=>now ? (h>=10 || h<2) : (h>=9 && h<24);
     W.anim.push(()=>{ const B=W.tramB, on=open(W.hour); B.m.visible=on; if(B.h) B.h.visible=on;   // (its ink too, or a parked tram shows as a shadow)
       if(!on) return;
-      W.trams.forEach((c,i)=>{ const P=2*c.L, u=((W.t*c.sp+c.ph*P)%P+P)%P, east=u<c.L, s=east?u:P-u, slow=Math.min(1, s/60, (c.L-s)/60);   // (they ease in at the ends)
-        c.x=c.x0+s; c.z=east?122:182; c.east=east; c.slow=slow;   // (eastbound on the town side, westbound on the sea side: they never meet head on)
+      W.trams.forEach((c,i)=>{ const dt=clamp(W.t-(c.tl||W.t),0,0.1); c.tl=W.t; c.go=clamp((c.go==null ? 1 : c.go)+(c.x && tramWaits(c) ? -1.4 : 0.8)*dt,0,1); c.hold=(c.hold||0)+dt*(1-c.go);   // (it waits for who is down in its way: g_aside)
+        const P=2*c.L, u=(((W.t-c.hold)*c.sp+c.ph*P)%P+P)%P, east=u<c.L, s=east?u:P-u, slow=Math.min(1, s/60, (c.L-s)/60);   // (they ease in at the ends)
+        c.x=c.x0+s; c.z=east?122:182; c.east=east; c.slow=slow*c.go;   // (eastbound on the town side, westbound on the sea side: they never meet head on)
         d.position.set(c.x, Y, c.z); d.rotation.set(0, east?Math.PI/2:-Math.PI/2, 0); d.updateMatrix(); B.m.setMatrixAt(i,d.matrix); });
       B.m.instanceMatrix.needsUpdate=true; }); }
 

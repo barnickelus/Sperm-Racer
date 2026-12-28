@@ -14,7 +14,9 @@
   const SLAM_AS={rage:'scold', hunt:'chase', panic:'flee', cheer:'clap', gape:'stare', rush:'closer', swoon:'stare'}, SLAM_AGAIN={1:'scold', 2:'closer', 3:'guard', 4:'stare', 5:'back', 6:'panic', 7:'cheer', 8:'shoo', 9:'shrug'};
   // how hard, 0 (no more than a bump) to 1: what counts is the pace he really comes with, along and down
   function slamOf(B, q, how){ const v=Math.hypot(B.v, B.vy||0); return how==='foot' || v<SLAM_V || mindOf(q).kid || (q.sc||1)<0.75 ? 0 : 0.2+0.8*clamp((v-SLAM_V)/200,0,1); }
-  const slamStays=q=>q.pose===2 || q.pose===7 || !!q.pusher || gaitOf(q,20).old>0.9;
+  const slamStays=q=>q.pose===2 || q.pose===7 || !!q.pusher || W.t-(q.stoodT||-99)<60 || gaitOf(q,20).old>0.9;
+  // (nobody is made to sit down among the cars: who is struck in the middle of a road staggers, and stays up)
+  const slamRoad=(x,z)=>z<-70 && ([MAP.PACIFIC,MAP.ATLANTIC,MAP.ARCTIC].some(a=>Math.abs(z-a)<MAP.AVE_W/2) || Math.abs(x-MAP.STREET*Math.round(x/MAP.STREET))<42);
   // (what only one who went down can say, or can be said of them)
   const SLAM_DOWN=/backside|sit down|sat down|sitting|sit-down|on my|down (here|we go|well|there)|way down|went down|there I go|I flew|the (bottom|floor|ground)|lie here|getting up|help me up|hold me|standing here|flattened|off their feet|’s down|bottom|walking/i;
   const slamLine=(k,q,B,who)=>{ const up=slamStays(who||q) && k!=='again' && k!=='old'; let s=slamPick(k,q,B); for(let i=0;up && s && SLAM_DOWN.test(s) && i<9;i++) s=slamPick(k,q,B); return up && s && SLAM_DOWN.test(s) ? null : s; };
@@ -35,13 +37,13 @@
 
   // which way they fly: the way they are struck, or as near to it as leaves them clear of walls, benches, edges and other people; and if there is
   // no room anywhere, not so far
-  function slamWay(q, p, x, z, far){ const v=q.L>0.5 && q.pose===1 && !(q.act && W.t<q.act.t1) ? 0.6*paceOf(q) : 0, wx=p.x+Math.sin(p.hd)*v, wz=p.z+Math.cos(p.hd)*v, fy=p.y+4, k0=kindFor(p.x,p.z,fy), g0=groundFor(p.x,p.z,fy), O=[]; for(const o of attention.around(p.x,p.z)){ if(o===q || o.away || !o.gA) continue; pplPos(o,_slw); if(Math.abs(_slw.y-p.y)<20 && Math.hypot(_slw.x-p.x,_slw.z-p.z)<90) O.push(_slw.x,_slw.z); }
-    let best=null, bs=-1e9; for(const a of [0,0.35,-0.35,0.7,-0.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,3.1]){ const c=Math.cos(a), s=Math.sin(a), X=x*c+z*s, Z=z*c-x*s, ex=wx+X*far-p.x, ez=wz+Z*far-p.z, l=Math.hypot(ex,ez)||1; let f=0; for(let d=8;d<=l+10;d+=5){ const u=p.x+ex/l*d, w=p.z+ez/l*d; if(!roomFor(u,w,5) || kindFor(u,w,fy)!==k0 || Math.abs(groundFor(u,w,fy)-g0)>=5) break; f=d; }
+  function slamWay(q, p, x, z, far){ const v=q.L>0.5 && q.pose===1 && !(q.act && W.t<q.act.t1) ? 0.6*paceOf(q) : 0, wx=p.x+Math.sin(p.hd)*v, wz=p.z+Math.cos(p.hd)*v, fy=p.y+4, k0=kindFor(p.x,p.z,fy), g0=groundFor(p.x,p.z,fy), wh=wheelsAt(p.x,p.z,7), O=[]; for(const o of attention.around(p.x,p.z)){ if(o===q || o.away || !o.gA) continue; pplPos(o,_slw); if(Math.abs(_slw.y-p.y)<20 && Math.hypot(_slw.x-p.x,_slw.z-p.z)<90) O.push(_slw.x,_slw.z); }
+    let best=null, bs=-1e9; for(const a of [0,0.35,-0.35,0.7,-0.7,1.1,-1.1,1.6,-1.6,2.2,-2.2,3.1]){ const c=Math.cos(a), s=Math.sin(a), X=x*c+z*s, Z=z*c-x*s, ex=wx+X*far-p.x, ez=wz+Z*far-p.z, l=Math.hypot(ex,ez)||1; let f=0; for(let d=8;d<=l+10;d+=5){ const u=p.x+ex/l*d, w=p.z+ez/l*d; if(!roomFor(u,w,5) || kindFor(u,w,fy)!==k0 || Math.abs(groundFor(u,w,fy)-g0)>=5 || !wh && wheelsAt(u,w,7) || slamRoad(u,w)) break; f=d; }
       const free=clamp((f-8)/l,0,1); let n=0; const tx=p.x+ex*free, tz=p.z+ez*free; for(let i=0;i<O.length;i+=2){ const d=Math.hypot(O[i]-tx,O[i+1]-tz); if(d<20) n+=1-d/20; } const sc=free*3-Math.abs(a)*0.55-n*1.6; if(sc>bs){ bs=sc; best=[X,Z,free]; } }
     return best; }
   const _slw={};
 
-  function slamDo(B, q, nx, nz, how, k){ const r=B.r, own=B===me(), mi=mindOf(q), sc=q.sc||1, stays=slamStays(q), stuck=q.pose===2 || q.pose===7, sn=Math.sin(r.head), cs=Math.cos(r.head), top=how==='top'; pplPos(q,_slm);
+  function slamDo(B, q, nx, nz, how, k){ const r=B.r, own=B===me(), mi=mindOf(q), sc=q.sc||1, stuck=q.pose===2 || q.pose===7, sn=Math.sin(r.head), cs=Math.cos(r.head), top=how==='top'; pplPos(q,_slm); if(slamRoad(_slm.x,_slm.z)) q.stoodT=W.t; const stays=slamStays(q);
     // the blow, on who weighs so much: the heavier, the less they fly
     const M=74*Math.pow(sc,2.4)*(1+0.34*Math.max(0,gaitOf(q,20).fat)), J=(105+135*k)*Math.pow(M/74,0.8); let x=sn*0.8-nx*0.45, z=cs*0.8-nz*0.45; const l=Math.hypot(x,z)||1; x/=l; z/=l; let room=1; if(!stuck && !stays){ const w=slamWay(q,_slm,x,z,J/M*12.4*(top ? 0.75 : 1)); x=w[0]; z=w[1]; room=0.3+0.7*w[2]; }
     const h=Math.max(r.y-HOVER_H-_slm.y+3,(top ? 34 : 14)*sc), c=Math.cos(_slm.hd), s=Math.sin(_slm.hd), off=clamp(((r.x-_slm.x)*c-(r.z-_slm.z)*s)*0.5,-3*sc,3*sc), lt=mi.lt||'ESTJ';
@@ -54,7 +56,7 @@
     vitalJolt(q,1); mi.busy=W.t+15; mi.mem[B.gull ? 'G' : 'V']++; mi.slamT=W.t; folkMark(q,B,FK.HIT); acSpeech.stop(); birdsReset(5); SL.n++;
     mindLater(0.05, ()=>slamSay(q, slamLine('hit',q,B), 'jump', 2.4, 2));
     const F=mindFoods(); if(F.length) for(let i=0;i<2;i++){ const a=Math.atan2(x,z)+(i ? -1 : 1)*(0.7+0.6*Math.random()), d=30+16*Math.random(), at=[_slm.x+Math.sin(a)*d, _slm.z+Math.cos(a)*d]; mindLater(0.1+0.1*i, ()=>mindDrop(q, F[Math.floor(Math.random()*F.length)], 'drop', at)); }   // (well to the side: they are about to sit down)
-    SL.list=SL.list.filter(e=>e.q!==q); SL.list.push({q, B, k, e:mi.e, t0:W.t, st:down ? 0 : 1, stuck, said:0, t:0, old:stays && !stuck && !q.pusher, seq:SLAM_DO[mi.e].filter(a=>a!=='swoon' || down), rec:PPL.rec});
+    SL.list=SL.list.filter(e=>e.q!==q); SL.list.push({q, B, k, e:mi.e, t0:W.t, st:down ? 0 : 1, stuck, said:0, t:0, old:!stuck && !q.pusher && gaitOf(q,20).old>0.9, seq:SLAM_DO[mi.e].filter(a=>a!=='swoon' || down), rec:PPL.rec});
     slamCrowd(q, B, _slm.x, _slm.z);
     if(!(own && !B.gull && Math.random()<0.45 && tonyBacks(q, 4.4))) birdEvent('slam',{who:B, delay:4.2, force:1}); }
 

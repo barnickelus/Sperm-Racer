@@ -40,6 +40,11 @@ speed to be more impactful to the npc and it should crank their personality type
   - *Everyone else.* Who stands by jumps; the kind come running (two at most), some laugh, some film it in 2027, the worriers run. The town tells it on (`TOWN_L.rep.hit`): an eagle with a motor by the third mouth. Whoever was struck knows that bird again (`FK.HIT`; `SLAM.again`).
   - *The birds* have 32 exchanges for it: Tony proud, Vinny appalled at himself.
   - *Felt:* the moment is held for a fifth of a second (`slamTime` on the world's clock), the lens jolts, feathers, a thump when they land. `slamSweep` looks along the whole way a fast bird goes in one step, or he would be through them between two pictures.
+  - *Nobody is run over* (`g_aside.js`, seen in a film: a rolling chair went through a woman who sat dazed on the boards). A chair waits for who is down, for who has stopped in its lane, for a bird, and for a
+    chair that waits before it; the act "making room" holds its three people, and the chair's place is reckoned with the same wait (`chairHeld`). A little tram waits for who is down (`c.hold`, `d2_details.js`). Nobody is thrown under
+    either (`wheelsAt`), nor into a road; who is struck in the middle of a road staggers and stays up (`slamRoad`).
+- **A second way to stop the town**, found by `dive-test.mjs` and live since the twenty-fifth round: whoever was struck in the half second after being told to leave a line in front of a stand had no step to go on with (`walksTick`, `g_walks.js`: `steps:[null, ...]`).
+- `foot-test.mjs` looked at the little tram once; in the thin crowd of 2027 nobody was near it and the test failed for want of anything to see. It now tries up to six times.
 - 1,246 new takes, and 186 more in the old accents, with the free local voice model and the same settings as before; nothing of Vinny's is touched. (`pack-scenes.py pack` needs the same `--want` as `jobs` had, or it packs nothing.)
 - For whoever films this: the page draws two or three times for each picture taken, some 20 seconds a frame in the test browser; let it draw once for each picture (3 seconds). And stand across the walk, never in line with it, or everybody walks into the lens.
 - `body-test.mjs` now strikes people down as well (432 blows), and **`dive-test.mjs`** is new, a ninth browser test: walls and people, five years.
