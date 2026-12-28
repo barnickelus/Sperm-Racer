@@ -149,7 +149,7 @@
     const lid=new T.Mesh(new T.CircleGeometry(127,32).rotateX(Math.PI/2), mat(Object.assign({key:'crlid', frag:`{ float a=atan(vLp.z,vLp.x); diffuseColor.rgb=mix(${g3(0xf6e6c4)}, ${g3(0xe8b0a0)}, step(0.5,fract(a*${PN.toFixed(1)}/6.28318)))*(0.8-0.2*uNight); }`},LOC))); lid.position.y=101; G.add(lid);
     const top=solid(new T.CylinderGeometry(9,134,62,32,1).translate(0,145,0), 0xffffff, Object.assign({key:'crtop', frag:`{ float a=atan(vLp.z,vLp.x); vec3 c=mix(${g3(BW.RED)}, ${g3(BW.CREAM)}, step(0.5,fract(a*${PN.toFixed(1)}/6.28318))); diffuseColor.rgb=mix(c, ${g3(BW.GOLD)}, step(length(vLp.xz),14.0)); }`},LOC)); G.add(top);
     const fl=solid(bwMerge([{g:new T.CylinderGeometry(6,9,9,12), m:bwM(0,180,0,1), c:BW.GOLD},{g:new T.SphereGeometry(7,10,8), m:bwM(0,190,0,1), c:BW.GOLD},{g:new T.CylinderGeometry(0.9,0.9,34,6), m:bwM(0,212,0,1), c:BW.WHITE},{g:new T.BoxGeometry(22,11,0.8), m:bwM(11.5,222,0,1), c:BW.RED},{g:new T.BoxGeometry(22,3.4,1), m:bwM(11.5,222,0,1), c:BW.CREAM}]), 0xffffff, {}); G.add(fl);
-    hfDisc(x,z,120,Y+150,1,false,Y+90); hfDisc(x,z,104,Y+90,1);   // (the horses going round are no way through)
+    hfDisc(x,z,120,Y+150,1,false,Y+90); hfDisc(x,z,109,Y+90,1);   // (the horses going round are no way through, nor their riders' feet)
     // the horses: ten outside, eight within, of four carvings and six coats; brass poles; two seats like shells for those who won't ride
     for(let i=0;i<12;i++) rnd();   // (the old carousel's twelve colours: drawn still, or the whole town after it is dealt out anew and people sit in one another)
     const RW=[]; for(let i=0;i<10;i++) RW.push({r:99,a:i/10*6.28318,s:0.8,v:i%6,k:i}); for(let i=0;i<8;i++) if(i%4!==3) RW.push({r:64,a:(i+0.5)/8*6.28318,s:0.68,v:(i*5+2)%6,k:i+3});
