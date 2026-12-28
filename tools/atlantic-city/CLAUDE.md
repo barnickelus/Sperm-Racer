@@ -108,7 +108,7 @@ sounds to judge, not code.
 - **Whoever is near has a heart and lungs** (`g_vital.js`, his idea of 2026-12-24): what they do (1 to 10), then the heart, the breath, the voice, and what they do next, in that order. A new gesture that costs effort gets its number in `VT_WORK`
   or `VT_KD`; how winded somebody looks, sounds or acts is read from `vitalOf(q)`, never written for one scene. `check-vital.mjs` holds it (no browser, a second).
 - **A push is a force, not a written movement** ("youre trying to puppet the look of gravity when a force needs to be applied", 2026-12-24). Who is knocked is a body with weight (`g_body.js`): change its weights, muscles or limits, never
-  its poses. The feet it starts from are the walker's own (`gaitFeet` in `g_knock.js`): what changes a step in `PPL_VTX` is changed there and in `gaitOf` too.
+  its poses. The feet it starts from are the walker's own (`gaitFeet` in `g_knock.js`): what changes a step in `PPL_VTX` is changed there and in `gaitOf` too. `node check-figure.mjs` holds the knees of a walk to a walker's.
 
 ## How people are drawn (the steward's rules, 2026-12-22 and 23)
 

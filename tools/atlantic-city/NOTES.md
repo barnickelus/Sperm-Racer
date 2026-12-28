@@ -7,12 +7,12 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since the evening of 27 December 2026** at his word ("Put live"): the twenty-fourth round, whole (speech cards and signs lettered by their year, the built
-rooms, the two new errands, the birds' new traits, crash remarks that count, Tony's natural voice with his accent and 10% more range, his wider singing). Edition
-`5114f784`, main at `c0daf30`. All 1,177 live files match the build (the typefaces in `ac-fonts/` among them); all five years, the voices and the racing game were
-opened on the live site without an error. Where an entry below says "not live", it was so when written.
+**Live since 28 December 2026** at his word ("Make those improvements, then go live"): the twenty-fifth round, whole (people at play and in line, women's figures that
+vary, shop windows that hold what the sign sells, accents by the record, the net haul and the other street details, people who walk upright). Edition `aa6abfc5`, main at
+`3b80f00`. All 1,493 live files (388 MB) match the build; all five years, the voices and the racing game were opened on the live site without an error. Where an entry
+below says "not live", it was so when written.
 
-## 2026-12-27, twenty-fifth round (NOT live): what people do, windows close to, who speaks how
+## 2026-12-27, twenty-fifth round (live): what people do, windows close to, who speaks how
 
 He asked "Still open?" and answered the open questions: women's hips and breasts "should vary amongst characters"; accents: "i would try defer to historical accuracy";
 "Tonys sing is good for now".
@@ -52,10 +52,14 @@ He asked "Still open?" and answered the open questions: women's hips and breasts
   keeps it until it has passed (`r.ts`; handed to the picture in what is left of `aOff.y` under a thirty-second of a unit, so nothing more is sent). It was in the live
   version too, and rare: the foot test met it once in several runs. In that test the two scenes with a bird among walkers are now played on until enough people were seen, as
   two others already were (2027's thin crowd gave 4 to 13 in a hundred for one and the same version); the limit is the same.
-- **Tested:** all 15 checks and all eight browser tests (foot, play, rest, overlap, ground, money, roof, glow) pass on `a970b49`; nothing but these notes has changed since.
-- **Open:** his word to put this round live. Not yet answered by him: is the background music at the right level on the iPad, and can he hear Don Pelicano. **Next for the
-  walk:** seen from the side people look a little crouched just after the heel lands: the standing knee gives by 28 to 30 degrees at an ordinary pace (`acwHip`), where a
-  walker's gives nearer 20 (from general knowledge, not a record); it is nearly straight in the middle of the step, as it should be. The live game has it too.
+- **People walk upright** (28 December, his word: "Make those improvements, then go live"; `acwFoot`, `acwHip` in `PPL_GAIT`, the same sums in `gaitFeet`). The knee of the
+  leg that stands gave by 28 to 31 degrees as the weight came on it at an ordinary pace, by 38 in a hurry. Now it gives by 17 to 22, is at 10 to 12 in the middle of the
+  step, and has folded to some 40 when the foot leaves the ground, over the ball and then the tip of the toes. The numbers came from a search that held the planted foot
+  still, kept the hips' rise and fall soft and brought the knee as near as it could to a walker's curve (that curve is from general knowledge, not a record).
+  Those who stop, and those who are knocked, go by where the foot passes under the hip: that is `acwOff` in the picture and `off` from `gaitOf` in the page, one number
+  for both. The old and stooped still walk with bent knees (25), and running is as it was. `check-figure.mjs` holds the knees to it.
+- **Tested:** all 15 checks and all eight browser tests (foot, play, rest, overlap, ground, money, roof, glow) pass on `be5d3cb`, the version that went live.
+- **Open:** not yet answered by him: is the background music at the right level on the iPad, and can he hear Don Pelicano.
 
 ## 2026-12-27, twenty-fourth round (live): the look of each year, and livelier people
 
