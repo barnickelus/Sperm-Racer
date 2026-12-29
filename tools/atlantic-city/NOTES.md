@@ -11,6 +11,46 @@ were moved here on that day, lightly edited to leave out that project's own chec
 Edition `8a63ab45`, main at `3612cdb`, the branch up to `c644dbf`. All 1,569 live files (407 MB) match the build; all five years, the voices and the racing game were opened on the live
 site without an error. Where an entry below says "not live", it was so when written.
 
+## 2026-12-29, thirty-first round: Tony tried twelve ways, a tool to see a voice, Vinny's first tries (not live; nothing of it is in the game)
+
+**His words, in order.** "Yes, record Tony's lines with the new voice maker", then "Pause the voice run for now. Clearly define the two versions. Let me hear some new samples". On the two: "I like version 1's pitch and a
+little more goofiness. The second version sounds more realistic though." Then "Try again", "5 is better, try again based off 5", "8 is the best so far. I think the one attribute it's missing is his tuff guy front
+that he puts up but he really harmless", "I kinda want to hear 9 and 10 a slightly higher pitched like 1", and last: "I think 12 is the best so far. I just realized that Vinny's voice is a generic voice from the voice
+maker, we'll need to make adjustments. I wonder if there's anything you can build to help with modulation, cadence, rhythm, and get the accent right. Or, if theres a different way to visualize it for you to really
+analyze what a real accents and human rhythms".
+
+**Where Tony stands.** The recording of his lines is **paused** (598 of 1,908 spoken takes of "version 2" were made and are not used). Version 1 is the Tony in the game (the first voice maker). **12 is his best so far**;
+it is not recorded, not packed, and he has not said to record it. How 12 is made is written in `VOICES.md` ("Acting on the cue"); the scripts that made the samples were scratch files and are not in the repo, so the
+recipe there is what a new session has. Reshaping the sound *after* the second maker (versions 3 and 4) cost the realism he liked and is dropped: only the cue is shaped. The bigger sister model (version 6) lost to 5.
+
+**A tool to see a voice: `voicescope.py`** (in the repo; `VOICES.md`, "Seeing a voice"). It measures a recording's beat, tune and accent and draws a score, a mouth map and strips. Measured: 26 real people reading one
+paragraph (17 of North Jersey and New York City, 9 of the West and the Plains; Speech Accent Archive, CC BY-NC-SA 4.0, measured only, nothing of theirs kept in the repo), and Tony 1, Tony 12 and Vinny reading the same.
+What it showed:
+
+- **At a comma real people keep the voice up** (middle of the group 1.5 half steps under their middle; 8 in 10 between -4.7 and +0.7) and take a real wait (about half a second in a list). **Tony drops to the floor at
+  every comma** (-8.6 in version 1, -8.9 in 12) and runs through with one short wait. His sentence ends are deeper than the readers' too (-8.6 and -6.8 against -3.2). The fall belongs at the full stop, not at the comma.
+  The front of 12 makes it worse: it lands a fall before *every* wait. Not yet changed.
+- **Loud against soft**: version 1 is flat (3.9 dB; people 5.5 to 9.3); 12 is a person's (6.3).
+- **The beat** of the first maker is at the even edge of people (39 and 38 for Tony 1 and Vinny; people 38 to 52); 12 is 45.
+- **Th.** In the archive's own transcriptions of five of the local readers there is no plain d for a th in 55 places (48 true th, 7 melted into the n or s before). That is his own ear's finding for Tony. **Vinny in
+  the game still says "dis" and "dats"** (his accent `jersey` in `make-voices.py`); the recogniser hears it so. Not changed: it is his to say.
+- **Tight a** (ask, bags against snack): ours (+1.1, +1.3, +0.6) are inside the local people's spread and above everybody from elsewhere. **The r**: local readers split (some sound it, some drop it); Tony 1 softens it as
+  he asked on 24 December (9), Vinny 13, and 12 sounds it fully (26): **the second maker reads the words from plain spelling, so the accent it has is only what it catches from the cue.**
+- Limits, plainly: the people are *reading*, which is flatter than talk; the vowel readings rest on one to three words a vowel and are rough (the r agreed with the transcribers in 5 of 5, the tight a in 2 of 2; the
+  "aw" reading is muddied by the l of "call" and "small" and tells the two groups of people apart not at all).
+
+**Vinny.** His voice was approved on 22 December ("Vin's voice is good"); on 29 December he called it generic. Four first tries were made as samples on six of his lines, all through the second maker with his own take as
+the cue (letters, so as not to be mixed up with Tony's numbers): **A** the cue as it is; **B** a voice of his own (a slightly bigger throat and a little gravel put on the cue); **C** B lower and drier; **D** a lighter,
+younger throat, no gravel. The maker followed the cue: gravel 9.4 dB of tone over noise today, 7.4 in B and C; the throat bigger in B, smaller in D; C sits 1.6 half steps lower. He has not answered yet.
+**Nothing of Vinny's in the game is touched.**
+
+**Sent to him**: four films of Tony (5 and 6; 7 and 8; 9 and 10; 11 and 12), the three pictures of the tool, and the film of Vinny's four tries.
+
+**Open, asked of him**: record all of Tony's spoken lines as 12 on the working copy (about five hours, more if the best of several takes is chosen)? The front on every line, or strongest only when he tells somebody
+off? Which way for Vinny, and is his th to be a real th like Tony's? The comma fix for Tony (keep the voice up at a comma, fall only at the end) is proposed, not made.
+
+**Not run this round**: the browser tests and `body-test` (no game code changed). `node check-all.mjs` passed after the notes.
+
 ## 2026-12-29, thirtieth round: the blow shared, one figure at three distances, a voice that comes to rest, a second voice maker (not live)
 
 His words through the day. With a picture of the star over a collision: "I dont think we need The impact design , it covers the actual collision. I dont think vinny or tony should just bounce and fly off on the greater collisions. There should be
