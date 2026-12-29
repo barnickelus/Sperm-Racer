@@ -82,7 +82,7 @@
   // (what they cry out stands on the far side of their head from him, not over the two of them)
   function slamCard(at, s){ const S=SL.shot.S, o=slamHeld(S); if(Math.hypot(at.x-o[0],at.z-o[2])<26){ at.x+=S.d[0]*s*1.5; at.z+=S.d[1]*s*1.5; } }
   // where he comes down: past their feet, or else beside them; on the same ground, clear of walls, wheels and whoever else is there
-  function slamSpot(S, r){ const q=S.q, a=q.act, b=a && a.body, [dx,dz]=S.d; let x, z; if(b){ x=a.x0+b.P.x/BODY.U; z=a.z0+b.P.z/BODY.U; } else { pplPos(q,_slm); x=_slm.x; z=_slm.z; } pplPos(q,_slm); const y=_slm.y+4, g0=groundFor(x,z,y), sc=S.sc, F=S.up ? (q.pose===2 || q.pose===7 ? 27 : 18) : 34, near=[]; for(const o of attention.around(x,z)){ if(o===q || o.away || !o.gA) continue; pplPos(o,_slw); if(Math.abs(_slw.y-_slm.y)<20) near.push(_slw.x,_slw.z); }
+  function slamSpot(S, r){ const q=S.q, a=q.act, b=a && a.body, [dx,dz]=S.d; let x, z; if(b){ x=a.x0+b.P.x/BODY.U; z=a.z0+b.P.z/BODY.U; } else { pplPos(q,_slm); x=_slm.x; z=_slm.z; } pplPos(q,_slm); const y=_slm.y+4, gq=groundFor(x,z,y), g0=gq>y+8 ? _slm.y : gq, sc=S.sc, F=S.up ? (q.pose===2 || q.pose===7 ? 27 : 18) : 34, near=[]; for(const o of attention.around(x,z)){ if(o===q || o.away || !o.gA) continue; pplPos(o,_slw); if(Math.abs(_slw.y-_slm.y)<20) near.push(_slw.x,_slw.z); }
     for(const [f,s] of [[F,0],[F-3,11],[F-3,-11],[F*0.5,19],[F*0.5,-19],[-4,23],[-4,-23],[-22,0]]){ const X=x-dx*f*sc+dz*s*sc, Z=z-dz*f*sc-dx*s*sc, g=groundFor(X,Z,y); if(Math.abs(g-g0)>5 || !roomFor(X,Z,6) || wheelsAt(X,Z,9,1.5)) continue; let no=false; for(let i=0;i<near.length;i+=2) if(Math.hypot(near[i]-X,near[i+1]-Z)<13) no=true; if(!no) return [X,g,Z]; }
     return null; }
   function slamDone(B){ const C=W.cam; if(SL.shot && SL.shot.B===B){ if(!C.drag) C.dyaw=wrapA(C.yaw-B.r.head-Math.PI); SL.shot=null; } SLAP.coolT=W.t+1.6; }
@@ -93,7 +93,7 @@
     if(I && I.flapPress && S.ph>=1 && S.all>0.9) return slamAway(B);
     if(S.ph===0){ // against them, and down with them
       const o=slamHeld(S), n=o[3], w=Math.exp(-t*8)*Math.sin(t*42), e=sm(0,0.07,t), off=S.top ? 0 : 3.4*sc+5.4, cx=o[0]-dx*off*Math.cos(n), cy=o[1]+(S.top ? 4.5*sc+3 : off*Math.sin(n)), cz=o[2]-dz*off*Math.cos(n); slapAir(B, true, true); B.mode='air';
-      const Y=Math.max(cy, r.surfY+5)-SLAP_C; r.x=lerp(S.from[0],cx,e); r.y=lerp(S.from[1],Y,e); r.z=lerp(S.from[2],cz,e); S.px=S.top ? n*0.7*e : (-Math.PI/2+n)*Math.max(0.35,e); S.sx=1.14+0.1*w; S.sy=0.42-0.1*w; S.sz=1.1+0.1*w;
+      const Y=Math.max(cy, Math.min(r.surfY, o[1])+5)-SLAP_C;   /* (under an awning or hard by a wall the ground of the map is the roof: he stays with them, not up there) */ r.x=lerp(S.from[0],cx,e); r.y=lerp(S.from[1],Y,e); r.z=lerp(S.from[2],cz,e); S.px=S.top ? n*0.7*e : (-Math.PI/2+n)*Math.max(0.35,e); S.sx=1.14+0.1*w; S.sy=0.42-0.1*w; S.sz=1.1+0.1*w;
       const L=q.act && q.act.body && q.act.body.fl; if(L && L.thud && S.n===0){ S.n=t; } if(!q.gA || q.away || (S.n ? t>S.n+0.06 : t>(S.up ? 0.5 : 1.7))){ const p=slamSpot(S, r); if(!p) return slamAway(B); S.p0=[r.x,r.y,r.z]; S.p1=p; S.a0=S.px; S.ph=1; S.t=0; S.kd=kindFor(p[0],p[2],p[1]+2); }
       return; }
     if(S.ph===1){ // off them, over backwards: Tony half round, Vinny all the way
