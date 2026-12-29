@@ -267,6 +267,55 @@ voice2.py say --model DIR --like tony.wav --ear EARDIR --out OUTDIR --jobs jobs.
 
 It does not sing, and it has no accent rules: the accent is whatever is in the sample.
 
+## Acting on the cue (how Tony's version 12 is made; samples only)
+
+The second voice maker says a line in the manner of the sound it is led by. So the acting is put on the **cue**, never on what comes out (reshaping the output cost the realism the steward liked; he heard it).
+
+- For each line the lead is that line's own take from the game's pack (a made voice, never a real person's): the cue, a quarter second, the cue again, a quarter second, then filler in the same manner, ten seconds in all.
+- **5**: the cue as it is. **8**: the cue's tune made wider (peaks ×1.6, lows ×1.24, about a pivot 0.63 half steps over the middle). His word on 8: "the best so far", missing "his tuff guy front that he puts up but he
+  really harmless".
+- **The front** is put on the cue with five dials: the tune moved down (`drop`, half steps) and its peaks and lows stretched (`up`, `low`), a firm fall over the last 0.28 s before each wait unless the voice is rising
+  (`fall`, half steps), the loud syllables made louder against the soft (`punch`), the waits shortened (`gap`). The tune is kept between 82 Hz and 267 Hz.
+  **12** (his "best so far", 29 December 2026): `drop -0.6, up 1.6, low 1.15, fall 2.5, punch 1.5, tone 1.0, gap 0.6`; the filler is his bark lines shaped the same way. (11: the same with `fall 1.5, punch 1.25,
+  gap 0.75`. 9 and 10 sat lower: `drop 1.0` and `2.2`.) A harder push sends the voice up, so some takes are made with the cue a little lower (`drop 0.6, up 1.7`) and the take nearest version 1's middle is chosen.
+- Every take is listened to by the recogniser; a take with a wrong word is thrown away (about 6 to 8 in 10 pass). "shoe" and "shoo", "partna" and "partner" are one word said.
+- Measured on six lines: version 1 middle 143 Hz, loud against soft 9.7 dB; 12: 145 Hz, 12.6 dB, and about half a second longer a line (it leaves waits between sentences that version 1 rattles through).
+- Vinny's four tries (A to D, 29 December) are made the same way from his own takes: B and C with the throat a little bigger (`tone 0.95`) and gravel (every second beat of the voice 30% weaker), D with a smaller
+  throat (`tone 1.05`); C and D played dry (`up 0.8, low 1.2, fall 2.0, punch 0.9`, a fifth of a second more before the next thought). The maker follows throat, gravel and height; it follows a sagging end only a little.
+
+## Seeing a voice (`voicescope.py`; a tool, nothing of it is in the game)
+
+Claude cannot hear. `voicescope.py` is how a voice is looked at instead: it measures a recording and draws it. The steward asked for it on 29 December 2026.
+
+- **The beat**: every syllable (a peak of loudness with voice in it), the waits (0.3 s without voice, or 0.15 s of real silence), how fast, how much waiting, how unlike in length neighbouring syllables are (0 would
+  be a metronome), how far the last syllable before a wait is drawn out.
+- **The tune**: each syllable's height in half steps from the speaker's own middle; how wide, how big the usual step, where a sentence lands, where a comma hangs, how much louder the leaned-on syllables are.
+- **The accent** (when everybody says the same words): the mouth's first resonances at the vowel of chosen words, put on the speaker's own scale: the tight a (ask, slabs, bags against snack), the aw (call, small,
+  also against Bob), and how far an r pulls the third resonance down in "store" and "brother".
+- **Pictures**: `score` (a sentence as sheet music, voices under one another on one clock), `map` (the vowels where the tongue puts them, one small map a made voice), `strips` (each number against the spread of people).
+
+Real people, to measure against: the **Speech Accent Archive** (George Mason University; Steven H. Weinberger and Matthew C. Kelley; accent.gmu.edu), where everybody reads one paragraph. Its recordings and
+transcriptions are under **CC BY-NC-SA 4.0**: they are measured on the desk and never copied into the repo or the game, and no sound of theirs is used or followed. Measured on 29 December 2026: 17 born in North
+Jersey and New York City (archive numbers english 96, 379, 275, 337, 103, 124, 321, 555, 558, 648, 567, 638, 652, 68, 6, 463, 556) and 9 from the West and the Plains (155, 246, 443, 175, 254, 197, 213, 650, 62).
+Which letter is said when comes from wav2vec 2.0 (Baevski and others; Apache 2.0); pitch, loudness and resonances from Praat through parselmouth.
+
+| | 26 real readers: middle (8 in 10 between) | Tony, version 1 | Tony, 12 | Vinny |
+|---|---|---|---|---|
+| syllables a second | 4.2 (3.7 to 4.4) | 3.9 | 4.2 | 4.0 |
+| share of a sentence spent waiting, % | 5.7 (1.5 to 9.8) | 3.6 | 4.1 | 7.5 |
+| how uneven the beat | 42 (38 to 52) | 39 | 45 | 38 |
+| last syllable drawn out | 1.4 (1.1 to 1.9) | 1.4 | 1.5 | 1.2 |
+| width of the tune, half steps | 8.1 (5.9 to 11.5) | 13.3 | 13.2 | 10.6 |
+| usual step, half steps | 1.7 (1.0 to 2.3) | 2.7 | 2.4 | 2.4 |
+| where a sentence lands | -3.2 (-6.1 to +0.8) | -8.6 | -6.8 | -5.2 |
+| where a comma hangs | -1.5 (-4.7 to +0.7) | -8.6 | -8.9 | -4.5 |
+| loud against soft, dB | 7.2 (5.5 to 9.3) | 3.9 | 6.3 | 7.0 |
+| tight a (the 17 local: +0.2, -0.1 to +1.5; elsewhere 0.0, -0.5 to +0.3) | | +1.1 | +1.3 | +0.6 |
+| the r sounded (local: 20, 1 to 29; elsewhere 25, 8 to 37) | | 9 | 26 | 13 |
+
+What follows from it is in `NOTES.md` (thirty-first round). Its limits: these people are reading, which is flatter than talk, so the table is a floor for liveliness and not a target; the vowel readings are rough
+(one to three words a vowel); a recording with loud breathing or hiss needs the 0.3 s rule to find its waits. To measure toward real *talk*, recordings of people talking freely are still wanted.
+
 ## People in company, and what they say to each other
 
 `g_scene.js` puts people in company when the crowd is built (`sceneCompany`). About half the walkers get one or two others on the same beat, and pairs sit on benches, lean on the rail and share umbrellas. Each company has a bond (sweethearts, a married couple, friends, a parent and a grown child, workmates, a parent with a small child) and a reason for being in town that belongs to the year: a honeymoon or a convention in 1927, the crash in 1929, the bus trip and the slot machines in 1989. Ages and voices are fitted to the bond: sweethearts are both young or both old, and a parent is at least 18 years older than a grown child.
