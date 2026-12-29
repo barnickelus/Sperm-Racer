@@ -11,6 +11,67 @@ were moved here on that day, lightly edited to leave out that project's own chec
 Edition `8a63ab45`, main at `3612cdb`, the branch up to `c644dbf`. All 1,569 live files (407 MB) match the build; all five years, the voices and the racing game were opened on the live
 site without an error. Where an entry below says "not live", it was so when written.
 
+## 2026-12-29, thirty-second round: Tony's commas kept up (13), Vinny with a quick th and his old timing back (E to H), the recipes as a tool (not live; nothing of it is in the game)
+
+**His words** (to four questions: which Vinny is nearest; is Vinny's th to be a quick real th; shall Tony's voice be kept up at commas, with a sample; record Tony as 12, and the front on every line?): "1. Theres
+good stuff about the original 'now'. that, i think got dialed in that got lost in the others. Maybe cadence work. But nearest is b , or c depending on the situation, like just woke up and groggy. I think it adds
+range. 2. Quick th 3.yes. 4. Holding off for now".
+
+**Claude's reading.** Vinny: B is the way, C is a second voice of his for groggy moments, what the first maker's Vinny had in his timing must come back, and his th becomes a real th passed over fast. Tony: a sample
+of 12 with the commas kept up; **recording his lines stays on hold**, and so does the question of the front. All of it is samples. **Nothing in `ac-voices/` or in the page changed this round.**
+
+**Tony 13.** `voicescope.py` got a new measure, `marks`: where the voice is at every comma and stop of a line whose words are known, and how long it waits there.
+- On the game's short lines the Tony now in the game is mixed at commas (a first comma often up: "home," +2.8, "night," +2.9; the second comma of a list deep: "umbrella," -7.6, "inside," -5.7), and **he takes no
+  wait at a comma at all** (0.00 to 0.06 s). The paragraph reading of the last round had said -8.6: that was a long read sentence, not his talk.
+- 13 is 12 with the marks of the line driving the cue: the fall only at a stop; at a comma the last 0.28 s lifted so that it ends no lower than 1.0 half step under his middle, turned up 0.8 at the very end, and
+  0.16 s of silence let in between the two words. A name called after a comma ("We got it made, Vin.") is left alone.
+- Measured on eight lines with commas, ten takes each (takes with the right words only): **12: commas at -3.1 half steps, a wait of 0.06 s, ends at -9.0, middle 152 Hz, 3.43 s a line. 13: commas at -1.6 (real readers:
+  -1.5), a wait of 0.14 s, ends at -9.4, middle 154 Hz, 3.58 s a line.** So the commas hang, the ends still land, and his height is untouched.
+- **The maker does not always follow.** About three commas in four come out above -4; on the line with three commas only two takes in ten kept both up. A recorder would have to check the commas of every take with
+  `marks` and try again, as it does for words. Fewer takes of 13 had the right words (22 of 27 against 25 of 27).
+- "A bag on his belt, in front, fulla quarters." came out as "full of quartas" or "cordas": left out of the film. "quartas" is his r-less quarters; "cordas" is a wrong word.
+
+**Vinny E, F, G, H** (six of his lines, each beside his present take):
+- **What had got lost in B.** Laid beside his present takes, B was 16% longer, waited twice as much (16% of a line against 8%) and had a more even beat (37 against 46). The second maker stretches the waits and evens
+  the beat: his quick, thrown-away timing is what went.
+- **The quick th** is a new accent of the first maker, `jersey-th` in `make-voices.py`: everything as in `jersey`, but the th is the in-between sound Tony has, passed over fast (nearest a d where it opens a thought
+  or is leaned on, hardly there in a passing "the"). `jersey` itself is untouched: 310 of his lines were spelled with the old and the new file and came out letter for letter the same, and of those only the 176
+  with a th in them change under `jersey-th`.
+- **E**: his present voice with only that changed, at the pace of his present take (matched to 0.03 s).
+- **F**: E with B's bigger throat and gravel laid straight on it. No second maker: every bit of his timing is the first maker's. The price: it is the first maker's sound, processed.
+- **G**: B through the second maker again, led by F with its tune 15% wider; five takes a line; each take's waits cut back to the cue's at the same word (only silence is taken out, never under 0.06 s); the take
+  chosen whose beat from word to word is nearest the cue's.
+- **H**: C (the groggy one) made G's way, three takes a line.
+
+| six lines | now | E | F | G | H |
+|---|---|---|---|---|---|
+| seconds a line | 2.88 | 2.70 | 2.70 | 2.79 | 2.95 |
+| middle, Hz | 117 | 116 | 112 | 121 | 113 |
+| share spent waiting, % | 9 | 7 | 8 | 10 | 14 |
+| how uneven the beat | 45 | 45 | 44 | 38 | 42 |
+| width of the tune, half steps | 11.9 | 12.1 | 11.0 | 12.6 | 10.0 |
+| tone over noise, dB (lower is rougher) | 9.1 | 9.2 | 7.3 | 7.4 | 7.0 |
+| times a d was heard for th | 4 | 0 | 0 | 0 | 0 |
+
+  What it says: in G the waits are back (10% against B's 16%) and the length nearly (2.79 s against 2.88); the beat is still more even than his own (38 against 45): the maker's doing, and not undone by cutting
+  silence. E is a little shorter than now because a quick th is shorter than a stopped d (about 0.05 s each). **The second maker follows the cue's th**: in 48 takes of G and H the recogniser never once wrote a d
+  for th; 46 of the 48 had the right words.
+
+**The recipes are now a tool in the repo: `cue.py`** (`take`: lead a line by its shaped cue, check the words, the commas and the beat of every take, keep the best; `cue`: only shape and measure the cue). It was
+checked against the desk scripts it replaces: Tony's 12 and 13 cues come out the same to the sample; Vinny's are the same in length, height and level but not to the sample, because Praat puts the hiss of an s or
+an f back together by chance when the throat is changed (the same script differs from itself as much). One take of Tony's 13 and one of Vinny's G were made with it end to end.
+
+**Sent to him**: a film of Tony (12, then 13, five lines with commas, one minute) and a film of Vinny (now, E, F, G, H on six lines, 2 minutes 20). The recogniser listened through both films: every line right in
+every version; "dis" only in Vinny's present takes.
+
+**Open, asked of him**: does 13 beat 12 for Tony? For Vinny's usual voice, which of E, F, G; is H right for the groggy moments, and when is he groggy (a proposal, not built: at first light, and for a while after a
+hard knock); is the quick th right, or too quick?
+
+**If he says yes later, what it would take.** Vinny has 1,859 lines; with G that is about five takes each. Two voices for Vinny (usual and groggy) would need a second pack and a rule in the page for when it is
+used. Tony stays on hold.
+
+**Not run this round**: the browser tests and `body-test` (no game code changed; `ac-voices/` untouched). `node check-all.mjs` passed after the notes.
+
 ## 2026-12-29, thirty-first round: Tony tried twelve ways, a tool to see a voice, Vinny's first tries (not live; nothing of it is in the game)
 
 **His words, in order.** "Yes, record Tony's lines with the new voice maker", then "Pause the voice run for now. Clearly define the two versions. Let me hear some new samples". On the two: "I like version 1's pitch and a

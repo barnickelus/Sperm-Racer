@@ -267,7 +267,7 @@ voice2.py say --model DIR --like tony.wav --ear EARDIR --out OUTDIR --jobs jobs.
 
 It does not sing, and it has no accent rules: the accent is whatever is in the sample.
 
-## Acting on the cue (how Tony's version 12 is made; samples only)
+## Acting on the cue (`cue.py`: how Tony's 12 and 13 and Vinny's samples are made; samples only)
 
 The second voice maker says a line in the manner of the sound it is led by. So the acting is put on the **cue**, never on what comes out (reshaping the output cost the realism the steward liked; he heard it).
 
@@ -282,6 +282,16 @@ The second voice maker says a line in the manner of the sound it is led by. So t
 - Measured on six lines: version 1 middle 143 Hz, loud against soft 9.7 dB; 12: 145 Hz, 12.6 dB, and about half a second longer a line (it leaves waits between sentences that version 1 rattles through).
 - Vinny's four tries (A to D, 29 December) are made the same way from his own takes: B and C with the throat a little bigger (`tone 0.95`) and gravel (every second beat of the voice 30% weaker), D with a smaller
   throat (`tone 1.05`); C and D played dry (`up 0.8, low 1.2, fall 2.0, punch 0.9`, a fifth of a second more before the next thought). The maker follows throat, gravel and height; it follows a sagging end only a little.
+- **13** (29 December; his yes to "keep the voice up at commas"): 12, with the marks of the line driving the cue (`voicescope.marks` finds them). The fall is put only at a stop. At a comma the last 0.28 s is lifted so
+  that it ends no lower than 1.0 half step under his middle, turned up 0.8 at the very end, and 0.16 s of silence is let in at the quietest moment between the two words. A name called after a comma is left alone.
+  Measured: commas at -1.6 half steps with a wait of 0.14 s (12: -3.1 and 0.06 s), ends still at -9.4. The maker follows it at about three commas in four, so every take's commas are checked.
+- **Vinny, after his word** ("nearest is b, or c depending on the situation, like just woke up and groggy"; "good stuff about the original ... got lost in the others. Maybe cadence work"; "Quick th"). The second
+  maker stretches waits and evens the beat, which is what B had lost. So: **F** is B's throat and gravel laid on the first maker's take with no second maker at all; **G** is B led by a cue whose tune is 15% wider,
+  each take's waits cut back to the cue's at the same word (only silence is taken out, never under 0.06 s) and the take kept whose beat from word to word is nearest the cue's; **H** is C made the same way. All
+  start from takes of the first maker in the accent `jersey-th`: all as in `jersey` (which Vinny's recordings in the game still are), but the th is the in-between sound Tony has, passed over fast (`make-voices.py
+  --accent jersey-th`; samples only). The second maker follows the cue's th: no d was heard for th in 48 takes.
+- `python3 cue.py take --bank tony --how 13 ...` makes takes of given lines and prints, for each, whether the words are right, where its commas and stops sit, and how far its beat is from the cue's; `--pick` keeps
+  the best. Its header has the whole recipe. Nothing it makes goes into `ac-voices/` until the steward says so.
 
 ## Seeing a voice (`voicescope.py`; a tool, nothing of it is in the game)
 
@@ -292,6 +302,8 @@ Claude cannot hear. `voicescope.py` is how a voice is looked at instead: it meas
 - **The tune**: each syllable's height in half steps from the speaker's own middle; how wide, how big the usual step, where a sentence lands, where a comma hangs, how much louder the leaned-on syllables are.
 - **The accent** (when everybody says the same words): the mouth's first resonances at the vowel of chosen words, put on the speaker's own scale: the tight a (ask, slabs, bags against snack), the aw (call, small,
   also against Bob), and how far an r pulls the third resonance down in "store" and "brother".
+- **The marks** (`marks`, for one line whose words are known): at every comma and stop, how high the voice is, whether it is climbing or dropping, and how long the wait after it is. It showed that the Tony in the
+  game takes no wait at a comma at all (0.00 to 0.06 s) and drops the second comma of a list (-6 to -8 half steps), where real readers hang about 1.5 under their middle.
 - **Pictures**: `score` (a sentence as sheet music, voices under one another on one clock), `map` (the vowels where the tongue puts them, one small map a made voice), `strips` (each number against the spread of people).
 
 Real people, to measure against: the **Speech Accent Archive** (George Mason University; Steven H. Weinberger and Matthew C. Kelley; accent.gmu.edu), where everybody reads one paragraph. Its recordings and
