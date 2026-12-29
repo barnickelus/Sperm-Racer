@@ -6,7 +6,7 @@
   // shout, down on the seat of their pants, dust; there they sit, the head going round, stars and small birds about it, and talk nonsense; then up,
   // and what they do is their own nature with nothing held back. A child is never struck hard, and an old one, or who has a chair to push,
   // staggers and stays up. Nobody is hurt, ever. Whoever stood by jumps, comes running, laughs; the town talks of it; and they know the bird again.
-  const SLAM_V=300, SL={list:[], halo:[], slow:0, P:null, n:0, look:new T.Vector2()};
+  const SLAM_V=300, SL={list:[], halo:[], slow:0, P:null, n:0, look:new T.Vector4(0,0,0,0)};
   const SLAM_SIT={1:2, 2:2, 3:1.5, 4:3.6, 5:3, 6:1.3, 7:1.8, 8:1.1, 9:4.6};
   // what they do once they are up, one thing after another (ACTS, g_mind.js: these five are the usual ones let off the leash)
   Object.assign(ACTS,{ rage:{id:12, d:5}, hunt:{id:9, d:5, mv:'to', stop:5, max:260, sp:66}, panic:{id:7, d:5.5, mv:'away', lo:95, hi:150, sp:60}, cheer:{id:10, d:4.2}, gape:{id:13, d:5.5}, rush:{id:3, d:5, mv:'to', stop:20, max:180, sp:46} }); for(const a of ['hunt','panic','rush']) MOVING.add(a);
@@ -26,8 +26,9 @@
   function sfxSlam(k){ if(!sfxOK()) return; const t=actx.currentTime, o=W.au.out; hit(o,t,0.04,0.3*k,3400,'bandpass'); hit(o,t,0.2,0.42*k,170,'lowpass'); hit(o,t+0.012,0.09,0.2*k,900,'bandpass'); note(o,'sine',150,t,0.34,0.36*k,{slide:36}); note(o,'triangle',310,t,0.1,0.12*k,{slide:90}); note(o,'sine',420,t+0.07,0.42,0.05*k,{slide:1250,vib:true}); }
   function sfxSeat(k){ if(!sfxOK()) return; const t=actx.currentTime, o=W.au.out; hit(o,t,0.18,0.34*k,120,'lowpass'); note(o,'sine',96,t,0.22,0.3*k,{slide:44}); hit(o,t+0.02,0.1,0.07*k,620,'bandpass'); note(o,'triangle',205,t+0.03,0.12,0.07*k,{slide:128}); }
   function sfxGasp(n){ if(!sfxOK()) return; const t=actx.currentTime+0.12, o=W.au.out; for(let i=0;i<n;i++){ const f=230+260*Math.random(), a=t+0.16*Math.random(); note(o,'triangle',f,a,0.42+0.2*Math.random(),0.02,{slide:f*0.72,att:0.07,vib:true}); hit(o,a,0.28,0.014,1500+900*Math.random(),'bandpass'); } }
-  // the blow is held for a moment, and let go (the clock of the world, not of the sound)
-  function slamTime(dt){ if(!(SL.slow>0)) return dt; SL.slow-=dt; const u=1-SL.slow/0.5; return dt*(u<0.18 ? 0.05 : clamp(0.22+0.78*(u-0.18)/0.82,0.22,1)); }
+  // the blow is held for a moment, and let go slowly (the clock of the world, not of the sound, nor of the lens: camTick goes by SL.raw)
+  const SLAM_HOLD=1.05;
+  function slamTime(dt){ if(!(SL.slow>0)) return dt; SL.raw=dt; SL.slow-=dt; const u=1-SL.slow/SLAM_HOLD; return dt*(u<0.15 ? 0.04 : clamp(0.2+0.8*Math.pow((u-0.15)/0.85,1.4),0.2,1)); }
 
   // he is fast: the whole way he goes in this step is looked along, or he is through them, and on the boards, between one picture and the next
   function slamSweep(B, nx, ny, nz){ if(B!==me() || B.slap || B.perch || W.t<SLAP.coolT || slapOff() || Math.hypot(B.v,B.vy)<SLAM_V) return false; const r=B.r, dx=nx-r.x, dy=ny-r.y, dz=nz-r.z, l2=dx*dx+dz*dz||1e-6; let best=null, bu=2;
@@ -49,16 +50,64 @@
     const h=Math.max(r.y-HOVER_H-_slm.y+3,(top ? 34 : 14)*sc), c=Math.cos(_slm.hd), s=Math.sin(_slm.hd), off=clamp(((r.x-_slm.x)*c-(r.z-_slm.z)*s)*0.5,-3*sc,3*sc), lt=mi.lt||'ESTJ';
     let down=false; if(!stuck){ if(stays){ const j=0.64*74*Math.pow(sc,2.4)*Math.sqrt(sc); knock(q,x*j,-j*0.06,z*j,Math.max(h,12*sc),off); }
       else down=knock(q,x*J*room*(top ? 0.75 : 1),top ? -J*0.12 : J*0.22,z*J*room*(top ? 0.75 : 1),h,off,{to:Math.atan2(-x,-z), daze:SLAM_SIT[mi.e]*(0.85+0.4*k)*(lt[0]==='I' ? 1.12 : 1)*(lt[3]==='J' ? 0.92 : 1.06), sd:Math.random()<0.5 ? -1 : 1, ph:Math.random()*6.28, kick:0.7+0.7*k}); if(!down && !stays) mindAct(q,'jump',r.x,r.z); }
-    // the bird goes off them like a ball
-    SLAP.coolT=W.t+1.8; const away=Math.atan2(nx,nz), hd=top ? wrapA(r.head+(Math.random()-0.5)*0.7) : wrapA(away+(Math.random()-0.5)*0.9); slapStart(B,'spin',{hd, v:clamp(B.v*0.5,110,200), vy:top ? 185 : 135}); B.mode='air'; r.x+=nx*4; r.z+=nz*4; B.dz=Math.max(B.dz||0,1.1);
-    sfxSlam((0.75+0.35*k)*slapVol(B)); sfxBoing(0.55*slapVol(B), top); const at=[r.x-nx*4,r.y+7,r.z-nz*4]; burst(...at,B.gull ? 0xf6f2ea : 0x2c3a6b,26,82,1.1,5); burst(...at,0xf0c040,10,64,0.5,3); slapFlash(...at,38+16*k); if(own){ SL.slow=0.5; W.cam.jolt=1.15+0.25*k; }
+    // the bird stays with it: flat against them, down with them, and as dazed as they are (slamRide)
+    slamCling(B, q, x, z, top, k, stays || stuck || !down);
+    sfxSlam((0.75+0.35*k)*slapVol(B)); sfxBoing(0.55*slapVol(B), top); const at=[r.x-nx*4,r.y+7,r.z-nz*4]; burst(...at,B.gull ? 0xf6f2ea : 0x2c3a6b,12,96,1.2,3.4); if(own){ SL.slow=SLAM_HOLD; W.cam.jolt=1.15+0.25*k; }   // (a few feathers, flying wide of the place: nothing may stand before the blow itself)
     // what it does to them
-    vitalJolt(q,1); mi.busy=W.t+15; mi.mem[B.gull ? 'G' : 'V']++; mi.slamT=W.t; folkMark(q,B,FK.HIT); acSpeech.stop(); birdsReset(5); SL.n++;
+    vitalJolt(q,1); mi.busy=W.t+15; mi.mem[B.gull ? 'G' : 'V']++; mi.slamT=W.t; folkMark(q,B,FK.HIT); acSpeech.stop(); birdsReset(5); for(const b of BUB.pool) if(b.life>0.15) b.life=0.15; SL.n++;
     mindLater(0.05, ()=>slamSay(q, slamLine('hit',q,B), 'jump', 2.4, 2));
-    const F=mindFoods(); if(F.length) for(let i=0;i<2;i++){ const a=Math.atan2(x,z)+(i ? -1 : 1)*(0.7+0.6*Math.random()), d=30+16*Math.random(), at=[_slm.x+Math.sin(a)*d, _slm.z+Math.cos(a)*d]; mindLater(0.1+0.1*i, ()=>mindDrop(q, F[Math.floor(Math.random()*F.length)], 'drop', at)); }   // (well to the side: they are about to sit down)
-    SL.list=SL.list.filter(e=>e.q!==q); SL.list.push({q, B, k, e:mi.e, t0:W.t, st:down ? 0 : 1, stuck, said:0, t:0, old:!stuck && !q.pusher && gaitOf(q,20).old>0.9, seq:SLAM_DO[mi.e].filter(a=>a!=='swoon' || down), rec:PPL.rec});
+    const F=mindFoods(); if(F.length) for(let i=0;i<2;i++){ const a=own && SL.shot ? SL.shot.yaw+Math.PI+(i ? -1 : 1)*(0.25+0.45*Math.random()) : Math.atan2(x,z)+(i ? -1 : 1)*(0.7+0.6*Math.random()), d=30+16*Math.random(), at=[_slm.x+Math.sin(a)*d, _slm.z+Math.cos(a)*d]; mindLater(0.1+0.1*i, ()=>mindDrop(q, F[Math.floor(Math.random()*F.length)], 'drop', at)); }   // (well to the side, and never between the two of them and the lens: they are about to sit down)
+    SL.list=SL.list.filter(e=>e.q!==q); SL.list.push({q, B, k, rk:(top ? 0.06 : 0.27)*(x*s+z*c), e:mi.e, t0:W.t, st:down ? 0 : 1, stuck, said:0, t:0, old:!stuck && !q.pusher && gaitOf(q,20).old>0.9, seq:SLAM_DO[mi.e].filter(a=>a!=='swoon' || down), rec:PPL.rec});
     slamCrowd(q, B, _slm.x, _slm.z);
     if(!(own && !B.gull && Math.random()<0.45 && tonyBacks(q, 4.4))) birdEvent('slam',{who:B, delay:4.2, force:1}); }
+
+  // ---- THE BLOW, as the bird has it ----
+  // "I dont think we need the impact design, it covers the actual collision. I dont think vinny or tony should just bounce and fly off on the greater
+  // collisions. There should be a speed where, when triggered, the impact and daze that the npc and bird have are a custom couple seconds" (the steward,
+  // 29 December 2026). So there is no star at a blow any more, and from SLAM_V on the two of them have it together: he is flat against them where he
+  // struck, wings wide, and goes down with them; as they sit down he comes off, over backwards; there he lies as they sit, stars about them both, for a
+  // time that is the longer the faster he came; he shakes it off, and is on his feet. The lens comes round to the side of it meanwhile, to see it.
+  // Tony lies on his back, his feet in the air. Vinny, the nimble one, has turned over once and sits, and sways. Flap ends it once he is down.
+  //   S.ph 0 against them, 1 coming off, 2 out of it, 3 coming to
+  function slamCling(B, q, x, z, top, k, up){ const r=B.r, own=B===me(), sc=q.sc||1; pplPos(q,_slm); const f=top ? 1.6 : clamp((r.y-HOVER_H+7-_slm.y)/sc/12-1.75, 0.45, 1.15);
+    SLAP.coolT=W.t+6; slapStart(B,'slam',{q, sc, d:[x,z], top, f, up, n:0, all:0, D:0.95+0.85*k, from:[r.x,r.y,r.z], ph:0}); B.mode='air'; r.head=top ? r.head : Math.atan2(x,z); B.woo=true;
+    if(own){ // from which side it is seen: across the way they fall, whichever side is nearer to where the lens is and has less standing in it
+      const C=W.cam, back=Math.atan2(-x,-z); let best=null, bs=1e9; for(const a of [1.2,-1.2,0.8,-0.8]){ const yw=wrapA(back+a), s=Math.sin(yw), c=Math.cos(yw); let n=Math.abs(wrapA(yw-C.yaw))*0.7+(Math.abs(a)<1 ? 0.5 : 0); for(let d=16;d<=108;d+=9) if(groundFor(r.x+s*d,r.z+c*d,_slm.y+20)>_slm.y+12+d*0.12){ n+=3-d/50; break; }
+        for(const o of attention.around(r.x,r.z)){ if(o===q || o.away || !o.gA) continue; pplPos(o,_slw); const dx=_slw.x-r.x, dz=_slw.z-r.z, u=dx*s+dz*c; if(u>10 && u<112 && Math.abs(_slw.y-_slm.y)<20){ const w=Math.abs(dx*c-dz*s); if(w<9+u*0.16) n+=0.75; } } if(n<bs){ bs=n; best=yw; } } SL.shot={B, S:B.slap, yaw:best}; } }
+  const slamRock=u=>sm(0,0.06,u)*(1-sm(0.35,1,u));   // (one who keeps their seat goes with the blow, and comes back)
+  // where he is held: the place on them he struck, wherever that has got to, and how far they lean from him
+  function slamHeld(S){ const q=S.q, a=q.act, b=a && a.body, sc=S.sc, o=S.o||(S.o=[0,0,0,0]), [dx,dz]=S.d; if(b){ const u=BODY.U, P=b.P, H=b.H, X=(b.S[0].x+b.S[1].x)/2, Y=(b.S[0].y+b.S[1].y)/2, Z=(b.S[0].z+b.S[1].z)/2, f=S.top ? 0 : S.f; const x=S.top ? H.x : P.x+(X-P.x)*f, y=S.top ? H.y : P.y+(Y-P.y)*f, z=S.top ? H.z : P.z+(Z-P.z)*f;
+      o[0]=a.x0+x/u; o[1]=q.y+a.y0+y/u; o[2]=a.z0+z/u; o[3]=clamp(Math.atan2((X-P.x)*dx+(Z-P.z)*dz, Math.max(0.02,Y-P.y)),-0.4,1.3); }
+    else { pplPos(q,_slm); const sit=q.pose===2 || q.pose===7; o[0]=_slm.x; o[1]=_slm.y+(sit ? (q.pose===7 ? 15 : 26)+(S.top ? 7 : 3*(S.f-0.8)) : S.top ? 38 : 21+12*S.f)*sc; o[2]=_slm.z; o[3]=0.27*slamRock(S.all); } return o; }
+  // (what they cry out stands on the far side of their head from him, not over the two of them)
+  function slamCard(at, s){ const S=SL.shot.S, o=slamHeld(S); if(Math.hypot(at.x-o[0],at.z-o[2])<26){ at.x+=S.d[0]*s*1.5; at.z+=S.d[1]*s*1.5; } }
+  // where he comes down: past their feet, or else beside them; on the same ground, clear of walls, wheels and whoever else is there
+  function slamSpot(S, r){ const q=S.q, a=q.act, b=a && a.body, [dx,dz]=S.d; let x, z; if(b){ x=a.x0+b.P.x/BODY.U; z=a.z0+b.P.z/BODY.U; } else { pplPos(q,_slm); x=_slm.x; z=_slm.z; } pplPos(q,_slm); const y=_slm.y+4, g0=groundFor(x,z,y), sc=S.sc, F=S.up ? (q.pose===2 || q.pose===7 ? 27 : 18) : 34, near=[]; for(const o of attention.around(x,z)){ if(o===q || o.away || !o.gA) continue; pplPos(o,_slw); if(Math.abs(_slw.y-_slm.y)<20) near.push(_slw.x,_slw.z); }
+    for(const [f,s] of [[F,0],[F-3,11],[F-3,-11],[F*0.5,19],[F*0.5,-19],[-4,23],[-4,-23],[-22,0]]){ const X=x-dx*f*sc+dz*s*sc, Z=z-dz*f*sc-dx*s*sc, g=groundFor(X,Z,y); if(Math.abs(g-g0)>5 || !roomFor(X,Z,6) || wheelsAt(X,Z,9,1.5)) continue; let no=false; for(let i=0;i<near.length;i+=2) if(Math.hypot(near[i]-X,near[i+1]-Z)<13) no=true; if(!no) return [X,g,Z]; }
+    return null; }
+  function slamDone(B){ const C=W.cam; if(SL.shot && SL.shot.B===B){ if(!C.drag) C.dyaw=wrapA(C.yaw-B.r.head-Math.PI); SL.shot=null; } SLAP.coolT=W.t+1.6; }
+  // up and away: into the picture, if the way is open
+  function slamAway(B){ const S=B.slap, r=B.r, C=W.cam, open=h=>{ for(let d=15;d<130;d+=14) if(groundFor(r.x+Math.sin(h)*d,r.z+Math.cos(h)*d,r.y)>r.y+d*0.35) return false; return true; }; let hd=Math.atan2(-S.d[0],-S.d[1]); if(B===me()){ const w=wrapA(C.yaw+Math.PI); if(open(w)) hd=w; } slapFly(B, hd, 95, 85); slamDone(B); }
+  const SLAM_LIE=gull=>gull ? [-9.5,-Math.PI+0.3] : [1.4,-0.3];   // (how he lies: how far under or over his standing height, and how far over: Tony on his back, his head up off the ground; Vinny on his tail)
+  function slamRide(B, S, I, dt){ const r=B.r, q=S.q, sc=S.sc, [dx,dz]=S.d, gull=B.gull; S.all+=dt; const t=S.t;
+    if(I && I.flapPress && S.ph>=1 && S.all>0.9) return slamAway(B);
+    if(S.ph===0){ // against them, and down with them
+      const o=slamHeld(S), n=o[3], w=Math.exp(-t*8)*Math.sin(t*42), e=sm(0,0.07,t), off=S.top ? 0 : 3.4*sc+5.4, cx=o[0]-dx*off*Math.cos(n), cy=o[1]+(S.top ? 4.5*sc+3 : off*Math.sin(n)), cz=o[2]-dz*off*Math.cos(n); slapAir(B, true, true); B.mode='air';
+      const Y=Math.max(cy, r.surfY+5)-SLAP_C; r.x=lerp(S.from[0],cx,e); r.y=lerp(S.from[1],Y,e); r.z=lerp(S.from[2],cz,e); S.px=S.top ? n*0.7*e : (-Math.PI/2+n)*Math.max(0.35,e); S.sx=1.14+0.1*w; S.sy=0.42-0.1*w; S.sz=1.1+0.1*w;
+      const L=q.act && q.act.body && q.act.body.fl; if(L && L.thud && S.n===0){ S.n=t; } if(!q.gA || q.away || (S.n ? t>S.n+0.06 : t>(S.up ? 0.5 : 1.7))){ const p=slamSpot(S, r); if(!p) return slamAway(B); S.p0=[r.x,r.y,r.z]; S.p1=p; S.a0=S.px; S.ph=1; S.t=0; S.kd=kindFor(p[0],p[2],p[1]+2); }
+      return; }
+    if(S.ph===1){ // off them, over backwards: Tony half round, Vinny all the way
+      const T0=0.46, u=Math.min(1,t/T0), [ax,ay,az]=S.p0, [bx,by,bz]=S.p1, [low,over]=SLAM_LIE(gull), y1=by+HOVER_H+low; slapAir(B, true, false); B.mode='air'; r.x=lerp(ax,bx,u); r.z=lerp(az,bz,u); r.y=ay+(y1-ay)*u*u+Math.sin(u*Math.PI)*9; S.px=lerp(S.a0, gull ? over : over-Math.PI*2, sm(0,1,u)); const e=Math.min(1,9*dt); S.sx+=(1-S.sx)*e; S.sy+=(1-S.sy)*e; S.sz+=(1-S.sz)*e;
+      if(u>=1){ S.ph=2; S.t=0; B.g=by; B.gk=S.kd; B.dz=S.D+0.9; const h=gull ? [-dx*7,17,-dz*7] : [0,20,0]; S.woozy=h; if(S.kd==='sea'){ B.mode='water'; burst(r.x,2,r.z,0xeaf6ff,14,48,0.7,5); } else { B.mode='ground'; burst(r.x,by+3,r.z,S.kd==='sand' ? 0xe8d4a8 : 0xe8dcc0,8,30,0.45,4); } sfxSplat(0.5*slapVol(B)); }
+      return; }
+    const wet=S.kd==='sea', g=wet ? surfY(r.x,r.z)*0.8-3 : B.g; B.mode=wet ? 'water' : 'ground'; slapAir(B, false, false);
+    if(!wet && wheelsAt(r.x,r.z,10,0.7)) return slamAway(B);   // (here comes a car: that wakes anybody)
+    if(S.ph===2){ const w=Math.exp(-t*7)*Math.sin(t*36), on=1-Math.exp(-t*4); const [low,over]=SLAM_LIE(gull); r.y=g+HOVER_H+low; if(gull){ S.px=over+0.05*Math.sin(t*3.1)*on; S.rl=0.16*Math.sin(t*4.4)*on; r.spd=t<0.5 ? 26 : 0; } else { S.px=over+0.04*Math.sin(t*2.6)*on; S.rl=0.24*Math.sin(t*4.7)*on; }
+      S.sx=S.sz=1+0.2*Math.exp(-t*8); S.sy=(gull ? 0.94 : 0.9)-0.35*w-0.2*Math.exp(-t*6); if(t>S.D){ S.ph=3; S.t=0; S.a0=S.px; S.r0=S.rl; } return; }
+    // he comes to: over, if he has to; and shakes himself
+    const T1=gull ? 0.42 : 0.14, u=Math.min(1,t/T1), v=t-T1; if(u<1){ r.y=g+HOVER_H+SLAM_LIE(gull)[0]*(1-u)+(gull ? Math.sin(u*Math.PI)*8 : 0); S.px=lerp(S.a0, gull ? -Math.PI*2 : 0, sm(0,1,u)); S.rl=S.r0*(1-u); S.sx=S.sy=S.sz=1; return; }
+    r.y=g+HOVER_H; S.px=0; if(!S.sh){ S.sh=1; S.woozy=[0,20,0]; r.head=Math.atan2(dx,dz); } S.ry=0.42*Math.sin(v*46)*Math.exp(-v*3.4); S.rl=0.12*Math.sin(v*46+1)*Math.exp(-v*3.4); if(v>0.08 && !S.fz){ S.fz=1; burst(r.x,r.y+9,r.z,gull ? 0xf6f2ea : 0x2c3a6b,4,30,0.6,3); }
+    if(v>0.55){ slapStand(B, 0.7); slamDone(B); } }
 
   // whoever stood by: they jump, all of them; then each does as their nature bids: the kind ones run to help, some laugh, some film it, some run
   function slamCrowd(q, B, x, z){ const L=slapNear({x,y:B.r.y,z}, 200).filter(([p])=>p!==q).slice(0,8), wit=L.map(e=>e[0]); newsBird('hit', B, q, wit); if(!L.length) return; sfxGasp(Math.min(6,L.length+1)); let help=0, said=0;
@@ -82,7 +131,7 @@
           if(L.st===1){ if(L.t>0.35) on[a.slot]=clamp((L.t-0.35)*3,0,1)*clamp((L.daze+0.2-L.t)*3,0,1); if(!E.tweet && L.t>0.5){ E.tweet=1; sfxBirdies(1.5*slapVol(E.B)); }
             if(E.at && W.t>E.at && E.said<(L.daze>3.4 ? 2 : 1) && !(E.said && L.t<2.7)){ E.said++; slamSay(q, slamLine('daze',q,E.B), 'stare', 0.5); } } }
         else { a.face=0; if(!E.up){ E.up=1; slamAfter(E); } } continue; }
-      if(E.st===1){ const u=W.t-E.t0; if(u>0.6 && u<3.4) sat=[q, clamp((u-0.6)*3,0,1)*clamp((3.4-u)*3,0,1)]; LK.set(q.ph, u<0.6 ? 1 : 2); if(u>1.3 && !E.said){ E.said=1; slamSay(q, slamLine('daze',q,E.B), 'stare', 0.5); sfxBirdies(1.5*slapVol(E.B)); } if(u>3.6){ E.st=2; LK.y=0; slamAfter(E); } continue; }   // (who kept their seat, or their feet, sees the same stars)
+      if(E.st===1){ const u=W.t-E.t0; if(u>0.6 && u<3.4 && !sat) sat=[q, clamp((u-0.6)*3,0,1)*clamp((3.4-u)*3,0,1)]; { const R=slamRock(u), D=sm(0.7,1.3,u)*(1-sm(3,3.6,u)); if(!LK.y) LK.set(q.ph, u<0.6 ? 1 : 2, E.rk*R+D*(0.2+0.06*Math.sin(u*4.2)), R); } if(u>1.3 && !E.said){ E.said=1; slamSay(q, slamLine('daze',q,E.B), 'stare', 0.5); sfxBirdies(1.5*slapVol(E.B)); } if(u>3.6){ E.st=2; slamAfter(E); } continue; }   // (who kept their seat, or their feet, sees the same stars)
       // on their feet, and at it: one thing after another
       if(!E.up){ E.up=1; slamAfter(E); } if(b || a && W.t<a.t1-0.05 && a.sp!==0 || W.t<E.t) continue; if(!E.seq.length){ SL.list.splice(i,1); continue; } slamNext(E); }
     on[KN_N]=sat ? sat[1] : 0;

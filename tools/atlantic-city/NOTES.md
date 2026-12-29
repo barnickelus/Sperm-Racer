@@ -11,6 +11,53 @@ were moved here on that day, lightly edited to leave out that project's own chec
 Edition `8a63ab45`, main at `3612cdb`, the branch up to `c644dbf`. All 1,569 live files (407 MB) match the build; all five years, the voices and the racing game were opened on the live
 site without an error. Where an entry below says "not live", it was so when written.
 
+## 2026-12-29, thirtieth round: the blow shared, one figure at three distances, a voice that comes to rest, a second voice maker (not live)
+
+His words through the day. With a picture of the star over a collision: "I dont think we need The impact design , it covers the actual collision. I dont think vinny or tony should just bounce and fly off on the greater collisions. There should be
+a speed where, when triggered, the impact and daze that the npc and bird have are a custom couple seconds". With a picture of a heavy woman of 1927: "Are we using the Cora-derived characters for 1927? The image shows an overlapping issue of a
+heavy woman from 1927", "The original cora sample should have three viewing distances to choose from", "Also, that was from close up". On Tony's talk: "Do a sample of Tony's voice with the cadence of" a film actor he named (the name is kept
+out of the repository); then "His voice sounds like it cuts off, but shouldn't actually cutoff so sharp that it sounds glitchy", "Still bad. Can you analyze a sample of [his] speech pattern and cadence?", "The first … sample almost worked,
+but hit a glitch that sounds like a burb. Can we work on the voice engine and try to improve its capabilities?", and, of the first lines from another maker: **"Tony new voice maker is much better. Things that cur off like um could trail
+longer like, ummm / Can you actually copy and improve the voice maker?"**
+
+- **The blow, shared** (`g_slam.js`, `g_slap.js`, `f_birds.js`, `g_birds.js`, `g_events.js`, `g_life.js`, `g2_finds.js`; the sitters in `e_people.js`). There is no star at a blow any more: it stood before the blow itself. Below `SLAM_V` a bump is
+  what it was. From there on the bird no longer bounces off: he is flat against them where he struck, wings wide, and goes down with them; as they sit down he comes off over backwards and lies there (Tony on his back, feet in the air;
+  Vinny, the nimble one, turns over once and sits swaying), stars about them both, for a time that is the longer the faster he came; then he shakes it off and is on his feet. Flap ends it once he is down. The lens comes round to the side of
+  the two of them, near and level, and stays till he is up. One who keeps their seat or their feet goes with the blow, comes back, and sees the same stars. A car coming wakes anybody. `dive-test.mjs` is extended for it.
+- **The heavy woman of 1927.** Yes: everybody near is made from Cora, in every year. What his picture showed was her own thigh coming through the skirt (the "brown bag") and the hem of the bodice as a dark line. The wind pressed every skirt in
+  to a slim woman's fixed size; it now presses it to the wearer's own (`e_people.js`). The same four women photographed in a breeze before and after: both faults gone.
+  **A glove's end** was a colour blended from one point of the arm to the next, a smear; it is now a hard edge with a line.
+- **One figure at three distances** (`pplThree`, `e5_slim.js`). Cora's original comes near, middle and far (1,816, 1,017 and 599 points). In the game only the near figure was hers; the middle and far ones were the older plain figures. Now all
+  three are cut from the same figure, by the thinning that made the near one. Points now, near / middle / far: woman 4,722 / 1,954 / 783; man 4,019 / 1,783 / 796; child 4,176 / 1,609 / 703; the bathers of 1927 about 2,950 / 1,505 / 660;
+  1987's kinds 1,650 to 2,228 in the middle and 673 to 960 far (before: the middle about 2,000 to 3,000 and far 650 to 1,170, the woman 2,720 / 1,167). So the answer to "are we still conserving points" is yes, more than before.
+  Learned on the way: what goes round something (a belt, a hat band) and the hair must keep all their points in the middle figure, or they break up (`g.band`, slot 8 of the head); and hair in locks tears when thinned hard, which showed as
+  bald spots, so the far figure is Cora's body thinned with the old plain head on it (`pplCut`, `pplJoin`; `pplThin` is in use again). The story's own people (`castGeo`, `e4_cast.js`) still use the old middle figure.
+  Looked at: 1927 and 1987, middle and far, on the boards. Far off the outline is a little more ragged than it was when blown up twenty times; at its real size it is a few dots. One heavy woman of 1927 shows a speck of skin on her skirt far
+  off at that enlargement. **Not yet looked at in pictures:** the winter, the people on the sand, sitters and swimmers at the middle and far distances.
+- **The stop-and-start manner, measured** (archive recordings of the actor talking, for measuring only: nothing of his voice is copied and no film is quoted). He runs straight through full stops at an ordinary pace (3.5 syllables a second) and
+  then stops after a small word ("there to | remind"): 27 to 41% of his pauses fall there. The pauses inside a sentence are long (middle value 0.76 s, up to 1.8; other speakers 0.48), about a third of his time is silence (others 17 to 21%).
+  Bursts are uneven: 42% are of one to three syllables, among runs of 15 to 25. After the pause he picks up on the same note, often saying the small word again, with no weight on the big word. The voice sinks away over about 240 ms (others
+  95 to 160). Three samples of Tony made that way with the first maker: he said of the first that it cuts off, of the second "Still bad", of the third that it almost worked but for a burp.
+- **The burp, and a voice that comes to rest** (`cadence.py`: `shut`, `rested`, `dying`, with `ends`). At "I wanna shake his… hand." the first maker gave the last "d" a third of a second and kept a low note going through the full stop: that
+  was the burp. Now, at the end of every thought, a last consonant gets no more than its share (the rest goes to the pause), the note is taken away and the strength let down, and what the model still hums in the pause is faded out and back
+  in. `Speaker.own(…, rest=False)` gives the old behaviour. In the pictures of the sound "hand" and "Vin" now end where the words end. Counted over Tony's 1,908 spoken lines, by the maker's own reckoning: the voice runs on after a thought for
+  a tenth of a second or more in 620, for 0.15 or more in 95, for 0.2 or more in 6. The 95 were recorded again but **are not packed** (they were only in this session's scratch folder and are not checked word by word). The game's recordings are
+  untouched: only new lines of Tony's from the first maker get the rest.
+- **A second voice maker** (`voice2.py`, new; `VOICES.md`, "A second voice maker"). A free model that has heard a great deal of talk and says a line the way a person would, in whatever voice it is given a few seconds of. It is given only
+  Tony's own made voice: five of his lines cut from the game's packs (`like`). **Nothing made with it is in the game.** The tool is ours and runs the model's four parts itself; the model (700 MB in its small form) is fetched by `fetch`, not
+  kept in the repository. What the tool adds to the model:
+  - **waits** where they are asked for (`|0.4` in a thought, `=0.9` between sentences): the model's own silence there is found again and cut or filled, in its own steps of sound, to the asked length;
+  - **holds** (`~0.5`): the last fifth of a second of the word is said over, each step several times, growing quieter and sinking a little in pitch: "um" becomes "ummm". This is his "Things that cut off like um could trail longer";
+  - **takes**: the model draws by lot, so now and then it says "some" for "um" (about every second take), says a phrase twice or drifts from the voice. Each take is heard by the word recogniser and compared with the voice it follows; the
+    best is kept, and a line whose best is still wrong is reported and not written;
+  - **noises**: `[laugh]`, `[chuckle]`, `[sigh]` and the like in a line are acted (the model's own).
+  Measured: likeness to the sample (1 is the same voice) 0.82 to 0.94 for its lines; Tony's own game lines 0.87 to 0.95, Vinny's 0.68 to 0.81. It works a little slower than talk itself on the machine here (four processors). The full-size model
+  (3.3 GB) was tried too: no nearer to his voice by that measure (0.86 to 0.91 against 0.83 to 0.92), and slower, so the small one is the default. The recogniser sometimes hears "Vin" as "then" where the take is right.
+  What it cannot do: sing (his songs stay with the first maker, which he called good for now), and take an accent by rule: it has only the accent that is in the sample.
+  Sent to him: the five lines with their waits, a line with a chuckle, a laugh and a sigh, and four lines with a held "ummm" or "uhhh".
+- **Open, his to decide:** whether Tony's talk in the game (about 1,950 takes) is recorded again with the second maker. Vinny's voice is approved and stays. Until he says so the game keeps the recordings it has.
+- **Tested:** `check-all` (15 checks and the page) and `body-test` on the working copy of this commit. The ten browser tests: see the next entry or the line below when they have run.
+
 ## 2026-12-28, twenty-ninth round: clean waists, cars, carousel, diving horse, louder boards, no broken outlines (live)
 
 His words, with a picture of a man in orange trunks: "Clean up clothing details on npc's like the orange waist of the shorts on this guy in the image. Keep working on details like the cars and carousel and diving horse. - the arcade

@@ -9,7 +9,7 @@
   const SLIM_W=(p,s,ln,o,y)=>o>23.5 && o<24.5 ? .12 : p===5 ? (ln===21 ? 5 : s===3 ? 4 : ln>27 ? .3 : 1) : p===8||p===9 ? (ln===26||ln===27 ? 2.2 : 1.7) : p===6||p===7 ? (ln===26 ? 1.7 : y<4 ? 1.5 : 1.15) : (p===1||p===2||p===0) && y>14.8 && y<21.8 ? 2 : p===3||p===4 ? 1.4 : 1;   // (15 to 22 high, one thing lies close over another: the suit on the skin, the shirt on the trousers)
   const SLIM_L=(p,s,ln,w,y)=>{ if(p===5) return ln===21 ? 1.3 : ln>27 ? 2.4 : 2.2; if(p===3||p===4||p===8||p===9) return ln===26||ln===27 ? .8 : Math.abs(y-24.8)<2.3 ? 1.35 : y<19.6 ? 1.2 : 2.6;
     if(p===1||p===2||p===6||p===7) return Math.abs(y-10.5)<2.4 ? 1.35 : y<3 ? 1.4 : y>15 ? 1.7 : 2.8; if(p===0) return w>.02 ? 1.3 : y>32.5 ? 1.3 : 2.1; return 1e9; };
-  function pplSlim(g, want){
+  function pplSlim(g, want, far=1){
     const P0=g.getAttribute('position').array, N0=g.getAttribute('normal').array, S0=g.getAttribute('aPS').array, I0=g.index.array, n0=P0.length/3, nh0=g.nhFrom==null ? I0.length : g.nhFrom, R=Math.round;
     // points that are the same point twice (where a turned form closes on itself) become one; points that only lie in one place (where
     // two colours meet) keep each its own, and go or stay together
@@ -21,7 +21,7 @@
     for(let t=0;t<I0.length;t+=3){ const a=same[I0[t]], b=same[I0[t+1]], c=same[I0[t+2]], A=place[a], B=place[b], C=place[c]; if(A===B||B===C||A===C) continue; const o=nt*3; T3[o]=a; T3[o+1]=b; T3[o+2]=c; C3[o]=A; C3[o+1]=B; C3[o+2]=C; quiet[nt]=t>=nh0?1:0; live[nt]=1; around[A].push(nt); around[B].push(nt); around[C].push(nt); nt++; }
     // what each point stands for: its worth, how near its neighbours must stay, and whether it is one that must not go (cloth that is folded later: a skirt)
     const W=new Float64Array(m), D=new Float64Array(m), hold=new Uint8Array(m), gone=new Uint8Array(m);
-    for(let q=0;q<m;q++){ let w=0,d=1e9; for(let i=first[q];i>=0;i=next[i]){ const p=Math.floor(S0[i*3]+.002), s=Math.floor(S0[i*3+1]+.01), ln=R((S0[i*3+1]-s)*32), o=Math.floor(S0[i*3+2]+.002); w=Math.max(w,SLIM_W(p,s,ln,o,X[q*3+1])); d=Math.min(d,o>23.5&&o<24.5 ? 1e9 : SLIM_L(p,s,ln,S0[i*3]-p,X[q*3+1])); if(p===10 || p===5 && s===4 || g.keep && g.keep[i]) hold[q]=1; }   // (and spectacles, which are made with as few as they need)
+    for(let q=0;q<m;q++){ let w=0,d=1e9; for(let i=first[q];i>=0;i=next[i]){ const p=Math.floor(S0[i*3]+.002), s=Math.floor(S0[i*3+1]+.01), ln=R((S0[i*3+1]-s)*32), o=Math.floor(S0[i*3+2]+.002); w=Math.max(w,SLIM_W(p,s,ln,o,X[q*3+1])); d=Math.min(d,o>23.5&&o<24.5 ? 1e9 : far*SLIM_L(p,s,ln,S0[i*3]-p,X[q*3+1])); if(far===1 && (p===10 || p===5 && s===4 || g.keep && g.keep[i]) || far>1 && far<2 && (p===5 && s===8 || g.band && g.band[i])) hold[q]=1; }   // (and spectacles, which are made with as few as they need)
       W[q]=w*w; D[q]=d; }
     // the form about each point, as the planes that meet there (Garland and Heckbert's measure); an edge of cloth, or of a colour, is a plane of its own
     const Q=new Float64Array(m*10), plane=(q,a,b,c,d,w)=>{ const o=q*10; Q[o]+=w*a*a; Q[o+1]+=w*a*b; Q[o+2]+=w*a*c; Q[o+3]+=w*a*d; Q[o+4]+=w*b*b; Q[o+5]+=w*b*c; Q[o+6]+=w*b*d; Q[o+7]+=w*c*c; Q[o+8]+=w*c*d; Q[o+9]+=w*d*d; };
@@ -53,6 +53,25 @@
     // what is left, packed; what throws no line (spectacles, ear-rings) stays at the end of the list of faces
     const id=new Int32Array(n0).fill(-1), v=[], ix=[]; let end=0; for(const pass of [0,1]){ if(pass) end=ix.length; for(let t=0;t<nt;t++) if(live[t] && quiet[t]===pass) for(let k=0;k<3;k++){ const i=T3[t*3+k]; if(id[i]<0){ id[i]=v.length; v.push(i); } ix.push(id[i]); } }
     const o=new T.InstancedBufferGeometry(), take=a=>{ const r=new Float32Array(v.length*3); v.forEach((i,j)=>{ r[j*3]=a[i*3]; r[j*3+1]=a[i*3+1]; r[j*3+2]=a[i*3+2]; }); return new T.BufferAttribute(r,3); };
-    o.setAttribute('position',take(P0)); o.setAttribute('normal',take(N0)); o.setAttribute('aPS',take(S0)); o.setIndex(new T.BufferAttribute(new Uint16Array(ix),1)); o.nhFrom=end; return o; }
+    o.setAttribute('position',take(P0)); o.setAttribute('normal',take(N0)); o.setAttribute('aPS',take(S0)); o.setIndex(new T.BufferAttribute(new Uint16Array(ix),1)); o.nhFrom=end; if(g.band) o.band=Uint8Array.from(v,i=>g.band[i]); return o; }
+  // THREE DISTANCES, ONE FIGURE (the steward, 29 December 2026: "the original cora sample should have three viewing distances to choose from": it
+  // has 1,816 points near, 1,017 in the middle distance and 599 far off). The one near to is thinned once more for the middle distance and
+  // once more for far off, so whoever comes near is the same person all the way. (Until then only the near figure was made from Cora, and the
+  // two behind her were the older, plainer one, with half as many points again as this in the middle distance.) far: how many times farther
+  // apart two points of a limb may lie than near to; a skirt's rings and a pair of spectacles are thinned here like everything else.
+  // Far off, though, the head is the plain one of before: hair drawn in locks and sheets cannot be thinned to a cap, it tears and the skin shows through
+  // (his bald spots again), and at that distance a head is four dots across.
+  const SLIM_FAR=[[1500,1.7],[570,3.2]];
+  function pplThree(kind){ const near=personGeo(kind,false,true,true), mid=pplSlim(near,...SLIM_FAR[0]), far=pplSlim(pplCut(mid,false),...SLIM_FAR[1]);
+    // (what goes round something, a belt, a cuff, lies a hair's breadth over it: with fewer corners it would dip under. So it keeps all its points in the middle distance, as the hair does, and stands off a little far away)
+    { const P=far.getAttribute('position'), N=far.getAttribute('normal'); for(let i=0;i<P.count;i++) if(far.band[i]){ const x=N.getX(i), z=N.getZ(i), l=Math.hypot(x,z); if(l>.3) P.setXYZ(i,P.getX(i)+.24*x/l,P.getY(i),P.getZ(i)+.24*z/l); } }
+    return [[near,pplSlimHull(near)],[mid,pplSlimHull(mid)],[pplJoin(far,pplCut(pplThin(personGeo(kind,false,0),1.0),true)),pplJoin(pplSlimHull(far),pplCut(pplThin(hanaHullGeo(personGeo(kind,true,0)),1.2),true))]]; }
+  // only the head of a figure and what is on it, or all the rest; and two such halves put together
+  function pplCut(g, head){ const S=g.getAttribute('aPS'), I=g.index.array, id=new Int32Array(S.count).fill(-1), v=[], ix=[]; let end=0; const nh=g.nhFrom==null ? I.length : g.nhFrom;
+    for(let t=0;t<I.length;t+=3){ if((Math.floor(S.getX(I[t])+.002)===5)!==head) continue; for(let k=0;k<3;k++){ const i=I[t+k]; if(id[i]<0){ id[i]=v.length; v.push(i); } ix.push(id[i]); } if(t<nh) end=ix.length; }
+    const o=new T.BufferGeometry(); for(const a of ['position','normal','aPS']){ const A=g.getAttribute(a), r=new Float32Array(v.length*3); v.forEach((i,j)=>{ r[j*3]=A.getX(i); r[j*3+1]=A.getY(i); r[j*3+2]=A.getZ(i); }); o.setAttribute(a,new T.BufferAttribute(r,3)); }
+    o.setIndex(new T.BufferAttribute(new Uint16Array(ix),1)); o.nhFrom=end; if(g.band) o.band=Uint8Array.from(v,i=>g.band[i]); return o; }
+  function pplJoin(a, b){ const o=new T.InstancedBufferGeometry(), n=a.getAttribute('position').count; for(const k of ['position','normal','aPS']) o.setAttribute(k,new T.BufferAttribute(Float32Array.from([...a.getAttribute(k).array,...b.getAttribute(k).array]),3));
+    o.setIndex(new T.BufferAttribute(Uint16Array.from([...a.index.array,...Array.from(b.index.array,i=>i+n)]),1)); return o; }
   // the line's own figure: the same points and faces, without what throws no line, its light evened where two colours meet
   function pplSlimHull(g){ const h=new T.InstancedBufferGeometry(); for(const a of ['position','normal','aPS']) h.setAttribute(a,g.getAttribute(a)); h.setIndex(new T.BufferAttribute(g.index.array.slice(0,g.nhFrom),1)); return hanaHullGeo(h); }

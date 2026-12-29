@@ -233,6 +233,40 @@ The two of them are locals of the Jersey shore, about 34 years old, from 1987 (1
 
 **Their shapes** (`g3a_flock.js`). All the birds but the players' two are built from one continuous skin along a spine, with real feather groups in the wing, a neck that bends, eyelids, and a beak that opens to the sound. The two players' birds keep the racing game's build.
 
+## A second voice maker (a tool; nothing of it is in the game yet)
+
+`voice2.py` says a line in a voice that follows a few seconds of another voice. The steward heard the same five lines of Tony's from both makers on 29 December 2026: "Tony new voice maker is much better." Whether the game's lines are
+recorded again with it is his to decide; until then everything in `ac-voices/` is from the first maker.
+
+The trained model is **Chatterbox-Turbo by Resemble AI**, in its published ONNX form (https://huggingface.co/ResembleAI/chatterbox-turbo-ONNX), under the **MIT licence**. It is fetched to a folder outside the repository (`voice2.py fetch`,
+about 700 MB) and never shipped: as with the first maker, only rendered takes would ship. The program is the game's own. To check its own takes it listens with a word recogniser run through sherpa-onnx (any transducer model that gives word
+times; NVIDIA's Parakeet was used here).
+
+**Whose voice.** Only a made one. `voice2.py like --bank tony` cuts the sample from the game's own recordings of a character (for Tony, five fixed lines: `LIKE`). It is never given a recording of a real person.
+
+**Marks in a line.**
+
+| Mark | Meaning |
+|---|---|
+| `\|0.4` | he stops here for 0.4 seconds, in the middle of a thought |
+| `=0.9` | the wait between two sentences |
+| `~0.5` | the word before is drawn out half a second longer and trails away: "um" becomes "ummm" |
+| `[laugh]` `[chuckle]` `[sigh]` `[gasp]` `[cough]` `[groan]` `[sniff]` `[shush]` `[clear throat]` | acted, not read out |
+
+So: `It's not a long list. It's, um ~0.5 |0.5 people who |0.9 who crossed you.`
+
+**How.** The model writes a line as steps of sound, 25 to the second, each drawn by lot. A wait is the model's own silence at that place, found again by the recogniser's word times and cut or filled with the model's step for silence.
+A hold says the last five steps of the word over, each several times, then makes that stretch quieter (13 dB by its end) and a little lower (1.7 half steps). Because of the lot, each line is made several times, heard, and compared with
+the voice it follows; the best take is kept and a line whose best is still wrong is left out and named. Takes are levelled to the loudness of the game's lines and written as the MP3s `pack-scenes.py pack` takes.
+
+```
+voice2.py fetch --model DIR
+voice2.py like --bank tony --out tony.wav
+voice2.py say --model DIR --like tony.wav --ear EARDIR --out OUTDIR --jobs jobs.json
+```
+
+It does not sing, and it has no accent rules: the accent is whatever is in the sample.
+
 ## People in company, and what they say to each other
 
 `g_scene.js` puts people in company when the crowd is built (`sceneCompany`). About half the walkers get one or two others on the same beat, and pairs sit on benches, lean on the rail and share umbrellas. Each company has a bond (sweethearts, a married couple, friends, a parent and a grown child, workmates, a parent with a small child) and a reason for being in town that belongs to the year: a honeymoon or a convention in 1927, the crash in 1929, the bus trip and the slot machines in 1989. Ages and voices are fitted to the bond: sweethearts are both young or both old, and a parent is at least 18 years older than a grown child.

@@ -48,7 +48,7 @@
   function birdsSay(lines, o){ if(!lines || !lines.length) return false; BT.play=Object.assign({lines, i:-1, t:0, gap:0.05, b:null, q:null}, o||{}); BT.wait=0;
     if(acSpeech.mode!==2 && W.au && !W.mute) for(const [k,t] of lines){ const bank=k==='t' ? 'tony' : 'vinny'; if(acSpeech.has(bank,t)) acSpeech.clip(bank,t).catch(()=>{}); }
     return true; }
-  function birdsPlay(dt){ const P=BT.play; P.t+=dt;
+  function birdsPlay(dt){ const P=BT.play; if(SL.shot) return; P.t+=dt;   // (nobody is making remarks just then: g_slam.js)
     if(P.b){ const own=acSpeech.owns(P.b); if(own) P.heard=true; if(P.t<0.35 || (own ? P.t<11 : !P.heard && P.t<P.read)) return; P.b=null; P.t=0; if(P.i+1>=P.lines.length) P.gap=0.35; }
     if(P.t<P.gap) return;
     P.i++; if(P.i>=P.lines.length){ BT.play=null; BT.end=W.t; if(P.done) P.done(); return; }
