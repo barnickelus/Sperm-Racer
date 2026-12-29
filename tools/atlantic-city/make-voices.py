@@ -21,6 +21,9 @@ is handed British sounds where the old stage accent used them.
          "can't", "rather" and "half", the rounded o of "hot" and the y-glide of
          "new" and "Tuesday", but the American "oh" of "stroll" and "gold".
   brit   the same sounds with the British "oh" too, for comparison.
+  jersey-th  the same as jersey, but the th is a real one passed over fast, as Tony's is, where
+         jersey says "dis" and "dat" (the steward on Vinny, 29 December 2026: "Quick th").
+         Samples only so far: Vinny's recordings in the game are still 'jersey'.
   jersey Vinny's: American sounds as they are said in North Jersey, with the
          high "aw" of "coffee" and "talk", the tight a of "man" and "bad", a d for
          the th of "them" and "that", "yuman" for "human", "ahrange" for "orange".
@@ -137,9 +140,13 @@ LITTLE = {'ðə': 'də', 'ðɪ': 'di', 'ðæt': 'dæt', 'ðæts': 'dæts', 'ðɛ
 SHUT = '(?![ˈˌ]?[' + VOWEL + '])'  # a consonant that closes the syllable: no vowel after it
 
 
-def jersey(ph):
-    """American sounds as they are said in North Jersey (see the top of this file)."""
-    out = []
+QUICK = dict(how='quick', th=.62)   # Vinny's th in 'jersey-th': the same in-between sound and the same shortening as Tony's (cadence.py, HOW['quick'] and WAY['tony']['th'])
+
+
+def jersey(ph, th='d'):
+    """American sounds as they are said in North Jersey (see the top of this file). th='quick': the th is a real one passed over fast, as Tony's is
+    (the steward on Vinny, 29 December 2026: "Quick th"; the archive's own transcribers write no d for th in five readers of North Jersey and New York)."""
+    out, first = [], True
     # ("on" and "want" are not "aw" words up there; "dog" is, and the speller does not know it; "orange", "Florida", "forest" have an "ah")
     ph = re.sub(r'(?<![^ ˈˌ])ɔn(?=ð|[ ,.!?…]|$)', 'ɑːn', ph).replace('ɑːnð', 'ɑːn ð')
     ph = re.sub(r'w([ˈˌ]?)ɔː?n(?=t|ə)', r'w\1ɑːn', ph)
@@ -149,8 +156,12 @@ def jersey(ph):
     ph = re.sub(r'(?<![^ ])([ˈˌ]?)ɔː?ɹ(?=[ɪᵻ]ndʒ)', r'\1ɑːɹ', ph)
     for i, w in enumerate(ph.split(' ')):
         core = w.strip('ˈˌ,.!?…—"“”;:').replace('ˈ', '').replace('ˌ', '')
-        if (core in LITTLE or core.startswith('ðæt')) and not (core.startswith('ðeɪ') and i % 2):  # ("they" goes both ways)
+        if th == 'quick':   # (nearest a d where it opens a thought or is leaned on, hardly at all in a passing "the": the marks are cadence.py's MIX)
+            w = re.sub('^([ˈˌ]?)ð', lambda m: m.group(1) + ('\ue000' if first or 'ˈ' in w else '\ue001'), w).replace('ð', '\ue001')
+            w = re.sub('θ(?=ɪ[nŋ][,.!?…]*$)' if core[:1] != 'θ' else 'θ(?=$)', '\ue002', w).replace('θ', '\ue003')
+        elif (core in LITTLE or core.startswith('ðæt')) and not (core.startswith('ðeɪ') and i % 2):  # ("they" goes both ways)
             w = w.replace('ð', 'd')
+        first = w[-1:] in ',.!?…—;:'
         w = re.sub(r'ɔː?(?!ː?ɹ)(?!ɪ)', 'oə', w)
         w = re.sub(r'(?<=[ˈˌ])æ(?=(m|n(?!d?ʒ)|f|s|θ|b|d|ɡ|ʃ|v)' + SHUT + ')', 'ɛə', w)
         w = re.sub(r'(?<![ˈˌ])æ(?=(m|n)' + SHUT + ')', 'ɛə', w)
@@ -249,6 +260,8 @@ def accent(tokenizer, text, kind):
     text = live(text)
     if kind == 'jersey':
         return jersey(leaned(tokenizer, text))
+    if kind == 'jersey-th':
+        return jersey(leaned(tokenizer, text), 'quick')
     if kind == 'wise':
         return wise(leaned(tokenizer, text, '+'))
     if kind == 'us':
@@ -308,7 +321,7 @@ def main():
     ap.add_argument('--model', required=True)
     ap.add_argument('--voices', required=True)
     ap.add_argument('--bank', default='pier0', choices=sorted(BANKS))
-    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'plain', 'mid', 'brit', 'jersey', 'wise', 'phila', 'york'])
+    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'plain', 'mid', 'brit', 'jersey', 'jersey-th', 'wise', 'phila', 'york'])
     ap.add_argument('--lean', type=float, default=0.0, help='move the blend this far toward its second voice (0 to 1)')
     ap.add_argument('--speed', type=float, default=None, help='pace; the bank has its own')
     ap.add_argument('--out', required=True)
@@ -338,7 +351,7 @@ def main():
         kokoro = Kokoro.from_session(onnxruntime.InferenceSession(a.model, opt, providers=['CPUExecutionProvider']), a.voices)
     else:
         kokoro = Kokoro(a.model, a.voices)
-    speaker = Speaker(a.model, kokoro.tokenizer, a.threads) if any(j['bank'] in WAY for j in jobs) else None
+    speaker = Speaker(a.model, kokoro.tokenizer, a.threads) if any(j['bank'] in WAY or j['accent'] == 'jersey-th' for j in jobs) else None
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for j in jobs:
@@ -354,6 +367,8 @@ def main():
             pcm, sr = speaker.say(ph, voice, dict(way, pace=way['pace'] * pace / speed))
         elif j['bank'] in WAY and j['accent'] == 'plain':   # (his accent, in the voice model's own timing and tune)
             pcm, sr = speaker.own(ph, voice, pace, WAY[j['bank']])
+        elif j['accent'] == 'jersey-th':   # (the voice model's own timing and tune, nothing bent: only the th is made between two sounds and passed over fast)
+            pcm, sr = speaker.own(ph, voice, pace, QUICK, rest=False)
         else:
             pcm, sr = kokoro.create(ph, voice=voice, speed=pace, is_phonemes=True)
         if a.trim:  # keep a breath before the first sound and after the last

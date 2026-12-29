@@ -33,11 +33,18 @@ resonances; wav2vec 2.0 (Baevski and others, Facebook AI; Apache 2.0; the ONNX e
   python3 voicescope.py score   --out score.png --part 2 numbers.json  name[:label] ...
   python3 voicescope.py map     --out map.png numbers.json  --real name,name  --else name,name  name[:label] ...
   python3 voicescope.py strips  --out strips.png numbers.json  --real name,name,...  name[:label] ...
+  python3 voicescope.py marks   --letters <wav2vec folder> --say "She packed an umbrella, a second umbrella, and a note."  take.wav ...
 
 `name=whole.mp3` is one recording of the whole text read through (it is cut where each sentence
 begins); `name=s1.wav,s2.wav,...` is one file a sentence, in order (more rounds of the same
 sentences may follow, and are measured together). Without --text only the beat and the tune are
 measured.
+
+`marks` reads one line of talk whose words are known and says, for every comma and every stop in
+it, how high the voice is there (half steps from the take's middle), whether it is climbing or
+dropping, and how long the wait after it is. Real readers keep a comma up (about 1.5 under their
+middle) and land a sentence lower; `rests()` gives the silence after every word, for laying one
+saying of a line beside another.
 """
 import sys, json, re, subprocess, argparse, pathlib
 import numpy as np
@@ -167,6 +174,41 @@ def placed(heard, text):
     for a, b, n in difflib.SequenceMatcher(None, want, got, autojunk=False).get_matching_blocks():
         for k in range(n): at[a + k] = heard[b + k][1]
     return list(zip(want, at))
+
+
+def marks(p, text, letters):
+    """Where the voice is at every comma and stop of a known text, in order: dict(mark, word, t: when the voice stops there, st: its height over the last 120 ms of voice before that in half steps from the take's
+    middle, rise: how far it climbs (+) or drops (-) over the last 280 ms, wait: the silence after it in seconds). A comma that hangs keeps st near 0; a thought that is over lands well under it."""
+    pl, sure = letters.place(p, text); f = tune(p); t, d = loudness(p); mid = np.median(f[f > 0]); floor = np.percentile(d, 99) - 25; out = []; toks = [w for w in text.replace('-', ' ').split()]; k = -1; tail = {}
+    for w in toks:
+        if re.sub(r"[^A-Za-z']", '', w): k += 1
+        m = re.search(r'[,.!?…;:—]', w[::-1].lstrip('"”’\'')) if k >= 0 else None
+        if m and (re.sub(r"[^A-Za-z']", '', w) == '' or re.match(r'[,.!?…;:—]', w[::-1].lstrip('"”’\''))): tail[k] = m.group(0)
+    for k, mark in sorted(tail.items()):
+        if not pl[k][1]: continue
+        a = pl[k][1][-1][1]; b = pl[k + 1][1][0][1] if k + 1 < len(pl) and pl[k + 1][1] else len(p) / SR; i, j = int(a / .01), min(len(f), int(b / .01) + 1); quiet = [n for n in range(i, j) if f[n] == 0 and d[min(len(d) - 1, max(0, int(round((n * .01 - t[0]) / .01))))] < floor]
+        runs = []
+        for n in quiet:
+            if runs and n == runs[-1][1] + 1: runs[-1][1] = n
+            else: runs.append([n, n])
+        r = max(runs, key=lambda r: r[1] - r[0]) if runs else None; wait = (r[1] - r[0] + 1) * .01 if r else 0.; x = r[0] if r and wait >= .05 else j - 3; v = np.flatnonzero(f[:x] > 0)[-28:]; own = v[v >= int(pl[k][1][0][1] / .01) - 2]; v = own if len(own) >= 8 or (len(own) >= 4 and len(pl[k][0]) <= 4) else v     # (on the word itself where it is long enough to tell)
+        if len(v) < 4: continue
+        st = lambda h: 12 * np.log2(h / mid); out.append(dict(mark=mark, word=pl[k][0], next=pl[k + 1][0] if k + 1 < len(pl) else '', between=[float(a), float(b)], quiet=[r[0] * .01, (r[1] + 1) * .01] if r and wait >= .05 else None, t=float(v[-1] * .01), st=float(st(np.median(f[v[-12:]]))), rise=float(st(np.median(f[v[-5:]])) - st(np.median(f[v[:8]]))) if len(v) >= 12 else 0., wait=float(wait if wait >= .05 else 0.)))
+    return out, sure
+
+
+def rests(p, text, letters):
+    """After every word of a known text but the last: the silence before the next word, as (start, end) in seconds, or None where the words run on. And how sure the path is."""
+    pl, sure = letters.place(p, text); f = tune(p); t, d = loudness(p); floor = np.percentile(d, 99) - 25; out = []
+    for k in range(len(pl) - 1):
+        if not pl[k][1] or not pl[k + 1][1]: out.append(None); continue
+        i, j = int(pl[k][1][-1][1] / .01), min(len(f), int(pl[k + 1][1][0][1] / .01) + 1); runs = []
+        for n in range(i, j):
+            if f[n] == 0 and d[min(len(d) - 1, max(0, int(round((n * .01 - t[0]) / .01))))] < floor:
+                if runs and n == runs[-1][1] + 1: runs[-1][1] = n
+                else: runs.append([n, n])
+        r = max(runs, key=lambda r: r[1] - r[0]) if runs else None; out.append((r[0] * .01, (r[1] + 1) * .01) if r and r[1] - r[0] >= 4 else None)
+    return out, [(w, l[0][1] if l else None) for w, l in pl], sure
 
 
 def words_of(text): return [w for w in (re.sub(r"[^a-z']", '', x.lower()) for x in text.replace('-', ' ').split()) if w]
@@ -322,10 +364,15 @@ def strips(N, real, ours, out, title='', note='', other=(), rows=STRIPS, k=2):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('what', choices=['measure', 'score', 'map', 'strips']); ap.add_argument('--letters', help='folder of the letter placer (wav2vec 2.0: model_quantized.onnx and vocab.json)')
-    ap.add_argument('--out', required=True); ap.add_argument('--text', help='"stella" for the archive\'s paragraph, or a JSON list of sentences'); ap.add_argument('--part', type=int, default=1, help='score: which sentence (from 0)')
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('what', choices=['measure', 'score', 'map', 'strips', 'marks']); ap.add_argument('--letters', help='folder of the letter placer (wav2vec 2.0: model_quantized.onnx and vocab.json)')
+    ap.add_argument('--out'); ap.add_argument('--say', help='marks: the words of the take'); ap.add_argument('--text', help='"stella" for the archive\'s paragraph, or a JSON list of sentences'); ap.add_argument('--part', type=int, default=1, help='score: which sentence (from 0)')
     ap.add_argument('--real', default='', help='names of the real speakers the made voices are set against'); ap.add_argument('--else', dest='other', default='', help='map: names of real speakers from elsewhere'); ap.add_argument('--title', default=''); ap.add_argument('--note', default=''); ap.add_argument('items', nargs='+')
     g = ap.parse_args()
+    if g.what == 'marks':
+        let = Letters(g.letters)
+        for f in g.items:
+            m, sure = marks(trimmed(load(f)), g.say, let); print('%s (sure %.2f)\n   ' % (f, sure) + '\n   '.join('%-12s %+5.1f half steps, %s, then %.2f s' % (x['word'] + x['mark'], x['st'], 'level' if abs(x['rise']) < 1.5 else 'climbing %.1f' % x['rise'] if x['rise'] > 0 else 'dropping %.1f' % -x['rise'], x['wait']) for x in m))
+        return
     if g.what == 'measure':
         texts = STELLA if g.text == 'stella' else json.load(open(g.text)) if g.text else None; let = Letters(g.letters) if g.letters else None; res = json.load(open(g.out)) if pathlib.Path(g.out).exists() else {}
         for it in g.items:
