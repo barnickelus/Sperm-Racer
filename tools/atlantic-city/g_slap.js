@@ -2,7 +2,7 @@
   // Into a wall at speed: flat against it, spread out, a print of himself in it; then he slides down with a squeak, peels off,
   // and falls. Into the sand out of a stoop: beak first, feet in the air. Onto anything hard: flat, a bounce, another, and along
   // on his belly. A little too fast: head over heels. Onto the sea: a slap. Nobody is hurt, ever; a press of Flap cuts any of it
-  // short. And off a person he bounces: a bird weighs a pound, and a person does not (the steward's wish, 2026-12-22).
+  // short. And off a person he bounces: a bird weighs a pound, and a person does not (the steward's wish, 2026-12-22); out of a real dive he does not, but goes down with them: g_slam.js).
   // B.slap is what is happening to a bird just now: {k, t, ...}; birdStep and companion hand him over to it (f_birds.js), and
   // birdSync asks slapPose how he is turned and squashed. What they say of it: EVT (g_events_lines.js), by g_events.js.
   const SLAP={ prints:[], stars:null, hints:0, near:[], nearT:0, coolT:0, walkT:0 };
@@ -16,7 +16,7 @@
   function sfxBirdies(k){ if(!sfxOK()) return; const t=actx.currentTime+0.1, o=W.au.out; for(let i=0;i<5;i++){ const f=2300+500*Math.random(); note(o,'sine',f,t+i*0.17,0.07,0.022*k,{slide:f*1.35}); } }
   const slapVol=B=>B===me() ? 1 : clamp(1-Math.hypot(B.r.x-me().r.x,B.r.z-me().r.z)/500,0,1)*0.6;
 
-  // ---- the pictures: a print in the wall, a flash at the blow, and what goes round his head ----
+  // ---- the pictures: a print in the wall, and what goes round his head (there was a star at the blow; it stood before the blow itself: the steward, 29 December 2026) ----
   // THE MARK is his own outline, taken from the bird himself as he hangs there (head up, wings open; 256 to 40 units), pressed a little
   // way into the wall: one even shade, a fine drawn line round it, dark under its upper edge and light along its lower, a few short cracks.
   const SLAP_OUT={ g:'127,70 130,71 133,75 137,83 138,90 143,93 148,99 154,110 156,119 156,130 152,147 154,150 170,153 194,160 199,160 211,167 215,170 220,176 222,181 220,182 218,180 218,183 216,184 212,180 212,183 210,184 207,179 205,181 203,179 194,167 192,169 187,169 178,173 174,173 168,176 165,176 161,174 157,175 153,184 152,187 148,189 147,193 146,196 142,202 143,204 141,208 148,212 151,215 151,217 147,220 149,223 149,227 147,228 142,227 143,232 142,235 140,236 136,235 133,231 132,237 129,240 125,237 123,231 121,235 116,236 114,233 115,228 112,229 108,228 107,224 109,221 106,219 105,217 106,214 108,212 115,209 113,205 114,201 110,197 109,193 105,185 105,176 108,169 113,160 111,160 108,162 101,173 99,175 95,174 91,176 88,176 82,173 78,173 68,169 63,169 62,167 51,180 48,180 46,183 44,183 43,181 40,185 38,184 38,180 36,183 34,182 34,180 36,174 41,169 57,160 62,160 86,153 106,150 102,139 100,130 100,125 104,108 109,99 113,94 102,94 101,93 103,91 117,90 121,77 124,72',
@@ -50,9 +50,6 @@
   function slapPrint(x, y, z, nx, nz, gull){ let p=SLAP.prints[0];   // (one at a time)
     if(!p || p.m.parent!==W.root){ const m=new T.Mesh(new T.PlaneGeometry(40,40), new T.MeshBasicMaterial({transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4})); m.renderOrder=3; m.name='slapmark'; add(m); p={m, t:0}; SLAP.prints=[p]; }
     p.m.material.map=slapPrintTex(gull); p.m.material.needsUpdate=true; p.t=W.t; p.m.position.set(x+nx*0.5, y, z+nz*0.5); p.m.rotation.y=Math.atan2(nx,nz); p.m.material.opacity=1; p.m.visible=true; }
-  function slapFlash(x, y, z, s){ let f=SLAP.flash; if(!f || f.parent!==W.root){ const t=tex('slapflash',128,128,(g,w,h)=>{ g.clearRect(0,0,w,h); g.translate(64,64); const star=(R,r,n,c)=>{ g.beginPath(); for(let i=0;i<n*2;i++){ const a=i/n*Math.PI, q=i%2 ? r : R*(i%4 ? 0.8 : 1); g.lineTo(Math.cos(a)*q, Math.sin(a)*q); } g.closePath(); g.fillStyle=c; g.fill(); };
-        star(62,30,9,'#141016'); star(56,27,9,'#f0c040'); star(38,17,9,'#fff8e0'); }, {clamp:true}); f=SLAP.flash=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthTest:false, depthWrite:false, fog:false})); f.renderOrder=17; add(f); }
-    f.position.set(x,y,z); f.userData.t=W.t; f.userData.s=s*0.8; f.visible=true; }
   function slapStars(){ let S=SLAP.stars; if(S && S[0].g.parent===W.root) return S; const t=tex('slapstar',64,64,(g)=>{ g.clearRect(0,0,64,64); g.translate(32,33); const p=(R,c)=>{ g.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, q=i%2 ? R*0.44 : R; g.lineTo(Math.cos(a)*q,Math.sin(a)*q); } g.closePath(); g.fillStyle=c; g.fill(); }; g.lineJoin='round'; p(30,'#141016'); p(23,'#f0c040'); }, {clamp:true});
     return SLAP.stars=W.birds.map(B=>{ const g=new T.Group(); for(let i=0;i<3;i++){ const s=new T.Sprite(new T.SpriteMaterial({map:t, transparent:true, depthWrite:false, fog:false})); s.scale.set(4.2,4.2,1); g.add(s); }
       const it=B.gull ? [{g:new T.BoxGeometry(1.1,4.6,1.1), m:bwM(0,0,0,1,1,1,0.3,0,0.5), c:0xf2c446}] : [{g:new T.CylinderGeometry(1.9,1.9,0.5,14), m:bwM(0,0,0,1,1,1,Math.PI/2,0,0), c:0xdfe3e8}]; g.add(solid(bwMerge(it),0xffffff,{key:'find',inkW:0.8})); g.visible=false; add(g); return {B, g}; }); }
@@ -81,7 +78,7 @@
     const top=groundFor(hx-ex*4, hz-ez*4, feet), low=top-feet<26; let y=Math.min(r.y, top-10); { const a=slapAwning(hx+ex*6.4, hz+ez*6.4); if(y<a+12 && y>a-24) y=a+13; }
     const F=slapFace(hx, y+7, hz, ex, ez); if(!F) return false; const wide=F.flat && !low, at=F.d+6.4, out=Math.max(6.4,at);   // (at: flat against the real face; out: clear of the coarse one, where he comes away)
     slapStart(B, 'wall', {n:[ex,ez], wide, at:[hx+ex*at,hz+ez*at], out:[hx+ex*out,hz+ez*out], y, v:B.v}); B.wallT=W.t+SLAP_REST; r.x=B.slap.at[0]; r.z=B.slap.at[1]; r.y=y; r.head=Math.atan2(-ex,-ez); B.mode='air';
-    const fx=hx+ex*F.d, fz=hz+ez*F.d; sfxSplat(slapVol(B)); burst(fx+ex*4, r.y+8, fz+ez*4, B.gull?0xf6f2ea:0x2c3a6b, 16, 60, 0.7, 4); if(wide) slapPrint(fx, r.y+7, fz, ex, ez, B.gull); slapFlash(fx+ex*9, r.y+9, fz+ez*9, 46); if(B===me()) W.cam.jolt=1;
+    const fx=hx+ex*F.d, fz=hz+ez*F.d; sfxSplat(slapVol(B)); burst(fx+ex*4, r.y+8, fz+ez*4, B.gull?0xf6f2ea:0x2c3a6b, 16, 60, 0.7, 4); if(wide) slapPrint(fx, r.y+7, fz, ex, ez, B.gull); if(B===me()) W.cam.jolt=1;
     slapSeen(B, 1.0); birdEvent('wall', {who:B, delay:B.slap.wide?1.7:1.1}); return true; }
   // ---- DOWN TOO HARD: true if it was, and is being seen to (else he lands as he always did) ----
   function slapGround(B, g, kind, I){ if(slapOff() || B.landing || W.t<(B.noSlapT||0)) return false; const vy=B.vy, dive=B.r.stoop===1 || (I && I.dive); if(vy>-95 || kind==='rail' || kind==='lamp') return false;
@@ -91,10 +88,10 @@
     if(!B.gull && kind!=='sea'){ if(!(dive && vy<-265)){ if(vy<-150){ flap(B,1); burst(B.r.x,g+3,B.r.z,0x2c3a6b,6,30,0.4,3); if(B===me()) birdEvent('stick',{who:B, delay:0.7}); } return false; }
       B.r.y=g+HOVER_H; B.g=g; B.gk=kind; B.mode='ground'; slapStart(B,'roll',{v:clamp(B.v,70,190)}); sfxSkid(0.4,0.6*slapVol(B)); burst(B.r.x,g+3,B.r.z,kind==='sand'?0xe8d4a8:0xe8dcc0,9,34,0.45,4); birdEvent('roll',{who:B, delay:1.0}); return true; }
     const r=B.r, hard=vy<-200 || dive && vy<-150; r.y=g+HOVER_H; B.g=g; B.gk=kind; const own=B===me();
-    if(kind==='sea'){ slapStart(B,'flop',{v:B.v}); B.mode='water'; sfxSplat(slapVol(B)); burst(r.x,2,r.z,0xeaf6ff,26,70,0.8,6); if(own) sfxSplash(); slapFlash(r.x,8,r.z,34); birdEvent('flop',{who:B, delay:1.0}); return true; }
+    if(kind==='sea'){ slapStart(B,'flop',{v:B.v}); B.mode='water'; sfxSplat(slapVol(B)); burst(r.x,2,r.z,0xeaf6ff,26,70,0.8,6); if(own) sfxSplash(); birdEvent('flop',{who:B, delay:1.0}); return true; }
     B.mode='ground';
     if(hard && kind==='sand'){ slapStart(B,'plant',{v:B.v}); sfxSplat(slapVol(B)*0.8); burst(r.x,g+3,r.z,0xe8d4a8,24,62,0.8,6); birdEvent('plant',{who:B, delay:2.2}); slapSeen(B, 1.2); if(own) W.cam.jolt=1; return true; }
-    if(hard){ slapStart(B,'crash',{v:Math.min(B.v,260)}); sfxSplat(slapVol(B)); burst(r.x,g+4,r.z,B.gull?0xf6f2ea:0x2c3a6b,18,58,0.7,4); slapFlash(r.x,g+10,r.z,40); birdEvent('crash',{who:B, delay:1.9}); slapSeen(B, 1.2); if(own) W.cam.jolt=1; return true; }
+    if(hard){ slapStart(B,'crash',{v:Math.min(B.v,260)}); sfxSplat(slapVol(B)); burst(r.x,g+4,r.z,B.gull?0xf6f2ea:0x2c3a6b,18,58,0.7,4); birdEvent('crash',{who:B, delay:1.9}); slapSeen(B, 1.2); if(own) W.cam.jolt=1; return true; }
     slapStart(B,'roll',{v:clamp(B.v,70,190)}); sfxSkid(0.4,0.6*slapVol(B)); burst(r.x,g+3,r.z,kind==='sand'?0xe8d4a8:0xe8dcc0,9,34,0.45,4); birdEvent('roll',{who:B, delay:1.0});
     if(own && SLAP.hints<2){ SLAP.hints++; mindLater(0.9, ()=>hint(isTouch ? 'Too fast! Press Land, and he comes down softly' : 'Too fast! Press E to come down softly')); } return true; }
 
@@ -127,13 +124,13 @@
     if(S.k==='flop'){ slapAir(B, true, true); B.mode='water'; B.g=0; r.y=HOVER_H-3+surfY(r.x,r.z)*0.8; const w=Math.exp(-t*6)*Math.sin(t*30); S.sx=1.26; S.sy=0.4-0.1*w; S.sz=1.18; if(t>0.8 || cut) slapStand(B, 1.2); return; }
     if(S.k==='spin'){ // off a person: once round, and flying on (no harm done)
       const u=Math.min(1,t/0.5); slapAir(B, true, false); B.mode='air'; S.ry=S.side*u*Math.PI*2; S.rl=0.5*S.side*Math.sin(u*Math.PI); S.sx=1+0.2*Math.exp(-t*9)*Math.cos(t*36); S.sy=1-0.25*Math.exp(-t*9)*Math.cos(t*36); S.sz=S.sx; S.vy-=150*dt; const nx=r.x+Math.sin(S.hd)*S.v*dt, nz=r.z+Math.cos(S.hd)*S.v*dt, ny=r.y+S.vy*dt, g=groundFor(nx,nz,r.y-HOVER_H)+HOVER_H; if(g<r.y+14){ r.x=nx; r.z=nz; } r.y=Math.max(g+3, ny); if(u>=1 || cut) slapFly(B, S.hd, Math.max(85,S.v), Math.max(24,S.vy)); return; }
+    if(S.k==='slam') return slamRide(B, S, I, dt);   // (out of a dive into somebody: g_slam.js)
     slapEnd(B,0); }
 
   // ---- each frame, for all of it: prints fade, stars go round, the camera's jolt ----
   function slapTick(dt){ for(const p of SLAP.prints){ if(!p.m.visible) continue; const a=W.t-p.t; p.m.material.opacity=a<7.5 ? 1 : clamp(1-(a-7.5)/2.5,0,1); if(a>10) p.m.visible=false; }
-    const f=SLAP.flash; if(f && f.visible){ const a=(W.t-f.userData.t)/0.15; f.visible=a<1; const s=f.userData.s*(0.55+0.6*Math.min(1,a*2.2)); f.scale.set(s,s,1); f.material.rotation=0.3*a; }
-    let any=false; for(const B of W.birds) if(B.dz>0){ any=true; B.dz-=dt; B.r.spinT=B.slap || B.dz>0.25 ? 0.5 : 0; if(B.mode==='air' && !B.slap) B.dz=Math.min(B.dz,0.5); }
-    if(any || SLAP.stars) for(const S of slapStars()){ const B=S.B, on=B.dz>0 && !B.slap; S.g.visible=on; if(!on) continue; const r=B.r, a0=W.t*5.2, k=clamp(B.dz*3,0,1); S.g.position.set(r.x, r.y+20, r.z); S.g.children.forEach((c,i)=>{ const a=a0+i*Math.PI/2; c.position.set(Math.cos(a)*8.5*k, 1.3*Math.sin(a*2), Math.sin(a)*8.5*k); if(i===3){ c.rotation.y=W.t*4; } }); }
+    let any=false; for(const B of W.birds) if(B.dz>0){ any=true; B.dz-=dt; if(B.dz<=0) B.woo=false; B.r.spinT=B.slap ? (B.slap.woozy ? 0 : 0.5) : B.dz>0.25 && !B.woo ? 0.5 : 0; if(B.mode==='air' && !B.slap) B.dz=Math.min(B.dz,0.5); }
+    if(any || SLAP.stars) for(const S of slapStars()){ const B=S.B, at=B.slap && B.slap.woozy, on=B.dz>0 && (!B.slap || !!at); S.g.visible=on; if(!on) continue; const r=B.r, a0=W.t*5.2, k=clamp(B.dz*3,0,1); S.g.position.set(r.x+(at ? at[0] : 0), r.y+(at ? at[1] : 20), r.z+(at ? at[2] : 0)); S.g.children.forEach((c,i)=>{ const a=a0+i*Math.PI/2; c.position.set(Math.cos(a)*8.5*k, 1.3*Math.sin(a*2), Math.sin(a)*8.5*k); if(i===3){ c.rotation.y=W.t*4; } }); }
     bumpTick(dt); slamTick(dt); }
 
   // ---- somebody saw it ----
@@ -160,7 +157,7 @@
     const r=B.r, fast=B.v>200, was=[Math.sin(r.head),Math.cos(r.head),B.v], hurt=q.pose===2 || q.pose===7 ? false : knockBird(B, q, was[0], was[1], was[2], how, nx, nz);   // (first the person, while the bird is still where it struck and as fast)
     if(how==='foot'){ SLAP.walkT=W.t+3.5; SLAP.coolT=W.t+0.8; B.v=0; const x=r.x+nx*9, z=r.z+nz*9; if(Math.abs(groundFor(x,z,B.g)-B.g)<3){ r.x=x; r.z=z; } B.fall=Math.max(B.fall||0,7); B.fv=0; r.head=wrapA(r.head+(Math.random()<0.5?-1:1)*0.7); sfxBoing(0.4); burst(r.x,r.y+8,r.z,B.gull?0xf6f2ea:0x2c3a6b,4,24,0.4,3); }
     else { SLAP.coolT=W.t+1.6; const away=Math.atan2(nx,nz), hd=how==='top' ? wrapA(r.head+(Math.random()-0.5)*0.8) : wrapA(away+(Math.random()-0.5)*0.7), v=how==='top' ? clamp(B.v*0.8,80,190) : clamp(B.v*0.62,75,190);
-      const vy=how==='top' ? 150 : 74; slapStart(B,'spin',{hd, v, vy}); B.mode='air'; r.x+=nx*4; r.z+=nz*4; sfxBoing(how==='top'?1:0.8, how==='top'); burst(r.x-nx*3,r.y+6,r.z-nz*3,B.gull?0xf6f2ea:0x2c3a6b,10,44,0.55,4); slapFlash(r.x-nx*4,r.y+8,r.z-nz*4,26); }
+      const vy=how==='top' ? 150 : 74; slapStart(B,'spin',{hd, v, vy}); B.mode='air'; r.x+=nx*4; r.z+=nz*4; sfxBoing(how==='top'?1:0.8, how==='top'); burst(r.x-nx*3,r.y+6,r.z-nz*3,B.gull?0xf6f2ea:0x2c3a6b,10,44,0.55,4); }
     bumpFelt(B, q, how, fast, hurt);
     // (it was Vinny, and they have had their say: more often than not Tony has his, to them)
     if(!(B===me() && !B.gull && !mindOf(q).kid && Math.random()<0.55 && tonyBacks(q, 2.5))) birdEvent(how==='top'?'boing':'boop',{who:B, delay:2.3, force:1}); }

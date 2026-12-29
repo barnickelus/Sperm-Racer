@@ -192,7 +192,8 @@
       if(d<3800){ const s=clamp(d*0.05,10,170)*(0.85+0.22*Math.sin(t*4.2+it.ph)), gy=it.y+8+s*0.4;
         if(!(it.seeT>t)){ it.seeT=t+0.25+Math.random()*0.1; it.hid=false;
           for(let q=1;q<=7;q++){ const f=q/8, x=c.x+(it.x-c.x)*f, z=c.z+(it.z-c.z)*f, y=c.y+(gy-c.y)*f; if(groundAt(x,z)>y+2){ it.hid=true; break; } } }
-        it.gl.visible=!it.hid; it.gl.scale.set(s,s,1); it.gl.position.set(it.x, gy, it.z); }
+        it.gl.visible=!it.hid && !SL.shot;   // (nothing glints before a blow that is being looked at: g_slam.js)
+        it.gl.scale.set(s,s,1); it.gl.position.set(it.x, gy, it.z); }
       else it.gl.visible=false;
       // the bird over it, low enough to snatch it (or walking onto it)
       const bx=it.x-r.x, bz=it.z-r.z; if(bx*bx+bz*bz<22*22 && feet-it.y>-8 && feet-it.y<34 && !W.cover) findTake(it, B);

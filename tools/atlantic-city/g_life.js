@@ -157,9 +157,9 @@
     // (on a small screen the frames are larger, so that the words can be read; and where two would lie over each other, the later
     //  one stands above the earlier)
     const small=clamp(700/Math.max(300,window.innerHeight),1,1.75), put=[];
-    for(const b of BUB.pool){ if(b.life<=0){ b.sp.visible=false; continue; } b.life-=dt; const p=typeof b.pos==='function'?b.pos():b.pos;
+    for(const b of BUB.pool){ if(b.life<=0 || SL.shot && b.life>0.2 && String(b.key).startsWith('bird:')){ b.sp.visible=false; continue; } b.life-=dt; const p=typeof b.pos==='function'?b.pos():b.pos;
       _cL.set(p[0],p[1],p[2]); const d=camera.position.distanceTo(_cL), s=clamp(d*0.12*small,9,150), pop=Math.min(1,(b.max-b.life)/0.15), fade=Math.min(1,b.life/0.4);
-      b.sp.position.set(p[0], p[1]+s*0.21, p[2]); b.sp.scale.set(s*2.82*pop, s*1.11*pop, 1);
+      b.sp.position.set(p[0], p[1]+s*0.21, p[2]); if(SL.shot) slamCard(b.sp.position, s); b.sp.scale.set(s*2.82*pop, s*1.11*pop, 1);
       // (one whose top would run up under the buttons along the top of the screen fades there, so the buttons stay clear)
       _cL.set(p[0], p[1]+s*0.68, p[2]).project(camera); const top=_cL.y>1 ? 0 : 1-sm(0.6,0.78,_cL.y);
       b.sp.material.opacity=fade*top; b.dp.material.opacity=fade*top;

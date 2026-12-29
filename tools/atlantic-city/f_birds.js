@@ -171,7 +171,8 @@
       if(B.mode!=='air'){ A.wait=(A.wait||0)+dt; if(A.wait>0.5 || dist>120){ A.wait=0; takeOff(B); } return birdStep(B,I,dt); }
       // a wingman's slot: off his left shoulder, a little behind and above; he flies to it
       const s=Math.sin(lr.head), c=Math.cos(lr.head), side=A.side||(A.side=1);
-      const tx=lr.x-s*36+c*side*44, tz=lr.z-c*36-s*side*44, ty=lr.y+8+Math.sin(W.t*0.7)*6;
+      let tx=lr.x-s*36+c*side*44, tz=lr.z-c*36-s*side*44, ty=lr.y+8+Math.sin(W.t*0.7)*6;
+      const far=SL.shot && SL.shot.B===L ? SL.shot.yaw+Math.PI : null; if(far!=null){ tx=lr.x+Math.sin(far)*95; tz=lr.z+Math.cos(far)*95; ty=lr.y+42; }   // (his leader is flat against somebody: he goes round behind, out of the picture's way)
       const dx=tx-r.x, dz=tz-r.z, d=Math.hypot(dx,dz), fwd=dx*Math.sin(r.head)+dz*Math.cos(r.head);
       const want=d>8 ? Math.atan2(dx,dz) : lr.head;
       r.head=wrapA(r.head+clamp(wrapA(want-r.head)*2.2,-2.2,2.2)*dt); r._bank+=(clamp(wrapA(want-r.head),-1,1)*0.6-r._bank)*Math.min(1,4*dt);
@@ -188,7 +189,7 @@
     // the leader is down: find a spot beside him (where the ground is as high as his: the same roof, the same rail) and go to it
     if(!A.spot || W.t-(A.spotT||0)>6 || Math.hypot(A.spot[0]-lr.x, A.spot[1]-lr.z)>70){
       A.spotT=W.t; let best=null;
-      for(let k=0;k<20;k++){ const a=lr.head+(k%2?1:-1)*(0.9+0.24*(k%10)), d=(k<10 ? 36 : 50)+(k%10)*1.5, x=lr.x+Math.sin(a)*d, z=lr.z+Math.cos(a)*d; if(Math.abs(groundFor(x,z,L.g)-L.g)<3 && !birdOn(x,z,L.g)){ best=[x,z]; break; } }
+      for(let k=0;k<20;k++){ const w=SL.shot && SL.shot.B===L, a=(w ? SL.shot.yaw+Math.PI : lr.head)+(k%2?1:-1)*((w ? 0.3 : 0.9)+0.24*(k%10)), d=(k<10 ? 36 : 50)+(k%10)*1.5+(w ? 14 : 0), x=lr.x+Math.sin(a)*d, z=lr.z+Math.cos(a)*d; if(Math.abs(groundFor(x,z,L.g)-L.g)<3 && !birdOn(x,z,L.g)){ best=[x,z]; break; } }
       A.spot=best||[lr.x-Math.sin(lr.head)*34, lr.z-Math.cos(lr.head)*34]; }
     const dx=A.spot[0]-r.x, dz=A.spot[1]-r.z, d=Math.hypot(dx,dz), gs=groundFor(A.spot[0],A.spot[1],L.g);
     if(B.mode==='air'){
@@ -249,7 +250,9 @@
   // ---------- THE CAMERA: behind and above the bird you fly; drag to look round; nearer on the ground, to watch ----------
   const _cT=new T.Vector3(), _cP=new T.Vector3(), _cL=new T.Vector3();
   function camTick(dt, snap){
-    const C=W.cam, B=me(), r=B.r, air=B.mode==='air', idle=(W.t-(C.dragT||-9))>2.2; IN.y=r.y;
+    const C=W.cam, B=me(), r=B.r, air=B.mode==='air', idle=(W.t-(C.dragT||-9))>2.2; IN.y=r.y; if(SL.slow>0 && !snap) dt=SL.raw||dt;
+    // (out of a dive into somebody: the lens comes round to the side of the two of them, near and level, and stays there till he is up. g_slam.js)
+    if(SL.shot && (SL.shot.S!==B.slap || snap)) SL.shot=null; const SH=SL.shot; if(SH) C.sh=SH; C.sk=(C.sk||0)+((SH && idle && !C.drag && !C.mode ? 1 : 0)-(C.sk||0))*Math.min(1,(SH ? 4.2 : 1.7)*dt); const sk=C.sk>0.004 && C.sh ? C.sk : 0;
     const tall=Math.max(0, 1-camera.aspect);   // (a phone held upright: the lens stands further back and a little higher, and sees wider)
     // (ON THE GROUND the lens is level with the middle of the people, and further back with a longer lens, so that they are seen from
     //  the front as they are built. It used to look down from over their hats through a wide lens: all shoulders and no legs; from the
@@ -258,19 +261,22 @@
     const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : low ? 116 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : low ? 0.13+0.12*run+0.03*tall : 0.56+0.1*tall;
     // (a conversation on a roof: the lens steps back and comes down level, to take in him and whoever he is talking to)
     const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
-    const BD=lerp(baseD, ((fk && C.fp[3])||150)*(1+0.3*tall), fk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(baseP, fk && C.fp[4]!=null ? C.fp[4] : 0.12, fk);   // (in a narrow stair, the lens looks down the well)
+    const BD=lerp(lerp(baseD, ((fk && C.fp[3])||150)*(1+0.3*tall), fk), 80*(1+0.35*tall), sk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(lerp(baseP, fk && C.fp[4]!=null ? C.fp[4] : 0.12, fk), 0.17, sk);   // (in a narrow stair, the lens looks down the well)
     if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
     else if(!air && idle && !C.drag && Math.abs(B.v)>4) C.dyaw*=Math.max(0,1-1.2*dt);   // (walking, the lens comes back round behind him, so forward is into the picture; standing, it stays where it was dragged)
-    const cy=IN.room && IN.room.camYaw ? IN.room.camYaw(IN.room, B) : null, yawT=(cy==null ? r.head+Math.PI : cy)+C.dyaw;   // (on a spiral stair, the lens stands out in the open well)
+    const cy=IN.room && IN.room.camYaw ? IN.room.camYaw(IN.room, B) : null, yaw0=(cy==null ? r.head+Math.PI : cy)+C.dyaw, yawT=SH && sk ? yaw0+wrapA(C.sh.yaw-yaw0)*Math.min(1,sk*1.6) : yaw0;   // (on a spiral stair, the lens stands out in the open well)
     if(snap || !C.init){ C.yaw=yawT; C.pitch=BP; C.dist=BD; C.init=true; C.lx=r.x; C.ly=r.y; C.lz=r.z; }
     C.yaw+=wrapA(yawT-C.yaw)*Math.min(1,(air ? 2.6 : cy!=null ? 4 : 3)*dt); C.pitch+=((BP+C.dpitch)-C.pitch)*Math.min(1,3*dt); C.pitch=clamp(C.pitch,-0.35,1.35);
-    C.dist+=(BD-C.dist)*Math.min(1,2.5*dt);
+    C.dist+=(BD-C.dist)*Math.min(1,(SH ? 5 : 2.5)*dt);
     const ty=B.duck ? Math.max(r.y, (r.surfY||0)+2) : r.y;   // (Tony under the sea: the lens stays up, on the place he went in. g_perch.js)
-    const k=Math.min(1,(air?7:5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(ty-C.ly)*k; C.lz+=(r.z-C.lz)*k;
+    const k=Math.min(1,(SH ? 12 : air ? 7 : 5)*dt); C.lx+=(r.x-C.lx)*k; C.ly+=(ty-C.ly)*k; C.lz+=(r.z-C.lz)*k;
     if(snap){ C.lx=r.x; C.ly=ty; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
     if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
+    if(sk){ const o=slamHeld(C.sh.S), y=Math.min(o[1]+5,C.ly+30); _cT.set(lerp(_cT.x,(C.lx+o[0])/2,sk), lerp(_cT.y,(C.ly+6+y)/2,sk), lerp(_cT.z,(C.lz+o[2])/2,sk)); }
     let D=C.dist, cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
+    // (that close to the ground, a rise of the sand or a rail in the lens's way is looked over, rather than the lens pulled in to their feet)
+    if(sk>0.3 && !IN.room){ let up=sp; for(let i=1;i<=6;i++){ const d=D*i/6, x=_cT.x+Math.sin(C.yaw)*d, z=_cT.z+Math.cos(C.yaw)*d, e=(groundFor(x,z,_cT.y+12)+6-_cT.y)/d; if(e<0.6) up=Math.max(up,e); } C.up=(C.up||0)+(up-sp-(C.up||0))*Math.min(1,6*dt); sp+=C.up; cp=Math.sqrt(1-Math.min(0.9,sp*sp)); } else C.up=0;
     // pull in where a building stands between the lens and the bird
     if(IN.room){ inCamT(_cT, r); const q=inCamFit(_cT, C.yaw, C.pitch, D, dt||0.016); D=q[0]; cp=Math.cos(q[1]); sp=Math.sin(q[1]); }
     else for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundFor(x,z,y)+4>y){ D=Math.max(14, D*(f-0.13)); break; } }
@@ -278,5 +284,5 @@
     if(!IN.room){ const gy=groundFor(_cP.x,_cP.z,_cP.y)+5; if(_cP.y<gy) _cP.y=gy; if(_cP.y<3) _cP.y=3; }
     if(C.jolt>0){ C.jolt=Math.max(0,C.jolt-dt*3.2); const j=C.jolt*C.jolt*4.5; _cP.y+=Math.sin(W.t*61)*j; _cP.x+=Math.sin(W.t*47)*j*0.7; }   // (a crash is felt)
     camera.position.copy(_cP); camera.lookAt(_cT);
-    const want=(air ? 62+clamp((B.v-FLT.CRUISE)/40,0,12) : low ? 45 : 58)+24*tall; if(Math.abs(camera.fov-want)>0.05){ camera.fov+=(want-camera.fov)*Math.min(1,3*dt); camera.updateProjectionMatrix(); }
+    const want=lerp(air ? 62+clamp((B.v-FLT.CRUISE)/40,0,12) : low ? 45 : 58, 46, sk)+24*tall; if(Math.abs(camera.fov-want)>0.05){ camera.fov+=(want-camera.fov)*Math.min(1,3*dt); camera.updateProjectionMatrix(); }
   }

@@ -159,7 +159,8 @@
     for(const p of parts){ const g=p.g, c=g.attributes.position.count; P.set(g.attributes.position.array,o*3); N.set(g.attributes.normal.array,o*3);
       for(let i=0;i<c;i++){ A[(o+i)*3]=p.ps ? p.ps[i] : p.pt ? p.pt(P[(o+i)*3+1]) : p.part; A[(o+i)*3+1]=p.slot; A[(o+i)*3+2]=(p.po ? p.po[i] : p.opt)+(p.ac ? 0.4*p.ac[i] : p.opt%1 ? 0 : (q=>.94*Math.min(1,(p.slot>=1 && !p.g1 ? 1.06 : 1)*GR(q,P[(o+i)*3],P[(o+i)*3+1],P[(o+i)*3+2],q===0 ? Math.min(1,(A[(o+i)*3]-q)*2.5) : 0)/2.6))(Math.floor(A[(o+i)*3]+.002))); } const ix=g.index.array; for(let i=0;i<ix.length;i++) I[oi+i]=ix[i]+o; o+=c; oi+=ix.length; g.dispose(); }
     const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.BufferAttribute(P,3)); g.setAttribute('normal',new T.BufferAttribute(N,3)); g.setAttribute('aPS',new T.BufferAttribute(A,3)); g.setIndex(new T.BufferAttribute(I,1));
-    if(slim){ g.nhFrom=nhFrom; if(F.cb){ g.keep=new Uint8Array(nv); let o=0; for(const p of parts){ const c=p.nv; if(p.kp) g.keep.fill(1,o,o+c); o+=c; } } return pplSlim(g,F.cb?SLIM_CB+(parts.some(p=>Math.floor(p.slot+.01)===3)?430:0)+[F.cbLong?130:0,170,300][F.cbShoe||0]:SLIM_N); } return g;   // (only the points it needs: e5_slim.js)
+    if(slim){ g.nhFrom=nhFrom; { g.band=new Uint8Array(nv); let o=0; for(const p of parts){ let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9; for(let i=o;i<o+p.nv;i++){ const x=P[i*3], y=P[i*3+1]; if(y<y0) y0=y; if(y>y1) y1=y; if(x<x0) x0=x; if(x>x1) x1=x; } const q=Math.floor(A[o*3]+.002); if((q===0||q===5) && A[o*3+1]>=1 && y1-y0<1.7 && x1-x0>3.6 && p.nv<260) g.band.fill(1,o,o+p.nv); o+=p.nv; } }   // (what goes round something: pplThree)
+      if(F.cb){ g.keep=new Uint8Array(nv); let o=0; for(const p of parts){ const c=p.nv; if(p.kp) g.keep.fill(1,o,o+c); o+=c; } } return pplSlim(g,F.cb?SLIM_CB+(parts.some(p=>Math.floor(p.slot+.01)===3)?430:0)+[F.cbLong?130:0,170,300][F.cbShoe||0]:SLIM_N); } return g;   // (only the points it needs: e5_slim.js)
   }
   // About seven and a half heads tall. Only the face (option 18) has
   // a second resolution. The scalp, ears, costume and limbs never switch.
@@ -321,7 +322,7 @@
   //  given up to actions so far; aAim: the mark it walks to and its pace. A walker stops for an action and takes up the beat
   //  again after; one sent to a mark walks there, then back onto the beat when it is over. A pace below zero: the mark is
   //  not walked to but turned to, in place of the bird: whoever they are talking with, or what they are looking at: g_scene.)
-  const PPL_WHERE=`uniform vec4 uBod[32]; uniform vec2 uSlam; uniform vec4 uVit[24]; int acwBd; uniform vec4 uBird; uniform vec3 uTr[3];
+  const PPL_WHERE=`uniform vec4 uBod[32]; uniform vec4 uSlam; uniform vec4 uVit[24]; int acwBd; uniform vec4 uBird; uniform vec3 uTr[3];
     float acwOn, acwMv, acwId, acwTa, acwTW, acwGo, acwDy, acwFw, acwLg, acwEz, acwVv, acwTd, acwTx, acwRs, acwSee, acwH0, acwWy, acwJz, acwRz; vec2 acwP0;
     // WEIGHT (24 December 2026: "when they bump into each other they kinda slide", the steward). A body goes nowhere without its feet:
     // acwGo 2: so many whole steps, fitted to the way there is to go, from the feet together to the feet together (acwLg: the way;
@@ -944,6 +945,8 @@
       if(pArm){ float n=2.25+over, d=acwTh-2.5; vec2 l=acwReach(d*sin(0.52)+n*cos(0.52),hy-d*cos(0.52)+n*sin(0.52),lean,hy), r=acwReach(d*sin(0.56)+n*cos(0.56),hy-d*cos(0.56)+n*sin(0.56),lean,hy);
         armL=mix(armL,l.x,o); elL=mix(elL,l.y,o); armR=mix(armR,r.x,o); elR=mix(elR,r.y,o); armZL=mix(armZL,-0.13,o); armZR=mix(armZR,0.13,o); elZL=mix(elZL,0.1,o); elZR=mix(elZR,-0.1,o); gpL=mix(gpL,0.16,o); gpR=mix(gpR,0.16,o); wrL=mix(wrL,0.0,o); wrR=mix(wrR,0.0,o);
         roL=mix(roL,-1.35,o); roR=mix(roR,-1.35,o); fxL=mix(fxL,clamp(-0.6-(l.x+lean+l.y),-1.15,0.4),o); fxR=mix(fxR,clamp(-0.64-(r.x+lean+r.y),-1.15,0.4),o); } }
+    // (who kept their seat at a hard blow: the trunk rocks with it, the arms fly up; then they hang there and sway. g_slam.js)
+    if(uSlam.y>0.5 && pose>1.5 && abs(ph-uSlam.x)<0.0000005){ float w=uSlam.w; lean+=uSlam.z; headP+=0.9*max(uSlam.z,0.0); hroll+=0.5*uSlam.z*sin(uT*4.0); shrug+=0.4*w; armL=mix(armL,-1.5,w); armR=mix(armR,-1.25,w); armZL=mix(armZL,-0.75,w); armZR=mix(armZR,0.8,w); elL=mix(elL,-0.55,w); elR=mix(elR,-0.7,w); elZL*=1.0-w; elZR*=1.0-w; layL*=1.0-w; layR*=1.0-w; wrL*=1.0-w; wrR*=1.0-w; fxL*=1.0-w; fxR*=1.0-w; roL*=1.0-w; roR*=1.0-w; }
     vec4 bFt=vec4(0.0,1.7,0.0,0.0), bE=vec4(0.0); float bL=0.0, bFc=0.0; if(acwBd>=0){ vec4 a=uBod[acwBd+1], h=uBod[acwBd+2], l=uBod[acwBd+3], r=uBod[acwBd+4], fl=uBod[acwBd+5], fr=uBod[acwBd+6]; bE=uBod[acwBd+7]; bFc=floor(bE.z*0.1+0.03); bE.z-=10.0*bFc; bL=h.w; float w=h.z;
       lean+=a.x; roll+=a.y; twist+=a.z; hipTw*=1.0-bL; sway*=1.0-bL; bodyY=mix(bodyY,a.w,bL); headP+=h.x; hroll+=h.y; stnd=mix(stnd,1.0,bL);
       armL=mix(armL,l.x,w); armZL=mix(armZL,l.y,w); elL=mix(elL,l.z,w); elZL=mix(elZL,l.w,w); armR=mix(armR,r.x,w); armZR=mix(armZR,r.y,w); elR=mix(elR,r.z,w); elZR=mix(elZR,r.w,w); layL*=1.0-w; layR*=1.0-w; gpL=mix(gpL,fem>0.5 && h1<0.34 ? gpL : -0.15,w); gpR=mix(gpR,-0.15,w); wrL*=1.0-w; wrR*=1.0-w; fxL*=1.0-w; fxR*=1.0-w; roL*=1.0-w; roR*=1.0-w;
@@ -1098,8 +1101,9 @@
         p.xz+=er*r0*am*fc; p.y-=0.3*ff*ff*(0.72+0.28*sin(3.0*fa+2.1))*fr*(0.4+0.6*slack)*fc; n.xz-=vec2(cos(fa),-sin(fa))*am*dfc; }   // (a hem keeps its uneven edge when the cloth above it is drawn flat)
       bend=slack;
       // (to windward the cloth cannot stand out: in a breeze it falls plumb from the hips, and in a wind it is laid on the
-      //  thighs and the light finds the two of them under it)
-      { float strong=smoothstep(0.45,1.0,air)*smoothstep(0.1,0.6,hang), tgt=mix(1.0/length(vec2(er.x/4.5,er.y/(er.y<0.0 ? 4.6 : 3.4))), 2.3+2.3*abs(er.x), strong), cl=wnd*smoothstep(0.0,0.45,air)*(1.0-lap);
+      //  thighs and the light finds the two of them under it. By this one's own size: until 29 December 2026 it was laid on as if everybody were
+      //  slim, and in any breeze a heavy woman's thigh came out through her frock: the steward's picture of a 1927 street)
+      { float strong=smoothstep(0.45,1.0,air)*smoothstep(0.1,0.6,hang), tgt=mix(1.0/length(vec2(er.x/4.5,er.y/(er.y<0.0 ? 4.6 : 3.4))), 2.3+2.3*abs(er.x), strong)*r0/max(length(bp.xz),0.5), cl=wnd*smoothstep(0.0,0.45,air)*(1.0-lap);
         p.xz*=mix(1.0, min(1.0,tgt/max(r0,0.01)), cl); n.x+=0.75*cl*strong*abs(er.y)*clamp((abs(p.x)-2.0)/1.9,-1.0,1.0)*sign(p.x); }
       p.z+=push*(1.0-bL); p.x+=walk*0.45*hang*sin(wph-1.0*hang);
       // (knocked, the legs go anywhere: the cloth lies round the two of them wherever they are, as a rope pulled round two posts would)
@@ -1157,8 +1161,7 @@
     else if(sl<9.5) c=mix(vec3(0.035,0.025,0.04),sk,fd); else if(sl<10.5) c=mix(sk*vec3(0.66,0.44,0.42),sk,fd); else if(sl<11.5) c=mix(vec3(0.4,0.035,0.05),sk,fd*0.7);
     else if(sl<12.5) c=aC3*0.42+vec3(0.012); else if(sl<13.5) c=${bwG3(0x2c3a6b)}; else if(sl<14.5)c=vec3(0.72,0.86,1.0); else if(sl<63.5) c=aC1*.48+vec3(.008);
     else { float q=sl-64.0; c=pow(vec3(floor(q/1024.0),mod(floor(q/32.0),32.0),mod(q,32.0))/31.0,vec3(2.2)); }   // (a colour named on the spot: castHex, e4_cast.js)
-    if(opt==20.0 && sl<0.5 && (part==8.0||part==9.0) && style==0.0)c=${bwG3(0xfff4d9)};
-    vPC=vec4(c, (sl>5.5 && sl<6.5 && distance(aC1,aC2)>0.03) ? 1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (14: a telephone's screen, lit; 6: a suit's bands, none on a suit of one colour)
+    vPC=vec4(c, (sl>5.5 && sl<6.5 && distance(aC1,aC2)>0.03) ? 1.0 : opt==20.0 && sl<0.5 && (part==8.0||part==9.0) && style==0.0 ? -1.0 : sl>13.5 && sl<14.5 ? 2.0 : 0.0);   // (-1: a glove, up to the elbow; 14: a telephone's screen, lit; 6: a suit's bands, none on a suit of one colour)
     ${ink ? PPL_CONTOUR(ink===2,ink===3) : `
     // (for what is painted on them, e2_paint.js: the skin and the trimming; on the body their style, detail and a chance of their
     //  own, and a pack; on the face where the eyes look, how open the lids are, the mouth, and who, how old and how they feel)
@@ -1208,14 +1211,15 @@
     // (three.js gives a plain material no camera position, so the people carry their own: the lens's place, set each frame)
     PPL.u={ uFlesh:{value:pplFleshTex()}, uWind:{value:new T.Vector3(0.447,-0.894,OFFS() ? 1.0 : 0.62)}, uWet:{value:0}, uDusk:BW_U.uNight, uSf:SURFU.uSf, uLip:{value:0}, uEt:{value:0}, uSpeaker:{value:new T.Vector3()}, uTalk:{value:0}, uTr:{value:[new T.Vector3(),new T.Vector3(),new T.Vector3()]}, uBird:{value:new T.Vector4(0,0,0,0)}, uBod:{value:KNOCK.P}, uSlam:{value:SL.look}, uVit:{value:VITAL.P}, cameraPosition:{value:new T.Vector3()} };
     PPL.mf=mat({key:'ppl', cel:false, uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), fdecl:'varying vec4 vPC; varying vec3 vGd; varying vec4 vLn;\n'+PPL_COVERAGE+PPL_LINE+PPL_FLESH+PPL_TURN+PPL_PAINT,
-      frag:PPL_THIN+`{ vec3 c=vPC.rgb; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
+      frag:PPL_THIN+`{ bool glv=vPC.a<-0.5; vec3 pc=glv ? ${bwG3(0xfff4d9)} : vPC.a<0.0 ? vSkn : vPC.rgb, c=pc; float scr=step(1.5,vPC.a); c=mix(c, ${bwG3(BW.CREAM)}, max(0.,vPC.a)*(1.0-scr)*step(0.5,fract(vSW.y/2.6)));
         float cdist=distance(vSW,cameraPosition);
         if(vLn.w>2.01 && vLn.w<2.5 && pplTips(vLn)) discard;                                             // (hair cut short ends in tips)
         float ik=pplInk(pplSewn(vLn),cdist,vGd.y), ik2=0.0;
         if(vLn.w>0.5 && vLn.w<2.5){ float tn; ik=pplHair(vLn,cdist,tn); c*=tn; }
         else if(vLn.w>27.5){ float tn; ik=pplLock(vLn,cdist,tn); c*=tn; }                                 // (the hair, in locks)
         else if(cdist<900.0){ acwDrawn=vFd.w>0.01 ? 1.0-smoothstep(170.0,300.0,cdist) : 0.0; if(vLn.w>5.5 && vLn.w<6.5) pplTel(vLn,c,scr); else pplDress(vLn,c,ik2); pplFace(vLn,cdist,c,ik2); }
-        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), flB=cdist<300.0 && (vLn.w<0.5 && distance(vPC.rgb,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? 1.0 : 0.0, skB=flB*step(0.5,skn), flH=flB>0.5 ? pplFlesh(vLn,vFd,vMw) : 0.0, seam=flB>0.5 && vFd.w>0.01 && vFd.x<1.5 ? acwSeam : -0.4;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too; flB: or a suit painted on it, which takes the same light, so that no edge shows in the slope between them)
+        if(vPC.a<0.0) ik2=max(ik2,0.7*(1.0-smoothstep(0.7,1.6,abs(vPC.a+0.5)/max(fwidth(vPC.a),1e-4))));     // (a glove ends in an edge)
+        float skn=vLn.w>20.5 && vLn.w<21.5 ? 1.0 : 1.0-smoothstep(0.16,0.30,distance(normalize(c+0.002),normalize(vSkn+0.002))), flB=cdist<300.0 && (vLn.w<0.5 && distance(pc,vSkn)<0.02 || vLn.w>19.5 && vLn.w<23.5) ? 1.0 : 0.0, skB=flB*step(0.5,skn), flH=flB>0.5 ? pplFlesh(vLn,vFd,vMw) : 0.0, seam=flB>0.5 && vFd.w>0.01 && vFd.x<1.5 ? acwSeam : -0.4;   // (skn: is it skin that is painted here, a bare midriff under a bathing suit's top too; flB: or a suit painted on it, which takes the same light, so that no edge shows in the slope between them)
         vec3 Nn=flB>0.5 ? pplTurn(normalize(vSN),1.3*flH*(1.0-smoothstep(170.0,300.0,cdist))*(vFd.x<1.5 ? 1.0-acwPit(vLn.xyz,step(0.5,vFd.y)*step(vFd.y,1.5),1.0-clamp(1.4*(vMw.z+vMw.w),0.0,1.0)) : 1.0)) : pplBump(normalize(vSN),vSW,pplWrinkle(pplSewn(vLn),vGd.y)*(1.0-smoothstep(110.0,210.0,cdist)),1.0);   // (the flesh, or the wrinkles, near to)
         // (THE FORM IS LIT AS A PAINTER LIGHTS IT: from above and from the side the sun is on, as seen from here, so that a muscle has a light side and a
         //  shaded one even when the sun is behind the one who looks. The sun itself falls on the broad form, and so breaks into no patches. His twelve sitters.
@@ -1415,9 +1419,7 @@
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); PPL.u.uLip.value=TODAY() ? .15 : NOW() ? .55 : 1; PPL.u.uEt.value=Y87() ? 1 : 0; const by=new Map(); let speakerId=0;
     for(const r of PPL.rec){ const k=(r.wear||r.kind)+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
-    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.wear||r.kind))){ geos[kind]=personGeo(kind); hulls[kind]=hanaHullGeo(personGeo(kind, true));
-      fines[kind]=personGeo(kind, false, true, true); fineHulls[kind]=pplSlimHull(fines[kind]);
-      thins[kind]=pplThin(personGeo(kind, false, 0), 1.0); thinHulls[kind]=pplThin(hanaHullGeo(personGeo(kind, true, 0)), 1.2); }
+    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.wear||r.kind))) [[fines[kind],fineHulls[kind]],[geos[kind],hulls[kind]],[thins[kind],thinHulls[kind]]]=pplThree(kind);
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
       const n=list.length, Of=new Float32Array(n*4), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);

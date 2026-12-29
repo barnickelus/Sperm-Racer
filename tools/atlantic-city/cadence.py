@@ -323,6 +323,62 @@ def hush(n, en, U, P):
     return en
 
 
+# THE VOICE COMES TO REST. Left to itself the maker keeps the voice going after the last sound of a thought, on nothing: a low creak, pulse by pulse,
+# for up to a third of a second ("I wanna shake his hand-uh"). The steward heard it as a burp (29 December 2026: "it hit a glitch that sounds like a burb").
+# So a word that ends in a stop is shut and not drawn out; when the last sound of a thought is said the note is taken away and the strength let down to
+# the maker's own silence; and what is left dies away evenly, without a click.
+LONGEST = {**dict.fromkeys('dbɡptkT', 5), **dict.fromkeys('nmŋlvzðɹ', 10)}  # how long such a sound may last at the end of a thought, in the maker's steps (a 40th of a second)
+POINTS = ',.!?…—;:'
+
+
+def ends(ph):
+    """The last sound of every thought: (its place, the place where the next word begins)."""
+    out = []
+    for j, c in enumerate(ph):
+        if c in POINTS + ' ˈˌː"“”()' or not (j + 1 == len(ph) or ph[j + 1] in POINTS or ph[j + 1] == 'ː' and (j + 2 == len(ph) or ph[j + 2] in POINTS)):
+            continue
+        j += ph[j + 1:j + 2] == 'ː'
+        k = j + 1
+        while k < len(ph) and ph[k] in POINTS + ' "“”()':
+            k += 1
+        out.append((j, k))
+    return out
+
+
+def shut(ph, n):
+    n = n.copy()
+    for j, k in ends(ph):
+        most = LONGEST.get(ph[j], 99)
+        if n[j + 1] > most:
+            n[j + 2] += n[j + 1] - most  # (what is taken from the sound goes to the pause after it: the line lasts as long as it did)
+            n[j + 1] = most
+    return n
+
+
+def rested(ph, n, f0, en):
+    """The note and the strength, at rest between thoughts."""
+    f0, en, end = f0.copy(), en.copy(), np.cumsum(n * 2)
+    low = np.percentile(en, 2)
+    for j, k in ends(ph):
+        a, b = int(end[j + 1]) - (6 if ph[j] in 'dbɡT' else 0), int(end[k]) if k < len(ph) else f0.shape[-1]
+        if b - a >= 6:
+            f0[..., a + 2:b] = 0
+            en[..., a:b] = low + (en[..., a:b] - low) * np.clip(1 - np.arange(b - a) / 6, 0, 1)
+    return f0, en
+
+
+def dying(ph, n, size, sr=24000):
+    """And the sound itself, let down after the last of each thought: 26 decibels in a sixteenth of a second, and on to nothing."""
+    end, t, out = np.cumsum(n * 2) * 300 - LEAD * sr, np.arange(size), np.zeros(size)
+    for j, k in ends(ph):
+        a, b = end[j + 1] + (.035 if ph[j] in 'ptkʧsʃfθ' else -.01) * sr, end[k] if k < len(ph) else size
+        if b - a >= .12 * sr:
+            u, m = np.clip((t - a) / sr, 0, None), (t >= a) & (t < b)
+            down = np.maximum(-26 * (u / .06) ** 1.25, -80)
+            out[m] = np.minimum(out, down * np.where(k < len(ph), np.clip((b - t) / (.03 * sr), 0, 1), 1))[m]
+    return 10 ** (out / 20)
+
+
 # where in him a thought comes from: half steps up or down, the size of the mouth and throat (as a share), and what is lifted or cut (Hz, octaves wide, dB)
 REG = {'nose': (3.2, 1.06, [(1150, .55, 7), (620, .4, -5), (2900, .7, 4), (150, 1.0, -5)]),
        'chest': (-4.5, .93, [(170, 1.0, 6), (420, .7, 2), (3600, 1.2, -5)])}
@@ -470,7 +526,7 @@ class Speaker:
         f0, en, laid = self.run('B', sounds, text, np.maximum(1, np.round(d)).astype(np.int64), st)
         return self.run('C', f0, en, laid, st)[0], 24000
 
-    def own(self, ph, voice, speed, P, how=None):
+    def own(self, ph, voice, speed, P, how=None, rest=True):
         """A line as sounds, his accent in it, said the voice model's own way: its own timing and its own tune, nothing bent.
         "Use the voice from putting on the airs for tony", then "He should still have the Jersey accent" (the steward, 27 December 2026). The put-on lines
         were the model left to itself, and that is the voice he chose; so of the rules only what is the accent stays: the sounds that lie between two
@@ -502,13 +558,19 @@ class Speaker:
             elif c in 'ðθ':
                 r[j + 1] = P.get('th', 1)
         n = np.maximum(1, np.round(d[0] * r)).astype(np.int64)
+        if rest:
+            n = shut(ph, n)
         f0, en, laid = self.run('B', sounds, text, n[None], st)
         f = f0[0, 0]
         said = f > 40
         if said.any() and P.get('wide', 1) != 1:   # (the same tune, wider: higher where it was high and lower where it was low, the middle where it was)
             mid = np.exp(np.median(np.log(f[said])))
             f0 = np.where(said, mid * (f / mid) ** P['wide'], f)[None, None].astype(np.float32)
-        return self.run('C', f0, en, laid, st)[0], 24000
+        if not rest:
+            return self.run('C', f0, en, laid, st)[0], 24000
+        f0, en = rested(ph, n, f0, en)
+        pcm = self.run('C', f0.astype(np.float32), en.astype(np.float32), laid, st)[0]
+        return (pcm * dying(ph, n, len(pcm))).astype(np.float32), 24000
 
     def say(self, ph, voice, P, how=None):
         """A line as sounds ("+" after a word in capitals), said the way P asks."""

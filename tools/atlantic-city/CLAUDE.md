@@ -95,6 +95,10 @@ sounds to judge, not code.
 - **Tony talks in the voice model's own timing and tune, with his Jersey accent** (accent `plain`; he chose it by ear on 2026-12-27 and said the accent stays; its rise and fall is 10% wider than the model's, `wide`, also at his word). Do not
   go back to the rule-made timing and tune (`wise`) unless he asks, and do not take the accent out. **His songs span an octave or more** and end on a note he has to
   reach for; the hums stay low and small.
+- **There is no star at a blow, and out of a real dive the bird does not bounce off** (his words of 2026-12-29; `g_slam.js`): from `SLAM_V` on, bird and person have the blow and the daze together, for a couple of seconds that grow with his pace.
+- **Everybody is one figure at all three distances** (`pplThree`, `e5_slim.js`; his word of 2026-12-29): near, middle and far are cut from the same Cora-made figure. Bands and hair keep their points in the middle one; far off the head is the plain one.
+- **A voice comes to rest at the end of a thought** (`cadence.py`: `shut`, `rested`, `dying`): no note hummed on through a full stop.
+- **The second voice maker (`voice2.py`) follows only a made voice**, cut from the game's own packs, never a real person's. He called it "much better" for Tony (2026-12-29) but nothing made with it goes into `ac-voices/` until he says so. Vinny's voice is approved: leave it.
 - **Women's figures vary from one to the next** ("They should vary amongst characters", 2026-12-27; `e_people.js`), never a child's.
 - **Accents follow the record** ("i would try defer to historical accuracy", 2026-12-27): the posh voice only for the few who had it, and only in the old years; everyone else as their place and year spoke (`tongue` in `g_casting.js`; `HISTORY.md`, "Who spoke how").
 - **What a shop's sign says is what is in its window** (`g_windows.js`): a new shop sign needs its row in `WD_OF`.

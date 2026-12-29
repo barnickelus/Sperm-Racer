@@ -27,7 +27,7 @@ const setup=[
   'const PIER=k=>PIERS.find(p=>p.id===k), PORT={x:760}, bwLin=()=>({r:0,g:0,b:0});',
   'const W={benches:[],guards:[],umbrellas:[]}, PPL={rec:[]};',
   part('e_people','const SKIN=', '// the meshes: one per kind')+'}',
-  'const me=()=>W.bird, IN={}, groundAt=()=>0, groundFor=()=>0, FLT={CRUISE:170}, sceneCompany=()=>{}, restBeach=()=>{}, walksCast=()=>{}, playCast=()=>{}, netCast=()=>{}, paceOf=r=>r.L>0.5 ? r.sp : (r.do||0), townCast=()=>{}, carouselRiders=()=>{}, wear87=()=>{}, boxes87=()=>{}, streetCast=()=>{}, townUnseen=()=>{}, surfY=()=>0, buildRiders=()=>{};   // (who walks with whom is g_scene.js: check-scenes.mjs)',
+  'const me=()=>W.bird, IN={}, SL={shot:null,slow:0}, slamHeld=()=>[0,0,0,0], groundAt=()=>0, groundFor=()=>0, FLT={CRUISE:170}, sceneCompany=()=>{}, restBeach=()=>{}, walksCast=()=>{}, playCast=()=>{}, netCast=()=>{}, paceOf=r=>r.L>0.5 ? r.sp : (r.do||0), townCast=()=>{}, carouselRiders=()=>{}, wear87=()=>{}, boxes87=()=>{}, streetCast=()=>{}, townUnseen=()=>{}, surfY=()=>0, buildRiders=()=>{};   // (who walks with whom is g_scene.js: check-scenes.mjs)',
   read('f_birds.js').slice(read('f_birds.js').indexOf('const _cT=')),
   'function make(){'+read('g_attention.js')+';return attention;}',
   'return {pplPos,W,PPL,make,bwRnd,buildPeople,wrapA,camTick};'
