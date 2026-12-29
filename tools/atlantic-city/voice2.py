@@ -213,6 +213,25 @@ def marked(line):
     return words, wait, hold, text.replace('’', "'")
 
 
+LETTERS = {'TV', 'USA', 'VIP', 'OK', 'MTV', 'VCR', 'DJ', 'ATM', 'FBI'}
+
+
+def names(lines):
+    """The words these lines write with a capital in the middle of a sentence and never without one: names, which keep it."""
+    lines = list(lines)
+    small = {w for t in lines for w in re.findall(r"\b[a-z]+\b", t)}
+    return {w for t in lines for w in re.findall(r"(?<=[a-z,;] )[A-Z][a-z]+", t) if w.lower() not in small}
+
+
+def plain(line, known=()):
+    """A line of the game as the maker is to have it: a word in capitals (a word said hard) in small letters, because in capitals the maker says another
+    word or spells it out (GO came out as Joe, OHIO as oh-hey-oh: 9 lines wrong of 14 in capitals, 5 in small letters, most of those the ear's own spelling); quotation marks plain."""
+    line = re.sub(r"\b[A-Z][A-Z'’]+\b", lambda m: m[0] if m[0] in LETTERS or m[0].rstrip("'’") == 'I' else m[0].capitalize() if m[0].capitalize() in known else m[0].lower(), line)
+    line = re.sub(r"(^|[.!?…]\s+)([a-z])", lambda m: m[1] + m[2].upper(), line)  # (a sentence still begins with a capital)
+    line = re.sub(r"\bi(?=\b|['’])", 'I', line)
+    return line.replace('“', '"').replace('”', '"').replace('’', "'").replace('…', '...')
+
+
 def envelope(pcm):
     h = STEP // 4
     n = len(pcm) // h
@@ -234,19 +253,54 @@ def silences(pcm, least=.1):
 
 
 SAME = {'ah': 'uh', 'a': 'uh', 'er': 'uh', 'eh': 'uh', 'uhh': 'uh', 'umm': 'um', 'hmm': 'um', 'mm': 'um', 'em': 'um'}  # (one sound, however the ear spells it)
+# (talk as it is written in the game, and as the ear writes the same sounds: neither is a mistake of the maker's)
+LOOSE = {'gonna': 'going to', 'gotta': 'got to', 'wanna': 'want to', 'kinda': 'kind of', 'sorta': 'sort of', 'coulda': 'could have', 'shoulda': 'should have', 'woulda': 'would have',
+         'musta': 'must have', 'shouldve': 'should have', 'couldve': 'could have', 'wouldve': 'would have', 'mustve': 'must have', 'hadda': 'had to', 'outta': 'out of', 'lotta': 'lot of', 'dunno': 'dont know', 'gimme': 'give me', 'lemme': 'let me', 'dyou': 'do you', 'whered': 'where did',
+         'yknow': 'you know', 'cmon': 'come on', 'cause': 'because', 'ya': 'you', 'them': 'em', 'him': 'em', 'okay': 'ok', 'alright': 'all right', 'til': 'till', 'yeah': 'yes', 'yep': 'yes',
+         'whatcha': 'what you', 'whaddya': 'what do you', 'aint': 'isnt', 'mister': 'mr', 'missus': 'mrs', 'doctor': 'dr', 'saint': 'st'}
+NAME = {'vin': ('then', 'ven', 'ben', 'fin', 'finn', 'vinn', 'van', 'vince', 'vent', 'bin', 'vinh', 'vim'), 'vinny': ('vinnie', 'vinney', 'benny', 'finny', 'finney', 'vinnys', 'winnie', 'vini')}
+ONE = ' one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
+TEN = ' ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
+
+
+def counted(n):
+    """A number the ear wrote in figures, as it is said: 27 as twenty seven, 1931 as nineteen thirty one."""
+    two = lambda k: [ONE[k]] if k < 20 else [TEN[k // 10]] + ([ONE[k % 10]] if k % 10 else [])
+    if n < 100:
+        return two(n) if n else ['zero']
+    if 1000 <= n < 2100 and n % 100:
+        return two(n // 100) + (['oh'] if n % 100 < 10 else []) + two(n % 100)
+    return [str(n)]
 
 
 def spoken(w):
+    """A word as one or more plain ones, so that the game's spelling and the ear's can be set side by side."""
+    if '-' in w.strip('-'):
+        return [k for part in w.split('-') for k in spoken(part)]  # (twenty-seven and twenty seven)
     w = re.sub(r'[^a-z0-9]', '', w.lower().replace('’', "'"))
-    return SAME.get(w, w)
+    if w.isdigit():
+        return counted(int(w))
+    if w.endswith('ing') and len(w) > 4:
+        w = w[:-1]  # (standin' and standing)
+    return [SAME.get(k, k) for k in LOOSE.get(w, w).split()]
 
 
 def placed(words, wait, heard, pcm):
     """Where each wait fell in what was made {word: (from, to)}, when each of our words was said, and what share of the words came out wrong."""
-    ours = [(i, spoken(w)) for i, w in enumerate(words) if w[0] != '[' and spoken(w)]
-    theirs = [(t, spoken(w)) for w, t in heard if spoken(w) not in ('', 'ha', 'haha', 'huh', 'heh', 'hm', 'hmm') or any(spoken(w) == o for _, o in ours)]
+    ours = [(i, k) for i, w in enumerate(words) if w[0] != '[' for k in spoken(w)]
+    said = {k for _, k in ours}
+    theirs = [(t, k) for w, t in heard for k in spoken(w) if k not in ('ha', 'haha', 'huh', 'heh', 'hm', 'hmm') or k in said]
+    for name, like in NAME.items():  # (a name the ear does not know and writes as a word it does)
+        if name in said:
+            theirs = [(t, name if k in like and k not in said else k) for t, k in theirs]
+    # (the ear writes an ending where there is none, and leaves one off: touch and touched, nobody's and nobody are one word said)
+    near = {k: o for k in {k for _, k in theirs} - said for o in said if min(len(k), len(o)) >= 4 and abs(len(k) - len(o)) <= 2 and (k.startswith(o) or o.startswith(k))}
+    theirs = [(t, near.get(k, k)) for t, k in theirs]
     sm = difflib.SequenceMatcher(None, [k for _, k in ours], [k for _, k in theirs], autojunk=False)
-    at = {ours[a + k][0]: theirs[b + k][0] for a, b, n in sm.get_matching_blocks() for k in range(n)}
+    at = {}
+    for a, b, n in sm.get_matching_blocks():
+        for k in range(n):
+            at.setdefault(ours[a + k][0], theirs[b + k][0])
     holes, found = silences(pcm), {}
     for i in wait:
         me, nxt = at.get(i), next((at[j] for j in range(i + 1, len(words)) if j in at), None)
@@ -302,8 +356,28 @@ def trailing(pcm, soft):
     return np.concatenate(out + [pcm[last:]])
 
 
-def finished(pcm, soft=None):
-    """Its held sounds trailing, its own silence taken off both ends, and brought to the loudness of the game's lines."""
+# (how loud the game's own takes of a voice are, by the measure used below: measured over its packs on 29 December 2026. The first maker does not
+#  level its takes, so each voice has the loudness its blend came out with, and the birds were balanced against each other by ear at those.)
+LEVEL = {'tony': .141, 'vinny': .106}
+
+
+def capped(pcm, top=.93):
+    """No peak over the top: where one would be, the sound is turned down for those few thousandths of a second and let up again slowly (a limiter
+    that looks 5 ms ahead). At the game's loudness one take of this maker's in six would otherwise be cut off square at its loudest syllable."""
+    h = 120
+    n = -(-len(pcm) // h)
+    big = np.abs(np.pad(pcm, (0, n * h - len(pcm)))).reshape(n, h).max(1)
+    big = np.maximum(big, np.maximum(np.roll(big, 1), np.roll(big, -1)))
+    need, g = np.minimum(1, top / np.maximum(big, 1e-6)), 1.
+    for i in range(n):
+        g = need[i] = min(need[i], g + (1 - g) * .06)
+    for i in range(n - 2, -1, -1):
+        need[i] = min(need[i], need[i + 1] + .25)  # (and down to it over a few pieces, not at a stroke)
+    return (pcm * np.interp(np.arange(len(pcm)), (np.arange(n) + .5) * h, need)).astype(np.float32)
+
+
+def finished(pcm, soft=None, level=.11):
+    """Its held sounds trailing, its own silence taken off both ends, and brought to the loudness of the game's lines of that voice."""
     if soft is not None and any(soft):
         pcm = trailing(pcm, soft)
     e, h = envelope(pcm)
@@ -312,10 +386,10 @@ def finished(pcm, soft=None):
     k = min(1200, len(pcm))
     pcm[-k:] *= .5 + .5 * np.cos(np.linspace(0, np.pi, k))
     e = np.sort(envelope(pcm)[0])
-    return (pcm * .085 / max(e[int(.8 * len(e))], 1e-4)).astype(np.float32)
+    return capped(pcm * level / max(e[int(.8 * len(e))], 1e-4))
 
 
-def said(maker, ear, line, takes=3, seed=0, warm=.8, tell=None):
+def said(maker, ear, line, takes=3, seed=0, warm=.8, tell=None, level=.11):
     """A line with its marks, made: the best of some takes. Returns the sound, and what there is to tell about it (None for the sound if no take was good enough)."""
     words, wait, hold, text = marked(line)
     best = None
@@ -323,25 +397,27 @@ def said(maker, ear, line, takes=3, seed=0, warm=.8, tell=None):
         steps = maker.steps(text, seed=s, warm=warm)
         pcm = maker.sound(steps)
         if ear is None:
-            best = (0, s, steps, {}, {}, 0, 1)
+            best = (0, s, steps, {}, {}, 0, 1, pcm)
             break
         heard = ear.words(pcm)
         found, at, wrong = placed(words, wait, heard, pcm)
-        like = maker.like(pcm) if len(pcm) > SR else 1
+        like = min(1, maker.like(pcm) + .3 * max(0, 2.5 - len(pcm) / SR))  # (a second of sound is too little to tell a voice by: the measure counts in full from two and a half)
         missed = len(wait) - len(found)
         score = 3 * wrong + .5 * missed + 2 * max(0, .84 - like)
         if tell:
             tell('  take %d: %.1fs, wrong %.2f, waits not found %d, like %.2f · %s' % (s, len(pcm) / SR, wrong, missed, like, ' '.join(w for w, _ in heard)))
         if best is None or score < best[0]:
-            best = (score, s, steps, found, at, wrong, like)
+            best = (score, s, steps, found, at, wrong, like, pcm)
         if score < .02:
             break  # (good: no need of another)
-    score, s, steps, found, at, wrong, like = best
-    steps, soft = laid(steps, wait, hold, found, at)
+    score, s, steps, found, at, wrong, like, pcm = best
     note = {'take': s, 'wrong': round(wrong, 3), 'like': round(like, 3), 'waits': len(found), 'of': len(wait)}
     if wrong > .12 or like < .78 or len(found) < len(wait):
         return None, note
-    return finished(maker.sound(steps), soft), note
+    if not wait:
+        return finished(pcm, None, level), note  # (nothing to lay: the take as it was made)
+    steps, soft = laid(steps, wait, hold, found, at)
+    return finished(maker.sound(steps), soft, level), note
 
 
 def main():
@@ -361,6 +437,7 @@ def main():
     ap.add_argument('--kbps', type=int, default=40)
     ap.add_argument('--threads', type=int, default=0)
     ap.add_argument('--wav', action='store_true', help='leave the takes as WAV beside the MP3')
+    ap.add_argument('--game', action='store_true', help="the lines are the game's own: words in capitals are given to the maker in small letters")
     ap.add_argument('lines', nargs='*')
     a = ap.parse_args()
     if a.what == 'fetch':
@@ -378,11 +455,18 @@ def main():
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     bad = []
+    known = names(j['text'] for j in jobs) | {'Vin', 'Vinny', 'Tony'}
+    before = {j['id']: j['made'] for j in json.load(open(out / 'jobs.json', encoding='utf-8')) if 'made' in j} if (out / 'jobs.json').exists() else {}
     for j in jobs:
-        if (out / (j['id'] + '.mp3')).exists():  # (stopped part of the way through: go on from there)
+        if j['id'] in before:  # (stopped part of the way through: go on from there; what was not good enough is not tried the same way twice)
+            j['made'] = before[j['id']]
+            if not (out / (j['id'] + '.mp3')).exists():
+                bad.append(j['id'])
             continue
-        print(j['id'], j.get('say') or j['text'], flush=True)
-        pcm, note = said(maker, ear, j.get('say') or j['text'], a.takes, j.get('seed', a.seed), a.warm, print)
+        line = j.get('say') or j['text']
+        line = plain(line, known) if a.game else line
+        print(j['id'], line, flush=True)
+        pcm, note = said(maker, ear, line, a.takes, j.get('seed', a.seed), a.warm, print, LEVEL.get(j.get('bank'), .11))
         j['made'] = note
         if pcm is None:
             bad.append(j['id'])
@@ -396,6 +480,7 @@ def main():
         if not a.wav:
             wav.unlink()
         print('  kept take %d, %.2fs' % (note['take'], len(pcm) / SR), flush=True)
+        json.dump(jobs, open(out / 'jobs.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(jobs, open(out / 'jobs.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(len(jobs) - len(bad), 'made;', len(bad), 'left out', bad)
 
