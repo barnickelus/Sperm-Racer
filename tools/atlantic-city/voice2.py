@@ -280,8 +280,7 @@ def spoken(w):
     w = re.sub(r'[^a-z0-9]', '', w.lower().replace('’', "'"))
     if w.isdigit():
         return counted(int(w))
-    if w.endswith('ing') and len(w) > 4:
-        w = w[:-1]  # (standin' and standing)
+    w = re.sub(r'(?<=...)ing(s?)$', r'in\1', w)  # (standin' and standing, feelin's and feelings)
     return [SAME.get(k, k) for k in LOOSE.get(w, w).split()]
 
 
