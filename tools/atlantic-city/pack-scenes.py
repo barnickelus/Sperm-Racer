@@ -26,6 +26,8 @@ take and a woman's unless the line is marked for one of them.
       what is missing; packing throws its old packs away
   --only        with --again: just the lines of the list; a line that is no longer
       said is dropped
+  --second      (jobs) the list is for the second voice maker, voice2.py: the names
+      are left as they are written, which that maker says right
 
 Standard library only. Run check-voices.mjs and check-scenes.mjs afterwards.
 """
@@ -80,14 +82,15 @@ TENS = {2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty', 6: 'sixty', 7: 'sevent
 NAMES = {'Sousa': 'Sooza', 'Gehrig': 'Gairig', 'LeMond': 'le mahnd', 'Popeye': 'Pop-eye', 'Isham': 'Eyeshum', 'Batdance': 'Bat dance', 'BUFFET': 'buh FAY'}
 
 
-def said(text):
-    """The line as it is given to the voice: years as people say them, and names it would get wrong spelled as they sound."""
+def said(text, names=True):
+    """The line as it is given to the voice: years as people say them, and names it would get wrong spelled as they sound
+    (names=False: the names as they are written, for the second voice maker, which knows them)."""
     two = lambda n: ONES[n] if n < 20 else TENS[n // 10] + ('-' + ONES[n % 10] if n % 10 else '')
     text = re.sub(r'\b(18|19|20)([1-9]\d)\b', lambda m: two(int(m.group(1))) + ' ' + two(int(m.group(2))), text)
     text = re.sub(r'\b(18|19)0([1-9])\b', lambda m: two(int(m.group(1))) + ' oh ' + ONES[int(m.group(2))], text)
     text = re.sub(r'’([1-9]\d)(s?)\b', lambda m: (two(int(m.group(1)))[:-1] + 'ies') if m.group(2) else two(int(m.group(1))), text)  # (’27, the ’30s)
     text = re.sub(r'\bSt\. (?=[A-Z])', 'Saint ', text)  # (or the voice stops at the full stop)
-    return re.sub('|'.join(NAMES), lambda m: NAMES[m.group(0)], text).replace('’', "'")
+    return (re.sub('|'.join(NAMES), lambda m: NAMES[m.group(0)], text) if names else text).replace('’', "'")
 
 
 def rate(text):
@@ -132,6 +135,7 @@ def main():
     ap.add_argument('--banks', nargs='*', default=[])
     ap.add_argument('--again')
     ap.add_argument('--only', action='store_true')
+    ap.add_argument('--second', action='store_true', help='the jobs are for voice2.py: names stay as they are written')
     a = ap.parse_args()
     table_path = VOICES / a.table
     table = json.loads(table_path.read_text(encoding='utf-8')) if table_path.exists() else {}
@@ -152,7 +156,7 @@ def main():
     for bank, _ in want:
         table.setdefault(bank, {})
     if a.what == 'jobs':
-        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'light' if how.get((bank, text)) == 'swell' else way.get((bank, text), {}).get('accent') or ACCENT.get(bank, 'us'), 'swell': how.get((bank, text)) == 'swell', 'lean': way.get((bank, text), {}).get('lean', 0), 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' or (bank, text) in way else 1, 'text': text, 'say': said(text)}
+        jobs = [{'id': '%s-%04d' % (bank, i), 'bank': bank, 'accent': 'light' if how.get((bank, text)) == 'swell' else way.get((bank, text), {}).get('accent') or ACCENT.get(bank, 'us'), 'swell': how.get((bank, text)) == 'swell', 'lean': way.get((bank, text), {}).get('lean', 0), 'speed': pace(bank, text, how.get((bank, text))), 'rate': rate(text) if how.get((bank, text)) == 'thread' or (bank, text) in way else 1, 'text': text, 'say': said(text, not a.second)}
                 for i, (bank, text) in enumerate(want)]
         if a.parts > 1:
             stem = a.out[:-5] if a.out.endswith('.json') else a.out
