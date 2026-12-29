@@ -7,12 +7,11 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 28 December 2026, midday,** at his word ("Put both live"): the twenty-seventh round (no unseen walls) and the twenty-eighth (1987's clothes, hair and music).
-Edition `107c5437`, main at `ee88a4f`, the branch up to `f670f2b`. All 1,569 live files (407 MB) match the build; all five years, the voices and the racing game were opened on the live
-site without an error. The opening page of that edition still says "Version of 23 December 2026": the day was typed by hand in `build.py`. On the branch it is now read from the
-newest entry here, and goes live with the next round. Where an entry below says "not live", it was so when written.
+**Live since the night of 28 to 29 December 2026 (UTC),** at his word ("Put live when it finishes"): the twenty-ninth round (waists, cars, carousel, diving horse, louder boards, whole outlines).
+Edition `8a63ab45`, main at `3612cdb`, the branch up to `c644dbf`. All 1,569 live files (407 MB) match the build; all five years, the voices and the racing game were opened on the live
+site without an error. Where an entry below says "not live", it was so when written.
 
-## 2026-12-28, twenty-ninth round: clean waists, cars, carousel, diving horse, louder boards, no broken outlines (not live)
+## 2026-12-28, twenty-ninth round: clean waists, cars, carousel, diving horse, louder boards, no broken outlines (live)
 
 His words, with a picture of a man in orange trunks: "Clean up clothing details on npc's like the orange waist of the shorts on this guy in the image. Keep working on details like the cars and carousel and diving horse. - the arcade
 and other boardwalk noises could be a little louder compared to the background chatter". And, with a picture of the light column over the 1987 boards: "The skylight has some strange outlining effect".
@@ -33,6 +32,7 @@ and other boardwalk noises could be a little louder compared to the background c
 - **A mistake of this round, found by the play tests:** the old carousel drew twelve colours by chance and the new one drew none, so every chance after it fell differently and the whole town was dealt out anew: people sat in one another, and
   Ray's way in 2027 was blocked. Six of the ten tests failed on `02cf09a`. The twelve draws are back (`d_piers.js`). The rule stands: whatever is taken out of the building of the town still draws as many numbers as it did.
   Also: the carousel is solid out to its riders' feet (109, was 104), and `air-test.mjs` knows the new roof by the names of its parts.
+- **Tested:** `check-all` and all ten browser tests passed on `a633b47`, the game as it went live; `body-test` on `02cf09a`, before the last two small changes to the carousel.
 - **Seen on the way, not touched:** the finishing pass over the whole picture (glow, edges, the shimmer of heat) takes most of the time of a frame at noon on a machine without a graphics chip, twice as much looking along the beach as elsewhere.
   It was so in the live version too. If he ever says that the beach stutters at midday, look there first.
 
