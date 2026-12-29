@@ -59,7 +59,8 @@ longer like, ummm / Can you actually copy and improve the voice maker?"**
 - **A fault the dive test found, on `e4cd9e6`:** hard by a wall or under an awning the map's ground is the roof, and a bird held against somebody standing there was lifted on to it (205 to 359 units up, in three of the five years), and could have lain
   down up there too. He now stays with them: the floor under him is never taken higher than the place he holds (`slamRide`), and where he comes down is judged from their own feet (`slamSpot`). Two things in the new part of the test were the
   test's own mistakes: its "slow bump" came down at a dive's pace (what counts is along and down together), and after a blow in the way of a rolling chair the test left the bird standing before the chair, which rightly waits for him.
-- **Tested:** `check-all` (15 checks and the page) and `body-test` on the working copy. Browser tests on `e4cd9e6`: foot, play, rest, overlap, ground, air, money, roof and glow passed; dive failed in 17 points (above). The dive test is being run again on the mended game; its result goes in the next commit.
+- **Tested:** `check-all` (15 checks and the page) and `body-test` on the working copy. Browser tests on `e4cd9e6`: foot, play, rest, overlap, ground, air, money, roof and glow passed; dive failed in 17 points (above). On `a3f622d`, the mended game: the dive test passed in all five years (the bird never more than 11 units from the place he holds; a slower bump is a bump; chairs and trams go on again), and `check-all` again.
+  The other nine have not been run again since that mend (two lines in `g_slam.js`): run all ten on the commit that is to go live.
 
 ## 2026-12-28, twenty-ninth round: clean waists, cars, carousel, diving horse, louder boards, no broken outlines (live)
 
