@@ -84,8 +84,10 @@ characters". I read the second as "emphatic": loud, indignant, pleading his case
   up (B), boiling over (C). B stands until he chooses.
 - Open: whether more of Tony's outbursts should climb like this one.
 - Recorded and packed: Tony's 1,908 spoken lines with the shorter pauses, "Duh-partss", the straw and "do ya"; 844 came out the same as before, the others are shorter (120 ms in the middle, 552 at
-  most; none clipped, none silent, no stop at full voice). His 35 sung and 7 posh lines are as they were. Vinny: his two "do ya" lines new, every other take byte for byte; 13 takes of his that no
-  line in the game says any more were dropped with the old wordings. `check-all.mjs` passes. The browser tests were not run again; they must pass on the last commit before going live.
+  most; none clipped, none silent, no stop at full voice). His 35 sung and 7 posh lines are as they were. Vinny: his two "do ya" lines new, every other take byte for byte; four takes that nothing
+  says any more were dropped with the old wordings.
+- Found on the way: `bird-lines.mjs` did not read `g_flock_lines.js`, where the two answer the pigeons and the Don's table. Nine lines of Tony's there had no recording (in the live version too), and
+  nine of Vinny's were dropped by `pack-scenes.py drop` in `e7b1d36` and put back in the next commit. The list reads that file now; Tony's nine are recorded: 1,959 and 1,855 lines. `check-all.mjs` passes. The browser tests were not run again; they must pass on the last commit before going live.
 
 **Open.**
 - He has the two films of 30 December (now / his reference / the voice maker). His ear decides; nothing is live.
