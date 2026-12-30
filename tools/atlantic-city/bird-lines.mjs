@@ -1,8 +1,9 @@
-// Every line Tony and Vinny can say (g_birds_lines.js, g_events_lines.js), as takes to record: node bird-lines.mjs [> want.json]
+// Every line Tony and Vinny can say (g_birds_lines.js, g_events_lines.js, and their part in g_flock_lines.js), as takes to record: node bird-lines.mjs [> want.json]
 // A line with {he} or {his} in it is recorded once for a man and once for a woman; the check in check-birds.mjs reads the same list.
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import {flockTables} from './flock-lines.mjs';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 export const PRON=vm.runInNewContext('('+/const PRON=(\{[\s\S]*?\n?\s*\});/.exec(read('g_mind.js'))[1]+')');
 export function tables(){
@@ -35,5 +36,7 @@ export function birdLines(){
   for(const L of T.PHONES) talk(L);
   for(const k in T.ROOM_SAY) talk(Object.values(T.ROOM_SAY[k]));
   for(const y in T.PIPE_SAY) for(const [k,b] of [['g',G],['v',V]]) for(const t of T.PIPE_SAY[y][k]) add(b,t,'talk');
+  // what they say into the talk of the pigeons and the Don's table (g_flock_lines.js; nine of Tony's lines there had lost their recordings before this list knew of them: 30 December 2026)
+  { const F=flockTables(); for(const p of [...F.PGN_TALK,...F.FAM_TALK]) for(const [w,t] of p.l) if(w==='t'||w==='v') add(w==='t'?G:V,t,'talk'); }
   return [...out.values()]; }
 if(process.argv[1]===fileURLToPath(import.meta.url)){ const L=birdLines(); console.log(JSON.stringify(L,null,0)); console.error(L.length+' takes, '+L.filter(l=>l.bank==='tony').length+' of them Tony’s; '+L.reduce((n,l)=>n+l.text.length,0)+' letters; longest '+Math.max(...L.map(l=>l.text.length))); }
