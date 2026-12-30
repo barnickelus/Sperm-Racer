@@ -7,11 +7,11 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since the night of 28 to 29 December 2026 (UTC),** at his word ("Put live when it finishes"): the twenty-ninth round (waists, cars, carousel, diving horse, louder boards, whole outlines).
-Edition `8a63ab45`, main at `3612cdb`, the branch up to `c644dbf`. All 1,569 live files (407 MB) match the build; all five years, the voices and the racing game were opened on the live
-site without an error. Where an entry below says "not live", it was so when written.
+**Live since 30 December 2026 (late evening, UTC),** at his word ("Yes put on main"): both birds' new voices with Tony's 180 worked-up lines, the blow shared, one figure at three distances, the awning.
+Edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1` (the next version is picked from there on). Before: 15 checks, the body test and all ten browser tests. After: 1,568 files on the site the same as here; all five years
+opened and played there, the voices, and the racing game, without an error. Where an entry below says "not live", it was so when written.
 
-## 2026-12-30, thirty-third round: the two birds talk as his reference recordings do (recorded on the working branch; not live)
+## 2026-12-30, thirty-third round: the two birds talk as his reference recordings do (live)
 
 **His words**, with a pack of files ("Atlantic-City-Voices": two reference recordings, the scripts that made them, two patches for the voice maker): "Ok can you use this for their voices".
 The pack's own note, which I took as his direction: for Vinny ("V03"), "Finished accent. Keep his original timing, low register and dry delivery. Give “that” and “the” short voiced th sounds.
@@ -94,7 +94,6 @@ characters". I read the second as "emphatic": loud, indignant, pleading his case
   Measured on 181: highest note 226 -> 271 Hz in the middle, 319 at the most (the straw line has 299), 3 dB louder at the same peak, about 7% longer. The recogniser hears the same words as before.
   A held word that ends in its vowel is held for one step only ("NO!" had come out as "Noah"); "ME! Just NOW!" came out muddled and keeps its calm reading.
   To change which lines: edit `tony-shouts.json` and record those lines again.
-- **Ready to go live, waiting for his yes** (30 December): the ten browser tests and `body-test.mjs` all pass on `87c8b71`; only notes have changed since.
 - Recorded and packed: Tony's 1,908 spoken lines with the shorter pauses, "Duh-partss", the straw and "do ya"; 844 came out the same as before, the others are shorter (120 ms in the middle, 552 at
   most; none clipped, none silent, no stop at full voice). His 35 sung and 7 posh lines are as they were. Vinny: his two "do ya" lines new, every other take byte for byte; four takes that nothing
   says any more were dropped with the old wordings.
@@ -208,7 +207,7 @@ off? Which way for Vinny, and is his th to be a real th like Tony's? The comma f
 
 **Not run this round**: the browser tests and `body-test` (no game code changed). `node check-all.mjs` passed after the notes.
 
-## 2026-12-29, thirtieth round: the blow shared, one figure at three distances, a voice that comes to rest, a second voice maker (not live)
+## 2026-12-29, thirtieth round: the blow shared, one figure at three distances, a voice that comes to rest, a second voice maker (live)
 
 His words through the day. With a picture of the star over a collision: "I dont think we need The impact design , it covers the actual collision. I dont think vinny or tony should just bounce and fly off on the greater collisions. There should be
 a speed where, when triggered, the impact and daze that the npc and bird have are a custom couple seconds". With a picture of a heavy woman of 1927: "Are we using the Cora-derived characters for 1927? The image shows an overlapping issue of a
