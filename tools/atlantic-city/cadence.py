@@ -57,8 +57,8 @@ WAY = {'tony': dict(
     floor=10, roof=14, key=1.06, loud=.35,
     wide=1.13,
     crisp=dict(cut=.7),                            # the steward's reference recordings of 30 December 2026 (see `finish`, below): a stressed T at the head of a word tightened, a little less than Vinny's
-    stop=.15,                                      # ... a beat between two sentences of one line: the whole pause, in seconds (the reference's take 06 let 0.12 to 0.17 s in where there was next to none; its "HEY! | You" is 0.15 s of silence). Three or more stops in a line share two beats
-    echo=.2,                                       # ... a beat where he says a thing twice over and builds on it ("You shoo him, | you shoo ME": 0.2 s of silence in the reference, "keep" it, says its note)
+    stop=.1,                                       # ... a beat between two sentences of one line: the whole pause, in seconds. He chose it by ear on 30 December 2026 ("the pauses shorter still", against 0.15 as in the reference, which he found "a little choppy"): the voice hardly stops, "HEY!" runs on into "You". Three or more stops in a line share two beats
+    echo=.14,                                      # ... a beat where he says a thing twice over and builds on it ("You shoo him, | you shoo ME"): chosen with it (the reference has 0.2 s)
     turn=dict(soft=1.8))}                          # ... and "a softer turn back to Vinny" at the end of a line (", Vin!"): his name said that many dB softer. (No silence is let in before it: after one, "Vin" is heard as "bin".)                                    # his own way (Speaker.own): the rise and fall of the model's tune made wider about its middle. "Give Tony's new voice vocal range 10% more range" (the steward, 2026-12-27): the voice follows a widened tune by about three quarters, so 1.13 here is 10% as heard (measured on 60 lines: spread 1.100, low to high 1.096, the middle where it was)
 LEAD = .06
 ROOF = 62.   # (singing: as high as he gets with ease, in half steps, 60 the middle C; his talk lies round 49)

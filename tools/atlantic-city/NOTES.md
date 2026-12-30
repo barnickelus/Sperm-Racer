@@ -72,7 +72,8 @@ were not run again: the page differs only in its list of voice packs.
 **And his answer to that** (30 December): "Its less glichy. Still sounds a little choppy. Dee-parts was wrong. It should be more like Duhpartss. An open Duh sound". Choppy, measured: the beat had
 been put on top of the pause the model gives the mark, and the silences in "HEY! | You shoo him, | you shoo ME" came to 0.21 and 0.25 s where his reference has 0.15 and 0.2. The beat is now the
 whole pause (`stop` 0.15 s, `echo` 0.2 s; `upto` in `beats`): 0.16 and 0.21 s. "departs" is spelled with an open "duh" (ʌ) and the weight on "paarts". A second film went to him: the line
-with the pauses as in his reference (A) and shorter still (B, where "HEY!" runs on into "You"), and three readings of "Duh-partss". A of each stands in the tools until he chooses. SECOND_HERE
+with the pauses as in his reference (A) and shorter still (B, where "HEY!" runs on into "You"), and three readings of "Duh-partss". He answered with two pictures of the film, "These two are the best so far": the pauses B ("the pauses shorter
+still": `stop` 0.1 s, `echo` 0.14 s) and "Duh-partss" A (open duh, the weight on PAARTS). Both are in the tools. THIRD_HERE
 
 **Open.**
 - He has the two films of 30 December (now / his reference / the voice maker). His ear decides; nothing is live.
