@@ -53,6 +53,12 @@ individual lines to a fresh folder, compare with the references, and check timin
   it. His new route now does the same (`spaced`); 14 lines with quotation marks were recorded once more for it.
 - Every other voice's takes are as they were (the table's other banks are unchanged).
 
+**Tests on the commit with the new packs (`7305544`):** `check-all.mjs` (the page and all 15 checks), `body-test`, and the ten browser tests one at a time: foot, play, rest, overlap, ground, air,
+money, roof and glow passed at once. `dive-test` failed twice in 1987 on one step, "a slower bump is as it was (missed, missed, missed)", and passed on a third run. The cause was the test's aim, not
+the game or the voices: it picked people standing under a shop awning, and its bird, flying level at 200, cannot get under an awning (it passed 51 to 58 above their feet; the roof over them was at 34
+where they stood at 8). The step now picks somebody with nothing over their head and has up to six tries for its one bump (`sky` in `dive-test.mjs`); all five years pass. The game's files are the same
+in both commits.
+
 **Open.**
 - He has the two films of 30 December (now / his reference / the voice maker). His ear decides; nothing is live.
 - Where the scene at the start of Tony's reference was made. If it is another voice maker's work and he prefers it, that is a different road (and the second maker follows only a made voice).
