@@ -44,7 +44,8 @@ function dives(){ const F=window.__acTest, {W,PPL,SL,SLAP,SLAM}=F, o={}, out={wa
   for(let k=0;k<4;k++){ const q=pick(p=>grown(p) && (p.pose===2 || p.pose===7)); if(!q) break; const h=dive(q,420), p0=q.pose; let saw=0; for(let i=0;i<60;i++){ ff(0.1,0.05); if(SL.look.y>1.5 && SL.look.x===q.ph) saw++; } out.sat.push({h,same:q.pose===p0,saw}); }
   // ---- Flap, once he is down, and he is off; and the slower bump
   out.flap=[]; for(let k=0;k<4;k++){ const q=pick(p=>grown(p) && p.pose<=1 && !F.slamStays(p)); if(!q) break; const h=dive(q,430); if(h!=='slam'){ out.flap.push({h}); continue; } ff(1.7,0.05); const was=B.slap && B.slap.k; W.pressed.add(' '); ff(0.1,0.05); out.flap.push({h, was, now:B.slap ? B.slap.k : B.mode, y:r.y}); ff(4,0.05); }
-  out.soft=[]; for(let k=0;k<3;k++){ const q=pick(p=>grown(p) && p.pose<=1 && !F.slamStays(p)); if(!q) break; out.soft.push(dive(q,200)); if(B.slap && B.slap.k==='slam') out.bad.push('a slow bump took him down'); ff(4,0.05); }
+  const sky=p=>{ F.pplPos(p,o); return F.groundAt(o.x,o.z)<o.y+20; };   // (nothing over their head: a bird flying level cannot come at whoever stands under an awning, and three such in a row failed this step by chance on 30 December 2026)
+  out.soft=[]; for(let k=0;k<6 && !(k>=3 && out.soft.includes('bump'));k++){ const q=pick(p=>grown(p) && p.pose<=1 && !F.slamStays(p) && sky(p)); if(!q) break; out.soft.push(dive(q,200)); if(B.slap && B.slap.k==='slam') out.bad.push('a slow bump took him down'); ff(4,0.05); }
   return out; }
 
 const res={}; let bad=0; const say=(ok,s)=>{ if(!ok) bad++; console.log((ok ? '  ok   ' : '  FAIL ')+s); };
