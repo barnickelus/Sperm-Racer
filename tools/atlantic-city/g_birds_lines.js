@@ -160,7 +160,7 @@
     {id:'dream',  w:()=>1, L:[['v','I had a dream I was a bigger bird.'],['t','How’d it go?'],['v','I was still me. There was just more of it.']]},
     {id:'person', w:()=>1, L:[['t','If I was a person, what kinda person would I be?'],['v','You’d sell car stereos out of a van.'],['t','Good van, though?'],['v','No.']]},
     {id:'person2',w:()=>1, L:[['v','And what would I be?'],['t','The guy at the party standin’ by the chips.'],['v','I AM that guy. I’m that guy right now.']]},
-    {id:'sizeme', w:()=>1, L:[['t','Size me up, Vin. Go on. I can take it.'],['v','Loud. Soft in the middle. Scared of straws.'],['t','One straw! ONE TIME!']]},
+    {id:'sizeme', w:()=>1, L:[['t','Size me up, Vin. Go on. I can take it.'],['v','Loud. Soft in the middle. Scared of straws.'],['t','ONE straw! One time!']]},
     {id:'sizeyou',w:()=>1, L:[['t','Okay, you. Grumpy, cheap, loyal.'],['v','Cheap’s a strong word.'],['t','You split a crumb with me and asked for change.']]},
     {id:'judge',  w:()=>1, L:[['v','You ever think we judge people too much?'],['t','Who, us?'],['v','Yeah.'],['t','That’s exactly what a judgy person would say, Vin.']]},
     {id:'diet',   w:()=>1, L:[['t','I’m on a diet.'],['v','Since when?'],['t','Since I said it.'],['v','There’s a fry in your mouth.'],['t','It’s a slow start.']]},

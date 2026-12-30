@@ -82,6 +82,9 @@ characters". I read the second as "emphatic": loud, indignant, pleading his case
 - "One straw. ONE time." is now "One straw! ONE TIME!" and he blows up over it: `OWN_LINES` in `make-voices.py` (one line's own sounds and climb), `roused` and `ringing` in `cadence.py`. The tune
   climbs to 311 Hz on ONE where it had sunk to 155; "straw" no longer runs into "ONE" (a recogniser had written "one straw at one time"). A film with three strengths went to him: annoyed (A), worked
   up (B), boiling over (C). B stands until he chooses.
+- His answer to that film: "ONE Strahw! One time!". The words are now "ONE straw! One time!": the first ONE is hit (342 Hz), "straw" has an open "ah" closing to "aw" and is held, "One time!"
+  follows. A second film has three readings: A, B louder and higher (in the tools), C with "strahw" dragged out longest. The hard T of "time" is left soft in this line: brightened, it snapped.
+- He sent a picture of Vinny's "NOW" card ("Why do ya") without words; taken as a yes, as his other pictures of cards were.
 - Open: whether more of Tony's outbursts should climb like this one.
 - Recorded and packed: Tony's 1,908 spoken lines with the shorter pauses, "Duh-partss", the straw and "do ya"; 844 came out the same as before, the others are shorter (120 ms in the middle, 552 at
   most; none clipped, none silent, no stop at full voice). His 35 sung and 7 posh lines are as they were. Vinny: his two "do ya" lines new, every other take byte for byte; four takes that nothing

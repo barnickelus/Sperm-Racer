@@ -261,7 +261,7 @@ every line.
 - **A word he says his own way** (`OWN_WORDS` in `make-voices.py`; `HOLD` in `cadence.py`): the word as his accent spells it, and the reading, in which a mark after a sound means he hangs on it
   (each mark a third longer). "departs" is "Duh-paartss" with an open duh, at the steward's word ("dee" was wrong). Only for a word he has asked for by ear.
 - **A line he blows up over** (`OWN_LINES` in `make-voices.py`; `roused`, `ringing` in `cadence.py`): by itself the model starts every line high and sinks, whatever the marks say. Such a line is written
-  out in sounds, with a row for each stressed vowel in turn: half steps higher, the tune wider, the voice stronger; and the voice made brighter, as a raised one is. The first is "One straw! ONE TIME!".
+  out in sounds, with a row for each stressed vowel in turn: half steps higher, the tune wider, the voice stronger; and the voice made brighter, as a raised one is. The first is "ONE straw! One time!" (his reading: "ONE Strahw! One time!").
   When the words of such a line change in the tables, its key here must change with them.
 - **Spell a line as it is said.** The voice maker reads "d'you" as "dee you"; write "do ya".
 - Vinny's lines reach the model spelled as they always did (`spaced` in `make-voices.py`: a space after each mark of punctuation), and his takes are stored at 48 kbit/s (`KBPS`), like the rest of his bank.
