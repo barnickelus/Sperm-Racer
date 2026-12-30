@@ -578,6 +578,30 @@ def tightened(x, start, vowel, mid, remove, asp, db):
 T_VOWEL = (('oʊ', 28), ('oə', 22), ('aɪ', 16), ('eɪ', 16), ('aʊ', 16), ('O', 28), ('ɔ', 22), ('ɑ', 22), ('I', 16), ('A', 16), ('W', 16), ('ʊ', 9), ('u', 0), ('o', 28))   # ms taken from the vowel after the T (both spellings: the model's own and Tony's)
 
 
+def roused(ph, n, f0, en, up):
+    """A line he blows up over. "One straw. ONE time.": Tony "would be a little more" worked up about it, indignant, pleading his case (the steward, 30 December 2026).
+    `up` has a row for every stressed vowel of the line in turn: so many half steps higher, the tune so many times as wide, so many times as strong; in between it
+    slides from one to the next. (By itself the model starts a line high and sinks, whatever the marks say: an outburst climbs.)"""
+    q = f0.shape[-1] / n.sum()
+    e = np.r_[0, np.cumsum(n)] * q
+    at = [next(i for i in range(m.end(), len(ph)) if ph[i] in VOWEL) for m in re.finditer('[ˈˌ]', ph)]
+    if len(at) != len(up):
+        raise SystemExit('roused: %d stressed vowels, %d rows, in %r' % (len(at), len(up), ph))
+    x, t, f = [(e[j + 1] + e[j + 2]) / 2 for j in at], np.arange(f0.shape[-1]), f0[0, 0].copy()
+    high, wide, loud = (np.interp(t, x, [u[k] for u in up]) for k in range(3))
+    said = f > 40
+    mid = np.exp(np.median(np.log(f[said])))
+    f[said] = (mid * (f / mid) ** wide * 2 ** (high / 12))[said]
+    return f[None, None], en * np.interp(np.linspace(0, 1, en.shape[-1]), np.linspace(0, 1, len(t)), loud)
+
+
+def ringing(x, db, drive, sr=24000):
+    """A raised voice is brighter, not only louder: what lies above 1.4 kHz so many dB up, and the tops pressed a little."""
+    from scipy.signal import butter, sosfilt
+    y = x + sosfilt(butter(1, 1400, 'high', fs=sr, output='sos'), x) * (10 ** (db / 20) - 1)
+    return (np.tanh(y / np.abs(y).max() * drive) / np.tanh(drive) * np.abs(x).max()).astype(np.float32)
+
+
 def beats(ph, n, P):
     """The beats of the reference recordings, as time the voice itself takes. P['stop']: how long the pause between two sentences of one line is, in seconds. P['echo']: how long it is at a
     comma between two halves that begin with the same word ("You shoo him, you shoo ME"). The pause the model gives the mark is made up to that, so that the voice comes to rest there as it
@@ -748,8 +772,11 @@ class Speaker:
         if not rest:
             return done(self.run('C', f0, en, laid, st)[0]), 24000
         f0, en = rested(ph, n, f0, en)
+        if P.get('up'):
+            f0, en = roused(ph, n, f0, en, P['up'])
         pcm = self.run('C', f0.astype(np.float32), en.astype(np.float32), laid, st)[0]
-        return done((pcm * dying(ph, n, len(pcm))).astype(np.float32)), 24000
+        pcm = done((pcm * dying(ph, n, len(pcm))).astype(np.float32))
+        return (ringing(pcm, *P['ring']) if P.get('ring') else pcm), 24000
 
     def say(self, ph, voice, P, how=None):
         """A line as sounds ("+" after a word in capitals), said the way P asks."""
