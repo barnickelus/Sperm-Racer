@@ -55,7 +55,11 @@ WAY = {'tony': dict(
     most=7.0, word=.16, each=.17,                  # at most so many syllables a second in a thought; a thought of a few syllables: so long, and so much for each
     own=.8, high=5, low=-1.5, peak=9.5, more=2, fall=6, rise=5.5, ask=9,  # the tune, in half steps (own: how much of the model's own is kept)
     floor=10, roof=14, key=1.06, loud=.35,
-    wide=1.13)}                                    # his own way (Speaker.own): the rise and fall of the model's tune made wider about its middle. "Give Tony's new voice vocal range 10% more range" (the steward, 2026-12-27): the voice follows a widened tune by about three quarters, so 1.13 here is 10% as heard (measured on 60 lines: spread 1.100, low to high 1.096, the middle where it was)
+    wide=1.13,
+    crisp=dict(cut=.7),                            # the steward's reference recordings of 30 December 2026 (see `finish`, below): a stressed T at the head of a word tightened, a little less than Vinny's
+    stop=.14,                                      # ... a beat more between two sentences of one line (the reference's take 06 let in 0.12, 0.13, 0.16 and 0.17 s); two beats at most in a line, shared out
+    echo=.2,                                       # ... a beat where he says a thing twice over and builds on it ("You shoo him, | you shoo ME": 0.207 s in the reference, "keep" it, says its note)
+    turn=dict(soft=1.8))}                          # ... and "a softer turn back to Vinny" at the end of a line (", Vin!"): his name said that many dB softer. (No silence is let in before it: after one, "Vin" is heard as "bin".)                                    # his own way (Speaker.own): the rise and fall of the model's tune made wider about its middle. "Give Tony's new voice vocal range 10% more range" (the steward, 2026-12-27): the voice follows a widened tune by about three quarters, so 1.13 here is 10% as heard (measured on 60 lines: spread 1.100, low to high 1.096, the middle where it was)
 LEAD = .06
 ROOF = 62.   # (singing: as high as he gets with ease, in half steps, 60 the middle C; his talk lies round 49)
 
@@ -483,6 +487,157 @@ def strength(n, en, U, P):
 
 
 # --------------------------------------------------------------------- the model
+# ------------------------------------------------------------------ the finish of the reference recordings
+# On 30 December 2026 the steward sent two reference recordings made from the game's own takes by hand: Vinny "V03" (his d for th made a short voiced th; the T and the opening vowel of "Tony" and words
+# like it tightened; timing, register and dryness kept) and Tony "T05"/"T06" (the same tightened T; in 06 a beat between sentences and a softer turn back to Vinny). The th is the voice model's own (see
+# make-voices.py, 'jersey-v3'). What was done to the sound by hand is done here by rule, to every line. `spliced` and `tightened` are the pack's own two functions (vinny/v03.py: trim, crisp), and the
+# rule for how much is read off its eight hand-set T's: of the breath after the burst about a fifth is taken (5 to 18 ms), of the vowel 9 to 31 ms by its kind, and the burst is lifted about 1.7 dB.
+def _band(x, lo, hi, order=2, sr=24000):
+    """x through a filter that turns nothing in time (what a 2nd-order filter run forward and back does): everything under lo and over hi fades out."""
+    X = np.fft.rfft(x)
+    f = np.maximum(np.fft.rfftfreq(len(x), 1 / sr), 1e-3)
+    g = np.ones(len(f))
+    if lo:
+        g /= 1 + (lo / f) ** (2 * order)
+    if hi:
+        g /= 1 + (f / hi) ** (2 * order)
+    return np.fft.irfft(X * g, len(x))
+
+
+def _env(x, ms, sr=24000):
+    k = max(1, int(ms * sr / 1000))
+    return np.sqrt(np.convolve(x ** 2, np.ones(k) / k, 'same'))
+
+
+def t_marks(x, a, b, sr=24000):
+    """A T lies somewhere between a and b (ms). Where it bursts and where the vowel after it begins, in ms. The vowel is looked for first: after the quietest moment of the voice under 900 Hz, where
+    it comes up to three tenths of what it reaches. The burst is the last sharp jump of the hiss over 3 kHz before that (another stop may have gone off earlier in the window: the p of "pipe, Tone").
+    (Checked on the eight T's the pack set by hand: within 7 ms on each.)"""
+    q = sr / 1000
+    o = max(0, int((a - 20) * q))
+    y = x[o:min(len(x), int((b + 220) * q))].astype(np.float64)
+    k0, k1 = int(a * q) - o, int(b * q) - o
+    if k1 - k0 < 20 * q or len(y) < k1 + 30 * q:
+        return None
+    hi, lo = _env(_band(y, 3000, 0), 2), _env(_band(y, 90, 900), 6)
+    low = k0 + int(np.argmin(lo[k0:k1]))
+    after = lo[low:low + int(200 * q)]
+    up = after > .3 * after.max()
+    if not up.any():
+        return None
+    vowel = low + int(np.argmax(up))
+    h = 20 * np.log10(hi + 1e-4)
+    w = int(3 * q)
+    r = (h[w:] - h[:-w])[k0:max(k0 + 1, vowel - int(12 * q))]
+    if len(r) < 2 or r.max() < 6:
+        return None
+    burst = k0 + int(np.flatnonzero(r >= .7 * r.max())[-1]) + w // 2
+    return (burst + o) / q, (vowel + o) / q
+
+
+def spliced(x, mid, ms, width, slop, sr=24000):
+    """x with about `ms` taken out near `mid` (ms): the place and the exact length are chosen so that the two edges match (whole turns of the voice go, never a part of one), and they are faded
+    into each other over `width` ms. The pack's `trim`."""
+    q = sr // 1000
+    n, w = round(ms * q), round(width * q)
+    best = (-1e9,)
+    for c in range(int(mid * q) - 5 * q, int(mid * q) + 5 * q + 1, q):
+        i = c - (n + w) // 2
+        if i < 0:
+            continue
+        a = x[i:i + w]
+        for d in range(n - round(slop * q), n + round(slop * q) + 1):
+            b = x[i + d:i + d + w]
+            if d < 1 or len(b) < w:
+                continue
+            score = 2 * (a @ b) / (a @ a + b @ b + 1.e-10) - .05 * ((d - n) / (slop * q)) ** 2
+            if score > best[0]:
+                best = (score, i, d)
+    if len(best) < 3:
+        return x
+    score, i, d = best
+    fade = np.sin(np.linspace(0, np.pi / 2, w)) ** 2
+    return np.r_[x[:i], (1 - fade) * x[i:i + w] + fade * x[i + d:i + d + w], x[i + w + d:]]
+
+
+def tightened(x, start, vowel, mid, remove, asp, db):
+    """One T made crisp (times in ms: its burst, the vowel's beginning, a place well inside the vowel): the burst's hiss lifted `db`, the breath after it a shade quieter and `asp` ms shorter, the
+    vowel's first moment a shade stronger and the vowel `remove` ms shorter. The pack's `crisp`."""
+    t = np.arange(len(x)) / 24 - start
+    vot = vowel - start
+    y = x + (10 ** (np.interp(t, [-4, 3, 11, 23, 36], [0, db, db * .8, 0, 0]) / 20) - 1) * _band(x, 2800, 0)
+    y *= 10 ** (np.interp(t, [0, min(13, .3 * vot), min(35, .75 * vot), vot, vot + 24, vot + 55], [0, .25, -.8, .65, .5, 0]) / 20)
+    if remove:
+        y = spliced(y, mid, remove, 19, 6)
+    if asp:
+        y = spliced(y, (start + vowel) * .5 + 3, asp, 6, 1.2)
+    return y
+
+
+T_VOWEL = (('oʊ', 28), ('oə', 22), ('aɪ', 16), ('eɪ', 16), ('aʊ', 16), ('O', 28), ('ɔ', 22), ('ɑ', 22), ('I', 16), ('A', 16), ('W', 16), ('ʊ', 9), ('u', 0), ('o', 28))   # ms taken from the vowel after the T (both spellings: the model's own and Tony's)
+
+
+def finish(pcm, ph, n, P):
+    """The take with the finish of the reference recordings on it. `ph` are the sounds as the model was given them and `n` how many steps each got (with one before and one after), so it is known
+    where every sound lies. P['crisp']: stressed T's at the head of a word are tightened (cut: how much of the full measure). P['stop']: seconds let in between two sentences of one line.
+    P['echo']: seconds let in at a comma between two halves that begin with the same word. P['turn']: Vinny's name after the last comma (", Vin!") is said
+    softer (soft, dB), and after a moment (gap, seconds) if one is given."""
+    x = pcm.astype(np.float64)
+    step = len(x) / n.sum() / 24.                    # ms a step
+    at = np.cumsum(n)[:-1] * step                    # where each sound begins, ms (at[len(ph)]: where the last one ends)
+    todo = []
+    if P.get('crisp'):
+        for m in re.finditer(r'(?:^|(?<=[ ,.!?…—"“(]))t(ˈ)', ph):
+            v = m.end()
+            cut = next((c for s, c in T_VOWEL if ph.startswith(s, v)), None)
+            if cut is None:
+                continue
+            e = v
+            while e < len(ph) and (ph[e] in VOWEL or ph[e] in 'ːʊɪə'):
+                e += 1
+            todo.append((at[m.start()], 'T', (at[m.start()] - 130, at[v] + 10, at[e], cut * P['crisp'].get('cut', 1), P['crisp'].get('cut', 1))))   # (the sound runs up to a tenth of a second ahead of the model's own time-table: so the T is looked for from well before)
+    inner = [m for m in re.finditer(r'[.!?…]+(?=["”]? +[^ ])', ph)]
+    if P.get('stop'):
+        for m in inner:
+            todo.append((at[m.start()], 'wait', (at[m.start()], at[min(len(ph), m.end() + 1)], P['stop'] * min(1., 2. / len(inner)))))   # (a line of many short sentences keeps its patter: all its stops together get no more than two beats)
+    if P.get('echo'):
+        bare = lambda w: re.sub('[ˈˌ]', '', w)
+        for m in re.finditer(', ', ph):
+            left, right = re.split('[.!?…,]', ph[:m.start()])[-1].split(), re.split('[.!?…,]', ph[m.end():])[0].split()
+            if len(left) > 1 and len(right) > 1 and bare(left[0]) == bare(right[0]):
+                todo.append((at[m.start()], 'wait', (at[m.start()] - 100, at[m.end()], P['echo'])))
+    call = re.search(r', (vˈ?ɪni?)[.!?…]*$', ph) if P.get('turn') else None
+    if call:
+        a, b = at[call.start(1)], at[call.end(1)]
+        t = np.arange(len(x)) / 24
+        x *= 10 ** (np.interp(t, [a - 120, a + .4 * (b - a), b], [0, -P['turn']['soft'], -P['turn']['soft']]) / 20)
+        if P['turn'].get('gap'):
+            todo.append((at[call.start()], 'wait', (at[call.start()] - 100, a, P['turn']['gap'])))
+    for _, kind, v in sorted(todo, key=lambda o: -o[0]):   # (from the end of the line to its beginning, so that what is still to do lies where it was)
+        if kind == 'T':
+            a, b, vend, remove, k = v
+            mk = t_marks(x, a, b)
+            if mk is None or not 15 <= mk[1] - mk[0] <= 130:
+                continue
+            start, vowel = mk
+            mid = min(vowel + (70 if remove >= 16 else 38), vend - 12)
+            if remove < 6 or mid - vowel < 25:
+                remove = 0
+            x = tightened(x, start, vowel, mid, remove, float(np.clip((.19 * (vowel - start) - 1) * k, 4 * k, 18 * k)), 1.7)
+        else:
+            a, b, add = v
+            i, j = max(0, int(a * 24)), min(len(x) - 1, int(b * 24))
+            if j - i < 960:
+                continue
+            k = i + 480 + int(np.argmin(np.convolve(x[i:j] ** 2, np.ones(960) / 960, 'valid')))   # (the quietest 40 ms: a real pause, where a stop's closure is shorter than that)
+            f = 96
+            head, tail = x[:k].copy(), x[k:].copy()
+            head[-f:] *= np.linspace(1, 0, f)
+            tail[:f] *= np.linspace(0, 1, f)
+            x = np.r_[head, np.zeros(int(add * 24000)), tail]
+    return x.astype(np.float32)
+
+
 def cut(model):
     """The three parts of the model, made the first time they are asked for."""
     model = pathlib.Path(model)
@@ -543,7 +698,10 @@ class Speaker:
         ph, tok, pace = out, self.tokenizer.tokenize(out), np.array([speed], np.float32)
         st = voice[len(tok)]
         d, sounds, text = self.run('A', np.array([[0, *tok, 0]], np.int64), st, pace)
-        if mix and how:
+        if mix and P.get('slot'):   # (Vinny: the sound is the first letter's, a real th; the time is what the second letter, the d he used to say, would have taken: his timing stays as it was)
+            other = ''.join(mix[j][1] if j in mix else c for j, c in enumerate(ph))
+            d = self.run('A', np.array([[0, *self.tokenizer.tokenize(other), 0]], np.int64), st, pace)[0]
+        elif mix and how:
             other = ''.join(mix[j][1] if j in mix else c for j, c in enumerate(ph))
             d2, sounds2, text2 = self.run('A', np.array([[0, *self.tokenizer.tokenize(other), 0]], np.int64), st, pace)
             w = np.zeros(d.shape[-1], np.float32)
@@ -560,6 +718,7 @@ class Speaker:
         n = np.maximum(1, np.round(d[0] * r)).astype(np.int64)
         if rest:
             n = shut(ph, n)
+        done = (lambda pcm: finish(pcm, ph, n, P)) if P.get('crisp') or P.get('stop') or P.get('turn') else (lambda pcm: pcm)
         f0, en, laid = self.run('B', sounds, text, n[None], st)
         f = f0[0, 0]
         said = f > 40
@@ -567,10 +726,10 @@ class Speaker:
             mid = np.exp(np.median(np.log(f[said])))
             f0 = np.where(said, mid * (f / mid) ** P['wide'], f)[None, None].astype(np.float32)
         if not rest:
-            return self.run('C', f0, en, laid, st)[0], 24000
+            return done(self.run('C', f0, en, laid, st)[0]), 24000
         f0, en = rested(ph, n, f0, en)
         pcm = self.run('C', f0.astype(np.float32), en.astype(np.float32), laid, st)[0]
-        return (pcm * dying(ph, n, len(pcm))).astype(np.float32), 24000
+        return done((pcm * dying(ph, n, len(pcm))).astype(np.float32)), 24000
 
     def say(self, ph, voice, P, how=None):
         """A line as sounds ("+" after a word in capitals), said the way P asks."""

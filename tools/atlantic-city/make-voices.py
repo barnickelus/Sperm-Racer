@@ -21,9 +21,14 @@ is handed British sounds where the old stage accent used them.
          "can't", "rather" and "half", the rounded o of "hot" and the y-glide of
          "new" and "Tuesday", but the American "oh" of "stroll" and "gold".
   brit   the same sounds with the British "oh" too, for comparison.
-  jersey-th  the same as jersey, but the th is a real one passed over fast, as Tony's is, where
-         jersey says "dis" and "dat" (the steward on Vinny, 29 December 2026: "Quick th").
-         Samples only so far: Vinny's recordings in the game are still 'jersey'.
+  jersey-v3  Vinny's, since the steward's reference recording of 30 December 2026 ("V03",
+         "Finished accent"): all as in jersey, but where jersey says "dis" and "dat" the th
+         is a real one, said in exactly the time the d took, so that his timing stays as it
+         was; and a stressed T at the head of a word ("Tony", "talk", "time") is tightened
+         (cadence.py, `finish`). A line with neither comes out as jersey makes it, sample
+         for sample.
+  jersey-th  an earlier try (29 December 2026, "Quick th"): the th between a th and a d and
+         passed over fast, as Tony's is. Samples only; nothing in the game is made with it.
   jersey Vinny's: American sounds as they are said in North Jersey, with the
          high "aw" of "coffee" and "talk", the tight a of "man" and "bad", a d for
          the th of "them" and "that", "yuman" for "human", "ahrange" for "orange".
@@ -110,6 +115,8 @@ TUNE = {'tony': {'am_eric': .65, 'am_fenrir': .20, 'im_nicola': .15}, 'vinny': {
         'ray': {'am_michael': .60, 'am_echo': .40}, 'rayb': {'am_eric': .50, 'am_michael': .50}}
 # a fast talker does not wait at a full stop: how much is left of the pauses inside a take
 PAUSE = {'vinny': .85}
+# a bank whose takes are stored at a bit rate of its own (Vinny's always were at 48; his kept takes and his new ones are one quality)
+KBPS = {'vinny': 48}
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻ'
 MARKS = 'ˈˌː'
 
@@ -140,6 +147,7 @@ LITTLE = {'ðə': 'də', 'ðɪ': 'di', 'ðæt': 'dæt', 'ðæts': 'dæts', 'ðɛ
 SHUT = '(?![ˈˌ]?[' + VOWEL + '])'  # a consonant that closes the syllable: no vowel after it
 
 
+V3 = dict(how=None, slot=True, crisp=dict(cut=1.0))   # Vinny's way in 'jersey-v3' (cadence.py: `own` and `finish`): his th in the time his d took, his T's tightened in full measure   # Vinny's way in 'jersey-v3' (cadence.py, `finish`): the th of "that" and "the" three quarters as long, his T's tightened in full measure
 QUICK = dict(how='quick', th=.62)   # Vinny's th in 'jersey-th': the same in-between sound and the same shortening as Tony's (cadence.py, HOW['quick'] and WAY['tony']['th'])
 
 
@@ -156,7 +164,10 @@ def jersey(ph, th='d'):
     ph = re.sub(r'(?<![^ ])([ˈˌ]?)ɔː?ɹ(?=[ɪᵻ]ndʒ)', r'\1ɑːɹ', ph)
     for i, w in enumerate(ph.split(' ')):
         core = w.strip('ˈˌ,.!?…—"“”;:').replace('ˈ', '').replace('ˌ', '')
-        if th == 'quick':   # (nearest a d where it opens a thought or is leaned on, hardly at all in a passing "the": the marks are cadence.py's MIX)
+        if th == 'keep':   # (a real th where he used to say d, in the d's time: the steward's reference recording of Vinny, 30 December 2026; '\ue001' is cadence.py's mark for a th that has a d beside it)
+            if (core in LITTLE or core.startswith('ðæt')) and not (core.startswith('ðeɪ') and i % 2):
+                w = w.replace('ð', '\ue001')
+        elif th == 'quick':   # (nearest a d where it opens a thought or is leaned on, hardly at all in a passing "the": the marks are cadence.py's MIX)
             w = re.sub('^([ˈˌ]?)ð', lambda m: m.group(1) + ('\ue000' if first or 'ˈ' in w else '\ue001'), w).replace('ð', '\ue001')
             w = re.sub('θ(?=ɪ[nŋ][,.!?…]*$)' if core[:1] != 'θ' else 'θ(?=$)', '\ue002', w).replace('θ', '\ue003')
         elif (core in LITTLE or core.startswith('ðæt')) and not (core.startswith('ðeɪ') and i % 2):  # ("they" goes both ways)
@@ -260,6 +271,8 @@ def accent(tokenizer, text, kind):
     text = live(text)
     if kind == 'jersey':
         return jersey(leaned(tokenizer, text))
+    if kind == 'jersey-v3':
+        return jersey(leaned(tokenizer, text), 'keep')
     if kind == 'jersey-th':
         return jersey(leaned(tokenizer, text), 'quick')
     if kind == 'wise':
@@ -274,6 +287,17 @@ def accent(tokenizer, text, kind):
         return {'phila': phila, 'york': york}[kind](local(tokenizer, text, tokenizer.phonemize(text, 'en-us')))
     ph = local(tokenizer, text, tokenizer.phonemize(text, 'en-gb'), 'en-gb')
     return ph if kind == 'brit' else ph.replace('əʊ', 'oʊ')
+
+
+def spaced(ph):
+    """A line's sounds as the voice maker's own front door hands them to the model: a space after every mark of punctuation and none before it ('.”' goes in as '. ”').
+    Vinny's lines went in that way until 30 December 2026, and his timing hangs on it: so they still do."""
+    out = ''
+    for part in re.split(r'([.,!?;])', ph):
+        part = part.strip()
+        if part:
+            out += part if part in '.,!?;' else (' ' if out else '') + part
+    return out
 
 
 def brisk(pcm, sr, keep):
@@ -321,12 +345,12 @@ def main():
     ap.add_argument('--model', required=True)
     ap.add_argument('--voices', required=True)
     ap.add_argument('--bank', default='pier0', choices=sorted(BANKS))
-    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'plain', 'mid', 'brit', 'jersey', 'jersey-th', 'wise', 'phila', 'york'])
+    ap.add_argument('--accent', default='mid', choices=['us', 'light', 'plain', 'mid', 'brit', 'jersey', 'jersey-th', 'jersey-v3', 'wise', 'phila', 'york'])
     ap.add_argument('--lean', type=float, default=0.0, help='move the blend this far toward its second voice (0 to 1)')
     ap.add_argument('--speed', type=float, default=None, help='pace; the bank has its own')
     ap.add_argument('--out', required=True)
     ap.add_argument('--jobs', help='a JSON list of {"id","bank","accent","lean","speed","text"} instead of lines on the command line')
-    ap.add_argument('--kbps', type=int, default=64, help='bit rate of the MP3 takes')
+    ap.add_argument('--kbps', type=int, default=64, help='bit rate of the MP3 takes (a bank in KBPS has its own)')
     ap.add_argument('--trim', action='store_true', help='cut the silence before and after each take')
     ap.add_argument('--threads', type=int, default=0, help='processor threads (1, when several of these run side by side)')
     ap.add_argument('--spell', action='store_true', help='only print how each line is spelled as sounds')
@@ -351,7 +375,7 @@ def main():
         kokoro = Kokoro.from_session(onnxruntime.InferenceSession(a.model, opt, providers=['CPUExecutionProvider']), a.voices)
     else:
         kokoro = Kokoro(a.model, a.voices)
-    speaker = Speaker(a.model, kokoro.tokenizer, a.threads) if any(j['bank'] in WAY or j['accent'] == 'jersey-th' for j in jobs) else None
+    speaker = Speaker(a.model, kokoro.tokenizer, a.threads) if any(j['bank'] in WAY or j['accent'] in ('jersey-th', 'jersey-v3') for j in jobs) else None
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for j in jobs:
@@ -367,6 +391,8 @@ def main():
             pcm, sr = speaker.say(ph, voice, dict(way, pace=way['pace'] * pace / speed))
         elif j['bank'] in WAY and j['accent'] == 'plain':   # (his accent, in the voice model's own timing and tune)
             pcm, sr = speaker.own(ph, voice, pace, WAY[j['bank']])
+        elif j['accent'] == 'jersey-v3':   # (the voice model's own timing and tune; a real th in the time his d took; his T's tightened. A line with neither comes out as 'jersey' makes it, sample for sample)
+            pcm, sr = speaker.own(spaced(ph), voice, pace, V3, rest=False)
         elif j['accent'] == 'jersey-th':   # (the voice model's own timing and tune, nothing bent: only the th is made between two sounds and passed over fast)
             pcm, sr = speaker.own(ph, voice, pace, QUICK, rest=False)
         else:
@@ -381,7 +407,7 @@ def main():
         wav = out / (j['id'] + '.wav')
         soundfile.write(wav, pcm, sr)
         # The game's takes are 24 kHz mono MP3.
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-ar', '24000', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '%dk' % a.kbps, '-id3v2_version', '0', '-write_xing', '0',
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-ar', '24000', '-ac', '1', '-codec:a', 'libmp3lame', '-b:a', '%dk' % KBPS.get(j['bank'], a.kbps), '-id3v2_version', '0', '-write_xing', '0',
                         str(out / (j['id'] + '.mp3'))], check=True)
         wav.unlink()
         print(j['id'], '%.2fs' % (len(pcm) / sr), ph)

@@ -65,7 +65,7 @@ def takes():
 
 # (Tony: 'plain' since 27 December 2026: his own accent in the voice model's own timing and tune, which until then he had only when he put on airs
 #  (the steward chose that voice by ear, and kept the accent); before it 'wise', made by rule, at 1.23 to 1.31. The put-on lines are as they were)
-ACCENT = {'tony': 'plain', 'vinny': 'jersey', 'dot': 'light'}
+ACCENT = {'tony': 'plain', 'vinny': 'jersey-v3', 'dot': 'light'}
 PACE = {'tony': {'size': 1.01, 'back': 1.03, 'self': .97, 'talk': 1.0, 'one': 1.04, 'swell': .93}, 'vinny': {'size': 1.07, 'back': 1.09, 'self': 1.02, 'talk': 1.07, 'one': 1.10, 'swell': .92}}
 
 
