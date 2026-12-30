@@ -233,6 +233,34 @@ The two of them are locals of the Jersey shore, about 34 years old, from 1987 (1
 
 **Their shapes** (`g3a_flock.js`). All the birds but the players' two are built from one continuous skin along a spine, with real feather groups in the wing, a neck that bends, eyelids, and a beak that opens to the sound. The two players' birds keep the racing game's build.
 
+## The steward's reference recordings (30 December 2026: `finish` in `cadence.py`, accent `jersey-v3`)
+
+He sent a pack with two reference recordings, "Vinny V03" ("Finished accent") and "Tony T06" ("Latest performance"; "T05 is the approved accent baseline"),
+with the scripts that made them, and asked: "Ok can you use this for their voices". Both were made **from the game's own takes by hand**, edit by edit (Vinny's
+is rebuilt byte for byte by the pack's scripts; four of Tony's nine lines are the game's takes with small cuts, and the five lines of his scene were made somewhere
+else: the pack does not say where). Nothing of the pack is in the repository: the recordings are measured, and what was done to them by hand is done by rule to
+every line.
+
+- **Vinny keeps "his original timing, low register and dry delivery"** (the pack's words). Where he said "dis" and "dat" he now says a real th, **in exactly the
+  time the d took**: the voice model is asked how long the line with the d would last, and says the line with the th in that time (`P['slot']` in `Speaker.own`).
+  The nine reference lines come out within 15 ms of their present length. A line with no such th and no T to tighten is the old take, sample for sample.
+- **A stressed T at the head of a word is tightened**, as the pack did to "Tony", "Tone", "two", "talk", "took" and "time" by hand (`tightened`, `spliced`: its own
+  two functions): the burst's hiss up 1.7 dB, about a fifth of the breath after it cut (4 to 18 ms), and 9 to 28 ms taken out of the vowel in whole turns of the
+  voice, by the vowel's kind (`T_VOWEL`). Where the T is, is found in the sound itself (`t_marks`: within 9 ms of the pack's eight hand marks), since the sound runs
+  up to a tenth of a second ahead of the model's own time-table. By rule the six T-lines of the reference get 36 to 49 ms shorter; by hand they got 35 to 46.
+  Vinny has the full measure, Tony seven tenths of it (`crisp` in `WAY`), which is what his reference shows (10 to 30 ms a T).
+- **Tony's th is left as it was.** The pack's patch would make it a plain th; but the lines of his reference that can be checked are the game's takes with the th
+  untouched, so nothing audible in it asks for the change.
+- **Tony's manner in take 06**, as far as it is a rule and not one actor's reading of one line: a beat more between two sentences of a line (`stop`, 0.14 s; the
+  reference let in 0.12 to 0.17; a line of many short sentences shares two beats among its stops, so that its patter stays), a beat where he says a thing twice over and builds on it ("You shoo him, | you shoo ME": `echo`, 0.2 s; "keep" it, says the pack),
+  and Vinny's name at the end of a line said softer (`turn`, 1.8 dB). No silence is put before the name: after one, "Vin" is heard as "bin". The pack's finer work
+  (single words leaned on, a breath before "Hey!", an aside made darker) belongs to those nine lines and is not copied.
+- Vinny's lines reach the model spelled as they always did (`spaced` in `make-voices.py`: a space after each mark of punctuation), and his takes are stored at 48 kbit/s (`KBPS`), like the rest of his bank.
+- **To record a bird again:** `node bird-lines.mjs > want.json`; `pack-scenes.py jobs --want want.json --again vinny --out jobs.json` (or `tony`); `make-voices.py --jobs ... --trim`; the
+  takes that must stay as they are (Tony's sung and posh lines) are cut out of the present packs with their job rows into a folder of their own; then `pack-scenes.py pack --want want.json --again vinny --takes <folders>`.
+- What is kept: his 35 sung lines and his 7 put-on posh ones, and of Vinny's lines every one the new way does not change, byte for byte.
+- How to hear it against the references: `make-voices.py --jobs` on the reference lines, then the three side by side (the films of 30 December were made so).
+
 ## A second voice maker (a tool; nothing of it is in the game yet)
 
 `voice2.py` says a line in a voice that follows a few seconds of another voice. The steward heard the same five lines of Tony's from both makers on 29 December 2026: "Tony new voice maker is much better." Whether the game's lines are

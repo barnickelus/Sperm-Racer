@@ -11,6 +11,54 @@ were moved here on that day, lightly edited to leave out that project's own chec
 Edition `8a63ab45`, main at `3612cdb`, the branch up to `c644dbf`. All 1,569 live files (407 MB) match the build; all five years, the voices and the racing game were opened on the live
 site without an error. Where an entry below says "not live", it was so when written.
 
+## 2026-12-30, thirty-third round: the two birds talk as his reference recordings do (recorded on the working branch; not live)
+
+**His words**, with a pack of files ("Atlantic-City-Voices": two reference recordings, the scripts that made them, two patches for the voice maker): "Ok can you use this for their voices".
+The pack's own note, which I took as his direction: for Vinny ("V03"), "Finished accent. Keep his original timing, low register and dry delivery. Give “that” and “the” short voiced th sounds.
+Tighten the T and opening vowel in “Tony” and similar words." For Tony ("T06"), "Latest performance. T05 is the approved accent baseline. T06 adds natural timing, a light breath and a softer
+turn back to Vinny. Keep “You shoo him, you shoo ME” with its 207 ms inserted pause." And of its two patches: "Neither patch has been auditioned with the full Kokoro model ... render a few
+individual lines to a fresh folder, compare with the references, and check timing against the game before replacing any packs."
+
+**What the pack is (measured, not taken on trust).**
+- Vinny's reference is nine of the game's own takes, edited by hand: the pack's scripts rebuild it byte for byte from them. The d of "dat" and "de" was reshaped into a th inside its own 43 to
+  58 ms, so his timing did not move; six T-words were shortened by 35 to 46 ms each (burst lifted, a little breath cut, a few turns of the voice taken out of the vowel).
+- Tony's reference: four of its nine lines are the game's takes with the same kind of T cut (10 to 30 ms a T) and the th untouched. **The five lines of the scene at its start are not the
+  game's takes** (no piece of them is found in it, also when bent in pitch), not my samples of 29 December, and not what the pack's own patch gives at the game's speeds: where they were made
+  the pack does not say. Take 06 lays a performance over all nine by hand: gaps of 0.12 to 0.17 s between the sentences of a line, single words leaned on or dropped, a breath before "Hey!",
+  the last "Vin" quieter.
+- The pack's patch for Vinny is right in idea (keep the th) but lengthens his lines by up to 89 ms each, since the model's own th is longer than its d. Its patch for Tony (a model step taken
+  from the T or its vowel: 25 ms or nothing) is coarser than what its own recordings did, and would change his th, which those recordings did not.
+
+**What was built** (`cadence.py`: `finish`, `t_marks`, `tightened`, `spliced`; `make-voices.py`: accent `jersey-v3`; `VOICES.md`, "The steward's reference recordings").
+- Vinny says a real th where he said d, **in exactly the time the d took**: his nine reference lines stay within 15 ms of their present length, and the recogniser now writes "the hat" where
+  it wrote "de hat". A line with no such th and no T is the old take sample for sample (measured: the difference is 218 dB under the voice), so 830 of his 1,859 takes were kept byte for byte.
+- A stressed T at the head of a word is tightened by rule the way the pack did it by hand; where it is, is found in the sound (within 9 ms of the pack's eight hand marks). The six T-lines of
+  his reference: 38, 40, 49, 41, 41 and 36 ms shorter by rule; 41, 42, 46, 46, 41 and 35 by the pack's hand. Tony gets seven tenths of that measure.
+- Tony: a beat (0.14 s) between the sentences of a line (two beats at most in one line), 0.2 s in "You shoo him, | you shoo ME" and the 12 other lines built that way, and ", Vin" at the end of a line 1.8 dB softer (147
+  lines). His th, his accent, his blend and his wider tune are as they were; his 35 sung lines and 7 posh ones keep their takes byte for byte.
+- Tried and dropped: a short silence before ", Vin" as in the reference. In the reference it sits inside the m of "problem"; put into the pause it turns "Vin" into "bin" (the recogniser
+  wrote "been" four times out of four). Also dropped: likeness measures of the th's sound (they could not tell candidates apart; the th rests on the pack's words, its lengths and the recogniser).
+- Not copied: the readings of single words in take 06. They belong to those nine lines; a rule made from them would be a guess.
+
+**Recorded and packed** (working branch only; `ac-voices/cast-v2.json`, 94 packs of Vinny’s and 124 of Tony’s).
+- Vinny: 1,029 takes new (859 lines have a th that was a d, 328 a T to tighten), 830 kept byte for byte. New beside old: the middle take is 4 ms shorter, nine in ten within 39 ms shorter
+  and 4 ms longer, the extremes 85 ms shorter and 55 longer (the T cuts, and the pauses the tool trims falling a little otherwise round a th). None clipped, none silent. In 60 of his th-lines
+  the recogniser wrote a d-word ("de", "dat", "den", "dere") 30 times for the old takes and never for the new, and lost no word. His new takes are stored at 48 kbit/s like the rest of
+  his bank (`KBPS` in `make-voices.py`).
+- Tony: 1,908 takes new, 42 kept byte for byte (35 sung, 7 posh). The middle take is 0.13 s longer (one beat), nine in ten between 5 ms shorter and 0.29 s longer. A line of many short
+  sentences shares two beats among all its stops (77 lines have three or more; without that the longest gain was 0.86 s on a line of seven), so the most any line gains is 0.69 s, on a line
+  with two stops and two "twice over" beats. 211 lines have a T tightened. These takes also come to rest at the end of a thought (the thirtieth round's `shut`, `rested`, `dying`), which
+  his packs did not have yet: a short last word ends up to 80 ms sooner. The game times a card by the take's own length, so nothing overlaps.
+- One thing found on the way: the voice maker's front door puts a space after each mark of punctuation before a line reaches the model ('.”' goes in as '. ”'), and Vinny's timing hangs on
+  it. His new route now does the same (`spaced`); 14 lines with quotation marks were recorded once more for it.
+- Every other voice's takes are as they were (the table's other banks are unchanged).
+
+**Open.**
+- He has the two films of 30 December (now / his reference / the voice maker). His ear decides; nothing is live.
+- Where the scene at the start of Tony's reference was made. If it is another voice maker's work and he prefers it, that is a different road (and the second maker follows only a made voice).
+- The pack suggests keeping the references in `tools/atlantic-city/voice-references/` "if added to GitHub later". Not done: the repository is public, and he has not asked.
+- Before going live: the ten browser tests and `body-test` on the final commit.
+
 ## 2026-12-29, thirty-second round: Tony's commas kept up (13), Vinny with a quick th and his old timing back (E to H), the recipes as a tool (not live; nothing of it is in the game)
 
 **His words** (to four questions: which Vinny is nearest; is Vinny's th to be a quick real th; shall Tony's voice be kept up at commas, with a sample; record Tony as 12, and the front on every line?): "1. Theres
