@@ -73,7 +73,19 @@ were not run again: the page differs only in its list of voice packs.
 been put on top of the pause the model gives the mark, and the silences in "HEY! | You shoo him, | you shoo ME" came to 0.21 and 0.25 s where his reference has 0.15 and 0.2. The beat is now the
 whole pause (`stop` 0.15 s, `echo` 0.2 s; `upto` in `beats`): 0.16 and 0.21 s. "departs" is spelled with an open "duh" (ʌ) and the weight on "paarts". A second film went to him: the line
 with the pauses as in his reference (A) and shorter still (B, where "HEY!" runs on into "You"), and three readings of "Duh-partss". He answered with two pictures of the film, "These two are the best so far": the pauses B ("the pauses shorter
-still": `stop` 0.1 s, `echo` 0.14 s) and "Duh-partss" A (open duh, the weight on PAARTS). Both are in the tools. THIRD_HERE
+still": `stop` 0.1 s, `echo` 0.14 s) and "Duh-partss" A (open duh, the weight on PAARTS). Both are in the tools.
+
+**The longer sample and the next two lines** (30 December): "Give me a longer sample of the final two voices" (2 minutes 9 seconds of the game's own exchanges). His answer, with pictures of two
+cards: "For the why d'you text is spelled wrong so, sounds wrong. For the One straw. One Time" tonys character would be a lille more empathetic about it. Think frank or george costanza's
+characters". I read the second as "emphatic": loud, indignant, pleading his case; a manner only, nobody's voice and no lines from anywhere.
+- "d'you" is spelled "do ya" in the three lines that had it (two of Vinny's, one of Tony's). The voice maker had read it as two full words, "dee you".
+- "One straw. ONE time." is now "One straw! ONE TIME!" and he blows up over it: `OWN_LINES` in `make-voices.py` (one line's own sounds and climb), `roused` and `ringing` in `cadence.py`. The tune
+  climbs to 311 Hz on ONE where it had sunk to 155; "straw" no longer runs into "ONE" (a recogniser had written "one straw at one time"). A film with three strengths went to him: annoyed (A), worked
+  up (B), boiling over (C). B stands until he chooses.
+- Open: whether more of Tony's outbursts should climb like this one.
+- Recorded and packed: Tony's 1,908 spoken lines with the shorter pauses, "Duh-partss", the straw and "do ya"; 844 came out the same as before, the others are shorter (120 ms in the middle, 552 at
+  most; none clipped, none silent, no stop at full voice). His 35 sung and 7 posh lines are as they were. Vinny: his two "do ya" lines new, every other take byte for byte; 13 takes of his that no
+  line in the game says any more were dropped with the old wordings. `check-all.mjs` passes. The browser tests were not run again; they must pass on the last commit before going live.
 
 **Open.**
 - He has the two films of 30 December (now / his reference / the voice maker). His ear decides; nothing is live.
