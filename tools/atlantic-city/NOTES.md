@@ -94,6 +94,7 @@ characters". I read the second as "emphatic": loud, indignant, pleading his case
   Measured on 181: highest note 226 -> 271 Hz in the middle, 319 at the most (the straw line has 299), 3 dB louder at the same peak, about 7% longer. The recogniser hears the same words as before.
   A held word that ends in its vowel is held for one step only ("NO!" had come out as "Noah"); "ME! Just NOW!" came out muddled and keeps its calm reading.
   To change which lines: edit `tony-shouts.json` and record those lines again.
+- **Ready to go live, waiting for his yes** (30 December): the ten browser tests and `body-test.mjs` all pass on `87c8b71`; only notes have changed since.
 - Recorded and packed: Tony's 1,908 spoken lines with the shorter pauses, "Duh-partss", the straw and "do ya"; 844 came out the same as before, the others are shorter (120 ms in the middle, 552 at
   most; none clipped, none silent, no stop at full voice). His 35 sung and 7 posh lines are as they were. Vinny: his two "do ya" lines new, every other take byte for byte; four takes that nothing
   says any more were dropped with the old wordings.
@@ -229,7 +230,8 @@ longer like, ummm / Can you actually copy and improve the voice maker?"**
   Learned on the way: what goes round something (a belt, a hat band) and the hair must keep all their points in the middle figure, or they break up (`g.band`, slot 8 of the head); and hair in locks tears when thinned hard, which showed as
   bald spots, so the far figure is Cora's body thinned with the old plain head on it (`pplCut`, `pplJoin`; `pplThin` is in use again). The story's own people (`castGeo`, `e4_cast.js`) still use the old middle figure.
   Looked at: 1927 and 1987, middle and far, on the boards. Far off the outline is a little more ragged than it was when blown up twenty times; at its real size it is a few dots. One heavy woman of 1927 shows a speck of skin on her skirt far
-  off at that enlargement. **Not yet looked at in pictures:** the winter, the people on the sand, sitters and swimmers at the middle and far distances.
+  off at that enlargement. The winter, the people on the sand, sitters, waders and swimmers at the middle and far distances were
+  looked at on 30 December (the winter of 2027 and 1927, up to 16 kinds of place and pose each, some hidden by a building): coats, hats, scarves and bathing suits hold together, nobody bald or torn.
 - **The stop-and-start manner, measured** (archive recordings of the actor talking, for measuring only: nothing of his voice is copied and no film is quoted). He runs straight through full stops at an ordinary pace (3.5 syllables a second) and
   then stops after a small word ("there to | remind"): 27 to 41% of his pauses fall there. The pauses inside a sentence are long (middle value 0.76 s, up to 1.8; other speakers 0.48), about a third of his time is silence (others 17 to 21%).
   Bursts are uneven: 42% are of one to three syllables, among runs of 15 to 25. After the pause he picks up on the same note, often saying the small word again, with no weight on the big word. The voice sinks away over about 240 ms (others
