@@ -121,10 +121,10 @@ KBPS = {'vinny': 48}
 # "departs": "It should stress the d as in dee-parts more and the parts should hang on a little longer like Dee-paartss", and when he had heard it with "dee": "Dee-parts was wrong. It should
 # be more like Duhpartss. An open Duh sound" (the steward, 30 December 2026, of "Nobody shoos Tony. Tony departs.")
 OWN_WORDS = {'tony': [(r'(?<![^ ])dᵻpˈ\ue00c\ue007ts(?![^ ,.!?…])', 'dˌʌ\ue010pˈ\ue00c' + '\ue010' * 3 + '\ue007ts\ue010')]}
-# A whole line he says his own way: its sounds, and how it climbs (`roused` in cadence.py). "Tony's character would be a little more" worked up about it (the steward, 30 December 2026,
-# of the straw): it builds to ONE TIME, each of the four words held.
-OWN_LINES = {'tony': {'One straw! ONE TIME!': ('wˈʌn\ue010 stɹˈ\ue004\ue00e\ue010! wˈʌn\ue010\ue010 tˈ\ue008\ue010\ue010m!',
-                                               dict(stop=.2, up=[(2, 1.2, 1.05), (3, 1.2, 1.1), (11, 1.2, 1.25), (11, 1.2, 1.25)], ring=(4, 1.7)))}}
+# A whole line he says his own way: its sounds, and how it climbs (`roused` in cadence.py). "Tony's character would be a little more" worked up about it, then how: "ONE Strahw! One time!"
+# (the steward, 30 December 2026): the first ONE is hit, the vowel of "straw" is open ("ah" closing to "aw") and held, "One time!" comes after it.
+OWN_LINES = {'tony': {'ONE straw! One time!': ('wˈʌn' + '\ue010' * 4 + ' stɹˈɑ\ue010\ue010ɔ\ue010! wˈʌn tˈ\ue008\ue010m!',
+                                               dict(stop=.2, crisp=None, up=[(6, 1.15, 1.2), (4, 1.1, 1.15), (7, 1.1, 1.15), (6, 1.1, 1.15)], ring=(3, 1.5)))}}
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻ'
 MARKS = 'ˈˌː'
 
