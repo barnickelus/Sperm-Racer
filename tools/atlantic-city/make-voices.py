@@ -75,7 +75,7 @@ its British (or second) voice.
 import argparse, json, pathlib, re, subprocess, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from cadence import AW, SONG, WAY, Speaker, wise
+from cadence import AW, SONG, WAY, Speaker, shouted, wise
 from towns import TOWNS, local
 
 BANKS = {  # bank: (first voice, second voice, share of the first, speed)
@@ -128,6 +128,11 @@ OWN_LINES = {'tony': {'ONE straw! One time!': ('wˈʌn' + '\ue010' * 3 + ' stɹ�
                                                dict(stop=.2, crisp=None, up=[(4, 1.1, 1.15), (3, 1.1, 1.1), (5, 1.1, 1.05), (5, 1.1, 1.05)], ring=(3, 1.5)))}}
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻ'
 MARKS = 'ˈˌː'
+
+# The other lines he blows up over, all by one rule (`shouted` in cadence.py). He heard ten beside the calmer readings: "I like it" (30 December 2026). Only where he is bragging, offended or
+# in a panic, about a third of the lines with a word in capitals and a "!": if he blew up at everything, nothing would stand out.
+SHOUTS = {'tony': set(json.loads((pathlib.Path(__file__).parent / 'tony-shouts.json').read_text(encoding='utf-8')))}
+SHOUT = dict(stop=.15, crisp=None, ring=(3, 1.5))
 
 
 def light(ph):
@@ -402,6 +407,9 @@ def main():
             for word, reading in OWN_WORDS.get(j['bank'], ()):
                 ph = re.sub(word, reading, ph)
             ph, more = OWN_LINES.get(j['bank'], {}).get(j['text'], (ph, {}))
+            if j['text'] in SHOUTS.get(j['bank'], ()):
+                ph, up = shouted(ph)
+                more = dict(SHOUT, up=up)
             pcm, sr = speaker.own(ph, voice, pace, dict(WAY[j['bank']], **more))
         elif j['accent'] == 'jersey-v3':   # (the voice model's own timing and tune; a real th in the time his d took; his T's tightened. A line with neither comes out as 'jersey' makes it, sample for sample)
             pcm, sr = speaker.own(spaced(ph), voice, pace, V3, rest=False)

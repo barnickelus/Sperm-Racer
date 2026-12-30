@@ -263,6 +263,8 @@ every line.
 - **A line he blows up over** (`OWN_LINES` in `make-voices.py`; `roused`, `ringing` in `cadence.py`): by itself the model starts every line high and sinks, whatever the marks say. Such a line is written
   out in sounds, with a row for each stressed vowel in turn: half steps higher, the tune wider, the voice stronger; and the voice made brighter, as a raised one is. The first is "ONE straw! One time!" (his reading: "ONE Strahw! One time!"), with Tony's own Jersey "aw" in "straw": tried with an open "ah" there, he liked the "aw" better.
   When the words of such a line change in the tables, its key here must change with them.
+- **All the other lines he blows up over** (`tony-shouts.json`; `SHOUTS` in `make-voices.py`; `shouted` in `cadence.py`): the same by one rule, from the words in capitals. About a third of the lines that
+  could have it, chosen by hand: bragging, offended, in a panic. A new line of his is said calmly unless it is put on that list.
 - **Spell a line as it is said.** The voice maker reads "d'you" as "dee you"; write "do ya".
 - Vinny's lines reach the model spelled as they always did (`spaced` in `make-voices.py`: a space after each mark of punctuation), and his takes are stored at 48 kbit/s (`KBPS`), like the rest of his bank.
 - **To record a bird again:** `node bird-lines.mjs > want.json`; `pack-scenes.py jobs --want want.json --again vinny --out jobs.json` (or `tony`); `make-voices.py --jobs ... --trim`; the

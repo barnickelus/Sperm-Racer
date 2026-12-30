@@ -595,6 +595,33 @@ def roused(ph, n, f0, en, up):
     return f[None, None], en * np.interp(np.linspace(0, 1, en.shape[-1]), np.linspace(0, 1, len(t)), loud)
 
 
+def shouted(ph):
+    """The same for any line of his with words in capitals: its sounds with those words held, and the rows for `roused`. The first word in capitals goes 4 half steps up,
+    the next sentence that has one 5.5, and so on to 7; the rest of a shouted sentence goes 2 up, a sentence without "!" stays about where it was."""
+    count = '[' + VOWEL + ''.join(c for c, m in MIX.items() if m[0] in VOWEL) + ']'
+    out, up, later = '', [], 0
+    for sentence in re.findall(r'[^.!?…]+[.!?…]*["” ]*|[.!?…]+["” ]*', ph):
+        loud, had = '!' in sentence, False
+        for w in re.split('( )', sentence):
+            big, long, i, armed = '+' in w, len(re.findall(count, w)) > 1, 0, False
+            while i < len(w):
+                c = w[i]
+                out += c
+                if c in 'ˈˌ':
+                    armed = big and c == 'ˈ'
+                    up.append((min(4 + 1.5 * later, 7), 1.1, 1.15) if armed else (1.5 if had else 2 + later * .7, 1.05, 1.05) if loud else (1, 1., 1.))
+                elif armed and re.match(count, c):
+                    if w[i + 1:i + 2] == '\ue00e':   # (the second half of his "aw")
+                        i += 1
+                        out += w[i]
+                    out += '\ue010' * (1 if long or not re.search('[^ˈˌː+.!?…,"” ]', w[i + 1:]) else 2)   # ("NO!" held for two came out as "Noah")
+                    armed = False
+                i += 1
+            had |= big
+        later += had
+    return out, up
+
+
 def ringing(x, db, drive, sr=24000):
     """A raised voice is brighter, not only louder: what lies above 1.4 kHz so many dB up, and the tops pressed a little."""
     from scipy.signal import butter, sosfilt

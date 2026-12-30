@@ -88,9 +88,12 @@ characters". I read the second as "emphatic": loud, indignant, pleading his case
 - His answer, with a picture of card A: "This is good for emphasis. I noticed on the word 'straw' the before version has the best jersey accent for that aw sound". So A's climb (302 Hz on ONE) with
   Tony's own raised "aw" back in "straw" (first and second resonance about 510 and 1,000 Hz, as in that version; the open one had 700 and 1,180). His "aw" in every other line is that same one: it stays.
 - He sent a picture of the card "BOTH" (that take) without words: taken as a yes. The straw line is settled.
-- Open: whether more of Tony's outbursts should climb like this one. Of his 1,908 spoken lines 600 have a word in capitals and an exclamation mark. Ten were made as a sample by one rule (words in
-  capitals 4 half steps up, a later one 5.5, held a little; the rest of a shouted sentence 2 up; brighter, no hard T; 0.15 s between sentences) and went to him beside today's. Nothing of it is in
-  the tools or the game yet.
+- Whether more of Tony's outbursts should climb like that one: of his 1,908 spoken lines about 580 have a word in capitals and an exclamation mark. Ten were made by one rule and sent beside the
+  calmer readings: "I like it". Done as I had put it to him, only where he is bragging, offended or in a panic: 180 lines (`tony-shouts.json`), the rule is `shouted` in `cadence.py` (first word in
+  capitals 4 half steps up, the next sentence that has one 5.5, and so on to 7, held a little; the rest of a shouted sentence 2 up; brighter, no hard T; 0.15 s between sentences).
+  Measured on 181: highest note 226 -> 271 Hz in the middle, 319 at the most (the straw line has 299), 3 dB louder at the same peak, about 7% longer. The recogniser hears the same words as before.
+  A held word that ends in its vowel is held for one step only ("NO!" had come out as "Noah"); "ME! Just NOW!" came out muddled and keeps its calm reading.
+  To change which lines: edit `tony-shouts.json` and record those lines again.
 - Recorded and packed: Tony's 1,908 spoken lines with the shorter pauses, "Duh-partss", the straw and "do ya"; 844 came out the same as before, the others are shorter (120 ms in the middle, 552 at
   most; none clipped, none silent, no stop at full voice). His 35 sung and 7 posh lines are as they were. Vinny: his two "do ya" lines new, every other take byte for byte; four takes that nothing
   says any more were dropped with the old wordings.
