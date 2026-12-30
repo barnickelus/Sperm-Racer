@@ -69,6 +69,11 @@ byte for byte; Vinny's and every other bank untouched. Measured on every take, 2
 (a dead stop), and never now; within 20 dB, 408 times before and 14 now. Lengths are as they were (middle change 0 ms; "departs" 0.29 s longer). `check-all.mjs` passes. The browser tests
 were not run again: the page differs only in its list of voice packs.
 
+**And his answer to that** (30 December): "Its less glichy. Still sounds a little choppy. Dee-parts was wrong. It should be more like Duhpartss. An open Duh sound". Choppy, measured: the beat had
+been put on top of the pause the model gives the mark, and the silences in "HEY! | You shoo him, | you shoo ME" came to 0.21 and 0.25 s where his reference has 0.15 and 0.2. The beat is now the
+whole pause (`stop` 0.15 s, `echo` 0.2 s; `upto` in `beats`): 0.16 and 0.21 s. "departs" is spelled with an open "duh" (ʌ) and the weight on "paarts". A second film went to him: the line
+with the pauses as in his reference (A) and shorter still (B, where "HEY!" runs on into "You"), and three readings of "Duh-partss". A of each stands in the tools until he chooses. SECOND_HERE
+
 **Open.**
 - He has the two films of 30 December (now / his reference / the voice maker). His ear decides; nothing is live.
 - Where the scene at the start of Tony's reference was made. If it is another voice maker's work and he prefers it, that is a different road (and the second maker follows only a made voice).
