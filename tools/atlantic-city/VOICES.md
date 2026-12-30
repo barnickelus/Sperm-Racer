@@ -251,15 +251,15 @@ every line.
   Vinny has the full measure, Tony seven tenths of it (`crisp` in `WAY`), which is what his reference shows (10 to 30 ms a T).
 - **Tony's th is left as it was.** The pack's patch would make it a plain th; but the lines of his reference that can be checked are the game's takes with the th
   untouched, so nothing audible in it asks for the change.
-- **Tony's manner in take 06**, as far as it is a rule and not one actor's reading of one line: a beat more between two sentences of a line (`stop`, 0.14 s; the
+- **Tony's manner in take 06**, as far as it is a rule and not one actor's reading of one line: a beat between two sentences of a line (`stop`, 0.15 s in all; the
   reference let in 0.12 to 0.17; a line of many short sentences shares two beats among its stops, so that its patter stays), a beat where he says a thing twice over and builds on it ("You shoo him, | you shoo ME": `echo`, 0.2 s; "keep" it, says the pack),
   and Vinny's name at the end of a line said softer (`turn`, 1.8 dB). No silence is put before the name: after one, "Vin" is heard as "bin". The pack's finer work
   (single words leaned on, a breath before "Hey!", an aside made darker) belongs to those nine lines and is not copied.
-- **The beats are time the voice itself takes** (`beats` in `cadence.py`): steps added to the pause the model gives the mark, so that he comes to rest there as at any end of a thought. At first
+- **The beats are time the voice itself takes** (`beats` in `cadence.py`): the pause the model gives the mark is made up to the beat (`stop` 0.15 s, `echo` 0.2 s: the whole pause, as long as the silences in the reference; on top of the model's own they came a third too long and he called it "a little choppy"), so that he comes to rest there as at any end of a thought. At first
   the silence was cut into the finished sound at the quietest place near the mark; where the model had run two sentences together ("HEY! You shoo him...") there was no quiet place, the voice
   stopped dead, and the steward heard it ("it's a little glitchy", 30 December 2026). Do not cut silence into a take.
 - **A word he says his own way** (`OWN_WORDS` in `make-voices.py`; `HOLD` in `cadence.py`): the word as his accent spells it, and the reading, in which a mark after a sound means he hangs on it
-  (each mark a third longer). "departs" is "DEE-paartss", at the steward's word. Only for a word he has asked for by ear.
+  (each mark a third longer). "departs" is "Duh-paartss" with an open duh, at the steward's word ("dee" was wrong). Only for a word he has asked for by ear.
 - Vinny's lines reach the model spelled as they always did (`spaced` in `make-voices.py`: a space after each mark of punctuation), and his takes are stored at 48 kbit/s (`KBPS`), like the rest of his bank.
 - **To record a bird again:** `node bird-lines.mjs > want.json`; `pack-scenes.py jobs --want want.json --again vinny --out jobs.json` (or `tony`); `make-voices.py --jobs ... --trim`; the
   takes that must stay as they are (Tony's sung and posh lines) are cut out of the present packs with their job rows into a folder of their own; then `pack-scenes.py pack --want want.json --again vinny --takes <folders>`.

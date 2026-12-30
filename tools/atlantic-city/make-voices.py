@@ -118,8 +118,9 @@ PAUSE = {'vinny': .85}
 # a bank whose takes are stored at a bit rate of its own (Vinny's always were at 48; his kept takes and his new ones are one quality)
 KBPS = {'vinny': 48}
 # A word a bird says his own way: (the word as his accent spells it, the reading). '\ue010' after a sound is cadence.HOLD: he hangs on it. Only in the voice model's own timing ('plain').
-# "departs": "It should stress the d as in dee-parts more and the parts should hang on a little longer like Dee-paartss" (the steward, 30 December 2026, of "Nobody shoos Tony. Tony departs.")
-OWN_WORDS = {'tony': [(r'(?<![^ ])dᵻpˈ\ue00c\ue007ts(?![^ ,.!?…])', 'dˈi' + '\ue010' * 3 + 'pˌ\ue00c' + '\ue010' * 4 + '\ue007ts\ue010')]}
+# "departs": "It should stress the d as in dee-parts more and the parts should hang on a little longer like Dee-paartss", and when he had heard it with "dee": "Dee-parts was wrong. It should
+# be more like Duhpartss. An open Duh sound" (the steward, 30 December 2026, of "Nobody shoos Tony. Tony departs.")
+OWN_WORDS = {'tony': [(r'(?<![^ ])dᵻpˈ\ue00c\ue007ts(?![^ ,.!?…])', 'dˌʌ\ue010pˈ\ue00c' + '\ue010' * 3 + '\ue007ts\ue010')]}
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻ'
 MARKS = 'ˈˌː'
 

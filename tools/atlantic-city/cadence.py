@@ -57,8 +57,8 @@ WAY = {'tony': dict(
     floor=10, roof=14, key=1.06, loud=.35,
     wide=1.13,
     crisp=dict(cut=.7),                            # the steward's reference recordings of 30 December 2026 (see `finish`, below): a stressed T at the head of a word tightened, a little less than Vinny's
-    stop=.14,                                      # ... a beat more between two sentences of one line (the reference's take 06 let in 0.12, 0.13, 0.16 and 0.17 s); two beats at most in a line, shared out
-    echo=.2,                                       # ... a beat where he says a thing twice over and builds on it ("You shoo him, | you shoo ME": 0.207 s in the reference, "keep" it, says its note)
+    stop=.15,                                      # ... a beat between two sentences of one line: the whole pause, in seconds (the reference's take 06 let 0.12 to 0.17 s in where there was next to none; its "HEY! | You" is 0.15 s of silence). Three or more stops in a line share two beats
+    echo=.2,                                       # ... a beat where he says a thing twice over and builds on it ("You shoo him, | you shoo ME": 0.2 s of silence in the reference, "keep" it, says its note)
     turn=dict(soft=1.8))}                          # ... and "a softer turn back to Vinny" at the end of a line (", Vin!"): his name said that many dB softer. (No silence is let in before it: after one, "Vin" is heard as "bin".)                                    # his own way (Speaker.own): the rise and fall of the model's tune made wider about its middle. "Give Tony's new voice vocal range 10% more range" (the steward, 2026-12-27): the voice follows a widened tune by about three quarters, so 1.13 here is 10% as heard (measured on 60 lines: spread 1.100, low to high 1.096, the middle where it was)
 LEAD = .06
 ROOF = 62.   # (singing: as high as he gets with ease, in half steps, 60 the middle C; his talk lies round 49)
@@ -579,21 +579,28 @@ T_VOWEL = (('oʊ', 28), ('oə', 22), ('aɪ', 16), ('eɪ', 16), ('aʊ', 16), ('O'
 
 
 def beats(ph, n, P):
-    """The beats of the reference recordings, as time the voice itself takes. P['stop']: seconds more between two sentences of one line. P['echo']: seconds more at a comma between
-    two halves that begin with the same word ("You shoo him, you shoo ME"). They are steps added to the pause the model gives the mark, so that the voice comes to rest there as it does at
-    any end of a thought (`rested`, `dying`). (Until his note of 30 December 2026 the silence was cut into the finished sound, at the quietest place near the mark: where the model had run two
+    """The beats of the reference recordings, as time the voice itself takes. P['stop']: how long the pause between two sentences of one line is, in seconds. P['echo']: how long it is at a
+    comma between two halves that begin with the same word ("You shoo him, you shoo ME"). The pause the model gives the mark is made up to that, so that the voice comes to rest there as it
+    does at any end of a thought (`rested`, `dying`). It is the whole pause, not time on top of the model's own: on top, the silences came to 0.21 and 0.25 s where the reference has 0.15
+    and 0.2, and he heard that too ("Its less glichy. Still sounds a little choppy", 30 December 2026). (Until his note of 30 December 2026 the silence was cut into the finished sound, at the quietest place near the mark: where the model had run two
     sentences together there was no quiet place, the voice stopped dead, and he heard it: "it's a little glitchy".)"""
     n = n.copy()
+
+    def upto(a, secs):   # (the pause from the mark at a to the next word, made up to so many seconds if it is shorter: the silence heard is about as long as the pause)
+        b = a
+        while b < len(ph) and ph[b] in POINTS + ' "”':
+            b += 1
+        n[a + 1] += max(0, int(round(secs / .025)) - int(n[a + 1:b + 1].sum()))
     inner = [m for m in re.finditer(r'[.!?…]+(?=["”]? +[^ ])', ph)]
     if P.get('stop'):
         for m in inner:
-            n[m.start() + 1] += int(round(P['stop'] * min(1., 2. / len(inner)) / .025))   # (a line of many short sentences keeps its patter: all its stops together get no more than two beats)
+            upto(m.start(), P['stop'] * min(1., 2. / len(inner)))   # (a line of many short sentences keeps its patter: three or more stops share two beats)
     if P.get('echo'):
         bare = lambda w: re.sub('[ˈˌ]', '', w)
         for m in re.finditer(', ', ph):
             left, right = re.split('[.!?…,]', ph[:m.start()])[-1].split(), re.split('[.!?…,]', ph[m.end():])[0].split()
             if len(left) > 1 and len(right) > 1 and bare(left[0]) == bare(right[0]):
-                n[m.start() + 1] += int(round(P['echo'] / .025))
+                upto(m.start(), P['echo'])
     return n
 
 
