@@ -122,9 +122,10 @@ KBPS = {'vinny': 48}
 # be more like Duhpartss. An open Duh sound" (the steward, 30 December 2026, of "Nobody shoos Tony. Tony departs.")
 OWN_WORDS = {'tony': [(r'(?<![^ ])dᵻpˈ\ue00c\ue007ts(?![^ ,.!?…])', 'dˌʌ\ue010pˈ\ue00c' + '\ue010' * 3 + '\ue007ts\ue010')]}
 # A whole line he says his own way: its sounds, and how it climbs (`roused` in cadence.py). "Tony's character would be a little more" worked up about it, then how: "ONE Strahw! One time!"
-# (the steward, 30 December 2026): the first ONE is hit, the vowel of "straw" is open ("ah" closing to "aw") and held, "One time!" comes after it.
-OWN_LINES = {'tony': {'ONE straw! One time!': ('wˈʌn' + '\ue010' * 4 + ' stɹˈɑ\ue010\ue010ɔ\ue010! wˈʌn tˈ\ue008\ue010m!',
-                                               dict(stop=.2, crisp=None, up=[(6, 1.15, 1.2), (4, 1.1, 1.15), (7, 1.1, 1.15), (6, 1.1, 1.15)], ring=(3, 1.5)))}}
+# (the steward, 30 December 2026): the first ONE is hit, "straw" is held, "One time!" comes after it. Of three he chose the least loud ("This is good for emphasis"), with his own Jersey "aw"
+# put back in place of an open "ah" ("the before version has the best jersey accent for that aw sound").
+OWN_LINES = {'tony': {'ONE straw! One time!': ('wˈʌn' + '\ue010' * 3 + ' stɹˈ\ue004\ue00e\ue010! wˈʌn tˈ\ue008\ue010m!',
+                                               dict(stop=.2, crisp=None, up=[(4, 1.1, 1.15), (3, 1.1, 1.1), (5, 1.1, 1.05), (5, 1.1, 1.05)], ring=(3, 1.5)))}}
 VOWEL = 'aeiouɑɐɒæəɚɛɜɪɔʊʌᵻ'
 MARKS = 'ˈˌː'
 

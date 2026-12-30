@@ -85,6 +85,8 @@ characters". I read the second as "emphatic": loud, indignant, pleading his case
 - His answer to that film: "ONE Strahw! One time!". The words are now "ONE straw! One time!": the first ONE is hit (342 Hz), "straw" has an open "ah" closing to "aw" and is held, "One time!"
   follows. A second film has three readings: A, B louder and higher (in the tools), C with "strahw" dragged out longest. The hard T of "time" is left soft in this line: brightened, it snapped.
 - He sent a picture of Vinny's "NOW" card ("Why do ya") without words; taken as a yes, as his other pictures of cards were.
+- His answer, with a picture of card A: "This is good for emphasis. I noticed on the word 'straw' the before version has the best jersey accent for that aw sound". So A's climb (302 Hz on ONE) with
+  Tony's own raised "aw" back in "straw" (first and second resonance about 510 and 1,000 Hz, as in that version; the open one had 700 and 1,180). His "aw" in every other line is that same one: it stays.
 - Open: whether more of Tony's outbursts should climb like this one.
 - Recorded and packed: Tony's 1,908 spoken lines with the shorter pauses, "Duh-partss", the straw and "do ya"; 844 came out the same as before, the others are shorter (120 ms in the middle, 552 at
   most; none clipped, none silent, no stop at full voice). His 35 sung and 7 posh lines are as they were. Vinny: his two "do ya" lines new, every other take byte for byte; four takes that nothing
