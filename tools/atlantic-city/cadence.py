@@ -83,6 +83,7 @@ END = r'(?=[+ ,.!?…]|$)'
 # go by what is written of Newark and New York, and by his ear.
 # "Go" and "goose", which had looked wrong beside one man, do not set the six apart, and were let be.
 # Sounds the model has no letter for are made between two that it has: (the one, the other, and which of HOW says how far over)
+HOLD, HELD = '\ue010', 1.3   # a mark after a sound: he hangs on it (each mark, a third longer). For a word that has a reading of its own (make-voices.py, OWN_WORDS)
 MIX = {'\ue000': ('ð', 'd', 'th'), '\ue001': ('ð', 'd', 'the'), '\ue002': ('θ', 't', 'th'), '\ue003': ('θ', 't', 'the'), '\ue004': ('o', 'ʊ', 'aw'), '\ue005': ('æ', 'e', 'a'),
        '\ue006': ('ɚ', 'ə', 'er'), '\ue007': ('ɹ', 'ə', 'r'), '\ue008': ('I', 'Y', 'i'), '\ue00a': ('W', 'æ', 'ow'), '\ue00c': ('ɑ', 'ɔ', 'ar'), '\ue00d': ('ɑ', 'a', 'ah'), '\ue00e': ('ə', 'ʌ', 'uh')}
 # "The Th isn't a D sound, but a sped up TH sound, and it can go high and nasally or drop lower out of the diaphragm" (the steward,
@@ -577,11 +578,29 @@ def tightened(x, start, vowel, mid, remove, asp, db):
 T_VOWEL = (('oʊ', 28), ('oə', 22), ('aɪ', 16), ('eɪ', 16), ('aʊ', 16), ('O', 28), ('ɔ', 22), ('ɑ', 22), ('I', 16), ('A', 16), ('W', 16), ('ʊ', 9), ('u', 0), ('o', 28))   # ms taken from the vowel after the T (both spellings: the model's own and Tony's)
 
 
+def beats(ph, n, P):
+    """The beats of the reference recordings, as time the voice itself takes. P['stop']: seconds more between two sentences of one line. P['echo']: seconds more at a comma between
+    two halves that begin with the same word ("You shoo him, you shoo ME"). They are steps added to the pause the model gives the mark, so that the voice comes to rest there as it does at
+    any end of a thought (`rested`, `dying`). (Until his note of 30 December 2026 the silence was cut into the finished sound, at the quietest place near the mark: where the model had run two
+    sentences together there was no quiet place, the voice stopped dead, and he heard it: "it's a little glitchy".)"""
+    n = n.copy()
+    inner = [m for m in re.finditer(r'[.!?…]+(?=["”]? +[^ ])', ph)]
+    if P.get('stop'):
+        for m in inner:
+            n[m.start() + 1] += int(round(P['stop'] * min(1., 2. / len(inner)) / .025))   # (a line of many short sentences keeps its patter: all its stops together get no more than two beats)
+    if P.get('echo'):
+        bare = lambda w: re.sub('[ˈˌ]', '', w)
+        for m in re.finditer(', ', ph):
+            left, right = re.split('[.!?…,]', ph[:m.start()])[-1].split(), re.split('[.!?…,]', ph[m.end():])[0].split()
+            if len(left) > 1 and len(right) > 1 and bare(left[0]) == bare(right[0]):
+                n[m.start() + 1] += int(round(P['echo'] / .025))
+    return n
+
+
 def finish(pcm, ph, n, P):
     """The take with the finish of the reference recordings on it. `ph` are the sounds as the model was given them and `n` how many steps each got (with one before and one after), so it is known
-    where every sound lies. P['crisp']: stressed T's at the head of a word are tightened (cut: how much of the full measure). P['stop']: seconds let in between two sentences of one line.
-    P['echo']: seconds let in at a comma between two halves that begin with the same word. P['turn']: Vinny's name after the last comma (", Vin!") is said
-    softer (soft, dB), and after a moment (gap, seconds) if one is given."""
+    where every sound lies. P['crisp']: stressed T's at the head of a word are tightened (cut: how much of the full measure). P['turn']: Vinny's name after the last comma (", Vin!") is said
+    softer (soft, dB), and after a moment (gap, seconds) if one is given. (The beats between sentences are not made here: `beats`.)"""
     x = pcm.astype(np.float64)
     step = len(x) / n.sum() / 24.                    # ms a step
     at = np.cumsum(n)[:-1] * step                    # where each sound begins, ms (at[len(ph)]: where the last one ends)
@@ -596,16 +615,6 @@ def finish(pcm, ph, n, P):
             while e < len(ph) and (ph[e] in VOWEL or ph[e] in 'ːʊɪə'):
                 e += 1
             todo.append((at[m.start()], 'T', (at[m.start()] - 130, at[v] + 10, at[e], cut * P['crisp'].get('cut', 1), P['crisp'].get('cut', 1))))   # (the sound runs up to a tenth of a second ahead of the model's own time-table: so the T is looked for from well before)
-    inner = [m for m in re.finditer(r'[.!?…]+(?=["”]? +[^ ])', ph)]
-    if P.get('stop'):
-        for m in inner:
-            todo.append((at[m.start()], 'wait', (at[m.start()], at[min(len(ph), m.end() + 1)], P['stop'] * min(1., 2. / len(inner)))))   # (a line of many short sentences keeps its patter: all its stops together get no more than two beats)
-    if P.get('echo'):
-        bare = lambda w: re.sub('[ˈˌ]', '', w)
-        for m in re.finditer(', ', ph):
-            left, right = re.split('[.!?…,]', ph[:m.start()])[-1].split(), re.split('[.!?…,]', ph[m.end():])[0].split()
-            if len(left) > 1 and len(right) > 1 and bare(left[0]) == bare(right[0]):
-                todo.append((at[m.start()], 'wait', (at[m.start()] - 100, at[m.end()], P['echo'])))
     call = re.search(r', (vˈ?ɪni?)[.!?…]*$', ph) if P.get('turn') else None
     if call:
         a, b = at[call.start(1)], at[call.end(1)]
@@ -688,9 +697,11 @@ class Speaker:
         letters (MIX), the th passed over quickly, and a little time for the "uh" that a drawled vowel or a lost r ends in. One thing is laid on it since,
         at his word when he had heard it: the tune is P['wide'] times as wide."""
         how = how or P['how']
-        out, mix = '', {}
+        out, mix, held = '', {}, {}
         for c in ph:
-            if c in MIX:
+            if c == HOLD:
+                held[len(out) - 1] = held.get(len(out) - 1, 0) + 1
+            elif c in MIX:
                 mix[len(out)] = MIX[c]
                 out += MIX[c][0]
             elif c != '+' and c in self.tokenizer.vocab:
@@ -715,10 +726,12 @@ class Speaker:
                 r[j + 1] = 1 + (P.get('glide', 1) - 1) * .4
             elif c in 'ðθ':
                 r[j + 1] = P.get('th', 1)
+        for j, k in held.items():
+            r[j + 1] *= HELD ** k
         n = np.maximum(1, np.round(d[0] * r)).astype(np.int64)
         if rest:
-            n = shut(ph, n)
-        done = (lambda pcm: finish(pcm, ph, n, P)) if P.get('crisp') or P.get('stop') or P.get('turn') else (lambda pcm: pcm)
+            n = shut(ph, beats(ph, n, P))
+        done = (lambda pcm: finish(pcm, ph, n, P)) if P.get('crisp') or P.get('turn') else (lambda pcm: pcm)
         f0, en, laid = self.run('B', sounds, text, n[None], st)
         f = f0[0, 0]
         said = f > 40

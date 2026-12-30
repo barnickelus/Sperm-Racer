@@ -59,6 +59,12 @@ the game or the voices: it picked people standing under a shop awning, and its b
 where they stood at 8). The step now picks somebody with nothing over their head and has up to six tries for its one bump (`sky` in `dive-test.mjs`); all five years pass. The game's files are the same
 in both commits.
 
+**His two notes on the new Tony (30 December, after the films):** "The vinny is good. The new tony sounds good, theres two notes though." (1) "HEY! You shoo him, you shoo ME, pal!" was "a little glitchy":
+the beat after "HEY!" had been cut into the finished sound, and the model had run the two sentences together, so the voice stopped dead at a full level. The beats are now steps added to the pause
+the model itself gives the mark (`beats` in `cadence.py`), and he comes to rest there as at any end of a thought. (2) "Nobody shoos Tony. Tony departs.": "It should stress the d as in dee-parts
+more and the parts should hang on a little longer like Dee-paartss". A word can now have a reading of its own (`OWN_WORDS` in `make-voices.py`; a mark after a sound, `HOLD`, makes him hang on it).
+A film with the line before and three readings (A, B, C) went to him; B stands in the table until he chooses. RECORDED_HERE
+
 **Open.**
 - He has the two films of 30 December (now / his reference / the voice maker). His ear decides; nothing is live.
 - Where the scene at the start of Tony's reference was made. If it is another voice maker's work and he prefers it, that is a different road (and the second maker follows only a made voice).
