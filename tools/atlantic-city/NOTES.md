@@ -63,7 +63,11 @@ in both commits.
 the beat after "HEY!" had been cut into the finished sound, and the model had run the two sentences together, so the voice stopped dead at a full level. The beats are now steps added to the pause
 the model itself gives the mark (`beats` in `cadence.py`), and he comes to rest there as at any end of a thought. (2) "Nobody shoos Tony. Tony departs.": "It should stress the d as in dee-parts
 more and the parts should hang on a little longer like Dee-paartss". A word can now have a reading of its own (`OWN_WORDS` in `make-voices.py`; a mark after a sound, `HOLD`, makes him hang on it).
-A film with the line before and three readings (A, B, C) went to him; B stands in the table until he chooses. RECORDED_HERE
+A film with the line before and three readings (A, B, C) went to him; B stands in the table until he chooses. Recorded and packed
+(working branch only): his 1,908 spoken lines made again, of which 1,064 changed and 844 came out sample for sample as before (the lines with no beat in them); the 35 sung and 7 posh lines kept
+byte for byte; Vinny's and every other bank untouched. Measured on every take, 20 ms before each pause inside a line: the voice was still within 12 dB of its full level 227 times before
+(a dead stop), and never now; within 20 dB, 408 times before and 14 now. Lengths are as they were (middle change 0 ms; "departs" 0.29 s longer). `check-all.mjs` passes. The browser tests
+were not run again: the page differs only in its list of voice packs.
 
 **Open.**
 - He has the two films of 30 December (now / his reference / the voice maker). His ear decides; nothing is live.
