@@ -16,7 +16,7 @@
   // (fall: harder than any step can catch, they go down. {to: which way they then sit, daze: for how long, sd, ph, kick}: g_slam.js, BODY.fall)
   // q is struck: a push of j (newton-seconds, a vector), at a height h over the ground they stand on, off to one side of their middle (all in the game's units and axes)
   function knock(q, jx, jy, jz, h, off, fall, soon){ const K=KNOCK, now=W.t; if(!q.gA || q.pose>1 && q.pose!==3) return false;
-    if(q.act && q.act.body){ if(fall){ BODY.fall(q.act.body,fall); if(!q.act.body.fl.thud) q.act.body.fl.to=fall.to; } BODY.hit(q.act.body,jx,jy,jz,h,off); return true; }
+    if(q.act && q.act.body){ if(fall){ q.act.body.keep=false; BODY.fall(q.act.body,fall); if(!q.act.body.fl.thud) q.act.body.fl.to=fall.to; } BODY.hit(q.act.body,jx,jy,jz,h,off); return true; }
     let s=K.S.findIndex(x=>!x);
     // (all four places taken, by a bird who strikes faster than they get up: whoever is farthest off, and well out of the way, is on their feet again)
     if(s<0 && fall){ let best=null, bd=260; pplPos(q,_kn); const x=_kn.x, z=_kn.z; for(const p of K.S){ const d=p.act && p.act.body ? Math.hypot(p.act.px-x, p.act.pz-z) : 1e9; if(d>bd){ bd=d; best=p; } } if(best){ s=K.S.indexOf(best); if(best.act && best.act.body) knockEnd(best); K.S[s]=null; } }
@@ -29,7 +29,7 @@
     // (they do not step through a bench, nor off the edge of anything: g_room, mindPath)
     const open=(u,w)=>{ const U=Math.round(u+a.x0-x), V=Math.round(w+a.z0-z), k=U*4096+V; let t=seen.get(k); if(t===undefined){ const X=x+U, Z=z+V; t=(clear || roomFor(X,Z,wide)) && kindFor(X,Z,fy)===k0 && Math.abs(groundFor(X,Z,fy)-g0)<6; seen.set(k,t); } return t; };
     const b=BODY.make({sc:q.sc, hy:g.hy, fat:g.fat, old:g.old, hd, v, feet, dip, home:[_kn.x-x,_kn.z-z,_kn.hd], open, floor:sand ? (u,w)=>Math.max(-12,sandY(a.x0+u,a.z0+w))-y0 : null});
-    a.sp=-(10+s); a.body=b; a.slot=s; a.y0=y-q.y; K.S[s]=q; if(fall) BODY.fall(b,fall); BODY.hit(b,jx,jy,jz,h,off); vitalJolt(q,0.85); knockShow(q); mindPut(q); if(q.grp) sceneHeld(q); return true; }
+    a.sp=-(10+s); a.body=b; b.keep=!fall && !soon;   /* (who is only to stagger is never sat down by the body itself: the old, whoever stands in a road) */ a.slot=s; a.y0=y-q.y; K.S[s]=q; if(fall) BODY.fall(b,fall); BODY.hit(b,jx,jy,jz,h,off); vitalJolt(q,0.85); knockShow(q); mindPut(q); if(q.grp) sceneHeld(q); return true; }
   function knockShow(q){ const a=q.act, b=a.body, o=BODY.pose(b,_kq), P=KNOCK.P, i=a.slot*32, f=o.foot; a.px=a.x0+o.x; a.pz=a.z0+o.z; a.phd=o.hd; a.py=a.y0+o.gy;
     P.set([a.px,a.pz,o.hd,a.py, o.lean,o.roll,o.twist,o.dip, o.nod,o.tip,o.w,b.end ? 1-sm(0,0.3,b.end) : sm(0,0.09,b.t), ...o.arm[0], ...o.arm[1], f[0][0],f[0][1],f[0][2],f[0][3], f[1][0],f[1][1],f[1][2],f[1][3], f[0][4],f[1][4],f[0][5]+10*(a.face||0),f[1][5]], i); }   // (with the bend of the toes goes the look on the face: 1 the shock of it, 2 dazed, 3 ow: PPL_VTX)
   // caught: from here on the crowd's own ways do for them. Some steps from home they stay a moment, and go back; what they meant to do about it, they do now
