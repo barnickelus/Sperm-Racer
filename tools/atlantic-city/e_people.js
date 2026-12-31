@@ -1247,7 +1247,7 @@
     // (and the ink takes the light too: near to, a warm brown on the sun's side, nearly black in the shade)
     for(const m of [PPL.mi,PPL.mn,PPL.mo,PPL.ml]){ const f=m.onBeforeCompile; m.onBeforeCompile=(sh,r)=>{ f(sh,r); const a='diffuseColor.rgb=mix(diffuseColor.rgb, mix('; sh.fragmentShader=sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGd;\n'+PPL_COVERAGE).replace('#include <color_fragment>', '#include <color_fragment>\n'+PPL_THIN); if(sh.fragmentShader.split(a).length===2) sh.fragmentShader=sh.fragmentShader.replace(a, `diffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x2c1a18)},0.85*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\ndiffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x7a4630)},(1.0-smoothstep(0.1,0.75,vInk.y))*0.8*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\n`+a); }; }
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
-      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.6*uNight)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
+      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.3*uNight)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
     // the shadow each one casts: the same figure, walking, flattened onto the ground along the sun (g_sun.js)
     PPL.mc=sunCastMat('ppl', {uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), castGround:'aPose.w'});
@@ -1419,7 +1419,7 @@
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); PPL.u.uLip.value=TODAY() ? .15 : NOW() ? .55 : 1; PPL.u.uEt.value=Y87() ? 1 : 0; const by=new Map(); let speakerId=0;
     for(const r of PPL.rec){ const k=(r.wear||r.kind)+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
-    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.wear||r.kind))) [[fines[kind],fineHulls[kind]],[geos[kind],hulls[kind]],[thins[kind],thinHulls[kind]]]=pplThree(kind);
+    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}, specks={}, speckHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.wear||r.kind))) [[fines[kind],fineHulls[kind]],[geos[kind],hulls[kind]],[thins[kind],thinHulls[kind]],[specks[kind],speckHulls[kind]]]=pplThree(kind);
     for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
       const n=list.length, Of=new Float32Array(n*4), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
@@ -1441,12 +1441,12 @@
       for(const a of ['position','normal','aPS']) hg.setAttribute(a, hb.getAttribute(a)); for(const a of ['aPose','aMove','aC1','aC2','aC3','aSk','aOff','aHr','aAct','aAim']) hg.setAttribute(a, g.getAttribute(a));
       hg.instanceCount=n; hg.boundingSphere=g.boundingSphere.clone();
       // the same people again in the fine figure, for whoever is near the lens: a row is drawn in one or the other
-      const [nr0,nr1,fr0,fr1]=[fines[kind],fineHulls[kind],thins[kind],thinHulls[kind]].map(b=>{ const f=new T.InstancedBufferGeometry(); f.index=b.index;
+      const [nr0,nr1,fr0,fr1,sp0,sp1]=[fines[kind],fineHulls[kind],thins[kind],thinHulls[kind],specks[kind],speckHulls[kind]].map(b=>{ const f=new T.InstancedBufferGeometry(); f.index=b.index;
         for(const a of ['position','normal','aPS']) f.setAttribute(a, b.getAttribute(a)); f.instanceCount=0; f.boundingSphere=g.boundingSphere.clone(); return f; }), near=[nr0,nr1];
-      crowdView.bind(list,g,hg,nr0,nr1,fr0,fr1);
-      for(const [q,mt,nm] of [[fr0,PPL.mf,'-far'],[fr1,PPL.mi,'-far-ink']]){ const w=new T.Mesh(q,mt); w.name='acw-ppl-'+k+nm; add(w); PPL.meshes.push(w); }
-      const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; add(h); PPL.meshes.push(m,h);
-      const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.ml); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni);
+      crowdView.bind(list,g,hg,nr0,nr1,fr0,fr1,sp0,sp1);
+      for(const [q,mt,nm] of [[fr0,PPL.mf,'-far'],[fr1,PPL.mi,'-far-ink'],[sp0,PPL.mf,'-spk'],[sp1,PPL.mi,'-spk-ink']]){ const w=new T.Mesh(q,mt); w.name='acw-ppl-'+k+nm; q.M=w; add(w); PPL.meshes.push(w); }
+      const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; g.M=m; hg.M=h; add(h); PPL.meshes.push(m,h);
+      const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.ml); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni); near[0].M=nf; near[1].M=ni;
       if(!PPL_TOUCH){ const c=new T.Mesh(near[0], PPL.mc); c.name=nf.name; add(sunCastAdd(c)); } }   // (a phone or tablet draws every shadow as the drawn-out patch)
     // their shadows on the ground: one soft patch each, a mesh to a stretch of the shore
     const disc=new T.CircleGeometry(1, W.quality<0.8?8:12).rotateX(-Math.PI/2), byX=new Map();
@@ -1479,9 +1479,10 @@
   // stays there until a little farther off, so no one flickers at the border).
   const crowdView=(()=>{
     const batches=[],near=[],frustum=new T.Frustum(),vp=new T.Matrix4(),sphere=new T.Sphere(),p={};
-    let NEAR=180, FAR=212, MOST=36, WAY=560, WAY_IN=520;   // (WAY: from there on the thin figure, till they are back within WAY_IN)
-    function reach(near,most,way){ NEAR=near; FAR=near*1.18; MOST=most; WAY=way; WAY_IN=way*0.93; }   // (a phone or tablet: g_pace.js. most: of all the fine figures at once)
-    function bind(list,fill,ink,nearFill,nearInk,farFill,farInk){
+    let NEAR=180, FAR=212, MOST=36, WAY=560, WAY_IN=520, SPK=1500, SPK_IN=1400, DOT=2300, DOT_IN=2150;   // (WAY: from there on the thin figure, till they are back within WAY_IN. SPK: from there the thumbnail figure; DOT: from there it goes without its line, which is thinner there than a dot of the screen)
+    const show=(g,n)=>{ if(g && g.M) g.M.visible=n>0; };   // (a figure nobody is drawn in costs nothing: until 31 December 2026 each of them was still made ready to draw, a thousand a picture)
+    function reach(near,most,way,spk){ NEAR=near; FAR=near*1.18; MOST=most; WAY=way; WAY_IN=way*0.93; if(spk){ SPK=spk; SPK_IN=spk*0.93; DOT=spk*1.55; DOT_IN=DOT*0.93; } }   // (a phone or tablet: g_pace.js. most: of all the fine figures at once)
+    function bind(list,fill,ink,nearFill,nearInk,farFill,farInk,spkFill,spkInk){
       const copies=[],source=new T.InstancedBufferGeometry();
       for(const [key,a] of Object.entries(fill.attributes)){
         if(!a.isInstancedBufferAttribute)continue;
@@ -1495,10 +1496,11 @@
           c.near.setUsage(T.DynamicDrawUsage);nearFill.setAttribute(key,c.near);nearInk.setAttribute(key,c.near);
         }
         if(farFill){ c.far=new T.InstancedBufferAttribute(new Float32Array(a.array.length),a.itemSize); c.far.setUsage(T.DynamicDrawUsage); farFill.setAttribute(key,c.far); farInk.setAttribute(key,c.far); }
+        if(spkFill){ c.spk=new T.InstancedBufferAttribute(new Float32Array(a.array.length),a.itemSize); c.spk.setUsage(T.DynamicDrawUsage); spkFill.setAttribute(key,c.spk); spkInk.setAttribute(key,c.spk); }
         copies.push(c);
       }
       for(const q of list)q.gA=source;
-      batches.push({list,fill,ink,nearFill,nearInk,farFill,farInk,farIds:new Int32Array(list.length).fill(-1),copies,ids:new Int32Array(list.length).fill(-1),
+      batches.push({list,fill,ink,nearFill,nearInk,farFill,farInk,spkFill,spkInk,spkIds:new Int32Array(list.length).fill(-1),sB:new Int32Array(list.length),farIds:new Int32Array(list.length).fill(-1),copies,ids:new Int32Array(list.length).fill(-1),
         nearIds:new Int32Array(Math.min(list.length,48)).fill(-1),fine:new Uint8Array(list.length)});
     }
     function upload(copies,key,ids,n,changed){
@@ -1521,11 +1523,13 @@
       const e=camera.matrixWorld.elements,cx=e[12],cy=e[13],cz=e[14];
       // (the fine figures go to the nearest. Until 24 December 2026 they went to whoever came first in the lists: on a tablet, which has
       //  few of them, somebody right before the lens could be drawn rough while one behind was drawn fine)
-      let edge=1e9; { near.length=0; for(const {list,nearFill,fine} of batches){ if(!nearFill) continue; for(let i=0;i<list.length;i++){ const q=list[i]; if(q.away || Math.abs(q.x-cx)>q.L+900) continue;
+      let edge=1e9; { near.length=0; for(const {list,nearFill,fine,fill} of batches){ if(!nearFill || fill.boundingSphere && !frustum.intersectsSphere(fill.boundingSphere)) continue; for(let i=0;i<list.length;i++){ const q=list[i]; if(q.away || Math.abs(q.x-cx)>q.L+900) continue;
             pplPos(q,p); const d=Math.hypot(p.x-cx,p.y+21*q.sc-cy,p.z-cz); if(d>FAR) continue; sphere.center.set(p.x,p.y+21*q.sc,p.z); sphere.radius=60+38*q.sc; if(frustum.intersectsSphere(sphere)) near.push(fine[i]===1 ? d*.9 : d); } }
         if(near.length>MOST){ near.sort((a,b)=>a-b); edge=near[MOST-1]; } }
-      for(const {list,fill,ink,nearFill,nearInk,farFill,farInk,farIds,copies,ids,nearIds,fine} of batches){
-        let n=0,nn=0,nf=0,changed=false,nearChanged=false,farChanged=false;
+      for(const {list,fill,ink,nearFill,nearInk,farFill,farInk,spkFill,spkInk,spkIds,sB,farIds,copies,ids,nearIds,fine} of batches){
+        let n=0,nn=0,nf=0,ns=0,nb=0,changed=false,nearChanged=false,farChanged=false,spkChanged=false;
+        // (a whole batch out of the picture: nobody in it is looked at one by one. Its sphere is the one the drawing itself goes by)
+        if(fill.boundingSphere && !frustum.intersectsSphere(fill.boundingSphere)){ for(let i=0;i<list.length;i++) if(list[i].tw) townUnseen(list[i]); continue; }
         for(let i=0;i<list.length;i++){
           const q=list[i];
           pplPos(q,p);
@@ -1536,20 +1540,24 @@
           if(!frustum.intersectsSphere(sphere)){ if(q.tw) townUnseen(q); continue; }
           if(nearFill){
             const d=Math.hypot(p.x-cx,p.y+21*q.sc-cy,p.z-cz);
-            fine[i]=d<(fine[i]===1?FAR:NEAR)&&(fine[i]===1 ? d*.9 : d)<=edge&&nn<nearIds.length?1:farFill&&d>(fine[i]===2?WAY_IN:WAY)?2:0;
+            fine[i]=d<(fine[i]===1?FAR:NEAR)&&(fine[i]===1 ? d*.9 : d)<=edge&&nn<nearIds.length?1:farFill&&d>(fine[i]>=2?WAY_IN:WAY)?(spkFill&&d>(fine[i]>=3?SPK_IN:SPK)?(d>(fine[i]===4?DOT_IN:DOT)?4:3):2):0;
+            if(fine[i]===4){ sB[nb++]=i; continue; }
+            if(fine[i]===3){ if(spkIds[ns]!==i){spkIds[ns]=i;spkChanged=true} ns++; continue; }
             if(fine[i]===2){ if(farIds[nf]!==i){farIds[nf]=i;farChanged=true} nf++; continue; }
             if(fine[i]){ if(nearIds[nn]!==i){nearIds[nn]=i;nearChanged=true} nn++; continue; }
           }
           if(ids[n]!==i){ids[n]=i;changed=true}
           n++;
         }
-        fill.instanceCount=ink.instanceCount=n;
+        fill.instanceCount=ink.instanceCount=n; show(fill,n); show(ink,n);
         upload(copies,'dst',ids,n,changed);
         if(nearFill){
-          nearFill.instanceCount=nearInk.instanceCount=nn;
+          nearFill.instanceCount=nearInk.instanceCount=nn; show(nearFill,nn); show(nearInk,nn);
           upload(copies,'near',nearIds,nn,nearChanged);
         }
-        if(farFill){ farFill.instanceCount=farInk.instanceCount=nf; upload(copies,'far',farIds,nf,farChanged); }
+        if(farFill){ farFill.instanceCount=farInk.instanceCount=nf; show(farFill,nf); show(farInk,nf); upload(copies,'far',farIds,nf,farChanged); }
+        // (the thumbnail figures: first whoever still has a line round them, then whoever is too far off for one)
+        if(spkFill){ for(let j=0;j<nb;j++){ if(spkIds[ns+j]!==sB[j]){ spkIds[ns+j]=sB[j]; spkChanged=true; } } spkFill.instanceCount=ns+nb; spkInk.instanceCount=ns; show(spkFill,ns+nb); show(spkInk,ns); upload(copies,'spk',spkIds,ns+nb,spkChanged); }
       }
     }
     return {bind,tick,reach,clear(){batches.length=0},get near(){let n=0;for(const b of batches)if(b.nearFill)n+=b.nearFill.instanceCount;return n}};

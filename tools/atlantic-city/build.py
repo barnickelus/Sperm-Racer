@@ -92,6 +92,11 @@ head = '''<meta name="theme-color" content="#2c3a6b">
   #acwcover p{font:400 16px/1.45 "Bodoni Moda",Georgia,serif;margin:14px auto 0;max-width:30em;}
   #acwcover .wait{font-style:italic;opacity:.75;}
   #acwcover.ready .wait{display:none;}
+  #acwcover .bar{position:relative;height:16px;max-width:21em;margin:12px auto 0;border:2.5px solid #141016;border-radius:999px;background:#fbf4e4;box-shadow:3px 3px 0 #141016;overflow:hidden;}
+  #acwcover .bar i{position:absolute;inset:0;background:#a3301f;transform-origin:0 50%;transform:scaleX(.03);transition:transform .35s ease-out;}
+  #acwcover .bar u{position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(251,244,228,.5),transparent);animation:acwbar 1.5s linear infinite;}
+  @keyframes acwbar{from{transform:translateX(-100%);}to{transform:translateX(300%);}}
+  #acwcover.ready .bar{display:none;}
   #acwcover .go{display:none;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
   #acwcover.ready .go{display:flex;}
   #acwcover button{font:700 17px/1 "Bodoni Moda",Georgia,serif;color:#141016;background:#fbf4e4;border:2.5px solid #141016;border-radius:999px;
@@ -119,7 +124,8 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
     <i class="s">on the wing, 1987</i>
     <p class="first">Summer, 1987. Tony Gabbiano is a gull. Vinny Corvo is a crow. They live on the boardwalk, they eat what you drop, and they have an opinion about everybody, starting with each other. Fly where you like, land anywhere (softly, if you can), and listen. And there is a lady by the rail with a bag of bread who talks to birds. Hear her out.</p>
     <p class="again">The boardwalk carries on without you.</p>
-    <p class="wait">Setting out the boardwalk&hellip;</p>
+    <p class="wait">Fetching the town&hellip;</p>
+    <div class="bar" role="progressbar" aria-label="Setting out the town" aria-valuemin="0" aria-valuemax="100"><i></i><u></u></div>
     <div class="go"><button type="button" data-b="0">Fly as Tony</button><button type="button" class="crow" data-b="1">Fly as Vinny</button></div>
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
@@ -127,6 +133,14 @@ cover = '''<div id="acwcover" class="on" role="dialog" aria-label="Atlantic City
     <small class="ed">Version of @DAY@ &middot; @EDITION@</small>
   </div>
 </div>
+<script>
+/* The bar on the card (the steward, 31 December 2026: "There should be a load bar on the initial start-up image. It takes about
+   25 seconds sometimes."). While the game's own file is still arriving nothing of it runs and nothing can be counted, so the bar
+   creeps, to a third at most; from then on the game reports each thing it has set out, and the bar shows that. It never goes back. */
+(function(){ var c=document.getElementById('acwcover'), b=c&&c.querySelector('.bar i'), w=c&&c.querySelector('.wait'), at=.03, t0=Date.now();
+  window.acwLoad=function(f,word){ if(!b) return; if(f>at){ at=Math.min(1,f); b.style.transform='scaleX('+at.toFixed(3)+')'; b.parentNode.setAttribute('aria-valuenow',Math.round(at*100)); } if(word&&w) w.textContent=word; };
+  var id=setInterval(function(){ if(window.acwLoadOn){ clearInterval(id); return; } window.acwLoad(.03+.27*(1-Math.exp(-(Date.now()-t0)/6000))); },300); })();
+</script>
 <script>
 /* A tablet may keep a page for days, and its old files with it. So the page asks what the latest edition is (a file of a few bytes,
    never from the browser's own store): on opening, an older page fetches the new one, once; later on it only offers to, on the card. */

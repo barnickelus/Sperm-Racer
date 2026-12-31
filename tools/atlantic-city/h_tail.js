@@ -177,27 +177,48 @@
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
   function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; castReset(); PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=W.horseRig=W.carousel=null; W.plane=null; W.brightL=[]; W.trainAt=W.buoyAt=W.fire=W.yards=W.brighton=W.fountain=W.steel29=W.therm=W.riders=W.roofBoard=W.dunes=W.coaches=W.crane=W.spectacular=W.trams=W.tramB=W.ledBall=W.net=W.nickel=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
-  function build(){
-    const t0=performance.now(); reset(); recLoad(); calEnter(W.fresh); W.fall=calFall(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1; paceInit();
+  // (in parts, each with its name: at the start the card's bar moves on between them, h_tail.js `go`; a change of year runs them in one go)
+  function buildParts(){ let t0; return [['Laying the boards', ()=>{
+    t0=performance.now(); reset(); recLoad(); calEnter(W.fresh); W.fall=calFall(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1; paceInit();
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(LATER()) hall29Slot();
     buildSky(); wxBuild(); buildSea(); buildSand(); surfBuild(); buildTown(); buildBoardwalk();
+    }],['Raising the hotels', ()=>{
     if(NOW()){ if(Y87()) buildHotels87(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
-    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); if(Y32()) toLet32(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(LATER()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildShore5(); buildNetHaul(); buildNickel(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildAvenues(); buildGroins(); buildPeople(); attention.build(); buildChairs();
+    }],['Opening the piers', ()=>{
+    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); if(Y32()) toLet32(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(LATER()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildShore5(); buildNetHaul(); buildNickel(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildAvenues(); buildGroins();
+    }],['Bringing out the people', ()=>{
+    buildPeople(); attention.build(); buildChairs();
+    }],['Dropping the loose change', ()=>{
     bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales(); buildRoad(); buildWays(); buildMarket(); buildLots();
+    }],['The town behind the boards', ()=>{
     buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(FALL() && Y29()) build29(); else if(TODAY()){ buildWinter(); buildWorn(); }
     buildWalks();   // (shop doors, and what people hold: g_walks.js)
     buildNumbers();   // (and a number over each door: d9_records.js)
+    }],['Showing everybody round', ()=>{
     roomBuild(); roomFit(); streetEnds(); attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
+    }],['Waking Tony and Vinny', ()=>{
     W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset();
     sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
     try{ const s=JSON.parse(localStorage.getItem('acw_sights')||'[]'); for(const k of s) W.sights[k]=0; }catch(_){}
     W.stats.buildMs=Math.round(performance.now()-t0); W.built=true; W.cam.init=false;
-  }
+    }]]; }
+  function build(){ for(const p of buildParts()) p[1](); }
+  // The bar on the cover card (build.py). `next`: once the picture has been shown again (or a quarter second, where a page in the
+  // background shows none).
+  const loadBar=(f,word)=>{ try{ window.acwLoadOn=1; if(window.acwLoad) window.acwLoad(f,word); }catch(_){} };
+  const loadNext=f=>{ let ran=false; const run=()=>{ if(ran) return; ran=true; f(); }; requestAnimationFrame(()=>setTimeout(run,0)); setTimeout(run,250); };
+  // The first picture has every drawing program in sight made ready at once (156 of them where the birds start, a good third of
+  // the whole start on the machine it was measured on), and the page stands still for it. So the town is shown a tenth of its
+  // materials at a time, and the bar moves on with each.
+  function loadWarm(done){ const by=new Map(); try{ scene.traverse(o=>{ if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite) || !o.layers.mask) return; const m=Array.isArray(o.material) ? o.material[0] : o.material, k=m ? m.uuid : ''; let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(o,o.layers.mask); o.layers.mask=0; }); }catch(_){}
+    const G=[...by.values()], per=Math.max(1,Math.ceil(G.length/10)); let i=0;
+    const step=()=>{ for(let k=0;k<per && i<G.length;k++,i++){ const a=G[i]; for(let j=0;j<a.length;j+=2) a[j].layers.mask=a[j+1]; } loadBar(.62+.38*i/Math.max(1,G.length),'Lighting the lamps\u2026'); loadNext(i<G.length ? step : done); };
+    step(); }
 
   // ---------- ENTER / EXIT: the game's scene, camera and light are borrowed, and given back exactly ----------
   function enter(){
@@ -215,7 +236,11 @@
     addEventListener('pointerdown', onPtr, true); addEventListener('pointermove', onPtr, true); addEventListener('pointerup', onPtr, true); addEventListener('pointercancel', onPtr, true);
     renderer.domElement.addEventListener('wheel', onWheel, {passive:false});
     initAudio();
-    const go=()=>{ if(!W.on) return; try{ build(); scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo) coverReady(); else { toast(eraToast()[0], eraToast()[1]); setTimeout(findsWord, 6500); } }
+    const bad=e=>{ console.error('acw build', e); fault && fault('world', e); exit(); };
+    const go=()=>{ if(!W.on) return; const P=buildParts(), wt=[1,1,1.2,7,.8,1.2,.8,.6], sum=wt.reduce((a,b)=>a+b,0); let i=0, acc=0;
+      const step=()=>{ if(!W.on) return; if(i>=P.length){ fin(); return; } loadBar(.32+.3*acc/sum, P[i][0]+'\u2026'); loadNext(()=>{ if(!W.on) return; try{ P[i][1](); }catch(e){ bad(e); return; } acc+=wt[i]||1; i++; step(); }); };
+      step(); };
+    const fin=()=>{ if(!W.on) return; try{ scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo) loadWarm(()=>{ loadBar(1); coverReady(); }); else { toast(eraToast()[0], eraToast()[1]); setTimeout(findsWord, 6500); } }
       catch(e){ console.error('acw build', e); fault && fault('world', e); exit(); } };
     const fonts=['400 40px Monoton','700 40px "Bodoni Moda"','italic 600 34px "Bodoni Moda"','400 40px Anton','400 34px "Goudy Bookletter 1911"','600 31px "Josefin Sans"','600 31px "Jost"','600 31px Fredoka','400 31px Righteous'].map(f=>document.fonts ? document.fonts.load(f).catch(()=>null) : null);
     let started=false; const once=()=>{ if(started) return; started=true; requestAnimationFrame(()=>setTimeout(go, 30)); };

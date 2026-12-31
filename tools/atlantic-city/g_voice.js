@@ -33,7 +33,7 @@
                 mac:{grain:.34,husk:.12,creak:.3,rest:1.3,tune:-1},dee:{grain:.2,husk:.12,creak:.16,rest:1.15,tune:1},wren:{husk:.08,rest:.95,tune:2},robin:{rest:.85,tune:2},walter:{grain:.18,creak:.2,rest:1.05,tune:0},guide:{grain:.05,rest:.9,tune:1},host:{husk:.04,rest:.95,tune:1},
                 keeper:{grain:.3,creak:.32,rest:1.25,tune:-1},barker:{grain:.22,rest:.8,tune:2},clerk:{creak:.12,rest:1.15,tune:-1},agent:{grain:.4,creak:.1,rest:.85,tune:-1},boy:{grain:.06,rest:.7,tune:2},
                 dot:{grain:.16,husk:.06,creak:.12,rest:.8,tune:2},cora:{grain:.04,husk:.1,creak:.08,rest:1.05,tune:-1},ray:{grain:.3,husk:.14,creak:.26,rest:1.35,tune:-1},rayb:{grain:.04,rest:1,tune:0},emil:{grain:.24,husk:.12,creak:.2,rest:1.15,tune:1},broker:{grain:.12,creak:.08,rest:.75,tune:1}};
-    let mode=0, table, old=null, oldLoading=null, oldRetry=0, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, played=0;
+    let mode=0, table, old=null, oldLoading=null, oldRetry=0, loading, refetched=false, retry=0, active=null, pending=null, lastCrowd=-Infinity, castEnd=-Infinity, played=0;
     try {mode=Number(localStorage.getItem('acVoiceMode'))||0; if(!labels[mode]) mode=0;}catch(_){}
     const VOICE_UP={cast:1.2,crowd:1.15};
     const packs=new Map(), decoded=new Map(), recent=new Map();
@@ -92,13 +92,25 @@
     function buffer([pack,start,length]){
       return memo(decoded,pack+':'+start,24,async()=>decode(await bytes(pack,start,length)));
     }
-    function fade(){
+    // (a passer-by a bird talks over is not cut off in the middle of a word: he sinks under the bird's first words; soft: a bird is taking the floor)
+    function fade(soft){
       const v=active; if(!v) return; active=null; acCameo.hide(v);
-      const now=actx.currentTime;
+      const now=actx.currentTime, slow=soft && !v.named;
       v.gain.gain.cancelScheduledValues(now);
-      v.gain.gain.setTargetAtTime(0,now,.012);
-      v.src.stop(now+.07);
+      v.gain.gain.setTargetAtTime(0,now,slow ? .06 : .012);
+      v.src.stop(now+(slow ? .32 : .07));
     }
+    // ---------- WHO IS HEARD OVER WHOM ----------
+    // The steward, 31 December 2026: "The studio is just heavy conversation in the audible foreground. It's too loud. I think there
+    // should always be an audible hierarchy or a spherical buffer of the main characters' pace of conversation and background."
+    // The order is the one a film's sound is mixed in: what the two birds and the story's people say is on top and every word of it
+    // is to be understood; under it the sounds of the place; under those the crowd, whose words are not to be followed while a bird
+    // is talking. So: (1) the crowd's own lines are quieter and reach less far (mix, below: the bubble of hearing round the bird);
+    // (2) while one of the cast talks, and for a moment after, what is behind steps well back and STAYS back, so that it does not
+    // swell up in every gap between a remark and its answer (hush); (3) nobody in the crowd starts a line in that moment: the
+    // birds' pace of talk is theirs, and a passer-by speaks into the pause after it, never into the middle of it.
+    const HOLD=1.1, LET=.9, CAST_DUCK=.56, CROWD_DUCK=.86;
+    const hush=()=>{ if(active) return active.named ? 1 : 0; const d=actx ? actx.currentTime-castEnd : 9; return d<HOLD ? 1 : d<HOLD+LET ? 1-(d-HOLD)/LET : 0; };
     function stop(){pending=null; fade();}
     // (on the way between the years only the two birds are heard: they talk the whole way)
     function allowed(bird){return W.on && W.au && !W.mute && !W.cover && mode!==2 && !document.hidden &&
@@ -120,7 +132,7 @@
       const e=camera.matrixWorld.elements;
       const pan=clamp((x*e[0]+y*e[1]+z*e[2])/Math.max(65,d),-.78,.78);
       const gain=v.story || v.aside ? .96 : v.bird ? .9*clamp(1-(d-150)/420,0,1) : v.named ? .86*clamp(1-(d-95)/470,0,1)
-        : (v.soft ? .32 : .58)*clamp(1-(d-50)/260,0,1);
+        : (v.soft ? .2 : v.fore ? .5 : .34)*clamp(1-(d-45)/215,0,1);   // (fore: said to the bird, or at him; the rest is the crowd's own talk)
       // What is far is dull as well as quiet (g_air.js). The story's talk stays clear.
       const cut=v.story || v.bird ? 16000 : airCutoff(v.named ? d*.55 : d);
       return {pan,gain,cut};
@@ -204,14 +216,15 @@
       // (people talking among themselves, g_scene.js: the answer follows the remark, so there is no wait between their lines)
       const scene=!named && typeof key==='string' && key.startsWith('sc:');
       if(pending && (pending.priority>priority || (!named && pending.priority===priority))) return;
-      if(!named && (!q || mode || active || now-lastCrowd<(scene?.12:priority?1.5:3.6))) return;
+      if(!named && (!q || mode || active || now-lastCrowd<(scene?.12:reaction?.act?1.5:priority?3.2:6.5))) return;   // (the crowd's own talk leaves air between its lines; an answer to the bird does not wait)
+      if(!named && now-castEnd<(reaction?.act ? .35 : scene ? HOLD : HOLD+.5)) return;   // (the pause after a bird's line is the birds': whoever he ran into may cry out in it, nobody else)
       const mi=named?NPC_CH[named]||natures[named]:news?natures.boy:mindOf(q);   // (of the children, only the boy who sells the papers is heard)
       if(!mi || mi.kid) return;
       const actor=named || news ? null : acCasting.actor(q,mi);
       const who=named || (news ? 'boy' : 0) || acCasting.voices[actor.preset][0];
       if(!named && !scene && now-(recent.get(text)??-Infinity)<30) return;
       const v={named,story,aside,bird,scene,line:story?.i,who,pos:b.pos,bubble:b,room:IN.room,era:W.era,soft:tone==='mut',
-               priority,act:reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
+               priority,act:reaction?.act,fore:!!reaction?.act,person:named?null:q,actor,poseTime:0,nod:0,lips:[0,0]};
       if(mix(v).gain<.09) return;
       // (a line of the cast that the list does not know: the list may be an old one, so it is fetched afresh, once)
       if(table && !Array.isArray(table[who]?.[text])){ if(named && !refetched){ refetched=true; prime(true); } return; }
@@ -246,11 +259,11 @@
         const t=v.start=actx.currentTime+.015; v.next=t+.05;
         v.gain.gain.setValueAtTime(0,t); v.gain.gain.linearRampToValueAtTime(gain,t+.009);
         src.onended=()=>{ acCameo.hide(v); if(active===v) active=null; (v.pan||v.gain).disconnect(); };
-        fade(); src.start(t); active=v; played++; if(actor) vitalSpeak(q,take.breath,play.duration-take.breath);
+        fade(!!named); src.start(t); active=v; played++; if(actor) vitalSpeak(q,take.breath,play.duration-take.breath);
         if(!named){
           lastCrowd=t; recent.set(text,t); if(recent.size>20) recent.delete(recent.keys().next().value);
         }
-        const duration=play.duration+.165;
+        const duration=play.duration+.165; if(named) castEnd=t+play.duration;
         if(story||aside) (story||aside).t=Math.max((story||aside).t,duration);
         if(bird && !story && !aside) for(const K of [TL.talk,IN.talk,W.finch?.talk]) if(K) K.t=Math.max(K.t,duration+.15);
         b.max+=Math.max(0,duration-b.life); b.life=Math.max(b.life,duration);
@@ -269,7 +282,7 @@
     return {prime,stop,tick,expression,crowdPose,change,way,
       get performance(){return active?.person?active:null},
       get busy(){return !!(pending || active);},
-      get stage(){const v=active||pending; return v ? v.named ? 2 : 1 : 0;},
+      get stage(){const v=active||pending; return v ? v.named ? 2 : 1 : hush()>.5 ? 2 : 0;},
       owns(b){return active?.bubble===b || pending?.bubble===b;},
       get label(){return labels[mode];},
       get mode(){return mode;},
@@ -278,7 +291,7 @@
       has(who,text){return !!(table && Array.isArray(table[who]?.[text]));},
       get ready(){return !!table;},
       clip(who,text,q){const c=spoken(who,text,q); return Array.isArray(c) ? buffer(c) : Promise.resolve(null);},
-      get duck(){return active ? active.named ? .74 : .84 : 1;}   /* (what is behind a voice steps back a little; it never leaves) */,
+      get duck(){const h=hush(); return h>0 ? 1-(1-CAST_DUCK)*h : active ? CROWD_DUCK : 1;}   /* (what is behind a voice steps back: well back behind the cast, a little behind a passer-by; it never leaves) */,
       get status(){return {mode:labels[mode],thread:voicePrepare.where(),speaker:active?.who||null,delivery:active?.actor?acCasting.voices[active.actor.preset][1]:null,played,ready:!!table};},
       say(...args){speak(...args).catch(()=>{});}};
   })();

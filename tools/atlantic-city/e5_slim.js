@@ -61,11 +61,12 @@
   // apart two points of a limb may lie than near to; a skirt's rings and a pair of spectacles are thinned here like everything else.
   // Far off, though, the head is the plain one of before: hair drawn in locks and sheets cannot be thinned to a cap, it tears and the skin shows through
   // (his bald spots again), and at that distance a head is four dots across.
-  const SLIM_FAR=[[1500,1.7],[570,3.2]];
+  const SLIM_FAR=[[1500,1.7],[570,3.2],[230,6]];   // (and a fourth, for a figure a thumbnail high: the steward, 31 December 2026, "The game seems to be getting a little laggy": most of whoever is in the picture stands that far off)
   function pplThree(kind){ const near=personGeo(kind,false,true,true), mid=pplSlim(near,...SLIM_FAR[0]), far=pplSlim(pplCut(mid,false),...SLIM_FAR[1]);
     // (what goes round something, a belt, a cuff, lies a hair's breadth over it: with fewer corners it would dip under. So it keeps all its points in the middle distance, as the hair does, and stands off a little far away)
     { const P=far.getAttribute('position'), N=far.getAttribute('normal'); for(let i=0;i<P.count;i++) if(far.band[i]){ const x=N.getX(i), z=N.getZ(i), l=Math.hypot(x,z); if(l>.3) P.setXYZ(i,P.getX(i)+.24*x/l,P.getY(i),P.getZ(i)+.24*z/l); } }
-    return [[near,pplSlimHull(near)],[mid,pplSlimHull(mid)],[pplJoin(far,pplCut(pplThin(personGeo(kind,false,0),1.0),true)),pplJoin(pplSlimHull(far),pplCut(pplThin(hanaHullGeo(personGeo(kind,true,0)),1.2),true))]]; }
+    const old=personGeo(kind,false,0), oldH=hanaHullGeo(personGeo(kind,true,0)), spk=pplSlim(far,...SLIM_FAR[2]);
+    return [[near,pplSlimHull(near)],[mid,pplSlimHull(mid)],[pplJoin(far,pplCut(pplThin(old,1.0),true)),pplJoin(pplSlimHull(far),pplCut(pplThin(oldH,1.2),true))],[pplJoin(spk,pplCut(pplThin(old,2.0),true)),pplJoin(pplSlimHull(spk),pplCut(pplThin(oldH,2.2),true))]]; }
   // only the head of a figure and what is on it, or all the rest; and two such halves put together
   function pplCut(g, head){ const S=g.getAttribute('aPS'), I=g.index.array, id=new Int32Array(S.count).fill(-1), v=[], ix=[]; let end=0; const nh=g.nhFrom==null ? I.length : g.nhFrom;
     for(let t=0;t<I.length;t+=3){ if((Math.floor(S.getX(I[t])+.002)===5)!==head) continue; for(let k=0;k<3;k++){ const i=I[t+k]; if(id[i]<0){ id[i]=v.length; v.push(i); } ix.push(id[i]); } if(t<nh) end=ix.length; }
