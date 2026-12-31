@@ -228,7 +228,7 @@
   // ---------- how they move ----------
   // The poses a wing makes in talk, as [yaw forward, lift, roll, wrist, how open]: named for what the hand would be doing.
   const BD_G={ open:[1.0,0.35,-0.5,0.5,1], point:[1.35,0.5,0.1,-0.35,0.8], chop:[1.2,-0.1,0.9,0.1,0.9], chest:[1.75,0.15,0.4,1.3,0.8], shrug:[0.55,0.7,-0.8,0.6,1], up:[0.8,1.15,-0.2,0.2,0.9], wave:[0.5,0.9,0,0.4,1], dry:[0.1,0.22,0,0.05,1] };
-  const BD_TALK={ pelican:['open','chop','chest','open','point','shrug'], cormorant:['point','shrug','chop','chest'], pigeon:['open','shrug','wave','up','point','chop'], skua:['point','chop','open'] };
+  const BD_TALK={ pelican:['open','chop','chest','open','point','shrug'], cormorant:['point','shrug','chop','chest'], pigeon:['open','shrug','wave','up','point','chop'], skua:['point','chop','open'], egret:['open','shrug','point','chest'] };
   // o: at (where to look: [x,y,z] or null), bank (whose voice moves the beak), talking (their turn to speak), listening, fly (0 or 1), angry, dry
   function bdTick(M, dt, o){ const A=M.a, P=M.P, t=W.t+A.seed, ex=o.bank ? acSpeech.expression(o.bank) : null, talking=!!ex || !!o.talking, quick=1-P.slow; dt=Math.min(dt,0.1);
     // ---- where he looks: a pigeon's head stops dead and goes on; a pelican's comes round like a gun

@@ -242,8 +242,11 @@ atlantic city acquiring land monopoly theme is important also." He said yes to t
 
 The order is the steward's (2026-12-22); the people and their words are the game's.
 
-- **August 1987.** Tony and Vinny are from here, and broke. Dottie feeds the pigeons by the ocean rail and tells them of a tunnel under the
-  boards, where she gets her bread. She stands there in every year, in the same hat, and nobody explains it.
+- **August 1987.** Tony and Vinny are from here, and broke. Dottie, who feeds the pigeons by the ocean rail, has not been in for three days.
+  Her pigeons tell of her: the Lady, who talks bird. The Deacon, an old egret in the meadows back of town, knows where she lives: across the
+  meadows, where the pines begin, in a house the birds line up at and people drive past. She tells them of a tunnel under the boards, where
+  she gets her bread. In every other year she stands at the rail, in the same hat, and nobody explains it. (The steward's idea, 2026-12-31;
+  the Deacon, the house and the words are the game's.)
 - **The winter of early 2027.** The tunnel goes one way and a steel plate shuts it behind them. Ray sleeps rough on the
   boards and talks about doors. In 1987 he was the white-gloved doorman of the Sultana Palace, and he can be met there. He walks them
   to a dumpster beside the dark Heron casino and holds the lid. Both of them are taken for crazy, and both are right. Ray is given no

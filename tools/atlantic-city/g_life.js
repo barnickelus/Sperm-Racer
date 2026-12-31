@@ -152,11 +152,13 @@
     return b;
   }
   function say(B, text, life){ B.sayT=life||2.2; return sayAt(()=>[B.r.x,B.r.y+16,B.r.z], text, life||2.4, 'bird', 'bird:'+B.id); }
-  const _pp={};
+  const _pp={}, _bR=new T.Vector3(), JOBR={t:-9, r:null};
+  // where the errand's panel lies on the screen (left edge, bottom, top; looked up a few times a second): a card is kept out from under it
+  function jobRect(){ if(W.t-JOBR.t>0.35 || W.t<JOBR.t){ JOBR.t=W.t; const el=W.hud && W.hud.querySelector('.job.on'), q=el && el.getBoundingClientRect(), w=window.innerWidth, h=window.innerHeight; JOBR.r= q && q.width>0 ? [q.left/w*2-1, 1-q.bottom/h*2, 1-q.top/h*2] : null; } return JOBR.r; }
   function bubTick(dt){
     // (on a small screen the frames are larger, so that the words can be read; and where two would lie over each other, the later
     //  one stands above the earlier)
-    const small=clamp(700/Math.max(300,window.innerHeight),1,1.75), put=[];
+    const small=clamp(700/Math.max(300,window.innerHeight),1,1.75), put=[], jr=jobRect();
     for(const b of BUB.pool){ if(b.life<=0 || SL.shot && b.life>0.2 && String(b.key).startsWith('bird:')){ b.sp.visible=false; continue; } b.life-=dt; const p=typeof b.pos==='function'?b.pos():b.pos;
       _cL.set(p[0],p[1],p[2]); const d=camera.position.distanceTo(_cL), s=clamp(d*0.12*small,9,150), pop=Math.min(1,(b.max-b.life)/0.15), fade=Math.min(1,b.life/0.4);
       b.sp.position.set(p[0], p[1]+s*0.21, p[2]); if(SL.shot) slamCard(b.sp.position, s); b.sp.scale.set(s*2.82*pop, s*1.11*pop, 1);
@@ -165,7 +167,10 @@
       b.sp.material.opacity=fade*top; b.dp.material.opacity=fade*top;
       _cL.copy(b.sp.position).project(camera); if(_cL.z<1 && top>0){ const hh=s*0.36/(d*Math.tan(camera.fov*Math.PI/360)), hw=s*1.1/(d*Math.tan(camera.fov*Math.PI/360)*camera.aspect); let up=0;
         for(let k=0;k<3;k++) for(const q of put) if(Math.abs(q[0]-_cL.x)<(q[2]+hw)*q[4] && Math.abs(q[1]-(_cL.y+up))<q[3]+hh) up=q[1]+q[3]+hh-_cL.y+.01;
-        b.up=(b.up||0)+(Math.min(up,.6)-(b.up||0))*Math.min(1,dt*9); b.sp.position.y+=b.up*d*Math.tan(camera.fov*Math.PI/360); put.push([_cL.x,_cL.y+Math.min(up,.6),hw,hh,.85]); } }
+        b.up=(b.up||0)+(Math.min(up,.6)-(b.up||0))*Math.min(1,dt*9); b.sp.position.y+=b.up*d*Math.tan(camera.fov*Math.PI/360); put.push([_cL.x,_cL.y+Math.min(up,.6),hw,hh,.85]);
+        // (the words of one that would run in under the errand's panel are moved left, clear of it; never further than its own half)
+        const cy=_cL.y+Math.min(up,.6), over=jr && cy+hh>jr[1] && cy-hh<jr[2] && _cL.x-hw<jr[0] ? clamp(_cL.x+hw*1.3-jr[0]+.015, 0, hw*1.3) : 0;
+        b.sx=(b.sx||0)+(over-(b.sx||0))*Math.min(1,dt*9); if(b.sx>1e-3){ _bR.setFromMatrixColumn(camera.matrixWorld,0); b.sp.position.addScaledVector(_bR, -b.sx*d*Math.tan(camera.fov*Math.PI/360)*camera.aspect); } } }
     for(const B of W.birds) if(B.sayT>0) B.sayT-=dt;
     // a new remark now and then, from someone near the bird you fly (and in sight), or, when the ear rests away from the
     // bird (g_air.js), from someone near the ear. Those in company have their own talk (g_scene.js) and are left to it.

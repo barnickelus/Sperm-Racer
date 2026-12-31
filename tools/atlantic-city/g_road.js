@@ -1,6 +1,9 @@
   // ---------- THE ROAD: where the two of them have been, and what opens next ----------
   // They are from 1987 (the steward's decision, 2026-12-22). A lady who feeds the birds tells them of a tunnel under the boards;
-  // until she has, the pipe on the sand is only a pipe. It goes one way: to the winter of early 2027, where the town has come
+  // until she has, the pipe on the sand is only a pipe. She is not at her rail (the steward, 2026-12-31: she was too close; they
+  // hear of a woman who speaks bird from other birds, and must find somebody who can help them find her). Her pigeons at the
+  // rail tell of the Lady (heard); the Deacon, an egret in the meadows back of town, knows where she lives (guide); she is over
+  // the meadows where the pines begin (g7b_road: roadFar). To the birds she is an oracle; people see a crazy bird lady. It goes one way: to the winter of early 2027, where the town has come
   // down in the world, and there it is shut behind them. A man sleeping rough there, who talks about doors and is not believed,
   // walks them to a dumpster behind a dead casino, and that opens on the summer of 1927. There, once they know a few people, a
   // trunk on the Pelican's roof begins to knock, and it goes to September of 1929, the top of the market. They live through the crash;
@@ -9,7 +12,7 @@
   // each from a place of its own, and together they reach every year; before that they all met in one chamber). See g9c_ways.
   // Kept in the browser: what has happened (told, ray, trunk, safe, organ; clue: what they have learned of the last two), and which
   // years they have worked out the date of (found). A year they have not worked out is not named anywhere on the screen.
-  const ROAD={ told:0, ray:0, rayMet:0, ry:0, dump:0, trunk:0, safe:0, organ:0, clue:{}, found:{}, met:{}, t27:0, t29:0, t32:0, at:'1987', old:0, seen:{} };
+  const ROAD={ told:0, heard:0, guide:0, ray:0, rayMet:0, ry:0, dump:0, trunk:0, safe:0, organ:0, clue:{}, found:{}, met:{}, t27:0, t29:0, t32:0, at:'1987', old:0, seen:{} };
   const ROAD_KEYS=Object.keys(ROAD), ROAD_HOME='1987', ROAD_PALS=3;
   function roadSave(){ try{ const o={}; for(const k of ROAD_KEYS) o[k]=ROAD[k]; localStorage.setItem('acw_road', JSON.stringify(o)); }catch(_){} }
   function roadLoad(){ let o=null, g=0; try{ o=JSON.parse(localStorage.getItem('acw_road')||'null'); g=+localStorage.getItem('acw_gate')||0; }catch(_){}
@@ -45,7 +48,7 @@
     return L.sort((a,b)=>Math.hypot(a[0]-r.x,a[2]-r.z)-Math.hypot(b[0]-r.x,b[2]-r.z))[0]||null; }
   // the line on the screen (hudJob, g3_mob): the road's own errand, first; then, low, the friends to make
   function roadJob(low){ if(!W.built || !W.birds.length) return null; const Q=W.road, C=ROAD.clue;
-    if(Y87()) return low || roadFound('now') ? null : !ROAD.told ? (Q && Q.dot ? {key:'dot', text:'A lady by the rail is feeding the birds · land by her', pin:Q.dot.pin()} : null) : {key:'pipe', text:'The old pipe under the boards, where it hums · walk in', pin:wayPin()};
+    if(Y87()) return low || roadFound('now') ? null : !ROAD.told ? roadLadyJob(Q) : me().r.z<-3000 ? {key:'pipefar', text:'Back in town · the old pipe under the boards, where it hums', pin:wayPin()} : {key:'pipe', text:'The old pipe under the boards, where it hums · walk in', pin:wayPin()};
     if(TODAY()){ if(low || !Q || !Q.ray || ROAD.dump) return null; if(!ROAD.rayMet) return Q.ray.called || roadFound() ? {key:'ray', text:'Somebody down the boards is calling to you · land by him', pin:Q.ray.pin()} : null;
       if(!ROAD.ray) return {key:'walk', text:'Follow him · he knows a door', pin:Q.ray.pin()}; return {key:'dump', text:'The dumpster behind the old Heron · walk in', pin:Q.dump.pin()}; }
     if(W.era==='1927'){ if(roadFound('1929')) return null; if(ROAD.trunk) return low ? null : {key:'lit', text:'Something’s knocking in Augie’s big trunk · on the Pelican’s roof', pin:wayPin()};
@@ -57,8 +60,14 @@
     if(ROAD.organ) return low ? null : {key:'organ', text:'The big pipe has a light in it, and it smells like home · walk in', pin:wayPin()};
     if(C.wind) return low ? null : {key:'wind', text:'The big wooden pipe wants wind · beat your wings at its mouth', pin:wayPin()};
     return !low ? null : C.dot ? {key:'big', text:'The way home is big, and square, and has one note in it', pin:null} : {key:'home', text:'There has to be a way home from here · ask around', pin:null}; }
+  // (1987, before they are told: the pigeons at her rail; then the Deacon; then the Lady herself. Whoever is at the rail when the year is built)
+  function roadLadyJob(Q){ if(!Q || !Q.dot) return null; if(!Q.far) return {key:'dot', text:'A lady by the rail is feeding the birds · land by her', pin:Q.dot.pin()};
+    if(ROAD.guide) return {key:'lady', text:'Over the meadows, where the pines begin · a tin roof with every bird on it', pin:Q.dot.pin()};
+    if(ROAD.heard) return Q.dea ? {key:'dea', text:'The Deacon knows where the Lady lives · a white egret in the meadows back of town', pin:Q.dea.pin()} : null;
+    return {key:'pgn', text:'The pigeons by the rail are in a state about somebody · land by them', pin:[DOTP.x+6, MAP.DECK_Y+30, DOTP.z-34]}; }
   // each frame: the time spent in 1927, a word as friends are made, and the trunk that begins to knock; and the time lost in 1932
   function roadTick(dt){ if(W.cover || GATE.ph || IN.room) return;
+    if(Y87()){ roadFarTick(dt); return; }
     if(Y29() && roadFound() && !ROAD.safe){ const Q=ROAD.seen; if(CRASH() && !Q.home29 && !storyTalk()){ Q.home29=1; roadSave(); birdsWhen(ROAD_SAY.home29, 14); } return; }
     if(Y32() && roadFound() && !ROAD.organ){ const Q=ROAD.seen; ROAD.t32+=dt; if(ROAD.t32>50 && !Q.home1){ Q.home1=1; roadSave(); birdsWhen(ROAD_SAY.home1, 10); } else if(ROAD.t32>210 && !Q.home2 && !ROAD.clue.wind){ Q.home2=1; roadSave(); birdsWhen(ROAD.clue.dot ? ROAD_SAY.home3 : ROAD_SAY.home2, 10); } return; }
     if(W.era!=='1927' || ROAD.trunk) return;

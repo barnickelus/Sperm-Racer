@@ -172,7 +172,7 @@ function voiceOver(p,noise){
 // the blends are dark: on a tablet's small speaker, which gives nothing back under about 300 Hz, there was hardly a voice there.
 const VOICE_CLEAR={pawn:[3,-15,-12],finch:[1,-15,-10],local_m:[-1,-11,-13],local_f:[1,-11,-11],pier2:[1,-14,-14],pier5:[-3,-15,-17],pier0:[2,-10,-11],pier3:[-2,-9,-11],pier1:[1,-18,-15],pier4:[-2,-13,-14],tony:[-1,-11,-15],cora:[-3,-12,-14],vinny:[0,-11,-12],pgn_a:[-2,-15,-13],pgn_b:[-2,-13,-16],
   don:[2,-14,-17],nicky:[-3,-13,-16],sal:[-1,-13,-14],augie:[2,-11,-17],skuaboss:[-1,-10,-16],crew:[-1,-13,-11],dee:[0,-17,-16],mac:[-4,-15,-19],
-  wren:[1,-10,-10],robin:[-1,-11,-12],walter:[1,-10,-12],guide:[1,-14,-11],host:[3,-9,-13],keeper:[-3,-11,-18],barker:[-2,-12,-11],clerk:[3,-11,-13],agent:[-3,-13,-17],boy:[-3,-11,-15],dot:[0,-14,-13],ray:[-3,-13,-15],rayb:[2,-9,-14],emil:[0,-12,-10],broker:[-2,-13,-15]};
+  wren:[1,-10,-10],robin:[-1,-11,-12],walter:[1,-10,-12],guide:[1,-14,-11],host:[3,-9,-13],keeper:[-3,-11,-18],barker:[-2,-12,-11],clerk:[3,-11,-13],agent:[-3,-13,-17],boy:[-3,-11,-15],dot:[0,-14,-13],ray:[-3,-13,-15],rayb:[2,-9,-14],emil:[0,-12,-10],broker:[-2,-13,-15],deacon:[-1,-14,-17]};
 // Every voice is brought most of the way to the same clearness, and a heavy chest is lightened.
 function voiceClear(p,bank){
  const c=VOICE_CLEAR[bank]; if(!c) return p; const cap=(v,m)=>Math.max(0,Math.min(m,v));

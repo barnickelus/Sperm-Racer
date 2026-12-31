@@ -192,7 +192,7 @@
     }],['Dropping the loose change', ()=>{
     bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales(); buildRoad(); buildWays(); buildMarket(); buildLots();
     }],['The town behind the boards', ()=>{
-    buildLand();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
+    buildLand(); roadFar();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
     buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(FALL() && Y29()) build29(); else if(TODAY()){ buildWinter(); buildWorn(); }
     buildWalks();   // (shop doors, and what people hold: g_walks.js)

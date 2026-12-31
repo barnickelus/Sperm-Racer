@@ -50,6 +50,10 @@ sounds to judge, not code.
   - `roof-test.mjs`: a bird on a roof stands on what is drawn. `glow-test.mjs`: nothing glows from far away by day.
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
   database: `research/` (start with `research/BUILDING.md`).
+- **The Lady has to be found** (the steward, 2026-12-31: "I think the woman who tells about the tunnel is too close ... they hear about a woman who
+  speaks bird and a bird or birds tell about her as someone who can help"; "some of the other birds treat her like an oracle.  But to humans she still
+  seems like a crazy bird lady"). In 1987, until she has told them, she is at her house where the pines begin; her pigeons at the rail tell of her and
+  the Deacon, an egret in the meadows, gives the way (`g7b_road.js`, "THE LADY, 1987"). The joke is never on her: she is right, and kind.
 
 ## Rules
 

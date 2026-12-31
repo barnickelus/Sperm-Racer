@@ -7,9 +7,9 @@ import {fileURLToPath} from 'node:url';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
 export const WHO={don:'don',nicky:'nicky',sal:'sal',augie:'augie',skua:'skuaboss',a:'pgn_a',b:'pgn_b',crew:'crew',t:'tony',v:'vinny'};
 export const FAMILY=['don','nicky','sal','augie','skuaboss'];
-export function flockTables(){ return vm.runInNewContext(read('g_flock_lines.js')+'\n;({PGN_TALK,PGN_UP,PGN_DOWN,FAM_TALK,SKUA_TALK,CREW_TALK})'); }
+export function flockTables(){ return vm.runInNewContext(read('g_flock_lines.js')+'\n;({PGN_TALK,LADY_TALK,PGN_UP,PGN_DOWN,FAM_TALK,SKUA_TALK,CREW_TALK})'); }
 export function flockLines(){ const T=flockTables(), out=new Map(), add=(bank,text,how)=>{ const k=bank+'|'+text; if(text && !/“$/.test(text) && !out.has(k)) out.set(k,{bank,text,how}); };
-  for(const p of [...T.PGN_TALK,...T.FAM_TALK]) for(const [w,t] of p.l) add(WHO[w],t,'talk');
+  for(const p of [...T.PGN_TALK,...T.LADY_TALK,...T.FAM_TALK]) for(const [w,t] of p.l) add(WHO[w],t,'talk');
   for(const t of [...T.PGN_UP,...T.PGN_DOWN]) for(const b of ['pgn_a','pgn_b']) add(b,t,T.PGN_UP.includes(t)?'up':'talk');
   for(const t of T.SKUA_TALK) add('skuaboss',t,'talk'); for(const t of T.CREW_TALK) add('crew',t,'talk');
   const src=read('g3_mob.js')+read('g9e_trade.js');
