@@ -44,7 +44,7 @@ sounds to judge, not code.
   - `rest-test.mjs`: nobody at rest goes through what is under them (it asks the graphics card where every point is). After changing the figure, seats, towels or sand.
   - `foot-test.mjs`: nobody slides; a foot on the ground stays where it is, and whoever is bumped takes a step.
   - `body-test.mjs` (no browser, half a minute): who is knocked is a body with weight, and catches themselves; struck out of a dive they sit down and get up again. After any change to `g_body.js`.
-  - `dive-test.mjs`: both birds are flown hard into walls and people in every year: the game goes on, whoever is struck goes down clear of walls and gets up, no child is knocked over. After any change to `g_slap.js`, `g_slam.js` or `g_knock.js`.
+  - `dive-test.mjs`: both birds are flown hard into walls and people in every year: the game goes on, whoever is struck stumbles or goes down clear of walls and gets up, the bird comes down a couple of feet back from them, no child is knocked over. After any change to `g_slap.js`, `g_slam.js` or `g_knock.js`.
   - `ground-test.mjs`: nothing unseen stops a bird on foot, and the two birds are never in one place.
   - `air-test.mjs`: no unseen walls: where a bird is kept out something is drawn, and where it is let through nothing is.
   - `roof-test.mjs`: a bird on a roof stands on what is drawn. `glow-test.mjs`: nothing glows from far away by day.
@@ -95,7 +95,7 @@ sounds to judge, not code.
 - **Tony talks in the voice model's own timing and tune, with his Jersey accent** (accent `plain`; he chose it by ear on 2026-12-27 and said the accent stays; its rise and fall is 10% wider than the model's, `wide`, also at his word). Do not
   go back to the rule-made timing and tune (`wise`) unless he asks, and do not take the accent out. **His songs span an octave or more** and end on a note he has to
   reach for; the hums stay low and small.
-- **There is no star at a blow, and out of a real dive the bird does not bounce off** (his words of 2026-12-29; `g_slam.js`): from `SLAM_V` on, bird and person have the blow and the daze together, for a couple of seconds that grow with his pace.
+- **There is no star at a blow, and out of a real dive the bird does not fly off; nor does he stay on whoever he struck** (his words of 2026-12-29 and 2026-12-31; `g_slam.js`): from `SLAM_V` on he bounces back a couple of feet and lies dazed there, and they stumble or fall back, each for a couple of seconds that grow with his pace.
 - **Everybody is one figure at all three distances** (`pplThree`, `e5_slim.js`; his word of 2026-12-29): near, middle and far are cut from the same Cora-made figure. Bands and hair keep their points in the middle one; far off the head is the plain one.
 - **A voice comes to rest at the end of a thought** (`cadence.py`: `shut`, `rested`, `dying`): no note hummed on through a full stop.
 - **The two birds talk as his reference recordings do** (his pack of 30 December 2026, "Ok can you use this for their voices"; `VOICES.md`, "The steward's reference recordings"). Vinny ("V03", "Finished accent"): his own timing, low register and dry delivery kept, a real th in the time his d took, a stressed T at the head of a word tightened (accent `jersey-v3`). Tony ("T05 is the approved accent baseline", "T06" the latest performance): the same T, a beat between sentences, a softer turn back to Vinny (`crisp`, `stop`, `echo`, `turn` in `WAY`; `finish` in `cadence.py`). The pack's recordings are for measuring: they are not in the repository, and he has not asked for them to be.
