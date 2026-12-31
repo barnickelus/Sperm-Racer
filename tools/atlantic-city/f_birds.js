@@ -273,7 +273,7 @@
     if(snap){ C.lx=r.x; C.ly=ty; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
     if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
-    if(sk){ const V=C.sh.S, o=slamHeld(V), away=V.ph===1 && (V.gag==='spin' || V.gag==='sweep'), y=Math.min(o[1]+5,C.ly+30); C.sw=(C.sw||0.5)+((away ? 0.82 : 0.5)-(C.sw||0.5))*Math.min(1,(away ? 6 : 2)*dt); const w=C.sw; _cT.set(lerp(_cT.x,lerp(C.lx,o[0],w),sk), lerp(_cT.y,lerp(C.ly+6,y,w),sk), lerp(_cT.z,lerp(C.lz,o[2],w),sk)); }   // (thrown high off them, he goes out of the picture and comes back into it: the lens stays with whoever is falling)
+    if(sk){ const V=C.sh.S, o=slamHeld(V), y=Math.min(o[1]+5,C.ly+30), w=0.5; _cT.set(lerp(_cT.x,lerp(C.lx,o[0],w),sk), lerp(_cT.y,lerp(C.ly+6,y,w),sk), lerp(_cT.z,lerp(C.lz,o[2],w),sk)); }   // (half way between the two of them)
     // (and it is held in somebody's hand, like a holiday film: it is never quite still, it jumps at the thud, and then it goes in for a better look)
     const hb=sk ? W.t-(SL.bumpT==null ? -99 : SL.bumpT) : 99, hz=hb<6 ? Math.min(1,hb/0.14)*Math.exp(-hb*0.75)*sk : 0;
     if(sk>0.3 && !IN.room){ const g=groundFor(_cT.x,_cT.z,_cT.y+18), u=g+7-_cT.y; C.tu=(C.tu||0)+((u>0 && u<34 ? u : 0)-(C.tu||0))*Math.min(1,8*dt); _cT.y+=C.tu; } else C.tu=0;   // (a table stands between the two of them: over it, not into it)

@@ -19,16 +19,18 @@ game's own waltz, written for it on 27 December: `music/score.py`; he asked to h
 **What was wrong with it.** Everybody went down the same way: on their seat. A blooper is funny because it is a different mishap each time, because it takes its time (the wobble before, the look after)
 and because somebody was filming.
 
-**Seven ways of going down** (`g_slam.js`, `slamGag`; the falls themselves are forces on the same body as before, `g_body.js`, `BODY.fall` with `how`):
-- *seat*: as it was. *wobble*: arms going like windmills for two seconds, and then down after all. *timber*: over backwards stiff as a plank, with a creak before. *spin*: struck to one side, round and round with
-  the arms out, the bird flung off. *sweep*: the feet go from under them. *plant*: from behind, flat on the front, the bird riding on the back like a board on a wave; then the seat comes up first. *blind*: the bird
-  is spread over the face and they paw at it, walking about.
-- Which one follows from where the blow lands (front, side, back, low, high, from above) and from what went before: the last three are nearly ruled out. Now and then they slip once more as they get up,
-  or take a grown-up friend who stands behind them down too.
-- **Who is spared what:** nobody in a skirt has their feet in the air; the old only stagger; a child is never struck down nor taken along; whoever is at work, on duty or poor only sits down or wobbles; where there is
-  no room at full length (a table, a rail) nobody falls at full length.
-- Sounds, all the game's own: a slide whistle down and up, a creaking plank, a whirl, wood blocks, a muffled thud. Six new lines for whoever has a bird on their face, recorded by the eight voices.
-- The lens: held in the hand (it sways a little), a jolt and a quick push in at the thud, on the person while the bird is flung. It looks over a table that is in the way, and does not dive in for something that is in the way for a blink.
+**Then, having seen the film, his word:** "Dont have the birds stick to the characters, have the npc either stumble or fall back and have the birds bounce back a couple of feet". So:
+
+**The bird** (`g_slam.js`, `slamRide`): flat against whoever he struck for a tenth of a second, then back off them over backwards, and down two to three feet from where they stood (22 to 29 units; `slamSpot`). There he lies dazed, the longer the faster he came, shakes it off and stands. He is never held to anybody, rides nobody down and sits on nobody's face.
+
+**Whoever is struck does one of four things** (`slamGag`; the falls are forces on the same body as before, `g_body.js`, `BODY.fall` with `how`):
+- *stumble*: back on their heels (forwards, if struck from behind), arms going like windmills, and they keep their feet; then they stand a moment and see stars. The slower the blow, the likelier.
+- *seat*: down they sit, as it was. *wobble*: the same windmill for two seconds, and then over after all. *timber*: over backwards stiff as a plank, with a creak before.
+- Which one follows from where the blow lands and how hard, and never the same twice running. Now and then they slip once more as they get up, or take a grown-up friend who stands behind them down too.
+- **Who is spared what:** the old only stagger; a child is never struck down nor taken along; whoever is at work, on duty or poor never goes over like a plank; where there is no room at full length (a table, a rail) nobody falls at full length.
+- **Taken out again** with the bird's staying on them: the spin, the feet swept away, flat on the front with the bird riding, and the bird over the face with its six lines (48 takes, out of `ac-voices/` too). `g_body.js` can still fall those ways (`body-test.mjs` tries them), but nothing in the game asks for it.
+- Sounds, all the game's own: a creaking plank, a slide whistle down, wood blocks under the stumbling feet.
+- The lens: held in the hand (it sways a little), a jolt and a quick push in at the thud, half way between the two of them. It looks over a table that is in the way, and does not dive in for something that is in the way for a blink.
 
 **Found on the way.**
 - A man who stood against a table could not fall over backwards, and stood there stiff for good with the bird on his head. Now there must be room for it, and whoever leans too long folds up.
@@ -38,7 +40,7 @@ and because somebody was filming.
 - Somebody who wobbles first was given less room around them than who falls at once, and could end by a wall or a bench (`g_knock.js`, `soon`).
 - Whoever had turned round as they went could sit with their feet to the lens, and was nothing but knees. The lens walks round them to three quarters (`slamLens`), on a side from which the bird is seen too and nothing stands in the way; and half of those in trousers now sit sprawled, legs out (`wide` in `g_body.js`).
 - Who was shoved again in the middle of a step, above all where the ground drops by a few units, could have neither foot on the ground and none on its way there. He fell through the boards, and the next fall threw him out at 100 m or more (about 1 in 100 on uneven ground; the edition live now has it too). A foot goes under them at once now, and whose hips are down is sitting; a child is stood up again (`tick` in `g_body.js`). `body-test.mjs` shoves 400 of them about on uneven ground: the old body fails it, this one passes.
-- Flap did not free the bird while it was held against somebody; now it does after 1.3 s.
+- Flap ends the bird's daze from 0.9 s after the blow.
 
 **Checked:** `body-test.mjs` has the four new falls, each also with a second slip (648 blows: bones hold, nothing under the ground, all up again); `dive-test.mjs` counts the ways of going down, skirts and friends. All five years pass (1927 and 1987 twice each), and it looks right in a phone's shape. The ten browser tests have not been run on it yet: they come before it goes live.
 
