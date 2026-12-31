@@ -90,6 +90,7 @@ def said(text, names=True):
     text = re.sub(r'\b(18|19)0([1-9])\b', lambda m: two(int(m.group(1))) + ' oh ' + ONES[int(m.group(2))], text)
     text = re.sub(r'’([1-9]\d)(s?)\b', lambda m: (two(int(m.group(1)))[:-1] + 'ies') if m.group(2) else two(int(m.group(1))), text)  # (’27, the ’30s)
     text = re.sub(r'\bSt\. (?=[A-Z])', 'Saint ', text)  # (or the voice stops at the full stop)
+    text = re.sub(r"\bIT\b(?!['’])", 'it', text).replace('MMF!', 'Umff!')  # (in capitals it is read as two letters, I.T.)
     return (re.sub('|'.join(NAMES), lambda m: NAMES[m.group(0)], text) if names else text).replace('’', "'")
 
 

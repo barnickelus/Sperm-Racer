@@ -50,11 +50,11 @@
 
   // ---------- WHAT THEY DO: the gestures, as the people's shader draws them (e_people.js) ----------
   // id, how long it lasts; and for those who move: away from the bird or towards it, how far, and how fast
-  const ACTS={ none:{id:0, d:1.5}, shoo:{id:1, d:2.4}, back:{id:2, d:2.6, mv:'away', lo:12, hi:18, sp:26}, closer:{id:3, d:4.5, mv:'to', stop:34, max:45, sp:14},
+  const ACTS={ none:{id:0, d:1.5}, shoo:{id:1, d:2.4}, back:{id:2, d:2.6, mv:'away', lo:12, hi:18, sp:26}, hop:{id:2, d:2.2, mv:'away', lo:15, hi:22, sp:58}, closer:{id:3, d:4.5, mv:'to', stop:34, max:45, sp:14},
     toss:{id:4, d:2.6}, guard:{id:5, d:3.2}, call:{id:6, d:2.6}, flee:{id:7, d:3.0, mv:'away', lo:36, hi:56, sp:26}, film:{id:8, d:5.5},
     chase:{id:9, d:3.2, mv:'to', stop:6, max:140, sp:52}, clap:{id:10, d:2.6}, jump:{id:11, d:1.8, mv:'away', lo:6, hi:9, sp:40},
     scold:{id:12, d:2.6}, stare:{id:13, d:4.0}, shrug:{id:14, d:1.8}, puff:{id:16, d:4.5}, reel:{id:16, d:1.35, mv:'away', lo:7, hi:11, sp:30}, give:{id:15, d:4.6, mv:'away', lo:9, hi:14, sp:17} };   // (16: knocked by a bird, a step or two back: g_slap; 15: making room for one: g_aside)
-  const MOVING=new Set(['back','closer','flee','chase','jump']), BIG=new Set(['call','chase','clap','scold','closer','flee','film','toss']), SMALL=new Set(['stare','none','back','shrug','guard']);
+  const MOVING=new Set(['back','hop','closer','flee','chase','jump']), BIG=new Set(['call','chase','clap','scold','closer','flee','film','toss']), SMALL=new Set(['stare','none','back','shrug','guard']);
   // a path stays on the ground it starts on (the boards, the sand, the pavement), and on the level
   function mindPath(x, z, tx, tz){ const y=baseAt(x,z).y+4, kindAt=(a,b)=>kindFor(a,b,y), floorAt=(a,b)=>groundFor(a,b,y), k0=kindAt(x,z), g0=floorAt(x,z), l=Math.hypot(tx-x,tz-z);
     if(roomFor(x,z,3)) for(let d=4;d<=l+3;d+=4) if(!roomFor(x+(tx-x)*d/l, z+(tz-z)*d/l, 3)) return false;   // (nor through a bench: g_room.js)

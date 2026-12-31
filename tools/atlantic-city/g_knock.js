@@ -15,7 +15,7 @@
     return {feet:[foot(w(c)),foot(w(c+0.5))], dip:H-hy}; }
   // (fall: harder than any step can catch, they go down. {to: which way they then sit, daze: for how long, sd, ph, kick}: g_slam.js, BODY.fall)
   // q is struck: a push of j (newton-seconds, a vector), at a height h over the ground they stand on, off to one side of their middle (all in the game's units and axes)
-  function knock(q, jx, jy, jz, h, off, fall){ const K=KNOCK, now=W.t; if(!q.gA || q.pose>1 && q.pose!==3) return false;
+  function knock(q, jx, jy, jz, h, off, fall, soon){ const K=KNOCK, now=W.t; if(!q.gA || q.pose>1 && q.pose!==3) return false;
     if(q.act && q.act.body){ if(fall){ BODY.fall(q.act.body,fall); if(!q.act.body.fl.thud) q.act.body.fl.to=fall.to; } BODY.hit(q.act.body,jx,jy,jz,h,off); return true; }
     let s=K.S.findIndex(x=>!x);
     // (all four places taken, by a bird who strikes faster than they get up: whoever is farthest off, and well out of the way, is on their feet again)
@@ -25,7 +25,7 @@
     // (a walker is struck in the middle of a step: the body starts with the feet where they are and the pace they have. Their walk waits at the next moment when the feet pass each other, to be taken up again from there)
     let dl=actHeld(o), v=0, feet=null, dip=0; const walking=q.L>0.5 && q.pose===1 && !(o && o.id && now<actHome(o)-0.3);
     if(walking){ v=paceOf(q); const f=Math.fround(q.ph), c=((now-dl)*v+f*q.L*2)/g.C+fr32(f,171.31), p=0.5*g.b-g.off*q.sc/g.C, e=gaitFeet(q,c,g); feet=e.feet; dip=e.dip; dl-=((Math.ceil((c-p)*2)/2+p)-c)*g.C/Math.max(v,1); }
-    const a={id:16, t0:now, t1:now+99, dl, st:0, tr:0, ax:x, az:z, sp:0, free:now+99, x0:x, z0:z}; q.act=a; pplPos(q,_kn); const sand=Math.abs(q.y-Math.max(-12,sandY(q.x,q.z)))<8, y0=sand ? Math.max(-12,sandY(x,z)) : 0, seen=new Map(), fy=y+4, k0=kindFor(x,z,fy), g0=groundFor(x,z,fy), wide=(fall ? [6,4.6,3.6] : [3]).find(r=>roomFor(x,z,r))||3, clear=!roomFor(x,z,wide);   // (who sits down leans back: it takes more room than a step; who stood close to a rail to begin with keeps at least the room they had)
+    const a={id:16, t0:now, t1:now+99, dl, st:0, tr:0, ax:x, az:z, sp:0, free:now+99, x0:x, z0:z}; q.act=a; pplPos(q,_kn); const sand=Math.abs(q.y-Math.max(-12,sandY(q.x,q.z)))<8, y0=sand ? Math.max(-12,sandY(x,z)) : 0, seen=new Map(), fy=y+4, k0=kindFor(x,z,fy), g0=groundFor(x,z,fy), wide=(fall || soon ? [6,4.6,3.6] : [3]).find(r=>roomFor(x,z,r))||3, clear=!roomFor(x,z,wide);   // (who sits down leans back: it takes more room than a step; who stood close to a rail to begin with keeps at least the room they had)
     // (they do not step through a bench, nor off the edge of anything: g_room, mindPath)
     const open=(u,w)=>{ const U=Math.round(u+a.x0-x), V=Math.round(w+a.z0-z), k=U*4096+V; let t=seen.get(k); if(t===undefined){ const X=x+U, Z=z+V; t=(clear || roomFor(X,Z,wide)) && kindFor(X,Z,fy)===k0 && Math.abs(groundFor(X,Z,fy)-g0)<6; seen.set(k,t); } return t; };
     const b=BODY.make({sc:q.sc, hy:g.hy, fat:g.fat, old:g.old, hd, v, feet, dip, home:[_kn.x-x,_kn.z-z,_kn.hd], open, floor:sand ? (u,w)=>Math.max(-12,sandY(a.x0+u,a.z0+w))-y0 : null});

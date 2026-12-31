@@ -11,6 +11,37 @@ were moved here on that day, lightly edited to leave out that project's own chec
 Edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1` (the next version is picked from there on). Before: 15 checks, the body test and all ten browser tests. After: 1,568 files on the site the same as here; all five years
 opened and played there, the voices, and the racing game, without an error. Where an entry below says "not live", it was so when written.
 
+## 2026-12-31, thirty-fourth round: a bird hits a person, as in a home video (not live)
+
+**His words:** "Work on the bird to human collision animations.  They should be kinda comedic like 'america's funniest home videos'." And: "Where did the background music theme song come from" (the
+game's own waltz, written for it on 27 December: `music/score.py`; he asked to hear it, and got the 1927 version whole and all five years one after another). The programme is not named in the game.
+
+**What was wrong with it.** Everybody went down the same way: on their seat. A blooper is funny because it is a different mishap each time, because it takes its time (the wobble before, the look after)
+and because somebody was filming.
+
+**Seven ways of going down** (`g_slam.js`, `slamGag`; the falls themselves are forces on the same body as before, `g_body.js`, `BODY.fall` with `how`):
+- *seat*: as it was. *wobble*: arms going like windmills for two seconds, and then down after all. *timber*: over backwards stiff as a plank, with a creak before. *spin*: struck to one side, round and round with
+  the arms out, the bird flung off. *sweep*: the feet go from under them. *plant*: from behind, flat on the front, the bird riding on the back like a board on a wave; then the seat comes up first. *blind*: the bird
+  is spread over the face and they paw at it, walking about.
+- Which one follows from where the blow lands (front, side, back, low, high, from above) and from what went before: the last three are nearly ruled out. Now and then they slip once more as they get up,
+  or take a grown-up friend who stands behind them down too.
+- **Who is spared what:** nobody in a skirt has their feet in the air; the old only stagger; a child is never struck down nor taken along; whoever is at work, on duty or poor only sits down or wobbles; where there is
+  no room at full length (a table, a rail) nobody falls at full length.
+- Sounds, all the game's own: a slide whistle down and up, a creaking plank, a whirl, wood blocks, a muffled thud. Six new lines for whoever has a bird on their face, recorded by the eight voices.
+- The lens: held in the hand (it sways a little), a jolt and a quick push in at the thud, on the person while the bird is flung. It looks over a table that is in the way, and does not dive in for something that is in the way for a blink.
+
+**Found on the way.**
+- A man who stood against a table could not fall over backwards, and stood there stiff for good with the bird on his head. Now there must be room for it, and whoever leans too long folds up.
+- Somebody lying on their back was drawn with the chest standing up from the ground; two who fell together lay in each other. Both right now (`e_people.js`, `acwLie`; `slamApart`).
+- **The voice maker read "IT" in capitals as two letters**, "I knew I.T.!", "Who wants I.T.?": six lines (22 takes) of the live game. `pack-scenes.py` (`said`) writes it small for the voice; those takes were made again.
+- A boy ended up standing inside the man who had fallen where he stood. Whoever is in the way now hops aside in good time (`slamClear`, the act `hop` in `g_mind.js`), and claps, or gapes, from there.
+- Somebody who wobbles first was given less room around them than who falls at once, and could end by a wall or a bench (`g_knock.js`, `soon`).
+- Whoever had turned round as they went could sit with their feet to the lens, and was nothing but knees. The lens walks round them to three quarters (`slamLens`), on a side from which the bird is seen too and nothing stands in the way; and half of those in trousers now sit sprawled, legs out (`wide` in `g_body.js`).
+- Who was shoved again in the middle of a step, above all where the ground drops by a few units, could have neither foot on the ground and none on its way there. He fell through the boards, and the next fall threw him out at 100 m or more (about 1 in 100 on uneven ground; the edition live now has it too). A foot goes under them at once now, and whose hips are down is sitting; a child is stood up again (`tick` in `g_body.js`). `body-test.mjs` shoves 400 of them about on uneven ground: the old body fails it, this one passes.
+- Flap did not free the bird while it was held against somebody; now it does after 1.3 s.
+
+**Checked:** `body-test.mjs` has the four new falls, each also with a second slip (648 blows: bones hold, nothing under the ground, all up again); `dive-test.mjs` counts the ways of going down, skirts and friends. All five years pass (1927 and 1987 twice each), and it looks right in a phone's shape. The ten browser tests have not been run on it yet: they come before it goes live.
+
 ## 2026-12-30, thirty-third round: the two birds talk as his reference recordings do (live)
 
 **His words**, with a pack of files ("Atlantic-City-Voices": two reference recordings, the scripts that made them, two patches for the voice maker): "Ok can you use this for their voices".

@@ -709,6 +709,8 @@
       7:['YES! WHAT WAS THAT?','HERE WE GO!','WOW!'],
       8:['WHO DID THAT?','OH, THAT’S IT!','WHO WANTS IT?'],
       9:['Oh. Down we go.','Well, that’s new.','Hup. There I go.'] },
+    // (said with a bird over the eyes)
+    face:{ 0:['WHO TURNED OUT THE LIGHTS?','IT’S ON MY FACE! IT’S ON MY FACE!','GET IT OFF! GET IT OFF!','I CAN’T SEE! WHY IS IT WARM?','IS IT STILL THERE? IT’S STILL THERE!','MMF! FEATHERS!'] },
     daze:{ 0:['Who turned the town around?','How many birds is that? I count nine.','What year is it?','I can hear the ocean. In my teeth.','My name is... don’t tell me. Don’t tell me.','29|Is it the market? Did the market hit me?','Mother? Is it time for school?','Why is everybody so tall?'],
       1:['There were rules. What were the rules?','I had a list. Where is my list?','Everything is crooked. Somebody straighten the ocean.','Is this the left side? I always keep to the right.','Who put the ground there? That is not where it goes.'],
       2:['Is everybody all right? Has everybody eaten?','I’m fine, dear. Who’s fine? Are you fine?','Somebody’s hurt. I can feel it. Oh. It’s me.','Don’t get up, I’ll get it. What am I getting?','You look pale, darling. Oh, you’re the sky.'],
