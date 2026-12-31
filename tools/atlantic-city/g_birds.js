@@ -94,8 +94,9 @@
   // one of Tony's schemes (g_scheme_lines.js): for this year, this place and what somebody near is doing; how an old one went comes
   // before a new one. Only in a year they have worked out: he cannot tell anybody he said it in 1987 before he knows it is not
   const SCHEME_BY={}; for(const s of SCHEMES) SCHEME_BY[s.id]=s;
+  // (out past the back of town, over the meadows, no scheme that needs the town, the boards, the sand or the sea is pitched)
   function schemePick(){ const e=ERA(), c=banterCtx(), r=me().r, L=[]; if(!roadFound()) return null;
-    const on=r.z<-60 ? 'town' : r.z<MAP.BW_Z1 || onPier(r.x,r.z) ? 'boards' : r.z<shoreZ(r.x) ? 'sand' : 'sea', end=s=>FRESH.age(s.L[s.L.length-1][1]); let near=null, sum=0;
+    const on=r.z<MAP.Z0 ? 'out' : r.z<-60 ? 'town' : r.z<MAP.BW_Z1 || onPier(r.x,r.z) ? 'boards' : r.z<shoreZ(r.x) ? 'sand' : 'sea', end=s=>FRESH.age(s.L[s.L.length-1][1]); let near=null, sum=0;
     const sees=()=>near || (near=attention.around(r.x,r.z).filter(q=>!q.away && !q.pl && Math.abs(q.x-r.x)<(q.L||0)+320 && Math.abs(q.z-r.z)<320 && birdInView(q)).slice(0,30).map(q=>[q, birdSees(q, mindOf(q))]));
     for(const s of SCHEMES){ if(s.y && !s.y.split(' ').includes(e) || s.on && !s.on.split(' ').includes(on) || s.w && !s.w(c) || !knows(s.k)) continue; const a=end(s); if(a<500) continue;
       if(s.after){ const b=end(SCHEME_BY[s.after]); if(!(b>(s.y.includes(SCHEME_BY[s.after].y) ? 60 : 4) && b<Infinity)) continue; }
