@@ -273,16 +273,20 @@
     if(snap){ C.lx=r.x; C.ly=ty; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
     if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
-    if(sk){ const o=slamHeld(C.sh.S), y=Math.min(o[1]+5,C.ly+30); _cT.set(lerp(_cT.x,(C.lx+o[0])/2,sk), lerp(_cT.y,(C.ly+6+y)/2,sk), lerp(_cT.z,(C.lz+o[2])/2,sk)); }
-    let D=C.dist, cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
+    if(sk){ const V=C.sh.S, o=slamHeld(V), away=V.ph===1 && (V.gag==='spin' || V.gag==='sweep'), y=Math.min(o[1]+5,C.ly+30); C.sw=(C.sw||0.5)+((away ? 0.82 : 0.5)-(C.sw||0.5))*Math.min(1,(away ? 6 : 2)*dt); const w=C.sw; _cT.set(lerp(_cT.x,lerp(C.lx,o[0],w),sk), lerp(_cT.y,lerp(C.ly+6,y,w),sk), lerp(_cT.z,lerp(C.lz,o[2],w),sk)); }   // (thrown high off them, he goes out of the picture and comes back into it: the lens stays with whoever is falling)
+    // (and it is held in somebody's hand, like a holiday film: it is never quite still, it jumps at the thud, and then it goes in for a better look)
+    const hb=sk ? W.t-(SL.bumpT==null ? -99 : SL.bumpT) : 99, hz=hb<6 ? Math.min(1,hb/0.14)*Math.exp(-hb*0.75)*sk : 0;
+    if(sk>0.3 && !IN.room){ const g=groundFor(_cT.x,_cT.z,_cT.y+18), u=g+7-_cT.y; C.tu=(C.tu||0)+((u>0 && u<34 ? u : 0)-(C.tu||0))*Math.min(1,8*dt); _cT.y+=C.tu; } else C.tu=0;   // (a table stands between the two of them: over it, not into it)
+    let D=C.dist*(1-0.2*hz), cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
     // (that close to the ground, a rise of the sand or a rail in the lens's way is looked over, rather than the lens pulled in to their feet)
-    if(sk>0.3 && !IN.room){ let up=sp; for(let i=1;i<=6;i++){ const d=D*i/6, x=_cT.x+Math.sin(C.yaw)*d, z=_cT.z+Math.cos(C.yaw)*d, e=(groundFor(x,z,_cT.y+12)+6-_cT.y)/d; if(e<0.6) up=Math.max(up,e); } C.up=(C.up||0)+(up-sp-(C.up||0))*Math.min(1,6*dt); sp+=C.up; cp=Math.sqrt(1-Math.min(0.9,sp*sp)); } else C.up=0;
+    if(sk>0.3 && !IN.room){ let up=sp; for(let i=1;i<=6;i++){ const d=D*i/6, x=_cT.x+Math.sin(C.yaw)*d, z=_cT.z+Math.cos(C.yaw)*d, e=(groundFor(x,z,_cT.y+12)+6-_cT.y)/d; if(e<1.7) up=Math.max(up,e<0.45 ? e : e/Math.hypot(1,e)+0.05); } C.up=(C.up||0)+(up-sp-(C.up||0))*Math.min(1,6*dt); sp+=C.up; cp=Math.sqrt(1-Math.min(0.9,sp*sp)); } else C.up=0;
     // pull in where a building stands between the lens and the bird
     if(IN.room){ inCamT(_cT, r); const q=inCamFit(_cT, C.yaw, C.pitch, D, dt||0.016); D=q[0]; cp=Math.cos(q[1]); sp=Math.sin(q[1]); }
-    else for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundFor(x,z,y)+4>y){ D=Math.max(14, D*(f-0.13)); break; } }
+    else { let hit=false; for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundFor(x,z,y)+4>y){ hit=true; if(!(sk>0.3) || C.ht>0.4) D=Math.max(14, D*(f-0.13)); break; } } C.ht=hit ? (C.ht||0)+dt : 0; }   // (filming a fall, it does not dive in for something that is in the way for a blink)
     _cP.set(_cT.x+Math.sin(C.yaw)*cp*D, _cT.y+sp*D, _cT.z+Math.cos(C.yaw)*cp*D);
     if(!IN.room){ const gy=groundFor(_cP.x,_cP.z,_cP.y)+5; if(_cP.y<gy) _cP.y=gy; if(_cP.y<3) _cP.y=3; }
     if(C.jolt>0){ C.jolt=Math.max(0,C.jolt-dt*3.2); const j=C.jolt*C.jolt*4.5; _cP.y+=Math.sin(W.t*61)*j; _cP.x+=Math.sin(W.t*47)*j*0.7; }   // (a crash is felt)
     camera.position.copy(_cP); camera.lookAt(_cT);
+    if(sk){ const t=W.t, j=hb<1 ? Math.exp(-hb*8)*Math.sin(hb*36) : 0; camera.rotateX(sk*(0.006*Math.sin(t*2.3)+0.004*Math.sin(t*5.1+1)-0.035*j)); camera.rotateY(sk*(0.008*Math.sin(t*1.7+2)+0.004*Math.sin(t*4.3))); camera.rotateZ(sk*(0.014*Math.sin(t*1.1+0.5)+0.02*j)); }
     const want=lerp(air ? 62+clamp((B.v-FLT.CRUISE)/40,0,12) : low ? 45 : 58, 46, sk)+24*tall; if(Math.abs(camera.fov-want)>0.05){ camera.fov+=(want-camera.fov)*Math.min(1,3*dt); camera.updateProjectionMatrix(); }
   }

@@ -400,7 +400,7 @@
   // length of a step goes with the pace and the size of the walker, as it does in people (about 22 units for a pair of steps
   // at a stroll, 32 at a brisk walk), so nobody glides. run: past a fast walk, both feet leave the ground.
   const PPL_GAIT=`
-    float acwHY=20.4, acwKY=11.3, acwTh=9.1, acwSh=9.6, acwPz=0.0, acwCu=0.0, acwGap=0.0;
+    float acwHY=20.4, acwKY=11.3, acwTh=9.1, acwSh=9.6, acwPz=0.0, acwCu=0.0, acwLie=0.0, acwGap=0.0;
     float acwStride(float v, float s, float old){ return s*32.0*pow(max(v,4.0)/(31.0*sqrt(s)),0.6)*(1.0-0.16*old)*(s<0.75 ? 1.0 : acwHY/20.4); }   // (long legs, long steps)
     vec2 acwRoll(float z, float t, float o){ float c=cos(t), s=sin(t); return vec2(z+o+1.7*s-c*o, 1.7*c+s*o); }
     // (f: 0 the heel comes down .. 1; C: a pair of steps, over the walker's size; b: the share of it a foot is down.
@@ -948,10 +948,10 @@
     // (who kept their seat at a hard blow: the trunk rocks with it, the arms fly up; then they hang there and sway. g_slam.js)
     if(uSlam.y>0.5 && pose>1.5 && abs(ph-uSlam.x)<0.0000005){ float w=uSlam.w; lean+=uSlam.z; headP+=0.9*max(uSlam.z,0.0); hroll+=0.5*uSlam.z*sin(uT*4.0); shrug+=0.4*w; armL=mix(armL,-1.5,w); armR=mix(armR,-1.25,w); armZL=mix(armZL,-0.75,w); armZR=mix(armZR,0.8,w); elL=mix(elL,-0.55,w); elR=mix(elR,-0.7,w); elZL*=1.0-w; elZR*=1.0-w; layL*=1.0-w; layR*=1.0-w; wrL*=1.0-w; wrR*=1.0-w; fxL*=1.0-w; fxR*=1.0-w; roL*=1.0-w; roR*=1.0-w; }
     vec4 bFt=vec4(0.0,1.7,0.0,0.0), bE=vec4(0.0); float bL=0.0, bFc=0.0; if(acwBd>=0){ vec4 a=uBod[acwBd+1], h=uBod[acwBd+2], l=uBod[acwBd+3], r=uBod[acwBd+4], fl=uBod[acwBd+5], fr=uBod[acwBd+6]; bE=uBod[acwBd+7]; bFc=floor(bE.z*0.1+0.03); bE.z-=10.0*bFc; bL=h.w; float w=h.z;
-      lean+=a.x; roll+=a.y; twist+=a.z; hipTw*=1.0-bL; sway*=1.0-bL; bodyY=mix(bodyY,a.w,bL); headP+=h.x; hroll+=h.y; stnd=mix(stnd,1.0,bL);
+      lean+=a.x; roll+=a.y; twist+=a.z; { float o=bL*smoothstep(0.6,1.15,abs(a.x)); acwCu=mix(acwCu,clamp(-0.5*lean,-0.9,0.9),o); acwLie=o; } hipTw*=1.0-bL; sway*=1.0-bL; bodyY=mix(bodyY,a.w,bL); headP+=h.x; hroll+=h.y; stnd=mix(stnd,1.0,bL);
       armL=mix(armL,l.x,w); armZL=mix(armZL,l.y,w); elL=mix(elL,l.z,w); elZL=mix(elZL,l.w,w); armR=mix(armR,r.x,w); armZR=mix(armZR,r.y,w); elR=mix(elR,r.z,w); elZR=mix(elZR,r.w,w); layL*=1.0-w; layR*=1.0-w; gpL=mix(gpL,fem>0.5 && h1<0.34 ? gpL : -0.15,w); gpR=mix(gpR,-0.15,w); wrL*=1.0-w; wrR*=1.0-w; fxL*=1.0-w; fxR*=1.0-w; roL*=1.0-w; roR*=1.0-w;
       vec2 u=acwLeg(fl.z,fl.y-acwHY-bodyY), v=acwLeg(fr.z,fr.y-acwHY-bodyY); legL=mix(legL,u.x,bL); knL=mix(knL,u.y,bL); legR=mix(legR,v.x,bL); knR=mix(knR,v.y,bL); ftL=mix(ftL,fl.w-u.x-u.y,bL); ftR=mix(ftR,fr.w-v.x-v.y,bL); toL=mix(toL,bE.z,bL); toR=mix(toR,bE.w,bL);
-      bFt=pLf ? fl : fr; }
+      bFt=pLf ? fl : fr; }   // (a back laid flat is flat: half the lean at the hips and half along the spine would leave the chest standing up off the ground like the hump of a bridge)
     vec3 p=bp, n=hn, tg=acwTan(bp.x); vRN=hn; float bend=0.0, sgx=bp.x<0.0 ? -1.0 : 1.0;
     // (the muscles, near to: PPL_FLESH. Bare skin takes all of it; cloth lies over the small forms, and only follows half of what the joints change)
     float flS=aSk.w<0.75 ? 0.22 : clamp(0.95-0.8*fatP-0.35*old+0.3*(h3-0.5),0.3,1.1)*(fem>0.5 ? 0.7 : 1.0), flJ=0.0; vMw=vec4(0.0);
@@ -1133,7 +1133,7 @@
       float rl=roll*up*act; p.y-=24.0; p.xy=acwR(p.xy,rl); n.xy=acwR(n.xy,rl); p.y+=24.0;
       p.z+=pz; p.y+=py; { float s=mix(p.y,31.5,wA)-acwHY-0.5, lw=pLg || part>9.5 ? smoothstep(-1.8,0.4,bp.y-acwHY-0.5) : 1.0; vec3 q=acwSpine(s,lean*act*lw,acwCu*act*(pLg ? mix(smoothstep(-5.0,-2.4,bp.y-acwHY-0.5),lw,smoothstep(-1.5,1.2,bp.z)) : lw));   // (a thigh lying along a seat is no higher than the hip it hangs from, however far the back bends)
         vec2 o=acwR(vec2(p.y-s-acwHY-0.5,p.z+0.8),q.z); p.yz=vec2(acwHY+0.5+q.x,q.y-0.8)+o; n.yz=acwR(n.yz,q.z); }
-      if(acwCu>0.0 && (pLg || part<0.5)){ float sq=(bp.y-19.7)/(bp.y>19.7 ? 1.7 : 2.4), bq=acwCu*exp(-sq*sq)*(1.0-wA); float sh=part<0.5 && aPS.y>=1.0 && abs(lnc-23.0)>0.5 ? 0.5*acwCu*(1.0-smoothstep(21.0,24.5,bp.y))*(1.0-wA) : 0.0; float sr=max(length(bp.xz),0.5), rz=clamp(-bp.z/sr,0.0,1.0), rx=abs(bp.x)/sr, ro=smoothstep(0.8,2.4,sr); p.z-=(2.7*bq*pow(rz,1.4)+sh*rz)*ro; p.x+=(1.5*bq*rx*rx+sh*rx)*sgx*ro; }   // (and the seat spreads under the weight on it, outward all round, so it stays round: pushed back and sideways each by itself it came out square, like a box; sh: a shirt that hangs over the trousers keeps clear of them)
+      if(acwCu>0.0 && (pLg || part<0.5)){ float sq=(bp.y-19.7)/(bp.y>19.7 ? 1.7 : 2.4), bq=mix(acwCu,0.12,acwLie)*exp(-sq*sq)*(1.0-wA); float sh=part<0.5 && aPS.y>=1.0 && abs(lnc-23.0)>0.5 ? 0.5*mix(acwCu,0.12,acwLie)*(1.0-smoothstep(21.0,24.5,bp.y))*(1.0-wA) : 0.0; float sr=max(length(bp.xz),0.5), rz=clamp(-bp.z/sr,0.0,1.0), rx=abs(bp.x)/sr, ro=smoothstep(0.8,2.4,sr); p.z-=(2.7*bq*pow(rz,1.4)+sh*rz)*ro; p.x+=(1.5*bq*rx*rx+sh*rx)*sgx*ro; }   // (and the seat spreads under the weight on it, outward all round, so it stays round: pushed back and sideways each by itself it came out square, like a box; sh: a shirt that hangs over the trousers keeps clear of them)
       if(part<0.5) bend=clamp(abs(lean)*4.0+abs(twist)*2.5+abs(roll)*3.0,0.0,1.5);
       p.x+=sway*act*clamp(p.y/19.0,0.0,1.0); }
     // (the feet, on a turn. Each is where the walk itself was, or will be, when it is under the hips, and faces as they did there; so
