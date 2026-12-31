@@ -261,7 +261,7 @@
     const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : low ? 116 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : low ? 0.13+0.12*run+0.03*tall : 0.56+0.1*tall;
     // (a conversation on a roof: the lens steps back and comes down level, to take in him and whoever he is talking to)
     const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
-    const BD=lerp(lerp(baseD, ((fk && C.fp[3])||150)*(1+0.3*tall), fk), 80*(1+0.35*tall), sk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(lerp(baseP, fk && C.fp[4]!=null ? C.fp[4] : 0.12, fk), 0.17, sk);   // (in a narrow stair, the lens looks down the well)
+    const BD=lerp(lerp(baseD, ((fk && C.fp[3])||150)*(1+0.3*tall), fk), 80*(1+0.35*tall)*Math.max(1,(C.sep||0)/85), sk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(lerp(baseP, fk && C.fp[4]!=null ? C.fp[4] : 0.12, fk), 0.17, sk);   // (in a narrow stair, the lens looks down the well)
     if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
     else if(!air && idle && !C.drag && Math.abs(B.v)>4) C.dyaw*=Math.max(0,1-1.2*dt);   // (walking, the lens comes back round behind him, so forward is into the picture; standing, it stays where it was dragged)
     const cy=IN.room && IN.room.camYaw ? IN.room.camYaw(IN.room, B) : null, yaw0=(cy==null ? r.head+Math.PI : cy)+C.dyaw, yawT=SH && sk ? yaw0+wrapA(C.sh.yaw-yaw0)*Math.min(1,sk*1.6) : yaw0;   // (on a spiral stair, the lens stands out in the open well)
@@ -273,13 +273,13 @@
     if(snap){ C.lx=r.x; C.ly=ty; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
     if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
-    if(sk){ const V=C.sh.S, o=slamHeld(V), y=Math.min(o[1]+5,C.ly+30), w=0.5; _cT.set(lerp(_cT.x,lerp(C.lx,o[0],w),sk), lerp(_cT.y,lerp(C.ly+6,y,w),sk), lerp(_cT.z,lerp(C.lz,o[2],w),sk)); }   // (half way between the two of them)
+    if(sk){ const V=C.sh.S, o=slamHeld(V), y=Math.min(o[1]+5,C.ly+30), w=0.5; C.sep=Math.hypot(o[0]-C.lx,o[2]-C.lz);   /* (the further they stagger from the bird, the further back the lens stands: both stay in the picture) */ _cT.set(lerp(_cT.x,lerp(C.lx,o[0],w),sk), lerp(_cT.y,lerp(C.ly+6,y,w),sk), lerp(_cT.z,lerp(C.lz,o[2],w),sk)); }   // (half way between the two of them)
     // (and it is held in somebody's hand, like a holiday film: it is never quite still, it jumps at the thud, and then it goes in for a better look)
     const hb=sk ? W.t-(SL.bumpT==null ? -99 : SL.bumpT) : 99, hz=hb<6 ? Math.min(1,hb/0.14)*Math.exp(-hb*0.75)*sk : 0;
-    if(sk>0.3 && !IN.room){ const g=groundFor(_cT.x,_cT.z,_cT.y+18), u=g+7-_cT.y; C.tu=(C.tu||0)+((u>0 && u<34 ? u : 0)-(C.tu||0))*Math.min(1,8*dt); _cT.y+=C.tu; } else C.tu=0;   // (a table stands between the two of them: over it, not into it)
+    if(sk>0.3 && !IN.room){ const g=groundFor(_cT.x,_cT.z,_cT.y+18), u=g+7-_cT.y; C.tu=(C.tu||0)+((u>0 && u<16 ? u : 0)-(C.tu||0))*Math.min(1,8*dt); _cT.y+=C.tu; } else C.tu=0;   // (a table stands between the two of them: over it, not into it; a beach umbrella is looked under, not climbed over)
     let D=C.dist*(1-0.2*hz), cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
     // (that close to the ground, a rise of the sand or a rail in the lens's way is looked over, rather than the lens pulled in to their feet)
-    if(sk>0.3 && !IN.room){ let up=sp; for(let i=1;i<=6;i++){ const d=D*i/6, x=_cT.x+Math.sin(C.yaw)*d, z=_cT.z+Math.cos(C.yaw)*d, e=(groundFor(x,z,_cT.y+12)+6-_cT.y)/d; if(e<1.7) up=Math.max(up,e<0.45 ? e : e/Math.hypot(1,e)+0.05); } C.up=(C.up||0)+(up-sp-(C.up||0))*Math.min(1,6*dt); sp+=C.up; cp=Math.sqrt(1-Math.min(0.9,sp*sp)); } else C.up=0;
+    if(sk>0.3 && !IN.room){ let up=sp; for(let i=1;i<=6;i++){ const d=D*i/6, x=_cT.x+Math.sin(C.yaw)*d, z=_cT.z+Math.cos(C.yaw)*d, h=groundFor(x,z,_cT.y+12)+6-_cT.y, e=h/d; if(e<1.7 && h<18) up=Math.max(up,e<0.45 ? e : e/Math.hypot(1,e)+0.05); } C.up=(C.up||0)+(up-sp-(C.up||0))*Math.min(1,6*dt); sp+=C.up; cp=Math.sqrt(1-Math.min(0.9,sp*sp)); } else C.up=0;
     // pull in where a building stands between the lens and the bird
     if(IN.room){ inCamT(_cT, r); const q=inCamFit(_cT, C.yaw, C.pitch, D, dt||0.016); D=q[0]; cp=Math.cos(q[1]); sp=Math.sin(q[1]); }
     else { let hit=false; for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundFor(x,z,y)+4>y){ hit=true; if(!(sk>0.3) || C.ht>0.4) D=Math.max(14, D*(f-0.13)); break; } } C.ht=hit ? (C.ht||0)+dt : 0; }   // (filming a fall, it does not dive in for something that is in the way for a blink)

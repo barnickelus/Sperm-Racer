@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='4eda7c9f';window.ACW_CAST='151cff7e';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='c8dee80e';window.ACW_CAST='151cff7e';</script>
 <style>
   @font-face{font-family:'Goudy Bookletter 1911';font-style:normal;font-weight:400;font-display:swap;src:url(ac-fonts/goudy-bookletter-1911-400.woff2) format('woff2');}
   @font-face{font-family:'Josefin Sans';font-style:normal;font-weight:600;font-display:swap;src:url(ac-fonts/josefin-sans-600.woff2) format('woff2');}
@@ -2437,7 +2437,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 31 December 2026 &middot; 4eda7c9f</small>
+    <small class="ed">Version of 31 December 2026 &middot; c8dee80e</small>
   </div>
 </div>
 <script>
@@ -135691,7 +135691,7 @@ ${PPL_87}
     const baseD=(C.mode===1 ? 260 : C.mode===2 ? 46 : air ? 118 : low ? 116 : 86)*C.zoom*(1+0.35*tall), baseP=C.mode===1 ? 0.42 : C.mode===2 ? 0.06 : air ? 0.2+clamp(-B.vy/400,-0.1,0.25) : low ? 0.13+0.12*run+0.03*tall : 0.56+0.1*tall;
     // (a conversation on a roof: the lens steps back and comes down level, to take in him and whoever he is talking to)
     const FC=W.camFocus; if(FC) C.fp=FC; C.fk=(C.fk||0)+(((FC && !air)?1:0)-(C.fk||0))*Math.min(1,1.8*dt); const fk=C.fk>0.002 && C.fp ? C.fk : 0;
-    const BD=lerp(lerp(baseD, ((fk && C.fp[3])||150)*(1+0.3*tall), fk), 80*(1+0.35*tall), sk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(lerp(baseP, fk && C.fp[4]!=null ? C.fp[4] : 0.12, fk), 0.17, sk);   // (in a narrow stair, the lens looks down the well)
+    const BD=lerp(lerp(baseD, ((fk && C.fp[3])||150)*(1+0.3*tall), fk), 80*(1+0.35*tall)*Math.max(1,(C.sep||0)/85), sk)*(IN.room?IN.room.cam:1), BP0=IN.room && IN.room.camP ? IN.room.camP(IN.room, B) : null, BP=BP0!=null ? BP0 : lerp(lerp(baseP, fk && C.fp[4]!=null ? C.fp[4] : 0.12, fk), 0.17, sk);   // (in a narrow stair, the lens looks down the well)
     if(air && idle && !C.drag){ C.dyaw*=Math.max(0,1-1.6*dt); C.dpitch*=Math.max(0,1-1.6*dt); }
     else if(!air && idle && !C.drag && Math.abs(B.v)>4) C.dyaw*=Math.max(0,1-1.2*dt);   // (walking, the lens comes back round behind him, so forward is into the picture; standing, it stays where it was dragged)
     const cy=IN.room && IN.room.camYaw ? IN.room.camYaw(IN.room, B) : null, yaw0=(cy==null ? r.head+Math.PI : cy)+C.dyaw, yawT=SH && sk ? yaw0+wrapA(C.sh.yaw-yaw0)*Math.min(1,sk*1.6) : yaw0;   // (on a spiral stair, the lens stands out in the open well)
@@ -135703,13 +135703,13 @@ ${PPL_87}
     if(snap){ C.lx=r.x; C.ly=ty; C.lz=r.z; }
     const ahead=air ? 18 : 6; _cT.set(C.lx+Math.sin(r.head)*ahead, C.ly+(air?6:9), C.lz+Math.cos(r.head)*ahead);
     if(fk){ const F=C.fp; _cT.set(lerp(_cT.x,(C.lx+F[0])/2,fk), lerp(_cT.y,F[1],fk), lerp(_cT.z,(C.lz+F[2])/2,fk)); }
-    if(sk){ const V=C.sh.S, o=slamHeld(V), y=Math.min(o[1]+5,C.ly+30), w=0.5; _cT.set(lerp(_cT.x,lerp(C.lx,o[0],w),sk), lerp(_cT.y,lerp(C.ly+6,y,w),sk), lerp(_cT.z,lerp(C.lz,o[2],w),sk)); }   // (half way between the two of them)
+    if(sk){ const V=C.sh.S, o=slamHeld(V), y=Math.min(o[1]+5,C.ly+30), w=0.5; C.sep=Math.hypot(o[0]-C.lx,o[2]-C.lz);   /* (the further they stagger from the bird, the further back the lens stands: both stay in the picture) */ _cT.set(lerp(_cT.x,lerp(C.lx,o[0],w),sk), lerp(_cT.y,lerp(C.ly+6,y,w),sk), lerp(_cT.z,lerp(C.lz,o[2],w),sk)); }   // (half way between the two of them)
     // (and it is held in somebody's hand, like a holiday film: it is never quite still, it jumps at the thud, and then it goes in for a better look)
     const hb=sk ? W.t-(SL.bumpT==null ? -99 : SL.bumpT) : 99, hz=hb<6 ? Math.min(1,hb/0.14)*Math.exp(-hb*0.75)*sk : 0;
-    if(sk>0.3 && !IN.room){ const g=groundFor(_cT.x,_cT.z,_cT.y+18), u=g+7-_cT.y; C.tu=(C.tu||0)+((u>0 && u<34 ? u : 0)-(C.tu||0))*Math.min(1,8*dt); _cT.y+=C.tu; } else C.tu=0;   // (a table stands between the two of them: over it, not into it)
+    if(sk>0.3 && !IN.room){ const g=groundFor(_cT.x,_cT.z,_cT.y+18), u=g+7-_cT.y; C.tu=(C.tu||0)+((u>0 && u<16 ? u : 0)-(C.tu||0))*Math.min(1,8*dt); _cT.y+=C.tu; } else C.tu=0;   // (a table stands between the two of them: over it, not into it; a beach umbrella is looked under, not climbed over)
     let D=C.dist*(1-0.2*hz), cp=Math.cos(C.pitch), sp=Math.sin(C.pitch);
     // (that close to the ground, a rise of the sand or a rail in the lens's way is looked over, rather than the lens pulled in to their feet)
-    if(sk>0.3 && !IN.room){ let up=sp; for(let i=1;i<=6;i++){ const d=D*i/6, x=_cT.x+Math.sin(C.yaw)*d, z=_cT.z+Math.cos(C.yaw)*d, e=(groundFor(x,z,_cT.y+12)+6-_cT.y)/d; if(e<1.7) up=Math.max(up,e<0.45 ? e : e/Math.hypot(1,e)+0.05); } C.up=(C.up||0)+(up-sp-(C.up||0))*Math.min(1,6*dt); sp+=C.up; cp=Math.sqrt(1-Math.min(0.9,sp*sp)); } else C.up=0;
+    if(sk>0.3 && !IN.room){ let up=sp; for(let i=1;i<=6;i++){ const d=D*i/6, x=_cT.x+Math.sin(C.yaw)*d, z=_cT.z+Math.cos(C.yaw)*d, h=groundFor(x,z,_cT.y+12)+6-_cT.y, e=h/d; if(e<1.7 && h<18) up=Math.max(up,e<0.45 ? e : e/Math.hypot(1,e)+0.05); } C.up=(C.up||0)+(up-sp-(C.up||0))*Math.min(1,6*dt); sp+=C.up; cp=Math.sqrt(1-Math.min(0.9,sp*sp)); } else C.up=0;
     // pull in where a building stands between the lens and the bird
     if(IN.room){ inCamT(_cT, r); const q=inCamFit(_cT, C.yaw, C.pitch, D, dt||0.016); D=q[0]; cp=Math.cos(q[1]); sp=Math.sin(q[1]); }
     else { let hit=false; for(let i=1;i<=8;i++){ const f=i/8, x=_cT.x+Math.sin(C.yaw)*cp*D*f, y=_cT.y+sp*D*f, z=_cT.z+Math.cos(C.yaw)*cp*D*f; if(groundFor(x,z,y)+4>y){ hit=true; if(!(sk>0.3) || C.ht>0.4) D=Math.max(14, D*(f-0.13)); break; } } C.ht=hit ? (C.ht||0)+dt : 0; }   // (filming a fall, it does not dive in for something that is in the way for a blink)
@@ -150741,7 +150741,7 @@ C|Does it say where to eat?
         if(W.t>(o.hopT||0) && mindFits(o,'hop')){ o.hopT=W.t+1.2; const n=d||1; if(d<0.5){ nx=dz; nz=-dx; } mindAct(o,'hop',_slw.x-nx/n*8,_slw.z-nz/n*8); }
         if(d<9 && L && L.st===1){ const n=d||1, J=clamp(0.35-(-nx/n*b.P.vx-nz/n*b.P.vz),0,(9-d)*2.2*dt)*b.M; BODY.hit(b,-nx/n*J,0,-nz/n*J,Math.max(6,b.P.y/u*0.8),0); } } } }
   // whoever has turned round as they went may sit with their feet to the lens, and be nothing but knees: it walks round them to where they are seen, if there is room to
-  function slamLens(dt){ const X=SL.shot, V=X && X.S, a=V && V.q && V.q.act, b=a && a.body, L=b && b.fl; if(!L || L.st===2 || L.st===-1) return; const d=wrapA(X.yaw-b.yaw); if(X.go==null){ if(L.st!==1) return; X.go=0; if(Math.abs(d)<0.85){ const o=[b.P.x/BODY.U+a.x0,b.P.z/BODY.U+a.z0], y0=V.q.y, bd=Math.atan2(X.B.r.x-o[0],X.B.r.z-o[1]); let bs=9; for(const g of [-0.8,0.8,-1.15,1.15]){ const s=Math.sin(b.yaw+g), c=Math.cos(b.yaw+g), h=Math.abs(wrapA(bd-b.yaw-g)); let n=Math.abs(g-d)*0.6+(h>2.5 || h<0.55 ? 2 : 0); for(let k=16;k<=90;k+=9) if(groundFor(o[0]+s*k,o[1]+c*k,y0+20)>y0+12+k*0.12) n=9; if(n<bs){ bs=n; X.go=g; } } } }
+  function slamLens(dt){ const X=SL.shot, V=X && X.S, a=V && V.q && V.q.act, b=a && a.body, L=b && b.fl; if(!L || L.st===2 || L.st===-1) return; const d=wrapA(X.yaw-b.yaw); if(X.go==null){ if(L.st!==1) return; X.go=0; if(Math.abs(d)<0.85 && (W.cam.sep||0)<55){   /* (who staggered far from the bird before going down is left as they lie: the lens does not go for a walk across the beach) */ const o=[b.P.x/BODY.U+a.x0,b.P.z/BODY.U+a.z0], y0=V.q.y, bd=Math.atan2(X.B.r.x-o[0],X.B.r.z-o[1]); let bs=9; for(const g of [-0.8,0.8,-1.15,1.15]){ const s=Math.sin(b.yaw+g), c=Math.cos(b.yaw+g), h=Math.abs(wrapA(bd-b.yaw-g)); let n=Math.abs(g-d)*0.6+(h>2.5 || h<0.55 ? 2 : 0); for(let k=16;k<=90;k+=9) if(groundFor(o[0]+s*k,o[1]+c*k,y0+20)>y0+12+k*0.12) n=9; if(n<bs){ bs=n; X.go=g; } } } }
     if(X.go){ const e=wrapA(b.yaw+X.go-X.yaw); X.yaw=wrapA(X.yaw+clamp(e,-1.5*dt,1.5*dt)); } }
   function slamTick(dt){ slamApart(dt); slamClear(dt); slamLens(dt); if(SL.list.length && SL.list[0].rec!==PPL.rec) SL.list.length=0; const on=[0,0,0,0], LK=SL.look; let sat=null; LK.y=0;
     for(let i=SL.list.length;i--;){ const E=SL.list[i], q=E.q, a=q.act, b=a && a.body, L=b && b.fl; if(q.away || !q.gA || W.t-E.t0>45){ SL.list.splice(i,1); continue; }
