@@ -39,6 +39,9 @@
     // (its ink: the kit's own does not know the shapes a bird goes through, so it has one that does)
     if(b.h){ const im=inkMat({key:'pgn', vdecl:PGN_VD, vtx:PGN_VX, inkW:0.7}); b.h.material=im; b.h.geometry.setAttribute('aSt',PGN.st); b.h.geometry.setAttribute('aTn',PGN.tn); }
     for(const m of [b.m,b.h]) if(m){ m.count=0; m.instanceMatrix.setUsage(T.DynamicDrawUsage); } PGN.st.setUsage(T.DynamicDrawUsage); PGN.tn.setUsage(T.DynamicDrawUsage); }
+  // a flock set down after the land is laid out (the Lady's yard and her roof: g7b_road); it has dice of its own
+  function pgnAdd(x,z,n,R,y,tame){ const f={x, z, R, n, L:[], y, up:0, home:[x,z], quiet:0, busy:false, tame:!!tame}; let sd=Math.abs(Math.round(x*7+z*13))%2147483646+1; const rn=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; };
+    for(let i=0;i<n;i++){ const a=rn()*6.28, d=Math.sqrt(rn())*R, px=x+Math.cos(a)*d, pz=z+Math.sin(a)*d; f.L.push({x:px, z:pz, y, hd:rn()*6.28, m:'stand', t:rn()*2, tx:px, tz:pz, ph:rn()*6, dn:0, hb:0, fy:0, yaw:0, ty:0, pf:0, sp:9+4*rn(), k:rn()}); } PGN.flocks.push(f); return f; }
   const ERA_SEED=()=>({'1927':19270701,'1929':19291029,'1932':19320708,'1987':19890701}[W.era]||20260701);
   // (blue bars mostly, some dark, a red one, a pied one: how much of the painted colour is kept)
   const PGN_COL=k=>k<0.55 ? [1,1,1] : k<0.78 ? [0.66,0.67,0.72] : k<0.9 ? [1.12,0.78,0.64] : [1.7,1.62,1.5];
@@ -100,7 +103,7 @@
     const N=PGN.near; if(N){ const f=N[1], bd=Math.hypot(f.x-r.x,f.z-r.z), p=f.L[0], at=()=>[p.x,p.y+13,p.z];
       if(f.up>0 && !f.cry){ f.cry=1; if(bd<420 && chatFree() && Math.random()<0.75){ const q=f.L[Math.floor(Math.random()*f.L.length)]; chatStart({l:[[Math.random()<0.5?'a':'b', FRESH.pick(PGN_UP)]]}, {a:()=>[q.x,q.y+13,q.z], b:()=>[q.x,q.y+13,q.z]}); } }
       else if(!f.up && f.cry){ f.cry=0; if(bd<260 && chatFree() && Math.random()<0.6){ chatStart({l:[[Math.random()<0.5?'a':'b', FRESH.pick(PGN_DOWN)]]}, {a:at,b:at}); CHAT.t=Math.max(CHAT.t,7); } }
-      else if(CHAT.t<=0 && !f.up && bd<150 && r.y-f.y<90 && chatFree()){ CHAT.t=16+16*Math.random(); let q=f.L[1]||p; for(const o of f.L) if(o!==p && Math.hypot(o.x-p.x,o.z-p.z)<Math.hypot(q.x-p.x,q.z-p.z)) q=o; chatStart(chatPick(PGN_TALK), {a:at, b:()=>[q.x,q.y+13,q.z]}, ()=>!f.up && Math.hypot(f.x-r.x,f.z-r.z)<260); } }
+      else if(CHAT.t<=0 && !f.up && bd<150 && r.y-f.y<90 && chatFree()){ CHAT.t=16+16*Math.random(); let q=f.L[1]||p; for(const o of f.L) if(o!==p && Math.hypot(o.x-p.x,o.z-p.z)<Math.hypot(q.x-p.x,q.z-p.z)) q=o; chatStart(chatPick(f.lady ? LADY_TALK : PGN_TALK), {a:at, b:()=>[q.x,q.y+13,q.z]}, ()=>!f.up && Math.hypot(f.x-r.x,f.z-r.z)<260); } }
     // the Don's table, with nothing on it
     if(D && CHAT.famT<=0 && chatFree() && D.sal.mode==='perch' && !/^talk|^(meet|job|carry)$/.test(D.stage) && Math.hypot(D.x-r.x,D.z-r.z)<240 && Math.abs(r.y-D.y)<120){ CHAT.famT=13+14*Math.random(); chatStart(chatPick(FAM_TALK), mobAt, ()=>Math.hypot(D.x-r.x,D.z-r.z)<330); }
     // the Captain, to nobody; and the hired hands along for the ride

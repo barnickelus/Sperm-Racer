@@ -460,6 +460,12 @@
   // top and the crash, and a broker's safe; 1932, and an organ pipe; and home. (…In: said on the way in, the first time)
   const ROAD_SAY={
     pipeIn:[['t','It’s dark. I’m not scared. YOU’RE scared.'],['v','I’m always scared. I just don’t advertise.']],
+    // (1987, out to the Lady and back: g7b_road roadFarTick)
+    lady1:[['t','A lady who talks bird. You know what that is, Vin? That’s inside information.'],['v','It’s a lady. With bread.'],['t','Inside. Information.']],
+    lady2:[['v','No neon. No nothin’. Just grass.'],['t','It’s too quiet. Where’s the yellin’?'],['v','I kinda like it.'],['t','Don’t get comfortable. We’re city birds.']],
+    lady3:[['t','Trees. Real ones. Who’s runnin’ this place?'],['v','Nobody. I think that’s the point.']],
+    lady4:[['t','It’s a when. What’s that mean, it’s a when?'],['v','It means we’re goin’ in a pipe, Tony.'],['t','A WHEN. I’m gonna think about that the whole way home.'],['v','Think quiet.']],
+    lady5:[['v','There’s the town. From out here it almost looks like it’s doin’ okay.'],['t','That’s ours, Vin. Someday. All of it.'],['v','You said that about the pier.'],['t','The pier’s included!']],
     pipeShut:[['t','Where’s the pipe? The pipe’s SHUT!'],['v','It says “one way.”'],['t','It says that NOW!']],
     pipeKick:[['t','It’s shut! Who shuts a PIPE?'],['v','I’ve had doors closed on me. Never plumbin’.']],
     walk1:[['t','Everybody’s starin’ at him.'],['v','No. They’re lookin’ past him. That’s the problem.'],['t','...I’m gonna walk next to him.'],['v','Yeah. Me too.']],
@@ -564,9 +570,30 @@
   const ROAD_TALK={
     // 1987: the bread, and the tunnel under the boards
     dotCall:[['dot','You two! With the hair! You want bread, or you want to stand there?']],
-    dotMeet:[['dot','You two look hungry. Everybody’s hungry. Nobody says it.'],['do','bread'],['me','dot1'],['dot','Gerald, manners. That one’s Gerald. He used to be a banker.'],
-      ['dot','I got this loaf down the tunnel. Six dollars! For one loaf! And it’s got seeds in it!'],['mate','dot2'],['dot','Under the boards, where it hums. An old pipe. It goes someplace cold.'],['me','dot3'],
-      ['dot','They say I’m crazy. They walk right past it to buy a pretzel. So who’s crazy?'],['mate','dot4'],['dot','It’s the one way, mind. You go in, you don’t come back out the same hole. And wipe your feet.'],['do','told'],['me','dot5']],
+    // (1987, the Lady: her pigeons at the rail, with no bread these three days; the Deacon, who fishes the meadows back of town;
+    //  and the Lady at her own gate, where the pines begin. To the birds she is the one who knows; people see a crazy bird lady)
+    pgnCall:[['pga','Three days! Three days and no bread!'],['pgb','Ask them. Go on. They get around.']],
+    pgnTell:[['pga','You two. You get around. You seen the Lady?'],['me','lady1'],
+      ['pgb','The Lady! Stands right here. With the bread. Three days she’s not come.'],['pga','Gerald’s not eating. Look at him.'],['mate','lady2'],
+      ['pgb','She talks bird. Not AT birds. Bird.'],['pga','You ask her a thing, she knows it. Where the fish went. Who’s got your spot on the rail.'],
+      ['pgb','She knows a way out of this town. She told Gerald. Gerald didn’t go.'],['me','lady3'],
+      ['pga','We don’t leave the boards. Ask the Deacon. Tall, white, stands in the meadows back of town like he’s in church.'],['do','heard'],['mate','lady4']],
+    pgnStill:[[['pga','The Deacon! In the meadows! Back of town!'],['pgb','And tell her about the bread!']],[['pgb','Tall. White. Doesn’t blink. You can’t miss him.'],['pga','Gerald missed him. Twice.']]],
+    pgnThu:[['pga','Well? You saw her? What did she say?'],['me','lady5'],['pgb','Thursday! Gerald! THURSDAY!']],
+    deaCall:[['dea','Slowly. Slowly. You’ll frighten the minnows.']],
+    deaMeet:[['dea','You’ve come about the Lady. Everything that lands here has come about the Lady.'],['me','dea1'],
+      ['dea','She talks bird. Not pigeon. Not gull. Bird. She told me where the fish were.'],['dea','Under the bridge. Where I wasn’t looking. Eleven years I’d stood here.'],['mate','dea2'],
+      ['dea','One question each. That’s the custom. Don’t waste it on the weather.'],['dea','People drive past her gate with the windows up. We go in a line. Even the geese. The geese!'],['me','dea3'],
+      ['dea','Over the meadows, the way my bill points. Keep on till the pines begin. A tin roof, with every bird in the county on it.'],['do','guide'],['mate','dea4']],
+    deaStill:[[['dea','Still here? The way my bill points. I don’t wave. It’s vulgar.']],[['dea','The pines. A tin roof. Go on. I’m working.'],['me','dea5']]],
+    deaBack:[['dea','She answered? She always answers. It’s never the question you asked.'],['me','dea6']],
+    deaIdle:['Slowly.','There. No. A leaf.','I am fishing. It only looks like standing.','Patience is hunger with manners.','Eleven years. You get a feel for a spot.'],
+    dotMeet:[['dot','You two look hungry. Everybody’s hungry. Nobody says it.'],['do','bread'],['me','dot1'],
+      ['dot','You came about money. Somebody always comes about money.'],['mate','dot12'],['dot','It’s not a where, hon. It’s a when.'],['me','dot13'],
+      ['dot','I got this loaf down the tunnel. Six dollars! For one loaf! And it’s got seeds in it!'],['mate','dot2'],['dot','Back in town. Under the boards, where it hums. An old pipe. It goes someplace cold.'],['me','dot3'],
+      ['dot','They say I’m crazy. They walk right past it to buy a pretzel. So who’s crazy?'],['mate','dot4'],['dot','It’s the one way, mind. You go in, you don’t come back out the same hole. And wipe your feet.'],['do','told'],['me','dot5'],
+      ['dot','And tell Gerald Thursday. He used to be a banker. He likes a date.']],
+    dotIdleFar:['One question each. That’s the custom, not the law.','The owl was first. Then you. Then the geese.','Let the township write. I can’t read without my glasses anyhow.','Bread! It’s bread! What do you want, a menu?','Not you. You had some.'],
     dotStill:[[['dot','Still here? The tunnel won’t come to you.']],[['dot','How old am I? Depends which pipe.']],[['dot','The pigeons won’t go in. Smart. They’ve got it good here.']],[['dot','Eat! You’re skin and feathers.'],['do','bread'],['me','dot7']]],
     dotBack:[['dot','So? Was it cold? I told you it was cold.'],['me','dot6']],
     dotIdle:['Gerald. GERALD. We talked about this.','Bread! It’s bread! What do you want, a menu?','Not you. You had some.','One at a time. You’re not at the casino.'],
@@ -612,7 +639,7 @@
     // Ray in 1987, twenty-eight and in white gloves
     ryMeet:[['ry','Welcome to the Sultana Palace, gentlemen.'],['me','ray11'],['ry','No birds inside. That’s the rule. But nobody said a thing about shrimp.'],['mate','ray12'],['ry','I’ve held a lot of doors, and I never let one slam.']],
     ryKnow:[['ry','Everything all right, gentlemen? You look like you’ve seen a ghost.'],['me','ray13'],['mate','ray14'],['ry','I’ll keep an eye out for you, then. It’s what I do.']],
-    ryIdle:['Good afternoon. Watch your step.','Welcome in. Mind the bird.'] };
+    ryIdle:['Good afternoon. Watch your step.','Welcome in. Mind the bird.','No bread lady at the rail this week. Folks walk wide of her. She never once walked wide of me.'] };
 
   // ---------- A NEW YEAR, AND NOBODY TELLS THEM ----------
   // They crawl out of a hole and do not know where they are, let alone when. What they see sets them guessing, and guessing

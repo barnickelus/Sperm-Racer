@@ -81,6 +81,15 @@
     {y:['26'],l:[['b','How come it’s so quiet down that end?'],['a','They closed it.'],['b','The boardwalk?'],['a','The reason.']]},
   ];
   // (sent up in a cloud by a bird coming in low; and down again)
+  // on the Lady's roof and in her yard, where the pines begin (1987): they have come to ask her something, and wait their turn
+  const LADY_TALK=[
+    {l:[['a','What number are you?'],['b','Forty-one.'],['a','You’ll be seen by Friday.']]},
+    {l:[['b','What are you asking her?'],['a','Where my brother went.'],['b','You asked that last week.'],['a','He’s still gone.']]},
+    {l:[['a','She told my cousin where the bakery truck stops.'],['b','And?'],['a','He’s enormous now.']]},
+    {l:[['b','Don’t ask her about the weather. She hates that.'],['a','What if I need the weather?'],['b','Look up.']]},
+    {l:[['a','The people next door think she’s nuts.'],['b','The people next door feed nobody.']]},
+    {l:[['b','She never gets it wrong?'],['a','Once. She said so herself. Nobody else noticed.']]},
+    {l:[['a','A goose came all the way from Canada.'],['b','What did he ask?'],['a','Directions.']]} ];
   const PGN_UP=['Every time! Every single time with this guy!','We just sat down!','Real mature!','Who does that?','You fly like you drive!','My pretzel!','Go, go, go! Why are we going?','I had a system!','That was a full bagel!','Oh, big man! Scaring pigeons!'];
   const PGN_DOWN=['Okay. Same spot?','Everybody good? Count off.','What were we doing?','Nobody saw that.','I meant to do that.','New rule. We ignore him.'];
   // at the Don's table, when there is no business on it: overheard by whoever sits near

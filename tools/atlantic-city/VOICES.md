@@ -397,6 +397,7 @@ How it is heard: the talk nearest the ear, within 255 units, is spoken through t
 | wren | Miss Wren, the taffy cart | bf_isabella 46%, af_heart | bright, a tune that rises |
 | walter | Walter Finch, 1987 | am_michael 62%, bm_george | a creak, unhurried |
 | cora | Cora, on the sand in 1987 | af_river 60%, af_bella | low, dry, in no hurry |
+| deacon | the Deacon, an old egret in the meadows, 1987 | bm_daniel 58%, am_onyx, a little am_santa | deep, exact, slow, long rests |
 | robin | Robin Finch, today | af_heart 58%, af_jessica | quick and plain |
 | mac | Mac, the old soldier, 1927 and 1929 | am_santa 50%, am_onyx | grain and creak, long rests |
 | dee | Dee, today | af_kore 58%, af_nova | lower, a little grain |

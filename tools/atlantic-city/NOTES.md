@@ -12,6 +12,34 @@ Edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e` (the next vers
 (`8aa8c1e` after it changes these notes only). After: 1,576 files on the site the same as the copy; all five years opened and played there, the voices, and the racing game, without an error.
 Where an entry below says "not live", it was so when written. Before that: live since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
+## 2026-12-31, thirty-seventh round: the Lady is far off, and has to be found (not live)
+
+**His words:** "I think the woman who tells about the tunnel is too close.  I think some how they hear about a woman who speaks bird and a bird or birds tell about her as someone who can help.  This could be one of the first objectives and they have
+to find someone who can help them find her. They might have to travel across the city over to the pone barrens or something to find her. These are just ideas." And while I worked: "Maybe some of the other birds treat her like an oracle.  But to
+humans she still seems like a crazy bird lady".
+
+**What I chose** (mine, to be put to him; he said "just ideas"). In 1987, until she has told them of the tunnel, Dottie is not at her rail.
+
+1. **Her pigeons are, with no bread these three days** (`ladyPgnTick`, `ROAD_TALK.pgnCall/pgnTell/pgnStill/pgnThu`). They call out as the two come by; landed among, they tell of "the Lady", who talks bird and knows things, and send them to the Deacon. The errand line starts there.
+2. **The Deacon** (`makeDeacon`, `deaTick`): an old great egret with a black ribbon and wire spectacles, fishing in the shallows of the meadows back of town, about three quarters of a minute's flight. He is who helps them find her: one question each
+   is the custom, even the geese line up, people drive past her gate with the windows up (Vinny: "People say she’s nuts and the geese line up. I’m goin’ with the geese."); and he gives the way with his bill. No railroad is named: none runs that way on the map.
+3. **Her place, where the pines begin** (`buildLadyPlace`, about another minute's flight over the meadows): a tin-roofed house with every bird in the county on it, feeders, a bird bath, the township's post ("DO NOT FEED THE BIRDS / BY ORDER OF THE
+   TOWNSHIP"), her own board on the fence ("BIRDS WELCOME / PEOPLE BY APPOINTMENT"), a letter box with more in it than fits, smoke from the stove pipe. The birds there wait their turn and talk about it (`LADY_TALK`); the roof can be stood on.
+   She knows what they came to ask ("It’s not a where, hon. It’s a when."), tells them of the pipe back in town, and sends word to Gerald that she is in Thursday. The pigeons hear it when the two get back.
+- **To birds an oracle, to people a crazy bird lady**, and written with dignity: nothing she says is wrong, the township and the neighbours are the ones who look small. Young Ray has a line for her ("She never once walked wide of me.").
+- The two talk it over in flight, out and back (`ROAD_SAY.lady1`–`lady5`, once each, by where they are). Whoever finds the Deacon or the Lady without the step before is told all the same. A game already told is as it was: she is at her rail, and the
+  far place stands there with its birds.
+- **How it is built.** `ROAD.heard`, `ROAD.guide` (saved with the rest). The far things are made in `roadFar()`, after `buildLand()`, since the far ground is not known before; the new flocks come by `pgnAdd`, with dice of their own, so the town's
+  dice are drawn as often as before. `ROAD_WHO` has the Deacon and the two pigeons as speakers; `roadSay` takes each speaker's own height and card. After a set talk the speaker waits 12 s before an idle line (the Deacon used to say "Slowly." right
+  after giving the way).
+- **Voices:** a new voice, `deacon` (bm_daniel 58%, am_onyx, a little am_santa; slow, deep; measured for clearness as the check asks). 103 new takes with the free local voice maker in the usual accents: Tony 23, Vinny 22, the two pigeons 35, the
+  Deacon 15, Dottie 7, young Ray 1. `story-lines.mjs` reads the Deacon and the pigeons out of `ROAD_TALK`; `flock-lines.mjs` reads `LADY_TALK`. The recogniser heard words in every take (worst are Tony's, as always, his accent). I cannot hear them.
+- **A card under the errand's panel** (found on the way; in every year): a speech card whose right end ran in under the panel is now moved left, clear of it (`jobRect` in `g_life.js`), never further than its own half.
+- **Tested** in a real browser (scratch `lady38.js`): from a new game the errand goes pigeons → Deacon → Lady → the pipe ("Back in town" while far off), with every set line said in order and no error; the bird stands on the tin roof.
+  `check-all.mjs` passes.
+- **Open:** his eye and ear on all of it: whether the flights are too long or too short (about 45 s and 70 s at cruising speed), the egret as the helper, the Lady's lines. The egret is hard to see when the bird you fly lands straight in front of
+  him (the camera is behind your bird). City remarks ("Nice car, right?") can still come up over the meadows. The browser tests on this commit.
+
 ## 2026-12-31, thirty-sixth round: the waltz's other dresses come round now and then (not live)
 
 His words, after hearing the five variations: "I still like the original as the main theme.  We could use the other versions periodically. I like the hiphop darius version. The 87 rock version could use some work. Hold off on the backwards and right to
