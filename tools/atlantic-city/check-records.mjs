@@ -49,6 +49,7 @@ rule(page.includes(Object.values(T)[0]?.f||'?'), 'the page does not carry the re
 // (when home moved from 1989 to 1987 the pieces were renamed and their files were not: the lounges, the arcade and the record shop fell silent)
 { const own=page.match(/const PIECES=(\{.*?\}\});/), here2=new Set(readdirSync(here('../../ac-music/')).filter(f=>f.endsWith('.mp3'))); rule(own,'the page has no table of its music');
   if(own){ const P=JSON.parse(own[1]); for(const [k,v] of Object.entries(P)){ rule(here2.has(v.f), 'music '+k+': no file '+v.f); here2.delete(v.f); } const sc=page.match(/const P=(\{"27".*?\}\});/); rule(sc,'the page has no table of its theme'); if(sc) for(const [k,v] of Object.entries(JSON.parse(sc[1]))) for(const f of [v.bed,v.tune]){ rule(here2.has(f),'theme '+k+': no file '+f); here2.delete(f); }   // (g_score.js)
+    { const al=page.match(/const ALT=(\{.*?\}\]\});/); rule(al,'the page has no table of the theme\'s other dresses'); if(al){ const seen=new Set(); for(const [k,v] of Object.entries(JSON.parse(al[1]))) for(const d of v) for(const f of [d.bed,d.tune]){ rule(here2.has(f) || seen.has(f),'theme '+k+' as '+d.n+': no file '+f); here2.delete(f); seen.add(f); } } }
     for(const f of here2) rule(false,'music: nothing plays '+f);
     const src=readFileSync(here('./g_music.js'),'utf8'); for(const m of src.matchAll(/\bat\('([a-z0-9]+)'/g)) rule(P[m[1]], 'g_music.js plays '+m[1]+', which is not in the table'); } }
 if(bad.length){ for(const b of bad) console.log('Broken rule: '+b); process.exit(1); }

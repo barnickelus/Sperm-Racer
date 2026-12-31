@@ -12,6 +12,25 @@ Edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e` (the next vers
 (`8aa8c1e` after it changes these notes only). After: 1,576 files on the site the same as the copy; all five years opened and played there, the voices, and the racing game, without an error.
 Where an entry below says "not live", it was so when written. Before that: live since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
+## 2026-12-31, thirty-sixth round: the waltz's other dresses come round now and then (not live)
+
+His words, after hearing the five variations: "I still like the original as the main theme.  We could use the other versions periodically. I like the hiphop darius version. The 87 rock version could use some work. Hold off on the backwards and right to
+left or upside down for now".
+
+- **The theme stays the theme** (`g_score.js`). After it has gone round `EVERY` (5) times, another dress of the same waltz is played once through in its place and then the theme comes back (`ALT`, by year). It begins only at the end of a time round, and
+  not while anybody talks, indoors, or where a place has music of its own; it is fetched only then (two files of 0.86 MB). The same rules hold for it as for the theme: its tune is its own file and stops for talk, the bed sinks, a place's music silences it.
+  If its files cannot be had the theme goes on as before.
+- **Which, where:** the hip-hop version, in 1987 and in the winter of 2027. My choice, to be put to him: he asked for it as a "1987 version", and 2027 is where an 808 belongs; the old years keep to their own instruments. The rock version is not in the
+  game until he likes it. The three he said to hold off are not in the game.
+- **The hip-hop version for the game** (`GAME=1 python3 -B music/variations.py OUT hiphop`): the same piece he heard, written as bed and tune (the tune's strings, piano and choir have channels of their own now), each stem as loud as in the piece
+  heard whole, the bed through the theme's own scoop where words live, at the theme's loudness. `check-records.mjs` knows the new table: every file named is there, and nothing in `ac-music/` is unplayed.
+- **Rock, take 2** (to hear; not in the game): the guitars are a clean and a muted guitar through an amplifier made in the script (two stages, worked at twice the rate, a loudspeaker's filter) in place of the sound bank's ready-made distortion, whose
+  chords are single distorted notes added up; the snare and toms have a big room shut off a third of a second after each stroke; the lead is slid up into its held notes and shaken on them (pitch bend and the wheel, written by `midi_ctl`; measured within
+  3 cents of true); the three beats land 3-3-2 as in the hip-hop version instead of square; 130 to the minute; the quiet part has a clean guitar and the bright electric piano of those years.
+- **Tested** in a real browser on the real clock (scratch `alt37.js`): 1987 and 2027, from a quiet spot: the theme, then the hip-hop version when due, then the theme again when its time is up, no error; in 1927 nothing changes. `acScore.due()` and
+  `.skip(s)` are there for that test only.
+- **Open:** his ear on how often (5 times round is about five minutes of theme, then 2:23 of the other); whether hip-hop belongs in both years; rock take 2.
+
 ## 2026-12-31, thirty-fifth round: who is heard over whom, a loading bar, a lighter crowd, lamplight at night (not live)
 
 **His words, having seen the film of the collisions:** "I liked the collision in the video.

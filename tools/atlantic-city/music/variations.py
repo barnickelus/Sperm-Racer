@@ -9,7 +9,8 @@
 
 The notes are THEME and WALTZ of score.py; everything else is made here by rule and seed. No melody, arrangement or
 recording is taken from anywhere: the racing game's record gives the hip-hop version its manner only, not a note.
-usage: python3 -B variations.py OUTDIR rock|hiphop|back|upside ...     (CHECK=1 looks through the written notes only)"""
+usage: python3 -B variations.py OUTDIR rock|hiphop|back|upside ...     (CHECK=1 looks through the written notes only;
+       GAME=1 writes the two files the game plays, the bed and the tune, to be copied into ac-music/ under names that carry a hash)"""
 import sys, os, subprocess, wave, random
 sys.path.insert(0, os.environ.get('AC_MUSIC') or os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -108,94 +109,123 @@ def third_above(q, key=0):
 
 
 # ---------------------------------------------------------------- 1987, a rock band
+def express(p, ch):
+    """a guitarist's left hand: a held note is slid up into, and shaken once it has sounded a while"""
+    bend = lambda semi: bytes([0xE0 | ch, (8192 + int(semi / 2 * 8191)) & 0x7f, (8192 + int(semi / 2 * 8191)) >> 7])
+    out, prev = [], -9
+    for b, d, q, v in sorted(p.s.ch[ch]['ev']):
+        out.append((b - .04, bend(0)))
+        out.append((b - .04, bytes([0xB0 | ch, 1, 0])))
+        if d >= 2 or (b - prev > .4 and d >= 1):
+            out.append((b - .03, bend(-1)))
+            for k in range(1, 6):
+                out.append((b + k * .04, bend(-1 + k / 5)))
+        if d >= 1.75:
+            for k in range(6):
+                out.append((b + .8 + k * .1, bytes([0xB0 | ch, 1, k * 15])))
+        prev = b + d
+    p.ctl[ch] = out
+
+
 def rock():
-    P = (0, 1, 2)
+    P = (0, 1.5, 3)
     A, B = bars4(WALTZ[:16], P), bars4(WALTZ[16:], P)
-    form = [('intro', ['C', 'F', 'C', 'G']), ('A1', A), ('B1', B), ('A2', A), ('solo', ['Am', 'Am', 'Em', 'Em', 'F', 'F', 'G', 'A7']),
+    form = [('intro', ['C', 'C', 'F', 'G']), ('A1', A), ('B1', B), ('A2', A), ('solo', ['Am', 'Am', 'Em', 'Em', 'F', 'F', 'G', 'A7']),
             ('A3', [up(c) for c in A]), ('coda', ['G', 'A', 'D', 'D', 'D'])]
-    p = Piece('rock', 124, 4, form, C.MAJOR, 1987, 2)
+    p = Piece('rock', 130, 4, form, C.MAJOR, 1987, 2)
     s, at = p.s, p.at
     th = four(THEME, P)
-    s.inst(0, 30, 92, 64, 30, jit=4)      # rhythm guitar, power chords
-    s.inst(1, 29, 96, 64, 60, jit=8)      # the lead
-    s.inst(2, 34, 100, 64, 10, jit=4)     # a picked bass
-    s.inst(3, 50, 60, 64, 70, jit=0)      # a synthesizer's strings, far back
-    s.inst(4, 62, 84, 64, 60, jit=8)      # a synthesizer's brass answers
-    s.inst(5, 29, 80, 64, 60, jit=9)      # a second guitar, in thirds
-    s.inst(9, 16, 100, 64, 50, jit=3)     # the big kit
+    s.inst(0, 28, 100, 64, 0, jit=3)      # the rhythm guitar, the heel of the hand on the strings (the amplifier is made below)
+    s.inst(6, 27, 100, 64, 0, jit=4)      # the same guitar, let ring
+    s.inst(1, 30, 100, 64, 0, jit=7)      # the lead
+    s.inst(5, 30, 90, 64, 0, jit=8)       # a second lead, in thirds
+    s.inst(2, 34, 100, 64, 0, jit=4)      # a picked bass
+    s.inst(3, 50, 70, 64, 0, jit=0)       # a synthesizer's strings, far back
+    s.inst(4, 62, 90, 64, 0, jit=6)       # a synthesizer's brass
+    s.inst(7, 5, 90, 64, 0, jit=5)        # the bright electric piano of those years
+    s.inst(8, 27, 90, 64, 0, jit=6)       # a clean guitar for the quiet part
+    s.inst(9, 16, 100, 64, 0, jit=3)      # the big kit
     D = lambda b, q, v: s.n(9, b, .2, q, v)
+    H = (0, 1.5, 3)
     for bar in range(p.n):
         sec, b0, k0 = p.sec[bar], bar * 4, bar - at[p.sec[bar]]
-        drive = sec in ('A1', 'A2', 'solo', 'A3')
+        op = sec in ('A2', 'solo', 'A3')
+        drive = op or sec == 'A1'
         fill = p.last(bar) and sec != 'coda'
-        loud = {'A1': 0, 'A2': 8, 'solo': 8, 'A3': 14}.get(sec, 0)
-        # ---- guitar, bass, strings
+        # ---- guitars, bass, keys
         if sec == 'coda' and k0 >= 2:
             if k0 == 2:
                 r = p.root(b0, 40)
-                for q in (r, r + 7, r + 12):
-                    s.n(0, b0, 7.6, q, 96)
-                    s.n(0, b0 + 8, 2.5, q, 104)
+                for q in (r, r + 7, r + 12, r + 19):
+                    s.n(6, b0, 7.6, q, 104)
+                    s.n(6, b0 + 8, 3, q, 112)
                 s.n(2, b0, 7.6, p.root(b0, 28), 100)
-                s.n(2, b0 + 8, 2.5, p.root(b0, 28), 106)
+                s.n(2, b0 + 8, 3, p.root(b0, 28), 108)
                 for q in p.tones(b0, 62, 78, 3):
-                    s.n(3, b0, 10.5, q, 56)
-        elif drive:
+                    s.n(3, b0, 11, q, 60)
+                    s.n(4, b0 + 8, 1.2, q, 96)
+        elif drive or sec == 'intro':
             for k in range(8):
                 b = b0 + k * .5
                 r = p.root(b, 40)
-                open_ = sec != 'A1' or (k0 % 4 == 3 and k >= 4)
-                for q in (r, r + 7) + ((r + 12,) if open_ or k % 4 == 0 else ()):
-                    s.n(0, b, .46 if open_ else .28, q, (88 if k % 2 == 0 else 72) + loud // 2)
-                bq = p.root(b, 28, True)
-                s.n(2, b, .44, bq + (12 if k == 7 and k0 % 2 else 0), (96 if k % 2 == 0 else 84))
-        else:
-            for h in range(2):
-                b = b0 + h * 2
-                if h and s.at(b)[1] == s.at(b0)[1] and sec != 'B1':
-                    continue
-                r = p.root(b, 40)
-                ln = 1.95 if (sec == 'B1' or s.at(b0 + 2)[1] != s.at(b0)[1]) else 3.9
-                for q in (r, r + 7, r + 12):
-                    s.n(0, b, ln, q, 86 if sec != 'B1' else 76)
-                s.n(2, b, ln * .96, p.root(b, 28, True), 96)
-            if sec == 'B1':
-                s.n(2, b0 + 3.5, .45, p.root(b0 + 3.5, 28, True) + 7, 80)
+                on = (k * .5) in H
+                if not (op and on):
+                    for q in (r, r + 7):
+                        s.n(0, b, .3, q, (88 if k % 2 == 0 else 72) - (14 if op else 0))
+                if sec != 'intro' or k0 >= 2:
+                    s.n(2, b, .44, p.root(b, 28, True) + (12 if k == 7 and k0 % 2 else 0), 98 if k % 2 == 0 else 84)
+            if sec != 'intro' or k0 >= 2:
+                for i, h in enumerate(H):
+                    r = p.root(b0 + h, 40)
+                    ln = ((H + (4,))[i + 1] - h) * .95 if op else .5
+                    for q in (r, r + 7, r + 12):
+                        s.n(6, b0 + h, ln, q, 104 if op else 96)
+        elif sec == 'B1':
+            vv = p.tones(b0, 52, 72, 4)
+            for k, i in enumerate((0, 1, 2, 3, 2, 1, 2, 1)):
+                s.n(8, b0 + k * .5, 1.4, vv[i % len(vv)], 70 if k else 80)
+            for i, q in enumerate(p.tones(b0, 60, 79, 4)):
+                s.n(7, b0 + i * .03, 3.8, q, 62)
+            s.n(2, b0, 2.3, p.root(b0, 28, True), 92)
+            s.n(2, b0 + 2.5, 1.3, p.root(b0, 28, True), 80)
+        elif sec == 'coda':
+            r = p.root(b0, 40)
+            for q in (r, r + 7, r + 12):
+                s.n(6, b0, 3.8, q, 104)
+            s.n(2, b0, 3.8, p.root(b0, 28), 100)
         if not (sec == 'coda' and k0 >= 2):
-            for h in range(2):
-                b = b0 + h * 2
-                if h and s.at(b)[1] == s.at(b0)[1]:
-                    continue
-                ln = 2 if s.at(b0 + 2)[1] != s.at(b0)[1] else 4
-                for q in p.tones(b, 62, 78, 3):
-                    s.n(3, b, ln * .98, q, 52 + loud // 3)
+            for q in p.tones(b0, 62, 78, 3):
+                s.n(3, b0, 3.95, q, {'intro': 40 + k0 * 6, 'B1': 60}.get(sec, 52))
         # ---- the kit
-        if p.first(bar) or (drive and k0 % 4 == 0 and sec != 'A1') or (sec == 'A3' and k0 % 2 == 0):
-            D(b0, 49, 104)
+        if (p.first(bar) and sec != 'intro') or (op and k0 % 4 == 0) or (sec == 'A3' and k0 % 2 == 0):
+            D(b0, 49, 106)
         if sec == 'intro':
-            D(b0, 36, 108)
-            if bar < 3:
-                for k in range(4):
-                    D(b0 + k, 42, 62)
-                D(b0 + 2.5, 36, 84)
-            else:
-                for k in range(12):
-                    D(b0 + 1 + k * .25, 38 if k < 6 else (50, 48, 47, 45, 43, 41)[k - 6], 66 + k * 4)
+            for k in range(4):
+                D(b0 + k, 36, 96 + k0 * 4)
+                D(b0 + k, 42, 64)
+            if k0 >= 2:
+                D(b0 + 1, 38, 96)
+                if k0 == 2:
+                    D(b0 + 3, 38, 100)
+            if k0 == 3:
+                for k, q in enumerate((38, 38, 50, 50, 48, 48, 45, 43)):
+                    D(b0 + 2 + k * .25, q, 84 + k * 4)
         elif sec == 'coda':
             if k0 < 2:
                 D(b0, 36, 110)
-                D(b0 + 2, 38, 108)
-                D(b0 + 3, 38, 96)
-                D(b0 + 3.5, 38, 104)
-                D(b0, 49, 100)
+                D(b0, 49, 102)
+                D(b0 + 2, 38, 110)
+                D(b0 + 3, 38, 98)
+                D(b0 + 3.5, 38, 106)
             elif k0 == 2:
-                D(b0, 36, 112)
+                D(b0, 36, 114)
                 for k in range(24):                                   # a roll on the low toms, growing, under the held chord
                     D(b0 + 2 + k * .25, 43 if k % 4 < 2 else 41, 52 + k * 2.3)
             elif k0 == 4:
-                D(b0, 36, 118)
-                D(b0, 49, 114)
-                D(b0, 57, 106)
+                D(b0, 36, 120)
+                D(b0, 49, 116)
+                D(b0, 57, 108)
+                D(b0, 38, 116)
         else:
             half = sec == 'B1'
             for k in range(8):
@@ -203,20 +233,20 @@ def rock():
                     break
                 if half:
                     if k % 2 == 0:
-                        D(b0 + k * .5, 51, 70 if k % 4 == 0 else 58)
+                        D(b0 + k * .5, 51, 72 if k % 4 == 0 else 58)
                 else:
-                    D(b0 + k * .5, 46 if (k == 7 and k0 % 2 and sec != 'A1') else 42, 74 if k % 2 == 0 else 56)
-            for b, v in ((0, 108), (1.5, 70)) if half else ((0, 110), (2, 104), (2.5, 80 if k0 % 2 else 0), (1.5, 78 if sec == 'A3' else 0)):
+                    D(b0 + k * .5, 46 if (k == 7 and k0 % 2 and op) else 42, 78 if k % 2 == 0 else 58)
+            for b, v in ((0, 108), (1.5, 72)) if half else ((0, 112), (1.5, 98), (2.5, 84 if (op and k0 % 2) else 0)):
                 if v and not (fill and b >= 2):
                     D(b0 + b, 36, v)
             for b in ((2,) if half else (1, 3)):
                 if not (fill and b >= 2):
-                    D(b0 + b, 38, 112)
+                    D(b0 + b, 38, 116)
             if fill:
                 for k, q in enumerate((38, 38, 50, 50, 48, 47, 45, 43) if not half else (38, 38, 38, 38, 50, 48, 45, 43)):
-                    D(b0 + 2 + k * .25, q, 84 + k * 4)
+                    D(b0 + 2 + k * .25, q, 86 + k * 4)
     # ---- the tune
-    pats = [[(0, 1.5), (1.5, 1.5), (3, 1), (4, 3), (8, 1), (9, 1), (10, 1), (11, 1), (12, 3.5)], [(1, 1), (2, 1), (3, 1), (4, 2.5), (6.5, 1.5), (8, 6)]]
+    pats = [[(0, 1.5), (1.5, 1.5), (3, 1), (4, 3), (8, 1.5), (9.5, 1.5), (11, 1), (12, 3.5)], [(1.5, 1.5), (3, 1), (4, 1.5), (5.5, 2.5), (8, 6)]]
 
     def harm(a, b, d, q, k=0):                                        # a third above; a held note goes to the chord's own note instead of rubbing against it
         h = third_above(q)
@@ -224,35 +254,49 @@ def rock():
         if d >= 2 and (h + k) % 12 not in pcs:
             h = next(x for x in range(q + 3, q + 12) if (x + k) % 12 in pcs)
         return h
+
     for b, d, q in th:
-        s.n(1, at['A1'] * 4 + b, d * .97, q, 96)
-        s.n(1, at['A2'] * 4 + b, d * .97, q, 100)
-        s.n(5, at['A2'] * 4 + b, d * .97, harm(at['A2'] * 4, b, d, q), 78)
-    for i in range(4):
-        s.melody(4, at['B1'] + i * 4, pats[i % 2], 62, 79, vel=88, arch=(0, 5, 1), legato=.96)
+        s.n(1, at['A1'] * 4 + b, d * .97, q, 98)
+        s.n(1, at['A2'] * 4 + b, d * .97, q, 102)
+        s.n(5, at['A2'] * 4 + b, d * .97, harm(at['A2'] * 4, b, d, q), 80)
+    for i in range(4):                                                # the quiet part: the lead answers itself, lower, by the rules
+        s.melody(1, at['B1'] + i * 4, pats[i % 2], 60, 77, vel=92, arch=(0, 5, 1), legato=.97, strong_beats=(0, 1.5, 3))
     run = [(k * .5, .5) for k in range(6)] + [(3, 1)] + [(4 + k * .5, .5) for k in range(4)] + [(6, 2)]
     for i in range(3):                                                # the solo: eighths that climb, by the rules
-        s.melody(1, at['solo'] + i * 2, run, 72 - p.tr + i * 2, 88 - p.tr + i * 2, vel=100, arch=(0, 7, 1), legato=.98)
+        s.melody(1, at['solo'] + i * 2, run, 72 - p.tr + i * 2, 88 - p.tr + i * 2, vel=104, arch=(0, 7, 1), legato=.98)
     c = at['solo'] * 4 + 24                                           # and up the dominant of the new key
     for k, q in enumerate((69, 73, 76, 79, 81, 85, 88, 91)):
-        s.n(1, c + k * .5, .5 if k < 7 else 4.4, q - p.tr + 0, 104)
+        s.n(1, c + k * .5, .5 if k < 7 else 4.4, q - p.tr, 108)
     s.key = C.pc('D')
     for b, d, q in th:
-        s.n(1, at['A3'] * 4 + b, d * .97, q + 2, 106)
-        s.n(5, at['A3'] * 4 + b, d * .97, harm(at['A3'] * 4, b, d, q, 2) + 2, 84)
+        s.n(1, at['A3'] * 4 + b, d * .97, q + 2, 108)
+        s.n(5, at['A3'] * 4 + b, d * .97, harm(at['A3'] * 4, b, d, q, 2) + 2, 86)
         if d >= 2:
-            s.n(4, at['A3'] * 4 + b, d * .9, q + 2 - 12, 70)
+            s.n(4, at['A3'] * 4 + b, d * .9, q + 2 - 12, 76)
+    for bar in range(at['A3'], at['A3'] + 16, 2):                     # the brass punches the 3-3-2 every other bar
+        for h in H:
+            for q in p.tones(bar * 4 + h, 60, 76, 3):
+                s.n(4, bar * 4 + h, .3, q, 84)
     c = at['coda'] * 4
-    for b, d, q, v in [(0, 1, 71, 100), (1, 1, 74, 100), (2, 2, 79, 104), (4, 1, 73, 100), (5, 1, 76, 102), (6, 2, 81, 106), (8, 7.6, 86, 108), (16, 2.5, 86, 110)]:
+    for b, d, q, v in [(0, 1.5, 71, 102), (1.5, 1.5, 74, 102), (3, 1, 79, 106), (4, 1.5, 73, 102), (5.5, 1.5, 76, 104), (7, 1, 81, 108), (8, 7.6, 86, 110), (16, 3, 86, 112)]:
         s.n(1, c + b, d * .98, q, v)
-    for b, d, q in [(8, 7.6, 78), (8, 7.6, 81), (16, 2.5, 81)]:
-        s.n(5, c + b, d, q, 84)
+    for b, d, q in [(8, 7.6, 78), (8, 7.6, 81), (16, 3, 81)]:
+        s.n(5, c + b, d, q, 86)
+    p.ctl = {}
     p.lead, p.others = [1, 5, 4], [3]
-    p.air = 1.5
-    p.mix = [('drums', [9], 1.0, dict(lo=35, hi=13000, rev=(1.3, .30))), ('bass', [2], .70, dict(lo=35, hi=5000)),
-             ('rhythm', [0], .74, dict(lo=70, hi=6500, drive=1.6, rev=(.9, .10))), ('pad', [3], .26, dict(lo=150, hi=9000, rev=(2.2, .35))),
-             ('lead', [1, 5], .86, dict(lo=180, hi=7500, drive=1.2, rev=(1.9, .30), echo=(.363, .22))), ('brass', [4], .58, dict(lo=120, hi=9000, rev=(1.6, .28)))]
-    return p.done()
+    p.tunech = {1, 5, 4}
+    p.air = 1.0
+    hit = lambda ev: ev[2] in (38, 40, 41, 43, 45, 47, 48, 50)
+    p.mix = [('kit', [9], 1.0, dict(lo=35, hi=14000, rev=(.6, .10), keep=lambda ev: not hit(ev))),
+             ('snare', [9], .92, dict(lo=90, hi=12000, gate=(1.7, 1.3, .30), keep=hit)),
+             ('bass', [2], .66, dict(lo=35, hi=4500)),
+             ('rhythm', [0, 6], .84, dict(amp=(11, 4600))), ('clean', [8], .40, dict(lo=120, hi=8000, rev=(1.6, .25))),
+             ('pad', [3], .22, dict(lo=150, hi=9000, rev=(2.2, .35))), ('keys', [7], .34, dict(lo=150, hi=9000, rev=(1.6, .25))),
+             ('lead', [1, 5], .92, dict(amp=(3.2, 5200), rev=(1.9, .26), echo=(.346, .20))), ('brass', [4], .46, dict(lo=120, hi=9000, rev=(1.6, .28)))]
+    p.done()
+    express(p, 1)
+    express(p, 5)
+    return p
 
 
 # ---------------------------------------------------------------- hip-hop, in the manner of Darius King's record
@@ -275,6 +319,9 @@ def hiphop():
     s.inst(7, 47, 100, 64, 60, jit=3)     # timpani
     s.inst(8, 53, 86, 64, 80, jit=6)      # voices, "ooh"
     s.inst(9, 25, 100, 64, 20, jit=2)     # the 808 kit
+    s.inst(10, 48, 96, 64, 60, jit=4)     # (the tune's own strings, piano and choir: apart from the chords', so the game can stop the tune for talk)
+    s.inst(11, 0, 92, 64, 40, jit=6)
+    s.inst(12, 52, 84, 64, 80, jit=0)
     D = lambda b, q, v: s.n(9, b, .2, q, v)
     sub = []                              # the 808 itself is made below, so that it can slide: (beat, beats, sounding note, slide to)
     lowpc = lambda b: 36 + ((s.at(b)[1][2] + p.tr) - 36) % 12
@@ -400,7 +447,7 @@ def hiphop():
     # ---- the tune
     grid = lambda b, d: [t for bar in range(int(b // 4), int((b + d) // 4) + 1) for t in (bar * 4, bar * 4 + 1.5, bar * 4 + 3) if b < t < b + d - .2]
 
-    def stabs(a, vel, ch=0, tr=12):
+    def stabs(a, vel, ch=10, tr=12):
         for b, d, q in th:
             s.n(ch, a + b, min(d * .9, .5), q + tr, vel)
             for t in grid(b, d):                                      # a held note is struck again on the 3-3-2, as a chopped sample would be
@@ -409,8 +456,8 @@ def hiphop():
     a = at['hook1'] * 4
     stabs(a, 112)
     for b, d, q in th:
-        s.n(2, a + b, d * .6, q, 86)
-        s.n(2, a + b, d * .6, q + 12, 66)
+        s.n(11, a + b, d * .6, q, 86)
+        s.n(11, a + b, d * .6, q + 12, 66)
     pv = [[(0, 1.5), (1.5, 1.5), (3, 1), (4, 3), (8, 1.5), (9.5, 1.5), (11, 1), (12, 3.5)], [(1.5, 1.5), (3, 1), (4, 1.5), (5.5, 2.5), (8, 6)]]
     for i in range(4):                                                # the verse: a plucked line by the rules, bells on its long notes
         out = s.melody(5, at['verse'] + i * 4, pv[i % 2], 67, 84, vel=84, arch=(0, 5, 1), legato=.5, strong_beats=(0, 1.5, 3))
@@ -435,19 +482,20 @@ def hiphop():
     for b, d, q in th:
         s.n(3, a + b, d * .94, q, 104)
         s.n(3, a + b, d * .94, q - 12, 88)
-        s.n(1, a + b, d * .98, q + 12, 70)
+        s.n(12, a + b, d * .98, q + 12, 70)
         if d >= 1.5:
             s.n(4, a + b, d, q + 12, 60)
     a = at['outro'] * 4
     for b, d, q in th[:8]:
-        s.n(2, a + b, d * .7, q, 74 - b)
+        s.n(11, a + b, d * .7, q, 74 - b)
     for i, q in enumerate((77, 75, 74, 72)):                          # a fall in the brass, into the last hit
         s.n(3, a + 14 + i * .5, .5, q - 12, 84 + i * 5)
     p.sub = sub
     p.crackle = (at['dig'] * 4, (at['dig'] + 8) * 4)
     p.lead, p.others = [3, 5, 8], [1, 6]
-    p.mix = [('drums', [9], 1.0, dict(lo=40, hi=14000, rev=(.5, .08))), ('orch', [0, 1, 7, 8], .92, dict(lo=90, hi=11000, rev=(2.2, .30))),
-             ('keys', [2, 6, 4, 5], .72, dict(lo=70, hi=9000, rev=(1.3, .20))), ('brass', [3], .95, dict(lo=110, hi=10000, rev=(1.7, .26)))]
+    p.tunech = {3, 4, 5, 8, 10, 11, 12}
+    p.mix = [('drums', [9], 1.0, dict(lo=40, hi=14000, rev=(.5, .08))), ('orch', [0, 1, 7, 8, 10, 12], .92, dict(lo=90, hi=11000, rev=(2.2, .30))),
+             ('keys', [2, 6, 4, 5, 11], .72, dict(lo=70, hi=9000, rev=(1.3, .20))), ('brass', [3], .95, dict(lo=110, hi=10000, rev=(1.7, .26)))]
     p.subw = .50
     p.air = 3.0
     return p.done()
@@ -508,15 +556,57 @@ def upside():
 
 
 # ---------------------------------------------------------------- the sound
-def fluid(p, name, chans):
+def midi_ctl(s, path, ctl, tail=16):
+    """Song.midi once through, with bends and the vibrato wheel put in"""
+    import struct
+    T = C.TPB
+
+    def vlq(n):
+        o = [n & 0x7f]
+        n >>= 7
+        while n:
+            o.append((n & 0x7f) | 0x80)
+            n >>= 7
+        return bytes(reversed(o))
+
+    def trk(evs):
+        evs.sort(key=lambda e: (e[0], e[1]))
+        out, t0 = bytearray(), 0
+        for t, _, data in evs:
+            out += vlq(max(0, t - t0)) + data
+            t0 = max(t0, t)
+        out += b'\x00\xff\x2f\x00'
+        return b'MTrk' + struct.pack('>I', len(out)) + bytes(out)
+
+    end = int((s.L + tail) * T)
+    tracks = [trk([(0, 0, b'\xff\x51\x03' + round(60_000_000 / s.bpm).to_bytes(3, 'big')), (end, 9, b'\xff\x01\x03end')])]
+    rng = random.Random(7)
+    for ch, c in s.ch.items():
+        ev = [(0, -5, bytes([0xB0 | ch, 0, 0])), (0, -4, bytes([0xC0 | ch, c['prog']])), (0, -3, bytes([0xB0 | ch, 7, c['vol']])), (0, -3, bytes([0xB0 | ch, 10, c['pan']]))]
+        for b, d, q, v in c['ev']:
+            t = max(0, int(round(b * T)) + (rng.randint(-c['jit'], c['jit']) if c['jit'] else 0))
+            ev.append((t, 1, bytes([0x90 | ch, q, max(1, min(127, v + rng.randint(-c['vj'], c['vj'])))])))
+            ev.append((t + max(20, int(d * T)), 0, bytes([0x80 | ch, q, 0])))
+        for b, data in ctl.get(ch, []):
+            ev.append((max(0, int(round(b * T))), -1, data))
+        ev.append((end, 9, bytes([0xB0 | ch, 123, 0])))
+        tracks.append(trk(ev))
+    with open(path, 'wb') as f:
+        f.write(b'MThd' + struct.pack('>IHHH', 6, 1, len(tracks), T) + b''.join(tracks))
+
+
+def fluid(p, name, chans, keep=None):
     t = C.Song(p.name + '-' + name, p.s.bpm, p.s.bpb, p.s.bars, 'C')
     t.prog = p.s.prog
-    t.ch = {c: p.s.ch[c] for c in chans if c in p.s.ch and p.s.ch[c]['ev']}
+    t.ch = {c: (dict(p.s.ch[c], ev=[e for e in p.s.ch[c]['ev'] if keep(e)]) if keep else p.s.ch[c]) for c in chans if c in p.s.ch and p.s.ch[c]['ev']}
     n = int((p.secs + 9) * SR)
     if not t.ch:
         return np.zeros(n)
     base = os.path.join(OUT, t.name)
-    t.midi(base + '.mid', reps=1, tail=16)
+    if getattr(p, 'ctl', None) is not None:
+        midi_ctl(t, base + '.mid', p.ctl)
+    else:
+        t.midi(base + '.mid', reps=1, tail=16)
     subprocess.run(['fluidsynth', '-ni', '-q', '-C', '0', '-R', '0', '-g', '0.3', '-r', str(SR), '-O', 's16', '-T', 'wav', '-F', base + '.raw.wav', C.SF, base + '.mid'],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     with wave.open(base + '.raw.wav') as w:
@@ -568,31 +658,74 @@ def crackle(p, n):
     return y
 
 
+def amp(x, gain, hi):
+    """a guitar amplifier: the bass tightened and the middle pushed before the valves, two stages of them (worked at twice the rate, so nothing folds back), then the loudspeaker"""
+    x = C.tilt(C.fft_filter(x, SR, lo=110), SR, 900, 5)
+    x = x / arms(x)
+    n = len(x)
+    X = np.fft.rfft(x)
+    U = np.zeros(n + 1, complex)
+    U[:len(X)] = X
+    u = np.fft.irfft(U, 2 * n) * 2
+    u = np.tanh(u * gain * .35)
+    u = np.tanh(u * 2.2 + .12) - np.tanh(.12)
+    y = np.fft.irfft(np.fft.rfft(u)[:n // 2 + 1], n) / 2
+    y = C.fft_filter(y, SR, lo=95, hi=hi, hi_w=2.0)
+    Y = np.fft.rfft(y)
+    f = np.maximum(np.fft.rfftfreq(n, 1 / SR), 1)
+    Y *= 10 ** ((3.5 * np.exp(-(np.log2(f / 2600) / .5) ** 2) - 3 * np.exp(-(np.log2(f / 450) / .7) ** 2)) / 20)
+    return np.fft.irfft(Y, n)
+
+
+def gated(p, x, o, keep):
+    """the snare of those years: a big room that is shut off a third of a second after each stroke"""
+    rt, wet, hold = o['gate']
+    w = C.reverb_loop(x, SR, rt, 1.0) - x
+    g = np.zeros(len(x))
+    k = int(.05 * SR)
+    for b, d, q, v in p.s.ch[9]['ev']:
+        if keep((b, d, q, v)):
+            i = int(b * p.spb * SR)
+            j = i + int(hold * SR)
+            g[i:j] = 1
+            g[j:j + k] = np.maximum(g[j:j + k], np.linspace(1, 0, k)[:len(g[j:j + k])])
+    return x + wet * w * g
+
+
 def arms(x):
     a = np.abs(x) > 1e-4
     return float(np.sqrt(np.mean(x[a] ** 2))) if a.sum() > SR else 1.0
+
+
+def stem(p, x, o):
+    if 'kind' in o:
+        rt, wet = C.REVERB[o['kind']]
+        return C.process(C.reverb_loop(x, SR, rt, wet), SR, o['kind'], len(x), 0)
+    if 'amp' in o:
+        x = amp(x, *o['amp'])
+    else:
+        x = C.fft_filter(x, SR, lo=o.get('lo'), hi=o.get('hi'))
+        if o.get('gate'):
+            x = gated(p, x, o, o['keep'])
+        if o.get('drive'):
+            g = o['drive'] / (arms(x) * 3)
+            x = np.tanh(x * g) / g
+    if o.get('echo'):
+        dl, am = o['echo']
+        k = int(dl * SR)
+        x = x + am * np.concatenate([np.zeros(k), x[:-k]]) + am * .45 * np.concatenate([np.zeros(2 * k), x[:-2 * k]])
+    if o.get('rev'):
+        x = C.reverb_loop(x, SR, *o['rev'])
+    return x
 
 
 def produce(p, title):
     n = int((p.secs + 9) * SR)
     y = np.zeros(n)
     for name, chans, wgt, o in p.mix:
-        x = fluid(p, name, chans)
+        x = fluid(p, name, chans, o.get('keep'))
         assert np.max(np.abs(x)) < .999, (name, 'the synthesizer ran out of room')
-        if 'kind' in o:
-            rt, wet = C.REVERB[o['kind']]
-            x = C.process(C.reverb_loop(x, SR, rt, wet), SR, o['kind'], len(x), 0)
-        else:
-            x = C.fft_filter(x, SR, lo=o.get('lo'), hi=o.get('hi'))
-            if o.get('drive'):
-                g = o['drive'] / (arms(x) * 3)
-                x = np.tanh(x * g) / g
-            if o.get('echo'):
-                dl, am = o['echo']
-                k = int(dl * SR)
-                x = x + am * np.concatenate([np.zeros(k), x[:-k]]) + am * .45 * np.concatenate([np.zeros(2 * k), x[:-2 * k]])
-            if o.get('rev'):
-                x = C.reverb_loop(x, SR, *o['rev'])
+        x = stem(p, x, o)
         y += wgt * .1 / arms(x) * x
     if getattr(p, 'sub', None):
         x = sub808(p, n)
@@ -618,6 +751,41 @@ def produce(p, title):
     print(base + '.mp3', 'bars', p.n, 'seconds', round(len(y) / SR, 1), 'parts', p.at)
 
 
+def game(p, title):
+    """the piece as the game takes its theme: two files that run together, the bed (with the band where words live scooped out) and the tune,
+    which the game stops while anybody talks; once through, with its own ending, at the theme's loudness"""
+    n = int((p.secs + 9) * SR)
+    part = dict(bed=np.zeros(n), tune=np.zeros(n))
+    for name, chans, wgt, o in p.mix:
+        k = wgt * .1 / arms(stem(p, fluid(p, name, chans, o.get('keep')), o))        # each stem as loud as in the piece heard whole
+        for q, sel in (('bed', [c for c in chans if c not in p.tunech]), ('tune', [c for c in chans if c in p.tunech])):
+            if sel and any(p.s.ch[c]['ev'] for c in sel if c in p.s.ch):
+                part[q] += k * stem(p, fluid(p, name + q, sel, o.get('keep')), o)
+    if getattr(p, 'sub', None):
+        x = sub808(p, n)
+        part['bed'] += p.subw * .1 / arms(x) * x
+    if getattr(p, 'crackle', None):
+        part['bed'] += .012 * crackle(p, n)
+    end = int((p.secs + 2.5) * SR)
+    k = int(1.2 * SR)
+    g = None
+    for q in ('bed', 'tune'):
+        y = C.process(part[q], SR, q, n, 0)[:end]
+        y[-k:] *= np.linspace(1, 0, k) ** 2
+        g = g or .13 / float(np.sqrt(np.mean(y ** 2)))                               # the bed to the theme's loudness, the tune by the same measure
+        y = y * g
+        if np.max(np.abs(y)) > .97:
+            y = np.tanh(y / .97) * .97
+        base = os.path.join(OUT, title + q)
+        with wave.open(base + '.wav', 'wb') as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(SR)
+            w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes())
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', base + '.wav', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-write_xing', '0', base + '.mp3'], check=True)
+        print(base + '.mp3', 'seconds', round(end / SR, 2), 'rms', round(float(np.sqrt(np.mean(y ** 2))), 3), 'peak', round(float(np.max(np.abs(y))), 2), 'bytes', os.path.getsize(base + '.mp3'))
+
+
 def check(p):
     ev = {ch: sorted(c['ev']) for ch, c in p.s.ch.items() if ch != 9}
     lead = [(b, d, q, ch) for ch in p.lead for b, d, q, v in ev.get(ch, [])]
@@ -636,10 +804,13 @@ def check(p):
     print('   ', {ch: (len(e), min(q for _, _, q, _ in e), max(q for _, _, q, _ in e)) for ch, e in ev.items() if e}, 'drum hits', len(p.s.ch[9]['ev']), '808 notes', len(getattr(p, 'sub', [])))
 
 
+GAME = dict(rock='scorerock', hiphop='scorehip')
 TITLES = dict(rock='Waltz-1987-rock', hiphop='Waltz-hip-hop', back='Waltz-tune-back-to-front', upside='Waltz-tune-upside-down')
 os.makedirs(OUT, exist_ok=True)
 for which in sys.argv[2:]:
     p = dict(rock=rock, hiphop=hiphop, back=back, upside=upside)[which]()
     check(p)
-    if not os.environ.get('CHECK'):
+    if os.environ.get('GAME'):
+        game(p, GAME[which])
+    elif not os.environ.get('CHECK'):
         produce(p, TITLES[which])
