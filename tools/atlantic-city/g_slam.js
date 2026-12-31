@@ -83,7 +83,7 @@
     vitalJolt(q,1); mi.busy=W.t+15; mi.mem[B.gull ? 'G' : 'V']++; mi.slamT=W.t; folkMark(q,B,FK.HIT); acSpeech.stop(); birdsReset(5); for(const b of BUB.pool) if(b.life>0.15) b.life=0.15; SL.n++;
     mindLater(0.05, ()=>slamSay(q, slamLine('hit',q,B), 'jump', 2.4, 2));
     const F=mindFoods(); if(F.length) for(let i=0;i<2;i++){ const a=own && SL.shot ? SL.shot.yaw+Math.PI+(i ? -1 : 1)*(0.25+0.45*Math.random()) : Math.atan2(x,z)+(i ? -1 : 1)*(0.7+0.6*Math.random()), d=30+16*Math.random(), at=[_slm.x+Math.sin(a)*d, _slm.z+Math.cos(a)*d]; mindLater(0.1+0.1*i, ()=>mindDrop(q, F[Math.floor(Math.random()*F.length)], 'drop', at)); }   // (well to the side, and never between the two of them and the lens: they are about to sit down)
-    SL.list=SL.list.filter(e=>e.q!==q); SL.list.push({q, B, k, gag, pre, pal, falls:0, rk:(top ? 0.06 : 0.27)*(x*s+z*c), e:mi.e, t0:W.t, st:down ? 0 : 1, stuck, said:0, t:0, old:!stuck && !q.pusher && gaitOf(q,20).old>0.9, seq:SLAM_DO[mi.e].filter(a=>a!=='swoon' || down), rec:PPL.rec});
+    SL.list=SL.list.filter(e=>e.q!==q); SL.list.push({q, B, k, gag, pre, pal, falls:0, rk:(top ? 0.06 : 0.27)*(x*s+z*c), e:mi.e, t0:W.t, st:down ? 0 : 1, stuck, said:0, t:0, old:!stuck && !q.pusher && gaitOf(q,20).old>0.9, seq:SLAM_DO[mi.e].filter(a=>a!=='swoon' || down && gag!=='stumble'), rec:PPL.rec});
     slamCrowd(q, B, _slm.x, _slm.z);
     if(!(own && !B.gull && Math.random()<0.45 && tonyBacks(q, 4.4))) birdEvent('slam',{who:B, delay:4.2, force:1}); }
 
@@ -105,7 +105,7 @@
   // collisions. There should be a speed where, when triggered, the impact and daze that the npc and bird have are a custom couple seconds" (the steward,
   // 29 December 2026). So there is no star at a blow, and from SLAM_V on the two of them have it together. At first he stayed on them all the way down;
   // then: "Dont have the birds stick to the characters ... have the birds bounce back a couple of feet" (31 December 2026). So: he is flat against them
-  // where he struck for a tenth of a second, wings wide; he comes back off them over backwards and is down two feet from where they stood; there he
+  // where he struck for the blink the blow is slowed to, wings wide; he comes back off them over backwards and is down two feet from where they stood; there he
   // lies, stars about him, for a time that is the longer the faster he came; he shakes it off, and is on his feet. The lens comes round to the side.
   // Tony lies on his back, his feet in the air. Vinny, the nimble one, has turned over once and sits, and sways. Flap ends it once he is down.
   //   S.ph 0 against them, 1 coming off, 2 out of it, 3 coming to
@@ -132,9 +132,9 @@
   function slamRide(B, S, I, dt){ const r=B.r, q=S.q, sc=S.sc, [dx,dz]=S.d, gull=B.gull; S.all+=dt; const t=S.t;
     if(I && I.flapPress && S.all>0.9) return slamAway(B);
     if(S.ph===0){ // against them, for a blink
-      const o=slamHeld(S), n=o[3], w=Math.exp(-t*8)*Math.sin(t*42), e=sm(0,0.07,t), off=S.top ? 0 : 3.4*sc+5.4, cx=o[0]-dx*off*Math.cos(n), cy=o[1]+(S.top ? 4.5*sc+3 : off*Math.sin(n)), cz=o[2]-dz*off*Math.cos(n); slapAir(B, true, true); B.mode='air';
+      const o=slamHeld(S), n=o[3], w=Math.exp(-t*8)*Math.sin(t*42), e=sm(0,0.025,t), off=S.top ? 0 : 3.4*sc+5.4, cx=o[0]-dx*off*Math.cos(n), cy=o[1]+(S.top ? 4.5*sc+3 : off*Math.sin(n)), cz=o[2]-dz*off*Math.cos(n); slapAir(B, true, true); B.mode='air';
       const Y=Math.max(cy, Math.min(r.surfY, o[1])+5)-SLAP_C;   /* (under an awning or hard by a wall the ground of the map is the roof: he stays with them, not up there) */ r.x=lerp(S.from[0],cx,e); r.y=lerp(S.from[1],Y,e); r.z=lerp(S.from[2],cz,e); S.px=S.top ? n*0.7*e : (-Math.PI/2+n)*Math.max(0.35,e); S.sx=1.14+0.1*w; S.sy=0.42-0.1*w; S.sz=1.1+0.1*w;
-      if(!q.gA || q.away || t>0.1){ const p=slamSpot(S, r); if(!p) return slamAway(B); S.p0=[r.x,r.y,r.z]; S.p1=p; S.a0=S.px; S.ph=1; S.t=0; S.kd=kindFor(p[0],p[2],p[1]+2); }
+      if(!q.gA || q.away || t>0.035){   /* (the blow is seen slowed, slamTime: that is a quarter of a second to whoever watches) */ const p=slamSpot(S, r); if(!p) return slamAway(B); S.p0=[r.x,r.y,r.z]; S.p1=p; S.a0=S.px; S.ph=1; S.t=0; S.kd=kindFor(p[0],p[2],p[1]+2); }
       return; }
     if(S.ph===1){ // off them, over backwards: Tony half round, Vinny all the way
       const T0=0.5, up=11, u=Math.min(1,t/T0), [ax,ay,az]=S.p0, [bx,by,bz]=S.p1, [low,over]=SLAM_LIE(gull), y1=by+HOVER_H+low; slapAir(B, true, false); B.mode='air'; r.x=lerp(ax,bx,u); r.z=lerp(az,bz,u); r.y=ay+(y1-ay)*u*u+Math.sin(u*Math.PI)*up; S.px=lerp(S.a0, gull ? over : over-Math.PI*2, sm(0,1,u)); const e=Math.min(1,9*dt); S.sx+=(1-S.sx)*e; S.sy+=(1-S.sy)*e; S.sz+=(1-S.sz)*e;
@@ -168,11 +168,11 @@
   function slamApart(dt){ const L=[]; for(let i=0;i<KN_N;i++){ const q=KNOCK.S[i], a=q && q.act, b=a && a.body; if(b && b.fl) L.push([q,a,b]); }
     const u=BODY.U; for(let i=0;i<L.length;i++) for(let j=i+1;j<L.length;j++){ const [q,a,b]=L[i], [w,c,d]=L[j]; if(Math.abs(q.y-w.y)>12) continue; let f=0, X=0, Z=0; for(const m of [0,1]) for(const n of [0,1]){ const x=(m ? (b.S[0].x+b.S[1].x)/2 : b.P.x)/u+a.x0-(n ? (d.S[0].x+d.S[1].x)/2 : d.P.x)/u-c.x0, z=(m ? (b.S[0].z+b.S[1].z)/2 : b.P.z)/u+a.z0-(n ? (d.S[0].z+d.S[1].z)/2 : d.P.z)/u-c.z0, y=((m ? b.S[0].y : b.P.y)-(n ? d.S[0].y : d.P.y))/u+a.y0-c.y0, l=Math.hypot(x,z)||1, over=(m===n ? 13 : 11)-Math.hypot(l,y); if(over>f){ f=over; X=x/l; Z=z/l; } }
       if(f>0){ const J=Math.min(f,6)*9*dt*Math.min(b.M,d.M), h=a=>Math.max(6,a.P.y/u*0.8); BODY.hit(b,X*J,0,Z*J,h(b),0); BODY.hit(d,-X*J,0,-Z*J,h(d),0); } } }
-  // whoever stands where somebody comes down hops out of the way, in good time; and nobody lies in the feet of one who does not
-  function slamClear(dt){ const u=BODY.U; for(let i=0;i<KN_N;i++){ const q=KNOCK.S[i], a=q && q.act, b=a && a.body, L=b && b.fl; if(!L || L.st===2) continue; const hx=b.P.x/u+a.x0, hz=b.P.z/u+a.z0, sx=(b.S[0].x+b.S[1].x)/2/u+a.x0, sz=(b.S[0].z+b.S[1].z)/2/u+a.z0, t=L.st===1 ? 0 : 0.5, ex=sx+(sx-hx)*0.5+clamp((b.S[0].vx+b.S[1].vx)/2/u*t,-40,40), ez=sz+(sz-hz)*0.5+clamp((b.S[0].vz+b.S[1].vz)/2/u*t,-40,40), dx=ex-hx, dz=ez-hz, l2=dx*dx+dz*dz||1, lx=b.F ? (b.F[0].ax+b.F[1].ax)/2/u+a.x0-hx : 0, lz=b.F ? (b.F[0].az+b.F[1].az)/2/u+a.z0-hz : 0, m2=lx*lx+lz*lz||1;
+  // whoever stands where somebody comes down, or staggers about with their arms going, hops out of the way, in good time; and nobody lies in the feet of one who does not
+  function slamClear(dt){ const u=BODY.U; for(let i=0;i<KN_N;i++){ const q=KNOCK.S[i], a=q && q.act, b=a && a.body, L=b && b.fl, M=b && !L && b.mill>0.3; if(!M && (!L || L.st===2)) continue; const hx=b.P.x/u+a.x0, hz=b.P.z/u+a.z0, sx=(b.S[0].x+b.S[1].x)/2/u+a.x0, sz=(b.S[0].z+b.S[1].z)/2/u+a.z0, t=M ? 0.35 : L.st===1 ? 0 : 0.5, ex=sx+(sx-hx)*0.5+clamp((b.S[0].vx+b.S[1].vx)/2/u*t,-40,40), ez=sz+(sz-hz)*0.5+clamp((b.S[0].vz+b.S[1].vz)/2/u*t,-40,40), dx=ex-hx, dz=ez-hz, l2=dx*dx+dz*dz||1, lx=b.F ? (b.F[0].ax+b.F[1].ax)/2/u+a.x0-hx : 0, lz=b.F ? (b.F[0].az+b.F[1].az)/2/u+a.z0-hz : 0, m2=lx*lx+lz*lz||1;
       for(const o of attention.around(a.px,a.pz)){ if(o===q || o.away || !o.gA || o.pose>1 || o.act && o.act.body) continue; pplPos(o,_slw); if(Math.abs(_slw.y-q.y)>12) continue; const w=clamp(((_slw.x-hx)*dx+(_slw.z-hz)*dz)/l2,0,1), v=clamp(((_slw.x-hx)*lx+(_slw.z-hz)*lz)/m2,0,1); let nx=_slw.x-hx-dx*w, nz=_slw.z-hz-dz*w, d=Math.hypot(nx,nz); const kx=_slw.x-hx-lx*v, kz=_slw.z-hz-lz*v, k=Math.hypot(kx,kz); if(k<d){ d=k; nx=kx; nz=kz; } if(d>13) continue;
         if(W.t>(o.hopT||0) && mindFits(o,'hop')){ o.hopT=W.t+1.2; const n=d||1; if(d<0.5){ nx=dz; nz=-dx; } mindAct(o,'hop',_slw.x-nx/n*8,_slw.z-nz/n*8); }
-        if(d<9 && L.st===1){ const n=d||1, J=clamp(0.35-(-nx/n*b.P.vx-nz/n*b.P.vz),0,(9-d)*2.2*dt)*b.M; BODY.hit(b,-nx/n*J,0,-nz/n*J,Math.max(6,b.P.y/u*0.8),0); } } } }
+        if(d<9 && L && L.st===1){ const n=d||1, J=clamp(0.35-(-nx/n*b.P.vx-nz/n*b.P.vz),0,(9-d)*2.2*dt)*b.M; BODY.hit(b,-nx/n*J,0,-nz/n*J,Math.max(6,b.P.y/u*0.8),0); } } } }
   // whoever has turned round as they went may sit with their feet to the lens, and be nothing but knees: it walks round them to where they are seen, if there is room to
   function slamLens(dt){ const X=SL.shot, V=X && X.S, a=V && V.q && V.q.act, b=a && a.body, L=b && b.fl; if(!L || L.st===2 || L.st===-1) return; const d=wrapA(X.yaw-b.yaw); if(X.go==null){ if(L.st!==1) return; X.go=0; if(Math.abs(d)<0.85){ const o=[b.P.x/BODY.U+a.x0,b.P.z/BODY.U+a.z0], y0=V.q.y, bd=Math.atan2(X.B.r.x-o[0],X.B.r.z-o[1]); let bs=9; for(const g of [-0.8,0.8,-1.15,1.15]){ const s=Math.sin(b.yaw+g), c=Math.cos(b.yaw+g), h=Math.abs(wrapA(bd-b.yaw-g)); let n=Math.abs(g-d)*0.6+(h>2.5 || h<0.55 ? 2 : 0); for(let k=16;k<=90;k+=9) if(groundFor(o[0]+s*k,o[1]+c*k,y0+20)>y0+12+k*0.12) n=9; if(n<bs){ bs=n; X.go=g; } } } }
     if(X.go){ const e=wrapA(b.yaw+X.go-X.yaw); X.yaw=wrapA(X.yaw+clamp(e,-1.5*dt,1.5*dt)); } }

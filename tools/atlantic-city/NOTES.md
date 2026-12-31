@@ -21,7 +21,7 @@ and because somebody was filming.
 
 **Then, having seen the film, his word:** "Dont have the birds stick to the characters, have the npc either stumble or fall back and have the birds bounce back a couple of feet". So:
 
-**The bird** (`g_slam.js`, `slamRide`): flat against whoever he struck for a tenth of a second, then back off them over backwards, and down two to three feet from where they stood (22 to 29 units; `slamSpot`). There he lies dazed, the longer the faster he came, shakes it off and stands. He is never held to anybody, rides nobody down and sits on nobody's face.
+**The bird** (`g_slam.js`, `slamRide`): flat against whoever he struck for the quarter of a second the blow is slowed to, then back off them over backwards, and down two to three feet from where they stood (22 to 29 units; `slamSpot`). There he lies dazed, the longer the faster he came, shakes it off and stands. He is never held to anybody, rides nobody down and sits on nobody's face.
 
 **Whoever is struck does one of four things** (`slamGag`; the falls are forces on the same body as before, `g_body.js`, `BODY.fall` with `how`):
 - *stumble*: back on their heels (forwards, if struck from behind), arms going like windmills, and they keep their feet; then they stand a moment and see stars. The slower the blow, the likelier.
@@ -41,6 +41,8 @@ and because somebody was filming.
 - Whoever had turned round as they went could sit with their feet to the lens, and was nothing but knees. The lens walks round them to three quarters (`slamLens`), on a side from which the bird is seen too and nothing stands in the way; and half of those in trousers now sit sprawled, legs out (`wide` in `g_body.js`).
 - Who was shoved again in the middle of a step, above all where the ground drops by a few units, could have neither foot on the ground and none on its way there. He fell through the boards, and the next fall threw him out at 100 m or more (about 1 in 100 on uneven ground; the edition live now has it too). A foot goes under them at once now, and whose hips are down is sitting; a child is stood up again (`tick` in `g_body.js`). `body-test.mjs` shoves 400 of them about on uneven ground: the old body fails it, this one passes.
 - Flap ends the bird's daze from 0.9 s after the blow.
+- An old woman, who is only ever to stagger, was sat down once by the body's own rule (hips down: sitting). Whoever is only to stagger is stood up again instead, as a child is (`keep`, set in `g_knock.js`).
+- Whoever staggers about with their arms going is given room by those who stand near, as whoever falls is (`slamClear`). And who has stumbled and kept their feet does not swoon afterwards.
 
 **Checked:** `body-test.mjs` has the four new falls, each also with a second slip (648 blows: bones hold, nothing under the ground, all up again); `dive-test.mjs` counts the ways of going down, skirts and friends. All five years pass (1927 and 1987 twice each), and it looks right in a phone's shape. The ten browser tests have not been run on it yet: they come before it goes live.
 

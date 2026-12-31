@@ -137,8 +137,8 @@
       for(const p of all){ p.vx=(p.x-p.ox)/h; p.vy=(p.y-p.oy)/h; p.vz=(p.z-p.oz)/h; } for(let i=0;i<2;i++){ const q=F[i]; if(q.on && q.over>0.012*b.y0 && (!F[1-i].on || (i ? b.share : 1-b.share)<0.5)){ q.on=false; q.trail=true; } }
       // stepped down off something, or shoved again in the middle of a step, they may have neither foot on the ground and none on its way there: then the nearer one goes under them at once
       b.air=F[0].on || F[1].on || b.go && !b.go.wait ? 0 : (b.air||0)+h; if(b.air>0.03){ b.air=0; const s=Math.sin(b.yaw), c=Math.cos(b.yaw), X=P.x+P.vx*0.12-s*AH*k, Z=P.z+P.vz*0.12-c*AH*k, d=F.map(q=>Math.hypot(q.x-X-c*q.s*b.hw,q.z-Z+s*q.s*b.hw)), i=d[0]<=d[1] ? 0 : 1, q=F[i]; b.go={i,t:0,T:0.1,x:q.x,z:q.z,h:q.y,yaw:q.yaw,p0:q.pit,kind:'catch',tx:X+c*q.s*b.hw,tz:Z-s*q.s*b.hw,ty:b.yaw}; q.trail=false; b.last=i; b.steps++; b.calm=0; b.ref=null; }
-      // and whose hips are down where a seat would be is sitting, whatever their feet were about. (A child is stood on both feet: a child is never knocked down)
-      if(P.y-b.gy(P.x,P.z)<0.42*b.y0){ if(b.kid){ const s=Math.sin(b.yaw), c=Math.cos(b.yaw), up=b.gy(P.x,P.z)+0.8*b.y0-P.y; for(const p of all){ p.y+=up; p.vy=0; } F.forEach(q=>{ q.x=P.x-s*AH*k+c*q.s*b.hw; q.z=P.z-c*AH*k-s*q.s*b.hw; q.y=0; q.on=true; q.trail=false; q.since=b.t; }); b.go=null; b.ref=null; } else sitDown(b); }
+      // and whose hips are down where a seat would be is sitting, whatever their feet were about. (A child is stood on both feet, and so is whoever was only to stagger, b.keep: a child is never knocked down, nor the old)
+      if(P.y-b.gy(P.x,P.z)<0.42*b.y0){ if(b.kid || b.keep){ const s=Math.sin(b.yaw), c=Math.cos(b.yaw), up=b.gy(P.x,P.z)+0.8*b.y0-P.y; for(const p of all){ p.y+=up; p.vy=0; } F.forEach(q=>{ q.x=P.x-s*AH*k+c*q.s*b.hw; q.z=P.z-c*AH*k-s*q.s*b.hw; q.y=0; q.on=true; q.trail=false; q.since=b.t; }); b.go=null; b.ref=null; } else sitDown(b); }
       ankles(b);   // (a leg pushes, it cannot pull: when it is too short the foot leaves the ground)
       b.stat.tilt=Math.max(b.stat.tilt,Math.acos(cl(td[1],-1,1))); b.stat.low=Math.min(b.stat.low,(P.y-gy)/b.y0);
       settle(b,h,out,xi); }
