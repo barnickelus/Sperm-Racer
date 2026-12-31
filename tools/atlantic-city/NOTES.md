@@ -11,6 +11,49 @@ were moved here on that day, lightly edited to leave out that project's own chec
 Edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1` (the next version is picked from there on). Before: 15 checks, the body test and all ten browser tests. After: 1,568 files on the site the same as here; all five years
 opened and played there, the voices, and the racing game, without an error. Where an entry below says "not live", it was so when written.
 
+## 2026-12-31, thirty-fifth round: who is heard over whom, a loading bar, a lighter crowd, lamplight at night (not live)
+
+**His words, having seen the film of the collisions:** "I liked the collision in the video.
+The video exposed a possible issue. The studio is just heavy conversation in the audible foreground. It's too loud. I think there should always be an audible hierarchy or a spherical buffer of the main characters’ pace of conversation and background.  I'm sure there's parallel research in the tv and film business of theatrical faux pas or what not to do or what should be encouraged.  Things like breaking the fourth wall etc
+There should be a load bar on the initial start-up image. It takes about 25 seconds sometimes.
+The game seems to be getting a little laggy. Theres a lot going on. Can you optimize that.
+I'm not sure if it got pulled for stream optimization, but there seem to be times where there was an umbrella or person shadow. I want to really be able to see the glow of light from the street lamps and building lights on the boardwalk around dusk and through the night."
+
+("I liked the collision" is his word on round thirty-four. It is not a yes to going live.)
+
+**First, what he heard was not the game.** The film's sound was laid by the film tool (`mix35.py` in the scratchpad): a voice on every speech bubble the game logged, all at one level, one over another. The game itself lets one voice speak at a time. But the complaint holds for the game too, measured: 75 seconds standing in the 1987 crowd, the game's own output recorded in a real browser on the real clock (`mix36.js`): somebody was talking 88% of the time (the birds 37 s, the story's people 11 s, passers-by 13 s), a passer-by's line stood only 5 dB under a bird's, and the place came back up to full in every gap between a remark and its answer.
+
+**What film and stage practice says** (looked up; plain-topic searches): a mix is built in an order, dialogue first, and whatever distracts from the dialogue is too loud; the crowd's talk behind a scene ("walla") is there to give the impression of a crowd without drawing the ear from the foreground, which is why extras mime on the set and the crowd is recorded afterwards; a listener follows about two and a half things at once (Walter Murch's rule of thumb), so layers are taken out, not only turned down; and on a stage the old faults are upstaging (pulling the eye or the ear from whoever has the scene) and stepping on another's line. Sources: adorama.com/alc/layered-audio-mixing; hub.yamaha.com/film-sound-behind-the-scenes; npr.org/2005/11/08/4994411/behind-the-scenes-with-film-editor-walter-murch; wrightonfilm.com/2010/10/28/rules-and-anarchy; tdf.org theatre dictionary, "upstaging"; backstage.com/magazine/article/upstaging-49698. (Breaking the fourth wall: the birds do not, and nothing here changes that.)
+
+**What was changed** (`g_voice.js`, "WHO IS HEARD OVER WHOM"; `g_air.js`):
+- *Level.* The crowd's own talk is quieter and reaches less far: the bubble of hearing round the bird (`mix`: .34 at arm's length, gone by about 200 units; it was .58 and 270). What is said TO the bird, or at him (an answer, a cry when struck), keeps more (.5).
+- *The place steps back and stays back.* While one of the cast talks, everything behind him goes to 56% (it was 74%), and it stays there for 1.1 s after his last word, then comes back over 0.9 s (`hush`, `HOLD`, `LET`): it no longer swells up between a remark and its answer. Voices a way off (the overheard ones) go to 14% under the cast (36% before).
+- *Pace.* Nobody in the crowd starts a line in that pause (1.6 s; an answer inside a scene 1.1 s; whoever the bird ran into may cry out after a third of a second). The crowd's own lines leave more air between them (3.2 and 6.5 s, from 1.5 and 3.6).
+- *Not stepped on.* A passer-by a bird talks over is no longer cut off inside a word: he sinks under the bird's first words (60 ms, not 12).
+- The check `check-voices.mjs` holds the new rule (well back behind the cast and held; a little behind a passer-by; never gone).
+- Measured after, the same way: behind a bird's line the pause now lies 14 dB under his voice (9 before); a passer-by's line 6.7 dB under (5.3). Talk still fills most of a minute in a crowd: the two birds themselves talk about half the time. **Open, for his ear:** whether the birds should say less in a crowd, and whether the crowd is now too quiet when he flies up to listen.
+
+**The loading bar** (`build.py`: the card's `.bar` and `window.acwLoad`; `h_tail.js`: `buildParts`, `loadNext`, `loadWarm`). The start was measured first: of about 22 s on this machine, 1 s is the download, 5 s the building of the world (3.6 s of it the people), and 16 s the FIRST picture, in which the browser compiles some 156 drawing programs. All that time the card said one thing and nothing moved. Now the card has a bar; the world is built in eight named steps with a picture shown between each ("Laying the boards…", "Raising the hotels…", "Opening the piers…", "Bringing out the people…", "Dropping the loose change…", "The town behind the boards…", "Showing everybody round…", "Waking Tony and Vinny…"), and the first picture is warmed in ten steps ("Lighting the lamps…": a tenth of the materials shown per picture, so the compiling is spread out and the bar moves through it). The bar never goes back. A change of year still builds in one go, behind its own card. It is not faster by this (16.4 s on the page's clock in the test browser, about what it was); it shows that it is working.
+
+**Speed.** Measured in a browser without a graphics card (so: shares, not iPad times): 1.87 million triangles and about 450 draws a picture; the people were about 60% of a picture's cost, most of it the far crowd (186 people seen beyond 440 units, 224,000 triangles and 211,000 more for their outline). So:
+- a fourth, smaller figure for far away (`e5_slim.js`, `SLIM_FAR[2]`; `-spk`): from 1,500 units a person is drawn with about a third of the far figure's triangles, and from 2,300 without an outline. Old and new photographed at the same moment read the same (`look36b.js`);
+- a batch of people wholly out of view is skipped before its people are gone through, and a mesh with nobody in it is not handed to the renderer (`crowdView.tick`, `show`);
+- the pace keeper for phones and tablets (`g_pace.js`) has a fourth step and moves the small figure nearer as it steps down.
+- Result, the same view, old page against new, twice: 801 → 690 ms and 617 → 515 ms a picture (14 to 17% less). **This cannot be measured on his iPad from here.** Still the largest costs: the outline of the near and middle people, and the people's share of the start.
+
+**Shadows.** Nothing was taken out for speed. By design the sun's shadows fade with cloud (85% of them), fog (all), rain and night, which is why he saw them at some times and not at others. Now a thing keeps a third of its shadow under any daytime sky (`sunTick`: `0.34*day`, less in fog), and the round patch under a person stays at night (70% of it, from 40%).
+
+**Lamplight** (`g_sun.js`, "BY NIGHT: THE LAMPS' LIGHT ON THE BOARDS"). Night was the day's picture a little dimmer and bluer from end to end; a lamp was a bright globe that lit nothing. Now:
+- what only the moon lights is darker and bluer (ground and things to about a third; the fronts behind the boards less so; the two birds stay readable);
+- under each lamp of the boardwalk and the piers lies a warm pool, worked out from where a point is (the lamps stand in even rows, `b_world.js`), at no cost in things to draw; the shop fronts spill theirs across the near half of the boards; the winter of 2027 has both dimmer; snow takes the light as the boards do;
+- round each lamp's head a soft halo (162 points in one draw, its own small program, drawn after the sky), from dusk on;
+- what shines by itself (globes, lit windows, signs, screens) is left alone (`LAMP_NOT`). Everything follows `W.night`, so it comes up through dusk. The amounts are a uniform, never a constant in a cached program.
+- Seen in 1987, 1927 and 2027 at 10 pm and in 1987 at 8 pm, from three fixed views (`night36.js`), old page above new.
+
+**Checked:** `check-all` (15 checks and the page) passes. The ten browser tests and the body test: see below for the commit they ran on.
+
+**Not done / open:** the go-live question (round thirty-four and this one are not live; the next version is picked from `257fca1` on); avenue lamps behind the boards have their old pools only; the near people's outline pass is the next thing to cut if the iPad is still slow.
+
 ## 2026-12-31, thirty-fourth round: a bird hits a person, as in a home video (not live)
 
 **His words:** "Work on the bird to human collision animations.  They should be kinda comedic like 'america's funniest home videos'." And: "Where did the background music theme song come from" (the

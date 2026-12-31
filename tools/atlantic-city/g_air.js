@@ -479,7 +479,7 @@ const acAir=(()=>{
     const inside=!!(IN.room || IN.ph || GATE.ph), duck=acSpeech.duck, night=W.night||0;
     A.bus.gain.setTargetAtTime(inside?0:.75+.25*duck,t,.25);
     if(inside){ A.mur.gain.setTargetAtTime(0,t,.2); A.mid.gain.setTargetAtTime(0,t,.2); A.far.gain.setTargetAtTime(0,t,.2); for(const en of A.engines) en.g.gain.setTargetAtTime(0,t,.2); return; }
-    A.far.gain.setTargetAtTime(mode===0?[.95,.6,.36][acSpeech.stage]:0,t,.15);   // (under a passer-by; well under the birds, the Don and the story's people)
+    A.far.gain.setTargetAtTime(mode===0?[.85,.5,.14][acSpeech.stage]:0,t,.15);   // (under a passer-by; well under the birds, the Don and the story's people)
     look(r);
     // the two beds. Far: the crowd, only its tune. Middle: a handful of voices whose words run together; those close by
     // who are not being given a voice of their own just now are counted into it, a little brighter.

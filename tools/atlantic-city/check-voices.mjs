@@ -407,11 +407,11 @@ const second=await fetchLine('whole',pair[1]);
   const src=read('g_voice.js').toString();
   rule('Tony’s own tune, pauses and questions are left as they were recorded.',/tony:\{grain:0,husk:0,creak:0,rest:1,tune:0,ask:0,spread:1\}/.test(src)); }
 { // what the steward could not hear on 2026-12-22, so that it stays heard
-  const missing=mindLines().filter(l=>!table[l.bank][l.text]), src=read('g_voice.js').toString(), duck=/get duck\(\)\{return active \? active\.named \? (\.\d+) : (\.\d+) : 1;\}/.exec(src);
+  const missing=mindLines().filter(l=>!table[l.bank][l.text]), src=read('g_voice.js').toString(), duck=/CAST_DUCK=(\.\d+), CROWD_DUCK=(\.\d+);/.exec(src);
   rule('What people say to a bird is recorded for everybody who may say it.',!missing.length,missing.length+' '+(missing[0]?.text||''));
   const {VOICE_CLEAR,voiceClear}=vm.runInNewContext(tone+'\n({VOICE_CLEAR,voiceClear})',{}), lift=k=>{ const p={low:0,edge:0,air:0}; voiceClear(p,k); return p; };
   rule('Every recorded voice has been measured for how clear it is, and the dark ones are lifted where the words are.',Object.keys(table).every(k=>VOICE_CLEAR[k]) && lift('don').edge>2.5 && lift('pgn_a').edge>3 && Math.abs(lift('pier3').edge)<1);
-  rule('When somebody speaks the sea and the town step back a little and never leave (as they do behind a voice that is only thinking).',+duck?.[1]>=.7 && +duck?.[2]>=.8);
+  rule('When somebody speaks the sea and the town step back and never leave: well back behind the two birds and the story\'s people, and they stay back for a moment after; a little behind a passer-by.',+duck?.[1]>=.5 && +duck?.[1]<=.7 && +duck?.[2]>=.8 && /get duck\(\)\{const h=hush\(\); return h>0 \? 1-\(1-CAST_DUCK\)\*h : active \? CROWD_DUCK : 1;\}/.test(src) && /if\(!named && now-castEnd<\(reaction\?\.act \? \.35 : scene \? HOLD : HOLD\+\.5\)\) return;/.test(src));
   rule('The accents of the old years are fetched only in those years, and whatever is missing there is spoken as recorded in the first list.',/1927\|1929\|1932\)\$\/\.test\(W\.era\)/.test(src) && /Array\.isArray\(clip\) \? clip : table/.test(src));
 rule('The list of recordings is asked for by its edition, and a list that lacks a line of the cast is asked for afresh.',/cast-v2\.json\?v='\+\(window\.ACW_CAST/.test(src) && /refetched=true; prime\(true\)/.test(src)); }
 rule('From a server that ignores the range the line is cut from the whole pack, and the pack is kept for its other lines.',

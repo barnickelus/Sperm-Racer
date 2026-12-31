@@ -17,7 +17,7 @@
     rt:[null,null], front:0, band:-1, bd:new T.Vector3(), lastD:new T.Vector3(0,-1,0), age:0,
     mScene:null, mCam:null, mMat:null, el:0, bad:false };
   const SUNU={ acwL:{value:new T.Vector3(-0.42,0.62,0.66).normalize()}, acwSL:{value:new T.Vector3(0,1,0)}, acwCam:{value:new T.Vector3()}, acwShT:{value:null},
-    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)} };
+    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)}, acwLampK:{value:new T.Vector4(0,0,0,0)} };
   const _sunL=new T.Vector3(), _sunM=new T.Vector3(), _sunV=new T.Vector3();
 
   // the sand's height (sandY, a_head.js) in a shader
@@ -81,6 +81,40 @@
     float s=acwShK.y*acwCastK*(1.0-smoothstep(2.0,4.0,abs(b-g)))*step(0.5,b)*(1.0-acwShadeRaw(vSW+vec3(0.0,2.4,0.0)));
     diffuseColor=vec4(0.0,0.0,0.0,1.0-s); }`;
 
+  // ---------- BY NIGHT: THE LAMPS' LIGHT ON THE BOARDS ----------
+  // The steward, 31 December 2026: "I want to really be able to see the glow of light from the street lamps and building lights on the
+  // boardwalk around dusk and through the night." Until then night was the day's picture a little dimmer and bluer, the same from end
+  // to end; a lamp was a bright globe that lit nothing. Now what the moon alone lights is darker and bluer, and under each lamp of the
+  // boardwalk and the piers lies a warm pool, and the shop fronts spill theirs across the near half of the boards. The lamps stand in
+  // rows at even steps (b_world.js), so a pool is worked out from where a point is, at no cost in things to draw. What shines by itself
+  // (a globe, a lit window, a sign of bulbs) is left as it is. acwLampK: how far into night; the shops; the lamps; how dark the rest.
+  const LAMP_GL=mild=>{ const A=MAP, f=v=>v.toFixed(1), Y=A.DECK_Y, R2='5600.0';
+    const piers=PIERS.map(p=>`{ float dx=p.x-(${f(p.x)}); if(abs(dx)<${f(p.w/2+100)} && p.z<${f(p.z1)}){ float za=mod(p.z-(${f(A.BW_Z1+40)}),240.0)-120.0, zb=mod(p.z-(${f(A.BW_Z1+160)}),240.0)-120.0, xa=dx+${f(p.w/2-22)}, xb=dx-(${f(p.w/2-22)}); P+=exp(-(xa*xa+za*za)/${R2})+exp(-(xb*xb+zb*zb)/${R2}); } }`).join('\n      ');
+    return `uniform vec4 acwLampK;
+  vec3 acwLampOn(vec3 c){ float n=acwLampK.x; if(n<0.004) return c;
+    vec3 p=vSW; float L=0.0, P=0.0, deck=smoothstep(${f(Y-14)},${f(Y-4)},p.y), yk=1.0-smoothstep(${f(Y+70)},${f(Y+170)},p.y);
+    if(yk>0.0 && p.z>-160.0 && p.z<3100.0 && p.x>${f(A.BW_X0-300)} && p.x<${f(A.BW_X1+300)}){
+      if(p.z<${f(A.BW_Z1+260)}){ float a=mod(p.x-(${f(A.BW_X0+120-130)}),260.0)-130.0, b=mod(p.x-(${f(A.BW_X0+250-130)}),260.0)-130.0, za=p.z-(${f(A.BW_Z1-40)}), zb=p.z-(${f(A.BW_Z0+34)});
+        L=acwLampK.z*(exp(-(a*a+za*za)/${R2})+exp(-(b*b+zb*zb)/${R2}))*(p.z>${f(A.BW_Z1)} ? 0.8 : deck);
+        L+=acwLampK.y*exp(-max(p.z-(${f(A.BW_Z0)}),0.0)/80.0)*step(-70.0,p.z)*(0.7+0.3*sin(p.x*0.0242)*sin(p.x*0.0071+1.3))*deck; }
+      if(p.z>${f(A.BW_Z1+30)}){
+      ${piers}
+        L+=acwLampK.z*P*deck; } }
+    float em=smoothstep(2.0,3.0,max(c.r,max(c.g,c.b))), l=clamp(L*yk,0.0,1.0), tz=smoothstep(-420.0,-160.0,p.z); l=l*l*(3.0-2.0*l);
+    vec3 dark=c*${mild ? 'vec3(0.74,0.78,0.92)' : 'mix(vec3(0.6,0.64,0.84),vec3(0.3,0.36,0.62),tz*acwLampK.w)'}, lit=c*${mild ? 'vec3(1.12,1.04,0.9)' : 'vec3(1.5,1.22,0.82)'};
+    return mix(c, mix(dark,lit,l), n*(1.0-em)); }\n`; };
+  // (mild: what the kit made itself, the two birds first of all, stays readable in the dark)
+  // (the sea and the sky have their own night; and what is drawn over the picture is not a thing the lamps light)
+  const LAMP_NOT=/(^|-)(sea$|surf|swirl|dumpswirl|sky|cloud|star|moon|wx|rain$|fog$|heat|pplsh|bub|cast|glow|globe|siglamp|ark-lit|ark-scr|screen|ledball|neon|bulb|sign$|nearsign|sframe)/;
+  // the glow round each lamp's head: one soft point each, all of them in one go
+  function lampGlow(){ SUN.glow=null; if(!W.lamps || !W.lamps.length) return; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32);
+    r.addColorStop(0,'rgba(255,240,204,1)'); r.addColorStop(0.14,'rgba(255,222,160,0.6)'); r.addColorStop(0.4,'rgba(255,204,128,0.2)'); r.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=r; g.fillRect(0,0,64,64);
+    const geo=new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(W.lamps.flat(),3));
+    // (its own small program: a halo neither swells past a size close by nor piles into a streak far down the boards; and it is drawn after the sky, which would paint over it)
+    const P=new T.Points(geo, new T.ShaderMaterial({uniforms:{map:{value:new T.CanvasTexture(c)}, uOp:{value:0}, uScale:{value:400}}, transparent:true, blending:T.AdditiveBlending, depthWrite:false, fog:false,
+      vertexShader:'uniform float uScale; varying float vA; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; float d=max(-mv.z,1.0); gl_PointSize=clamp(150.0*uScale/d, 3.0, 0.6*uScale); vA=1.0-0.8*smoothstep(500.0,2400.0,d); }',
+      fragmentShader:'uniform sampler2D map; uniform float uOp; varying float vA; void main(){ vec4 t=texture2D(map, gl_PointCoord); gl_FragColor=vec4(t.rgb, t.a*uOp*vA); }'}));
+    P.name='acw-lampglow'; P.frustumCulled=false; P.visible=false; P.renderOrder=40; W.root.add(P); SUN.glow=P; }
   // ---------- THE PATCH: the kit's fixed light swapped for the sun's ----------
   function sunShader(sh, m){
     const re=/const vec3 BW_LV=vec3\([^)]*\);/, rf=/const vec3 BW_L=vec3\([^)]*\);/;
@@ -101,6 +135,8 @@
     sh.fragmentShader=sh.fragmentShader.replace('#include <encodings_fragment>', 'gl_FragColor=max(gl_FragColor,vec4(0.0));\n$&');   // (and before the display's curve, which has no answer for less than nothing)
     farLine(sh);
     if(m._acwSnow && !cast) sh.fragmentShader=sh.fragmentShader.replace('if(uCelOn>0.5) diffuseColor.rgb=bwCel(', 'if(uCelOn>0.5) diffuseColor.rgb=acwSnowOn(diffuseColor.rgb, normalize(vSN)); $&');
+    { const key=String(m.customProgramCacheKey ? m.customProgramCacheKey() : ''), at='if(uCelOn>0.5) diffuseColor.rgb=bwCel(';   // (the lamps' light by night: on the colour itself, before the light and shade of the form, and after the snow, which the lamps light as they do the boards)
+      if(!cast && !LAMP_NOT.test(key) && sh.fragmentShader.split(at).length===2) sh.fragmentShader=sh.fragmentShader.replace(SUN_FDECL, SUN_FDECL+LAMP_GL(/^(acwsn?-)?bw-/.test(key))).replace(at, 'diffuseColor.rgb=acwLampOn(diffuseColor.rgb); '+at); }
   }
   // THE LINE FAR OFF. The race game's kit breaks its line into dashes and then dots as it goes away, and draws the pieces bolder. Over a
   // town, against the sky, that came out as purple blocks down the edges of buildings and round every lamp ("some strange outlining
@@ -236,6 +272,7 @@
   // ---------- EACH FRAME ----------
   function sunReset(){ SUN.casts.length=0; SUN.twins.length=0; SUN.quad=null; SUN.built=false; SUN.castOn=false; _sunInst=null; SUNU.acwShT.value=null; SUNU.acwShK.value.set(0,0,0,0); SUN.ks=SUN.kc=0; }
   function sunBuild(){
+    lampGlow();
     W.root.traverse(o=>{ sunPatchObj(o); colourGuard(o); });   // (what the kit built for this world directly: the birds, and anything not made through mat)
     for(const B of W.birds) sunBirdTwins(B);
     const gm=new T.ShaderMaterial({vertexShader:'void main(){ gl_Position=vec4(position.xy,0.0,1.0); }', fragmentShader:'uniform vec3 uC; void main(){ gl_FragColor=vec4(uC,1.0); }',
@@ -252,7 +289,10 @@
     const d=SKYU.uSun.value, el=Math.asin(clamp(d.y,-1,1))*180/Math.PI, out=M_OUT();
     SUN.el=el;
     // how strong: full in a clear day's sun; less under cloud and in rain, none in fog, at night or indoors
-    const k=out ? sm(0.5,7,el)*(1-W.night)*(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain) : 0, a=Math.min(1, dt*1.5);
+    // (and never quite none by day: under a grey sky or in rain a thing still has its soft shadow. The steward, 31 December 2026:
+    //  "there seem to be times where there was an umbrella or person shadow": there were, and times without; until then cloud took 85% of it and fog all)
+    const day=sm(0.5,7,el)*(1-W.night), k=out ? Math.max(day*(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain), 0.34*day*(1-0.7*WX.fog)) : 0, a=Math.min(1, dt*1.5);
+    { const n=out ? sm(0.3,0.8,W.night) : 0; SUNU.acwLampK.value.set(n, TODAY() ? 0.3 : 0.6, TODAY() ? 0.75 : 1, 1); if(SUN.glow){ SUN.glow.visible=n>0.02; SUN.glow.material.uniforms.uOp.value=0.85*n; SUN.glow.material.uniforms.uScale.value=renderer.domElement.height/2; } }
     SUN.ks+=(k-SUN.ks)*a; SUN.kc+=(k-SUN.kc)*a; if(!out){ SUN.ks=SUN.kc=0; }
     // the light on the faces: the sun's way, never lower than 12 degrees; the moon's by night; the kit's own lamp indoors
     const hl=Math.hypot(d.x,d.z)||1, e=Math.max(el,12)*Math.PI/180;
