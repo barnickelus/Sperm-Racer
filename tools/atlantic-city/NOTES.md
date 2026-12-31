@@ -29,6 +29,9 @@ left or upside down for now".
   3 cents of true); the three beats land 3-3-2 as in the hip-hop version instead of square; 130 to the minute; the quiet part has a clean guitar and the bright electric piano of those years.
 - **Tested** in a real browser on the real clock (scratch `alt37.js`): 1987 and 2027, from a quiet spot: the theme, then the hip-hop version when due, then the theme again when its time is up, no error; in 1927 nothing changes. `acScore.due()` and
   `.skip(s)` are there for that test only.
+- **Browser tests on `8ea925e`, one at a time:** dive, play, rest, overlap, ground, air, money, roof, glow and body pass. **Foot failed once and passed twice on the same commit.** The one failure: 2027, "a little tram goes by", one person in
+  a hood who had hopped out of the tram's way (act 9, speed 52) was moved 61 and then 37 units between two looks, 1.4 s after the hop was over (38% slid against the limit). Nothing in this round touches people or trams (only `g_score.js`), and
+  the test passed on `4557c40`; so it is a rare fault that was there before, in whatever puts a walker back after the tram has gone (`g_aside.js`, `tramSides`). Not found yet: open.
 - **Open:** his ear on how often (5 times round is about five minutes of theme, then 2:23 of the other); whether hip-hop belongs in both years; rock take 2.
 
 ## 2026-12-31, thirty-fifth round: who is heard over whom, a loading bar, a lighter crowd, lamplight at night (not live)
