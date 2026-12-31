@@ -38,7 +38,8 @@ humans she still seems like a crazy bird lady".
 - **Tested** in a real browser (scratch `lady38.js`): from a new game the errand goes pigeons → Deacon → Lady → the pipe ("Back in town" while far off), with every set line said in order and no error; the bird stands on the tin roof.
   `check-all.mjs` passes.
 - **Open:** his eye and ear on all of it: whether the flights are too long or too short (about 45 s and 70 s at cruising speed), the egret as the helper, the Lady's lines. The egret is hard to see when the bird you fly lands straight in front of
-  him (the camera is behind your bird). City remarks ("Nice car, right?") can still come up over the meadows. The browser tests on this commit.
+  him (the camera is behind your bird). Schemes that need the town, the boards, the sand or the sea are no longer pitched out past the back of town (`schemePick`: the place `out`); other town talk
+  can still come up over the meadows. The browser tests on the last commit.
 
 ## 2026-12-31, thirty-sixth round: the waltz's other dresses come round now and then (not live)
 
