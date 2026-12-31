@@ -7,9 +7,10 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 30 December 2026 (late evening, UTC),** at his word ("Yes put on main"): both birds' new voices with Tony's 180 worked-up lines, the blow shared, one figure at three distances, the awning.
-Edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1` (the next version is picked from there on). Before: 15 checks, the body test and all ten browser tests. After: 1,568 files on the site the same as here; all five years
-opened and played there, the voices, and the racing game, without an error. Where an entry below says "not live", it was so when written.
+**Live since 31 December 2026 (UTC),** at his word ("put the collision version on the main site now"): the thirty-fourth round, a bird hits a person as in a home video and bounces back a couple of feet.
+Edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e` (the next version is picked from there on; the thirty-fifth round is not live). Before: `check-all.mjs` on the copy that went up, and the ten browser tests with the body test on `8094e07`
+(`8aa8c1e` after it changes these notes only). After: 1,576 files on the site the same as the copy; all five years opened and played there, the voices, and the racing game, without an error.
+Where an entry below says "not live", it was so when written. Before that: live since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
 ## 2026-12-31, thirty-fifth round: who is heard over whom, a loading bar, a lighter crowd, lamplight at night (not live)
 
@@ -52,6 +53,14 @@ I'm not sure if it got pulled for stream optimization, but there seem to be time
 
 **Checked:** `check-all` (17 checks and the page) passes.
 
+**Tested on the last commit of the round (`4557c40`, 2026-12-31):** the ten browser tests one at a time and the body test, all pass (dive, foot, play, rest, overlap, ground, air, money, roof, glow; body). `check-all.mjs` passed on `ddc1d67`, the last commit that changed the game itself.
+
+**The 1987 waltz as a whole piece (for him to hear; not in the game).** He marked 1:33 to 1:59 of the five-years file as "the part i really liked" and asked "Can you build a whole version of that?". That part is the 1987 arrangement
+(`y87` in `music/score.py`: pad, electric piano, fretless bass, soft drums, a clean guitar with the tune), and he had heard only its first half. `music/whole87.py` writes it out as a piece of three minutes with a beginning and an end, from the same
+`THEME` and `WALTZ` and through the same sound chain: four bars in, the tune on the guitar, the answer, both again with more in them (a slow line under the tune, the hat filled in, the answer taken in turns), the tune a last time a tone higher
+with strings and a vibraphone, and six bars that come to rest. Two versions were sent: the answer on a saxophone as in the game, and on a second guitar. The slow lines and the answers are made by `Song.melody` (the game's own rules, seed 871); where a
+slow line would rub a semitone against the tune it lets go first (the script's `CHECK=1` counts such rubs: none). Nothing is taken from anywhere. It goes into the game only at his word, and how (a loop has no ending) is to be decided then.
+
 **What the browser tests found, and what was done about it.** On the first commit of this round eight tests and the body test passed; the overlap test and the dive test did not.
 - *Overlap:* the test counted Cora as standing in her own figure (her mesh is named `ppl-cora`, and the test left out only `acw-ppl…`). A slip of the test's; it now leaves her out with the other people.
 - *Dive:* its runs no longer repeated. Up to this round a run was the same run every time, by accident: the first picture took many seconds, so exactly one picture passed before the test took over. Two things had changed. (1) Behind the loading card the town ran on for a varying number of pictures: fixed in the game, see `W.warm` above (measured: the count of chance draws at "ready" is now the same in every run, 432,273 in 1932). (2) Who may speak next is decided on the loudspeaker's clock (`actx.currentTime`), which in a test that runs the world about ten times faster than the clock depends on the machine; this round's longer waits in the talk made much more hang on it. In the test only: once the card is ready the page gets no pictures of its own, and the sound clock is tied to the world's at a tenth of its pace. Two runs of 1932 are now identical, line for line.
@@ -61,7 +70,7 @@ I'm not sure if it got pulled for stream optimization, but there seem to be time
 
 **Not done / open:** the go-live question (round thirty-four and this one are not live; the next version is picked from `257fca1` on); avenue lamps behind the boards have their old pools only; the near people's outline pass is the next thing to cut if the iPad is still slow.
 
-## 2026-12-31, thirty-fourth round: a bird hits a person, as in a home video (not live)
+## 2026-12-31, thirty-fourth round: a bird hits a person, as in a home video (live)
 
 **His words:** "Work on the bird to human collision animations.  They should be kinda comedic like 'america's funniest home videos'." And: "Where did the background music theme song come from" (the
 game's own waltz, written for it on 27 December: `music/score.py`; he asked to hear it, and got the 1927 version whole and all five years one after another). The programme is not named in the game.
