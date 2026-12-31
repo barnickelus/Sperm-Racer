@@ -223,7 +223,7 @@
   // ---------- ENTER / EXIT: the game's scene, camera and light are borrowed, and given back exactly ----------
   function enter(){
     if(W.on) return; if(SEL3D.vis) return;
-    W.on=true; W.built=false; W.t=0; W.hour=16.4; W.last=performance.now()/1000; W.mute=false; W.timeStop=false; W.sights={};
+    W.on=true; W.built=false; W.warm=0; W.t=0; W.hour=16.4; W.last=performance.now()/1000; W.mute=false; W.timeStop=false; W.sights={};
     const S=W.saved={ kids:scene.children.slice(), fog:scene.fog, bg:scene.background, fov:camera.fov, near:camera.near, far:camera.far, pos:camera.position.clone(), quat:camera.quaternion.clone(),
       hemi:{i:hemi.intensity, c:hemi.color.clone(), g:hemi.groundColor.clone()}, sun:{i:sun.intensity, c:sun.color.clone(), p:sun.position.clone()},
       force:LUX.force, live:LUX.live, uT:BW_U.uT.value, uN:BW_U.uNight.value, uB:BW_U.uBeat.value.clone(), state };
@@ -240,7 +240,7 @@
     const go=()=>{ if(!W.on) return; const P=buildParts(), wt=[1,1,1.2,7,.8,1.2,.8,.6], sum=wt.reduce((a,b)=>a+b,0); let i=0, acc=0;
       const step=()=>{ if(!W.on) return; if(i>=P.length){ fin(); return; } loadBar(.32+.3*acc/sum, P[i][0]+'\u2026'); loadNext(()=>{ if(!W.on) return; try{ P[i][1](); }catch(e){ bad(e); return; } acc+=wt[i]||1; i++; step(); }); };
       step(); };
-    const fin=()=>{ if(!W.on) return; try{ scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo) loadWarm(()=>{ loadBar(1); coverReady(); }); else { toast(eraToast()[0], eraToast()[1]); setTimeout(findsWord, 6500); } }
+    const fin=()=>{ if(!W.on) return; try{ scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo){ W.warm=1; loadWarm(()=>{ W.warm=0; W.last=performance.now()/1000; loadBar(1); coverReady(); }); } else { toast(eraToast()[0], eraToast()[1]); setTimeout(findsWord, 6500); } }
       catch(e){ console.error('acw build', e); fault && fault('world', e); exit(); } };
     const fonts=['400 40px Monoton','700 40px "Bodoni Moda"','italic 600 34px "Bodoni Moda"','400 40px Anton','400 34px "Goudy Bookletter 1911"','600 31px "Josefin Sans"','600 31px "Jost"','600 31px Fredoka','400 31px Righteous'].map(f=>document.fonts ? document.fonts.load(f).catch(()=>null) : null);
     let started=false; const once=()=>{ if(started) return; started=true; requestAnimationFrame(()=>setTimeout(go, 30)); };
@@ -278,6 +278,9 @@
     W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05); dt=slamTime(dt); paceTick(ts);
     { const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize(); if(camera.aspect!==_vw/_vh){ camera.aspect=_vw/_vh; camera.updateProjectionMatrix(); } }
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
+    // (while the first pictures are warmed behind the card the town holds still: one picture to set it all up, and then nobody
+    //  walks, talks or draws a lot until the card is ready. It is also what keeps a test's run the same run every time)
+    if(W.warm){ if(W.warm>1) return; W.warm=2; }
     W.t+=dt; W.now=ts;
     const I=readInput(), B=me(), O=mate();
     if(GATE.ph){ if(gateDrive(dt, B, O)){ castTick(dt); return; } } else { if(IN.ph) I.turn=I.pitch=I.kTurn=I.kWalk=I.sx=I.sy=0, I.flapPress=I.flapHeld=I.dive=I.landPress=false; birdStep(B, I, dt); if(O) (IN.room ? inMate(O, B, dt) : companion(O, B, dt)); }
