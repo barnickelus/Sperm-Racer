@@ -18,7 +18,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r)); const at='http://127.0.0.1
 function look(){ const {W,MAP:M,PPL,CASTS,pplBeat,pplPos,onPier,renderer:R}=window.__acTest, T=window.THREE, root=W.root; root.updateMatrixWorld(true);
   // left out: people, birds, ink lines, the sky and the sea, what can be picked up or is carried, umbrellas, what can be seen through, and
   // the traffic (a car that goes by as somebody crosses is a matter for d4_corners.js, not for where people are put)
-  const skip=/^acw-ppl|ink$|sky|cloud|sea|surf|foam|water|heat|air|rain|snow|shadow|gull|pgn|pigeon|flock|^umb$|windbag|slapmark|satchel|^(tram|car|carnow|jitney|trolley)(-|$)/i, list=[];
+  const skip=/^(acw-)?ppl|ink$|sky|cloud|sea|surf|foam|water|heat|air|rain|snow|shadow|gull|pgn|pigeon|flock|^umb$|windbag|slapmark|satchel|^(tram|car|carnow|jitney|trolley)(-|$)/i, list=[];
   for(const g of W.avFar||[]) for(const m of g.ms) m.visible=true;   // (small things of the streets are left undrawn from far away: here all of them count)
   root.traverseVisible(o=>{ if(!o.isMesh || skip.test(o.name) || skip.test(o.material.name||'') || o.geometry.isInstancedBufferGeometry || o.material.transparent && !o.material.depthWrite) return; for(let k=o;k;k=k.parent) if(k.name==='acw-finds' || W.birds.some(b=>b.o===k)) return; list.push(o); });
   const mat=id=>new T.ShaderMaterial({side:T.DoubleSide, blending:T.NoBlending, uniforms:{uId:{value:id}}, vertexShader:'varying float vY; void main(){ vec4 p=vec4(position,1.0);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelMatrix*p; vY=p.y; gl_Position=projectionMatrix*viewMatrix*p; }',
