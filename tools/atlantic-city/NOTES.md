@@ -7,12 +7,13 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 31 December 2026 (UTC),** at his word ("put the collision version on the main site now"): the thirty-fourth round, a bird hits a person as in a home video and bounces back a couple of feet.
-Edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e` (the next version is picked from there on; the thirty-fifth round is not live). Before: `check-all.mjs` on the copy that went up, and the ten browser tests with the body test on `8094e07`
-(`8aa8c1e` after it changes these notes only). After: 1,576 files on the site the same as the copy; all five years opened and played there, the voices, and the racing game, without an error.
-Where an entry below says "not live", it was so when written. Before that: live since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
+**Live since 1 January 2027 (UTC),** at his word ("Yes put live", and to the question whether the Lady round should go up too: "Yes, everything"): rounds thirty-five to thirty-eight (who is heard over whom, the loading bar, the lighter crowd,
+lamplight at night; the Lady far off; the hip-hop waltz picked up in 2027 and played at moments of the story). Edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04` (the next version is picked from there on).
+Before: `check-all.mjs` on the copy that went up, its game files the same as `ac56b04`; the ten browser tests with the body test on `29e01f7` (`ac56b04` after it changes these notes only). After: 1,591 files on the site the same as the copy;
+all five years opened and played there, the voices, and the racing game, without an error.
+Where an entry below says "not live", it was so when written. Before that: live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
-## 2027-01-01, thirty-eighth round: the two pick up the hip-hop waltz in 2027; rock take 3 (not live)
+## 2027-01-01, thirty-eighth round: the two pick up the hip-hop waltz in 2027; rock take 3 (live; the rock version is not in the game)
 
 His words: "Have them pick up the hip-hop version in 2027, then use it in key places. Have the 87 rock version hit some double-paced solos, finger tapping and harmonics. Then when approves we'll figure out where to use it".
 
@@ -42,7 +43,7 @@ His words: "Have them pick up the hip-hop version in 2027, then use it in key pl
 - **Cost:** one car (a few boxes and two cones), one loop fetched only near it, one timer. Nothing new is drawn or computed in the other years.
 - **Open:** his ear on rock take 3; which key places; whether the car and the talk are right; whether the version should ever be heard in the old years once they have it; the loop is the hook with its 808, not the whole tune.
 
-## 2026-12-31, thirty-seventh round: the Lady is far off, and has to be found (not live)
+## 2026-12-31, thirty-seventh round: the Lady is far off, and has to be found (live)
 
 **His words:** "I think the woman who tells about the tunnel is too close.  I think some how they hear about a woman who speaks bird and a bird or birds tell about her as someone who can help.  This could be one of the first objectives and they have
 to find someone who can help them find her. They might have to travel across the city over to the pone barrens or something to find her. These are just ideas." And while I worked: "Maybe some of the other birds treat her like an oracle.  But to
@@ -72,7 +73,7 @@ humans she still seems like a crazy bird lady".
   can still come up over the meadows.
 - **Browser tests on `56ed162`, one at a time:** dive, foot, play, rest, overlap, ground, air, money, roof, glow and body all pass (foot at the first go this time: slid 3.6%; the rare walker-and-tram fault of the round before is still not found).
 
-## 2026-12-31, thirty-sixth round: the waltz's other dresses come round now and then (not live)
+## 2026-12-31, thirty-sixth round: the waltz's other dresses come round now and then (live)
 
 His words, after hearing the five variations: "I still like the original as the main theme.  We could use the other versions periodically. I like the hiphop darius version. The 87 rock version could use some work. Hold off on the backwards and right to
 left or upside down for now".
@@ -94,7 +95,7 @@ left or upside down for now".
   the test passed on `4557c40`; so it is a rare fault that was there before, in whatever puts a walker back after the tram has gone (`g_aside.js`, `tramSides`). Not found yet: open.
 - **Open:** his ear on how often (5 times round is about five minutes of theme, then 2:23 of the other); whether hip-hop belongs in both years; rock take 2.
 
-## 2026-12-31, thirty-fifth round: who is heard over whom, a loading bar, a lighter crowd, lamplight at night (not live)
+## 2026-12-31, thirty-fifth round: who is heard over whom, a loading bar, a lighter crowd, lamplight at night (live)
 
 **His words, having seen the film of the collisions:** "I liked the collision in the video.
 The video exposed a possible issue. The studio is just heavy conversation in the audible foreground. It's too loud. I think there should always be an audible hierarchy or a spherical buffer of the main characters’ pace of conversation and background.  I'm sure there's parallel research in the tv and film business of theatrical faux pas or what not to do or what should be encouraged.  Things like breaking the fourth wall etc
