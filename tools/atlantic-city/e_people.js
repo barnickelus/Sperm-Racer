@@ -1368,7 +1368,9 @@
   // the crowd, placed
   // somebody who is carried (on a horse): where they are this moment, for the page and for the picture (reach: how far that goes, for the bounds)
   function pplRide(p, x, y, z, hd){ p.x=x; p.y=y; p.z=z; p.hd=hd; for(const [g,i] of [[p.gA,p.gi],[p.sA,p.si]]){ if(!g) continue; const A=g.getAttribute('aPose'); A.array[i*4]=x; A.array[i*4+1]=z; A.array[i*4+2]=hd; A.array[i*4+3]=y; A.needsUpdate=true; } }
-  function buildPeople(){
+  function buildPeople(){ const r=buildPeopleSteps(); while(!r.next().done); }
+  // (it can stop between its pieces, and says how far it is: h_tail.js buildRun. Most of its time goes on the meshes, below)
+  function* buildPeopleSteps(){
     const Q=W.quality, A=MAP, Y=A.DECK_Y, K=()=>{ const q=rnd(); return q<0.45?'man':q<0.9?'woman':'kid'; };
     const D=TODAY() ? 0.74 : Y87() ? 1.1 : 1;   // (fewer on the boards today than at the 1987 peak: HISTORY.md; and in the winter most of those stay in too: peopleWinter)
     // (a beat that stays on its own ground: along the heading from where they start, never past lo or hi)
@@ -1402,11 +1404,13 @@
       if(q<0.7){ const av=PICK([A.PACIFIC,A.ATLANTIC,A.ATLANTIC,A.ARCTIC]); x=R1(A.X0+900, A.INLET_X-400); z=av+(rnd()<0.5?-1:1)*(A.AVE_W/2+14); e=rnd()<0.5?Math.PI/2:-Math.PI/2; L=fitX(x,e,R1(200,900),A.X0+500,A.INLET_X-200); }
       else { const k=RI(Math.floor((A.X0+900)/A.STREET), Math.floor((A.INLET_X-400)/A.STREET)); x=k*A.STREET+(rnd()<0.5?-1:1)*56; z=R1(A.ARCTIC, -190); e=rnd()<0.5?0:Math.PI; L=fitZ(z,e,R1(150,500),A.ARCTIC-200,-170); }
       const r=person(K(), x, z, e, A.TOWN_Y, L, R1(12,20), 1); r.where='town'; }
+    yield .04;
     if(Y29()){ if(FALL()){ buildRiders(); people29(); } newsboys29(); }   // (from October 1929: a third of them, in coats; newsboys all along: g4c_29)
     else if(Y32()) people32();   // (as many as before, and less in their pockets: g4e_32)
     else if(Y87() && FALL()) people87();   // (October 1987: the bathers gone: g4b_87)
     else if(TODAY()) peopleWinter();   // (g4_now)
     else if(W.era==='1927') workers27();   // (the men on the hall's building site: g4d_site27)
+    yield .06;
     restBeach();   // (those who sit and lie: on their towels, on the seats, and clear of each other: g_rest.js)
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     walksCast();   // (what those who stand still are about: g_walks)
@@ -1416,11 +1420,13 @@
     townCast();   // (who has an umbrella with them: g_town)
     carouselRiders();   // (who is on the painted horses: d_piers.js)
     if(Y87()){ wear87(); boxes87(); }   // (what is in fashion, and the radios on the porches: g4f_wear87)
+    yield .1;
     // the meshes: one per kind per stretch of the shore, each with its own bounds so what is out of sight is not drawn
     pplMats(); PPL.u.uLip.value=TODAY() ? .15 : NOW() ? .55 : 1; PPL.u.uEt.value=Y87() ? 1 : 0; const by=new Map(); let speakerId=0;
     for(const r of PPL.rec){ const k=(r.wear||r.kind)+':'+Math.floor(r.x/2600); let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(r); }
-    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}, specks={}, speckHulls={}; for(const kind of new Set(PPL.rec.map(r=>r.wear||r.kind))) [[fines[kind],fineHulls[kind]],[geos[kind],hulls[kind]],[thins[kind],thinHulls[kind]],[specks[kind],speckHulls[kind]]]=pplThree(kind);
-    for(const [k,list] of by){ const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
+    const geos={}, hulls={}, fines={}, fineHulls={}, thins={}, thinHulls={}, specks={}, speckHulls={}; { const kinds=[...new Set(PPL.rec.map(r=>r.wear||r.kind))]; let n=0; for(const kind of kinds){ [[fines[kind],fineHulls[kind]],[geos[kind],hulls[kind]],[thins[kind],thinHulls[kind]],[specks[kind],speckHulls[kind]]]=pplThreeKept(kind); yield .1+.18*(++n/kinds.length); } }
+    let done_=0; yield .28;
+    for(const [k,list] of by){ yield .28+.7*(done_++/by.size); const kind=k.split(':')[0], base=geos[kind], g=new T.InstancedBufferGeometry(); g.index=base.index;
       for(const a of ['position','normal','aPS']) g.setAttribute(a, base.getAttribute(a));
       const n=list.length, Of=new Float32Array(n*4), Po=new Float32Array(n*4), Mo=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3), c3=new Float32Array(n*3), sk=new Float32Array(n*4), hr=new Float32Array(n*4), Ac=new Float32Array(n*4), Am=new Float32Array(n*3);
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
@@ -1448,6 +1454,7 @@
       const h=new T.Mesh(hg, PPL.mi); h.name=m.name+'-ink'; g.M=m; hg.M=h; add(h); PPL.meshes.push(m,h);
       const nf=new T.Mesh(near[0], PPL.mf), ni=new T.Mesh(near[1], PPL.ml); nf.name=m.name+'-near'; ni.name=m.name+'-near-ink'; add(nf); add(ni); PPL.meshes.push(nf,ni); near[0].M=nf; near[1].M=ni;
       if(!PPL_TOUCH){ const c=new T.Mesh(near[0], PPL.mc); c.name=nf.name; add(sunCastAdd(c)); } }   // (a phone or tablet draws every shadow as the drawn-out patch)
+    yield .98;
     // their shadows on the ground: one soft patch each, a mesh to a stretch of the shore
     const disc=new T.CircleGeometry(1, W.quality<0.8?8:12).rotateX(-Math.PI/2), byX=new Map();
     for(const r of PPL.rec){ if(r.pose===2 || r.pose===4) continue; const k=Math.floor(r.x/2600); let a=byX.get(k); if(!a){ a=[]; byX.set(k,a); } a.push(r); }

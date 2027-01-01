@@ -607,9 +607,18 @@
 
   // ---------- THE CRAWL: in he goes; the tunnel of light; the years go by; out the other end ----------
   const GATE={ ph:null, t:0, camK:0 };
+  // The two of them on the way through (1 January 2027: "maybe have an animation of them going through the tunnels of time, so that
+  // you can kill some time(pun) while it loads"). They are their own figures, photographed from behind through one wing beat each
+  // (Tony's twelve pictures to a beat of .6 s, Vinny's sixteen to .85 s: NOTES, round thirty-nine) and shown as a sheet that the page
+  // itself moves, a picture at a time: so they go on flying while the new year is being built, as the rings go on turning.
+  const FLY={ t:'ac-people/fly-tony-126b5c67.webp', v:'ac-people/fly-vinny-4c594301.webp' };
+  const flyKeys=(n,cols,rows)=>{ let k=''; for(let i=0;i<n;i++) k+=(100*i/n).toFixed(3)+'%{transform:translate('+(-100*(i%cols)/cols).toFixed(4)+'%,'+(-100*Math.floor(i/cols)/rows).toFixed(4)+'%);}'; return k; };
+  function flyWarm(){ if(FLY.got) return; FLY.got=[FLY.t, FLY.v].map(u=>{ const im=new Image(); im.decoding='async'; im.src=u; return im; }); }   // (fetched once the town stands, so they are there the first time)
   const GATE_CSS=`
   #acw .gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1438;opacity:0;transition:opacity .55s;pointer-events:none;overflow:hidden;}
-  #acw .gate.on{opacity:1;}
+  #acw .gate.on{opacity:1;pointer-events:auto;}
+  #acw .gate s{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));width:min(46vw,300px);height:5px;margin-left:calc(min(46vw,300px)/-2);border-radius:99px;background:rgba(246,238,224,.16);overflow:hidden;text-decoration:none;}
+  #acw .gate s u{position:absolute;inset:0;background:#f3e3c0;transform-origin:0 50%;transform:scaleX(.02);transition:transform .3s linear;text-decoration:none;}
   #acw .gate .tun{position:absolute;left:50%;top:50%;width:0;height:0;}
   #acw .gate .tun i{position:absolute;left:-60vmax;top:-60vmax;width:120vmax;height:120vmax;border-radius:50%;opacity:0;
     background:conic-gradient(#2fd0c0,#7a4ad8,#f0c050,#e8603c,#2fd0c0);
@@ -617,17 +626,31 @@
     animation:acwTun 1.5s linear infinite;}
   #acw .gate .tun i:nth-child(2){animation-delay:-.3s;} #acw .gate .tun i:nth-child(3){animation-delay:-.6s;} #acw .gate .tun i:nth-child(4){animation-delay:-.9s;} #acw .gate .tun i:nth-child(5){animation-delay:-1.2s;}
   @keyframes acwTun{0%{transform:scale(.04) rotate(0deg);opacity:0;}20%{opacity:1;}100%{transform:scale(1.7) rotate(200deg);opacity:.85;}}
+  #acw .gate .fly{position:relative;flex:none;width:84vmin;height:36vmin;margin:-5vmin 0 1vmin;display:none;pointer-events:none;}
+  #acw .gate .fly::before{content:"";position:absolute;left:8%;right:8%;top:-22%;bottom:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(246,238,224,.30),rgba(47,208,192,.13) 52%,rgba(47,208,192,0) 78%);}
+  #acw .gate.trip .fly{display:block;animation:acwFlyIn 1.7s cubic-bezier(.2,.7,.2,1) .8s both;}
+  #acw .gate .fly i{position:absolute;overflow:hidden;}
+  #acw .gate .fly i.t{left:41vmin;top:4.4vmin;width:38vmin;height:30.9vmin;animation:acwBobT 2.3s ease-in-out infinite alternate;}
+  #acw .gate .fly i.v{left:7vmin;top:0;width:33vmin;height:26.8vmin;animation:acwBobV 1.7s ease-in-out -.6s infinite alternate;}
+  #acw .gate .fly em{position:absolute;left:0;top:0;width:400%;will-change:transform;background:0 0/100% 100% no-repeat;}
+  #acw .gate .fly i.t em{height:300%;background-image:url(${FLY.t});animation:acwFlyT .6s step-end infinite;}
+  #acw .gate .fly i.v em{height:400%;background-image:url(${FLY.v});animation:acwFlyV .85s step-end -.3s infinite;}
+  @keyframes acwFlyIn{0%{transform:translateY(46vmin) scale(1.9);opacity:0;}30%{opacity:1;}100%{transform:none;opacity:1;}}
+  @keyframes acwBobT{0%{transform:translate(-1.2vmin,1.6vmin) rotate(-2.5deg);}100%{transform:translate(1.4vmin,-1.8vmin) rotate(2deg);}}
+  @keyframes acwBobV{0%{transform:translate(1.6vmin,-1.4vmin) rotate(3deg);}100%{transform:translate(-1.2vmin,2.2vmin) rotate(-2.5deg);}}
+  @keyframes acwFlyT{${flyKeys(12,4,3)}}
+  @keyframes acwFlyV{${flyKeys(16,4,4)}}
   #acw .gate b{position:relative;font:400 clamp(46px,13vw,124px)/1 Monoton,"Bodoni Moda",serif;color:#f6eee0;text-shadow:0 0 18px #7a4ad8,0 0 42px #2fd0c0;}
   #acw .gate small{position:relative;margin-top:16px;font:italic 700 clamp(15px,2.6vw,20px)/1.3 "Bodoni Moda",serif;color:#f3e3c0;text-shadow:0 2px 0 #1a1438;}
   #acw.now .plate{background:#fdf7ee;} #acw.now .plate i{color:#c8306a;}
   `;
-  function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><b></b><small></small>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
-  function gateReset(){ GATE.ph=null; GATE.H=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
+  function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><div class="fly"><i class="v"><em></em></i><i class="t"><em></em></i></div><b></b><small></small><s><u></u></s>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
+  function gateReset(){ GATE.ph=null; GATE.job=null; GATE.H=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
   // via: 'pipe' (on the sand, in 1987), 'dump' (a hop over the side, in 2027: g7b_road), 'trunk' (1927), 'safe' (1929) or 'organ' (1932: all three g9c_ways).
   // Every way goes to one year and comes out in one place (WAY, g9c_ways); the mouth they go into, or come out of, is G.H (holeOf)
   const GATE_SAY={ pipe:'Crawling in... it goes the one way', dump:'Over the side... it smells, but it opens', trunk:'Into the trunk... mind the hangers', safe:'Into the safe... there’s room, it’s empty', organ:'Into the big pipe... it’s all wind in here' };
   function gateStart(via){
-    const B=me(), O=mate(), g=gateEl(); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.via=via||'pipe'; GATE.to=WAY[W.era].to; GATE.H=GATE.via==='dump' ? null : holeOf(GATE.via); birdsReset(3); acSpeech.stop();
+    const B=me(), O=mate(), g=gateEl(); g.classList.add('trip'); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.via=via||'pipe'; GATE.to=WAY[W.era].to; GATE.H=GATE.via==='dump' ? null : holeOf(GATE.via); birdsReset(3); acSpeech.stop();
     B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const known=roadFound(GATE.to), first=!ROAD.seen['go'+GATE.via];
     g.querySelector('b').textContent=eraKnown(GATE.from); g.querySelector('small').textContent=GATE_SAY[GATE.via];
     if(W.au) sfxGate(); if(GATE.via==='dump') ROAD.dump=1; if(GATE.via==='organ') sfxOrgan(1);
@@ -655,7 +678,8 @@
       const k=sm(0,1,G.t/1.6), y0=eraYear(G.from), y1=eraYear(G.to), known=roadFound(G.to), say_=BT.play && BT.play.i>=0 && BT.play.lines[BT.play.i];   // (a year they have not been to is not told: the numbers run, and are lost)
       g.querySelector('b').textContent=!known && k>0.45 ? '? ? ?' : String(Math.round(lerp(y0,y1,k)));
       if(say_) g.querySelector('small').textContent=say_[1];
-      if(G.t>1.75 && !(BT.play && G.t<7)){ travel(G.to); G.ph='settle'; G.n=0; return true; }
+      if(G.job){ if(G.via==='dump' && DUMP.at) dumpIn(B, O); else if(G.H) gateIn(G.H, B, O); G.camK=1; return false; }   // (the new year stands: one whole picture of it, from where they come out, before its materials are shown: travelStep)
+      if(G.t>1.75 && !(BT.play && G.t<7)){ travelStart(G.to); return true; }
     }
     else if(G.ph==='settle'){ G.n++; gateIn(M, B, O); if(G.n>=3){ G.ph='out'; G.t=0; g.classList.remove('on'); if(G.via!=='pipe' && W.au) (G.via==='organ' ? sfxOrgan(0.8) : sfxBin(0.6)); } }
     else if(G.ph==='out'){
@@ -680,24 +704,50 @@
     _gp.copy(camera.position).lerp(_gs, kk); _gl.copy(_cT).lerp(_gt, kk); camera.position.copy(_gp); camera.lookAt(_gl);
   }
   // the other year: the world taken down and built again; the two of them put in the pipe, facing out
-  function eraBuild(to, fresh){
-    const keep=W.me;
+  function eraDown(to){
     acFocus.reset();
     if(W.root){ scene.remove(W.root); try{ disposeObject(W.root); }catch(e){ console.warn('acw dispose', e); } W.root=null; }
     for(const t of Object.values(W.tex).concat(W.d5tex||[])) try{ t.dispose(); }catch(_){}
     W.d5tex=[];
-    W.era=to || ROAD_HOME; ROAD.at=W.era; roadSave();
-    W.fresh=!!fresh; build(); W.fresh=false; scene.add(W.root);
+    W.era=to || ROAD_HOME; ROAD.at=W.era; roadSave(); }
+  function eraUp(keep){
+    W.fresh=false; scene.add(W.root); flyWarm();
     W.me=keep<W.birds.length?keep:0; W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0;
     hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); }
-  function travel(to){
-    mkLeave(to); eraBuild(to, CAL_FRESH.has(to)); if(to==='1987' || to==='now') acScore.cue(to==='now' ? 'back' : 'home');   // (coming home, or back to where they first heard it: g_score.js)   // (1929, 1932 and 1987 begin again at their first day)
-    if(CAL_FRESH.has(to)) W.hour=CAL_COME[to]||W.hour;
+  function eraBuild(to, fresh){ const keep=W.me; eraDown(to); W.fresh=!!fresh; build(); eraUp(keep); }
+  // Through one of the ways, the new year is built a slice to a picture behind the travel screen, whose rings go on turning
+  // (they are the page's own animation, and do not wait for the building). It was built in one go, and the page stood still
+  // for seconds: "I think the load is too heavy all at once in each initial time/world level" (the steward, 31 December 2026).
+  // Then one whole picture of the new year from where they come out, with nothing shown; then its materials a tenth to a
+  // picture, as at the start (h_tail.js loadWarm), so the first sight of it does not stand still either; and then out they come.
+  const TRAVEL_MS=28;   // (the building's share of a picture)
+  function travelStart(to){ const G=GATE, keep=W.me; mkLeave(to); eraDown(to); W.fresh=CAL_FRESH.has(to); W.built=false;
+    G.job={to, keep, run:buildRun(), st:'build', t0:performance.now(), warm:null, wi:0, hum:0}; gateBar(0); }
+  function travelLand(J){ const to=J.to; eraUp(J.keep); travelDone(to); }
+  function travelDone(to){
+    if(to==='1987' || to==='now') acScore.cue(to==='now' ? 'back' : 'home');   // (coming home, or back to where they first heard it: g_score.js)
+    if(CAL_FRESH.has(to)) W.hour=CAL_COME[to]||W.hour;   // (1929, 1932 and 1987 begin again at their first day)
     const B=me(), O=mate(); if(GATE.via==='dump' && DUMP.at) dumpIn(B, O); else { GATE.H=holeOf(GATE.via, true); gateIn(GATE.H, B, O); if(GATE.via==='pipe' && W.portal){ W.portal.flash=W.t+4.2; W.portal.k=1; pipeLook(0); } }
     if(W.portal) W.portal.hintT=W.t+9;
     for(const id of {pipe:['yportal','nportal'], dump:['nray'], trunk:['trunk'], organ:['organ','ybooth'], safe:['safe']}[GATE.via]||[]) W.sights[id]=W.t; try{ localStorage.setItem('acw_sights', JSON.stringify(Object.keys(W.sights))); localStorage.setItem('acw_gate', String(gateCount()+1)); }catch(_){}
     hudSights();
   }
+  // each picture while it lasts: true while the year is being built, and nothing else in the town moves
+  function travelStep(){ const G=GATE, J=G.job;
+    if(J.st==='build'){ let up=false;
+      try{ up=J.run.step(TRAVEL_MS); if(up) travelLand(J); }
+      catch(e){ console.error('acw travel', e);   // (should a piece of it fail: once more, in one go; and if that fails too, it is reported as a failed start is, and the card comes up: not the rings for ever)
+        try{ eraBuild(J.to, CAL_FRESH.has(J.to)); travelDone(J.to); up=true; }catch(e2){ console.error('acw travel', e2); try{ fault && fault('world', e2); }catch(_){} G.job=null; gateReset(); W.last=performance.now()/1000; if(W.solo && W.built) coverShow(); else exit(); return true; } }
+      gateBar(.86*J.run.at); { const n=performance.now(); if(n>J.hum){ J.hum=n+1900; try{ if(W.au) sfxHum(.8); }catch(_){} } }   // (the way hums for as long as it lasts)
+      if(!up) return true;
+      J.st='warm'; J.warm=warmHide(); W.stats.travelMs=Math.round(performance.now()-J.t0); W.stats.travelSteps=J.run.steps; W.last=performance.now()/1000; return false; }   // (this one picture is drawn whole)
+    const A=J.warm, per=Math.max(1, Math.ceil(A.length/10)); for(let k=0;k<per && J.wi<A.length;k++,J.wi++){ const a=A[J.wi]; for(let j=0;j<a.length;j+=2) a[j].layers.mask=a[j+1]; }
+    gateBar(.86+.14*J.wi/Math.max(1,A.length));
+    if(J.wi>=A.length){ G.job=null; G.ph='settle'; G.n=0; }
+    return false; }   // (and each of these pictures is drawn, with what is shown so far: that is the point of it)
+  // everything in the picture put out of sight, by its material: what travelStep shows again, a tenth at a time
+  function warmHide(){ const by=new Map(); try{ scene.traverse(o=>{ if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite) || !o.layers.mask) return; const m=Array.isArray(o.material) ? o.material[0] : o.material, k=m ? m.uuid : ''; let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(o,o.layers.mask); o.layers.mask=0; }); }catch(_){} return [...by.values()]; }
+  function gateBar(f){ const u=W.hud && W.hud.querySelector('.gate u'); if(u) u.style.transform='scaleX('+Math.max(.02,Math.min(1,f)).toFixed(3)+')'; }
   // the HUD follows the year: its plate, the journal's heading, the Don's line and section only in his own time
   function hudEra(){ if(!W.hud) return; const now=NOW(), y87=Y87();
     W.hud.classList.toggle('now', now); W.hud.classList.toggle('y87', y87); W.hud.classList.toggle('y29', LATER());

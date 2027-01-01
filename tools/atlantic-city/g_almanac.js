@@ -24,7 +24,7 @@
   // the turn of the season: a card over the picture while the same town is built again without its summer (or with it), and everybody where they were
   const CAL_COME={'1929':14, '1932':13, '1987':13.5};   // (the hour they come out: an hour or so before the day's close)
   const TURN={on:false};
-  function seasonTurn(){ if(TURN.on || !W.built) return; TURN.on=true; const g=gateEl(), fall=calFall(), D=calDate(); g.querySelector('b').textContent=CAL_MON[D.m-1]; g.querySelector('small').textContent=fall ? 'The season’s over. They’re taking in the umbrellas.' : 'It’s summer again. Don’t ask.'; g.classList.add('on');
+  function seasonTurn(){ if(TURN.on || !W.built) return; TURN.on=true; const g=gateEl(), fall=calFall(), D=calDate(); g.querySelector('b').textContent=CAL_MON[D.m-1]; g.querySelector('small').textContent=fall ? 'The season’s over. They’re taking in the umbrellas.' : 'It’s summer again. Don’t ask.'; g.classList.remove('trip'); g.classList.add('on');
     setTimeout(()=>{ if(!W.on){ TURN.on=false; return; } try{ const P=W.birds.map(b=>[b.r.x,b.r.z,b.r.head]), h=W.hour, fl=W.flown, shown=CAL.shown; eraBuild(W.era); W.hour=h; W.flown=fl; CAL.h=h; CAL.shown=shown; W.birds.forEach((b,i)=>{ if(P[i]) birdPlace(b,P[i][0],P[i][1],P[i][2]); }); W.cam.init=false; W.last=performance.now()/1000; }
       finally{ setTimeout(()=>{ TURN.on=false; g.classList.remove('on'); hudClock(); }, 700); } }, 480); }
   const CAL_DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], CAL_MON=['January','February','March','April','May','June','July','August','September','October','November','December'];

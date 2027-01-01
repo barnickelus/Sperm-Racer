@@ -184,7 +184,9 @@
     if(Q.booth){ const P=Q.booth, d=Math.hypot(r.x-P.x, r.z-P.z); P.humT-=dt; if(free && P.humT<=0 && d<260 && sfxOK()){ P.humT=1.1; hit(W.au.out, actx.currentTime, 1.5, 0.018*(1-d/260), 620, 'bandpass'); } }
     if(!M || !free || t<=(GATE.coolT||0)) return;
     // in they go: on their own feet, into the mouth
-    const L=holeLocal(M, r.x, r.z), s=L[0], u=L[1], via=WAY[W.era].via; if(B.mode==='ground' && Math.abs(u)<M.w && s<9 && s>-26 && Math.abs(r.y-HOVER_H-M.y)<14 && !(W.don && W.don.talk)){ gateStart(via); return; }
+    const L=holeLocal(M, r.x, r.z), s=L[0], u=L[1], via=WAY[W.era].via, owed=donHot();   // (a favor owed to the Don is done first: nobody leaves the year with his errand half run)
+    if(!owed && B.mode==='ground' && Math.abs(u)<M.w && s<9 && s>-26 && Math.abs(r.y-HOVER_H-M.y)<14 && !(W.don && W.don.talk)){ gateStart(via); return; }
+    if(owed){ if(s>-26 && s<150 && Math.abs(u)<120 && Math.abs(r.y-M.y)<200 && t-(Q.hintT||-99)>9){ Q.hintT=t; hint(W.don.stage==='hat' ? 'First the Don’s favor: the hat off the man in gray' : 'First the Don’s favor: the hat goes up to him'); } return; }
     if(s>0 && s<150 && Math.abs(u)<120 && Math.abs(r.y-M.y)<200 && t-(Q.hintT||-99)>9){ Q.hintT=t; const w=via==='trunk' ? 'the trunk' : via==='safe' ? 'the safe' : 'the big pipe'; hint(B.mode==='air' ? (isTouch ? 'Land by '+w+': Land' : 'Land by '+w+': E') : isTouch ? 'Walk into '+w+': push the stick up' : 'Walk into '+w+': W'); } }
 
   // ---- what is said on coming out ----
