@@ -59,7 +59,8 @@ pointed to the man in the hat."
   to him"). Tried in 1927: the line reads "Snatch the hat off the revenue man in gray", the arrow's place is the man's, the trunk refuses with
   the hint, and takes them as soon as the favor is done. In 1929 the hint comes at the safe. (A game saved with the hat in the beak still begins
   again at the snatching, as before.)
-- Checks: `check-all.mjs` passes (all 15). The ten browser tests and the body test: see the end of this entry.
+- Checks: `check-all.mjs` passes (all 15). The ten browser tests (dive, foot, play, rest, overlap, ground, air, money, roof, glow) and the body test
+  all pass on `0132bd4` (the commit after it changes these notes only).
 - Files for him: `Travel-1932-to-1987.mp4` (the travel screen at its real pace, the town's own drawing switched off for the film) and a still.
 - Open: the first picture of a new year still costs about half a second here in one stall, at the very end, behind the travel screen (all the
   town's first movements at once); the longest single pieces left are the people's materials, the trade, the land and the rooms (a fifth to a
