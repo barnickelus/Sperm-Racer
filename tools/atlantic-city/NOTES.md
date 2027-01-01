@@ -13,6 +13,34 @@ Before: `check-all.mjs` on the copy that went up, its game files the same as `2a
 all five years opened and played there, the voices, and the racing game, without an error; and a start on the site straight into 1927 and into 1929 with the Don's story under way (the start that failed before), without an error, the errand line and its arrow right.
 Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
+## 2027-01-01, fortieth round: light on the water (lamps and lit windows by night, a road under the sun and the moon) (not live)
+
+His words, with two pictures of the main site by night (the ship pier at 4:40 am, the domed hall's pier at 10:30 pm; lamps lit, the water plain dark):
+"Should be reflections of the pier lights off on to the water". And with two more (a crescent moon at dusk with almost nothing on the sea; a low
+sun with a few sparse specks): "A bit more for the sun and moon".
+
+- **How it is drawn.** In the sea's own colouring (`SEAL`, `SEAL_GLSL` in `b_world.js`), not with extra shapes: for a point of water, the eye and
+  a light, the water is bright where a small ripple would turn the light into the eye. That gives a road that is long toward whoever looks and
+  narrow across, broken into dashes that drift, and it moves rightly as the bird flies. The strip of breakers (`g_surf.js`) paints the same.
+- **Which lights** (`seaLights()` in `g_sun.js`, filled once when a year is built): the lamps down each side of each pier (from `W.lamps`), the
+  boardwalk's lamps at the seaward rail, a row of window lights down each side of the lit buildings on the piers (each seen from its own side
+  only), and single lights for the wheel and, in 2027, the drop tower, in their own colours. At most twelve rows; of a row only the two lamps
+  nearest the line of sight are worked out (and two more where lamps stand far apart), so a long pier costs what a short one does.
+- **Sun and moon.** A road under each toward the horizon, over the old sparkle, at two dash sizes that fade into one another with distance.
+  Strongest with the sun low, gone by noon; the moon's lies as from a low moon whatever its height (a high moon's true road is under the bird,
+  out of the picture). Overcast, fog and rain dim both (not looked at in pictures yet).
+- **What went wrong on the way:** a first version striped the whole sea like a zebra; lit walls drawn as long strips of light made wide bands,
+  and a glow for the town made a shimmer of fine lines at flat angles. Photographing each kind of light alone showed which was which. The
+  town's glow is gone; walls became rows of windows; where water lies too flat to the eye the dashes run together (`acwSeaQ`).
+- **Cost.** Pictures drawn in software here (old page against new, for comparing only): by night beside a pier 339 to 375 ms and 476 to 567 ms
+  (the hall's pier, the heaviest view), a low sun 226 to 253 ms, noon 178 to 184 ms. So up to a fifth more where lit water fills the view, on a
+  machine that draws everything in software; a tablet's own chip should feel less of it, but that is a guess: not tried on an iPad. A tablet
+  that has twice had to draw less to keep its pace (`PACE.lv>=2`) goes without the lamps' roads and keeps the sun's and the moon's.
+- **Looked at:** 1987, 1927 and 2027 by night from six views (both piers' sides, from the sea toward the town, the wheel), the sun at rising and
+  at a middling height, noon, the moon at dusk and late; a film of four scenes at the game's own pace. No errors in any run.
+- **Open:** 1929 and 1932 not photographed (they share 1927's rows); weather not looked at; lights on the avenue side and the inlet cast nothing
+  (only piers and the boardwalk do); an iPad not tried.
+
 ## 2027-01-01, thirty-ninth round: a year built a piece at a time, the two flying down the tunnel meanwhile, a crash on the way mended, the Don's hat before the trunk (live)
 
 His words, with a picture of the travel screen on the main site and the red bar on it (`TypeError: undefined is not an object (evaluating 'me().r')`):

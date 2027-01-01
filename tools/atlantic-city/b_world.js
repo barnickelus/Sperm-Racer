@@ -83,7 +83,48 @@
   }
 
   // ---------- THE SEA: the kit's two blues and its cartoon wave marks, the surf in three foam lines, the sun's road ----------
-  // (the sea's colour at a place, off units out from the sand: the strip of breakers along the beach wears the same, g_surf.js)
+  // LIGHT ON THE WATER. The steward, 1 January 2027, with two pictures of the piers by night: "Should be reflections of the pier lights off
+  // on to the water"; and with two of a low sun and a young moon over the sea: "A bit more for the sun and moon". A light's road on
+  // water is where the ripples can turn it to the eye: worked out here from where the eye, the light and the place on the water are, so
+  // it runs from under the light toward whoever looks, long that way and narrow across, and breaks into dashes as ripples do (rings of
+  // ripple round the light's foot: they stay where they are as the eye moves). Nothing new is drawn: it is the sea's own colour (and the
+  // breakers', g_surf.js). Lights stand in rows at even steps (the piers' lamps, the windows of a lit wall, the lamps along the rail of
+  // the boardwalk), so at any place only the two or four of a row that can show there are asked. The rows are filled in by seaLights
+  // (g_sun.js): acwSeaR where a row is (x, its first light's z, height, how many), acwSeaC its colour and the side it is seen from (0:
+  // both), acwSeaE its step and its road (how short, how narrow, how far the light carries). acwSeaB: the boardwalk's row (z, first x,
+  // height, how many). acwSeaK: the lamps (how far into night, by the year), the boardwalk's, the sun's road, the moon's.
+  const SEAL={ acwSeaK:{value:new T.Vector4(0,0,0,0)}, acwSeaB:{value:new T.Vector4(0,0,0,0)}, acwSeaR:{value:Array.from({length:12},()=>new T.Vector4())}, acwSeaC:{value:Array.from({length:12},()=>new T.Vector4())}, acwSeaE:{value:Array.from({length:12},()=>new T.Vector4())} };
+  const SEAL_GLSL=`uniform vec4 acwSeaK, acwSeaB, acwSeaR[12], acwSeaC[12], acwSeaE[12]; float acwSeaQ;   // (acwSeaQ: how flat the water lies to the eye here. Where it is too flat for dashes to be told apart they run together: no shimmer of fine lines)
+    // (w: the ripples' lean at this place; k: how short the road is, how narrow, and how far the light carries)
+    float acwSeaG(vec3 p, vec3 C, vec3 L, vec2 w, vec3 k){ vec3 V=normalize(C-p), l=L-p; float dl=length(l.xz); l=normalize(l); vec3 H=V+l; vec2 h=H.xz/max(H.y,0.08)+w, u=(p.xz-L.xz)/max(dl,1.0);
+      float hr=dot(h,u), ht=dot(h,vec2(-u.y,u.x)), g=exp(-(hr*hr*k.x+ht*ht*k.y)), dash=sin(dl*0.42-uT*1.6+w.x*90.0+w.y*60.0+1.5*sin(dot(p.xz,vec2(0.071,0.053))));
+      return g*mix(mix(1.0, smoothstep(0.05,0.5,dash), 0.88*smoothstep(20.0,110.0,dl)), 0.42, acwSeaQ)/(1.0+dl*dl/(k.z*k.z)); }
+    // (a row of lights along z: the two that lie the eye's way from here and, where they stand far apart, the two a still sea would show)
+    float acwSeaRow(vec3 p, vec3 C, vec2 w, vec4 R, vec4 E, float face){ float reach=E.w*2.6; if(R.w<0.5 || abs(p.x-R.x)>reach || p.z>R.y+E.x*R.w+reach || p.z<R.y-reach) return 0.0;
+      if(face!=0.0 && ((p.x-R.x)*face<0.0 || (C.x-R.x)*face<0.0)) return 0.0;
+      vec3 k=E.yzw; float top=R.w-1.0; if(top<0.5) return acwSeaG(p,C,vec3(R.x,R.z,R.y),w,k);
+      float den=p.x-C.x; den=abs(den)<1.0 ? 1.0 : den; float za=floor((C.z+(p.z-C.z)/den*(R.x-C.x)-R.y)/E.x);
+      float g=max(acwSeaG(p,C,vec3(R.x,R.z,R.y+E.x*clamp(za,0.0,top)),w,k), acwSeaG(p,C,vec3(R.x,R.z,R.y+E.x*clamp(za+1.0,0.0,top)),w,k));
+      if(E.x>200.0){ float cy=max(C.y,6.0), zi=floor((C.z+(p.z-C.z)*(cy+R.z)/cy-R.y)/E.x);
+        g=max(g, max(acwSeaG(p,C,vec3(R.x,R.z,R.y+E.x*clamp(zi,0.0,top)),w,k), acwSeaG(p,C,vec3(R.x,R.z,R.y+E.x*clamp(zi+1.0,0.0,top)),w,k))); }
+      return g; }
+    // (the road of a light too far off to have a place: the sun's, the moon's. k: how narrow across. Its dashes keep their size to the eye: two sizes, one fading into the next)
+    float acwSeaFar(vec3 p, vec3 C, vec3 S, vec2 w, float k, float D){ vec3 V=normalize(C-p), H=V+S; vec2 h=H.xz/max(H.y,0.06)+w*1.6, u=normalize(S.xz+vec2(1e-4));
+      float hr=dot(h,u), ht=dot(h,vec2(-u.y,u.x)), g=exp(-(hr*hr*3.2+ht*ht*k)), a=dot(p.xz,u), b=dot(p.xz,vec2(-u.y,u.x));
+      float lg=log2(max(D,40.0)/40.0), sc=exp2(floor(lg)), f=fract(lg), t=uT*1.2+w.x*40.0;
+      float d1=sin(a*0.8/sc+1.7*sin(b*0.09/sc+uT*0.5)+t), d2=sin(a*0.4/sc+1.7*sin(b*0.045/sc+uT*0.5)+t);
+      return g*mix(smoothstep(0.0,0.45,mix(d1,d2,f)), 0.45, max(smoothstep(2600.0,6000.0,D), smoothstep(14.0,32.0,D/max(C.y,6.0)))); }
+    vec3 acwSeaLit(vec3 c, vec3 p, float D){ vec3 C=cameraPosition; p.y=0.0; vec3 add=vec3(0.0); acwSeaQ=smoothstep(0.45,1.1,D*D/(max(C.y,6.0)*2800.0));
+      vec2 w=vec2(sin(p.x*0.11+uT*1.1+2.0*sin(p.z*0.031+uT*0.3)), sin(p.z*0.13-uT*0.9+2.0*sin(p.x*0.027-uT*0.2)))*0.028;
+      if(acwSeaK.z>0.004 && uSun.y>-0.06) add+=uGlow*vec3(2.0,1.5,0.95)*acwSeaFar(p,C,normalize(vec3(uSun.x,max(uSun.y,0.03),uSun.z)),w,90.0,D)*acwSeaK.z*smoothstep(-0.06,0.05,uSun.y)*mix(1.0,0.4,smoothstep(0.2,0.6,uSun.y));
+      if(acwSeaK.w>0.004) add+=vec3(0.95,1.1,1.5)*acwSeaFar(p,C,normalize(vec3(uMoon.x,min(uMoon.y,0.2),uMoon.z)),w,150.0,D)*acwSeaK.w;   // (the moon's road is drawn as from a low moon, so that it lies out toward the horizon where it can be seen)
+      if(acwSeaK.x>0.004 && D<5200.0){ vec3 lit=vec3(0.0);
+        for(int i=0;i<12;i++){ vec4 K=acwSeaC[i]; lit+=K.rgb*acwSeaRow(p,C,w,acwSeaR[i],acwSeaE[i],K.w); }
+        // (the lamps along the rail of the boardwalk, seen from out on the water: the same, with the row running the other way)
+        if(acwSeaK.y>0.004) lit+=vec3(1.2,0.78,0.3)*acwSeaK.y*acwSeaRow(p.zyx,C.zyx,w.yx,acwSeaB,vec4(260.0,26.0,900.0,900.0),1.0);
+        add+=lit*acwSeaK.x*(1.0-smoothstep(3600.0,5200.0,D)); }
+      return c+add; }
+`;
   const SEA_GLSL=COAST_GLSL+`vec3 acwSea(vec2 p, float off, float D){ float bay=1.0-smoothstep(-2700.0,-1300.0,p.y+160.0*sin(p.x*0.004)), side=smoothstep(6350.0,6800.0,p.x); off=acwCoast(p);
       vec3 deep=mix(${bwG3(0x2a8a9c)}, ${bwG3(0x1a3466)}, uNight), shal=mix(${bwG3(0x5ec6b6)}, ${bwG3(0x2a6488)}, uNight);
       deep=mix(deep, uMid*0.75, 0.22); vec3 c=mix(deep, shal, (1.0-smoothstep(60.0, mix(520.0,330.0,side), off+side*26.0*(bwN(p*0.012)-0.5)*2.0))*(1.0-bay));   // (the shallows off this island's beach, round the point and along the sea wall; past them the Inlet's channel and the open sea)
@@ -103,7 +144,7 @@
 `;
   function buildSea(){
     const g=new T.PlaneGeometry(90000,90000,1,1); g.rotateX(-Math.PI/2);   // (wide enough to lie under all the land around, out to the haze)
-    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:SKYU, fdecl:SKY_DECL+SEA_GLSL, frag:`{
+    const m=new T.Mesh(g, mat({key:'sea', cel:false, uniforms:Object.assign({}, SKYU, SEAL), fdecl:SKY_DECL+SEA_GLSL+SEAL_GLSL, frag:`{
       vec2 p=vSW.xz; float D=length(vSW-cameraPosition);
       float sz=1150.0+40.0*sin(p.x*0.0011)+18.0*sin(p.x*0.0047+1.3), off=p.y-sz;            // (how far out from the sand)
       float bay=max(step(p.y,-2000.0), smoothstep(6350.0,6750.0,p.x));   // (no surf in the bay, nor inside the Inlet)
@@ -120,6 +161,7 @@
         vec2 gc=floor(p/10.0); float tw=step(0.5, fract(bwH(gc)*7.0+uT*(0.5+bwH(gc+3.0))))*step(0.45,bwH(gc+9.0));
         vec2 gf=fract(p/10.0)-0.5; tw*=1.0-smoothstep(0.1,0.42,length(gf*vec2(0.5,1.0)));
         c+=(uGlow*vec3(2.2,1.7,1.1)*gs+vec3(1.3,1.5,2.1)*gm)*tw; }
+      c=acwSeaLit(c, vSW, D);   // (the roads of light: the sun's, the moon's, the piers' lamps and lit walls)
       c=mix(c, uFogC, smoothstep(3000.0, 14000.0, D)*0.85);
       diffuseColor.rgb=c; }`}));
     m.renderOrder=-5; m.frustumCulled=false; m.name='acw-sea'; add(m); W.sea=m;

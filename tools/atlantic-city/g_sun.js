@@ -115,6 +115,21 @@
       vertexShader:'uniform float uScale; varying float vA; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; float d=max(-mv.z,1.0); gl_PointSize=clamp(150.0*uScale/d, 3.0, 0.6*uScale); vA=1.0-0.8*smoothstep(500.0,2400.0,d); }',
       fragmentShader:'uniform sampler2D map; uniform float uOp; varying float vA; void main(){ vec4 t=texture2D(map, gl_PointCoord); gl_FragColor=vec4(t.rgb, t.a*uOp*vA); }'}));
     P.name='acw-lampglow'; P.frustumCulled=false; P.visible=false; P.renderOrder=40; W.root.add(P); SUN.glow=P; }
+  // the lights that lie on the water by night (b_world.js, LIGHT ON THE WATER): each pier's two rows of lamps, as they were stood; the
+  // lit windows of what stands on the piers in this year, a row of them down each side; the wheel and the tower, a light each; and
+  // the lamps along the rail of the boardwalk
+  // (a tablet that has twice had to draw less to keep its pace, g_pace.js, goes without the lamps' roads and keeps the sun's and the moon's)
+  function seaLights(){ const R=SEAL.acwSeaR.value, C=SEAL.acwSeaC.value, E=SEAL.acwSeaE.value, Y=MAP.DECK_Y, A=MAP; let n=0; for(const v of R) v.set(0,0,0,0);
+    const row=(x,z0,y,cnt,c,k,face,step,kr,kt,far)=>{ if(n>=12 || cnt<1) return; R[n].set(x,z0,y,cnt); const q=new T.Color(c).convertSRGBToLinear(); C[n].set(q.r*k,q.g*k,q.b*k,face); E[n++].set(step,kr,kt,far); };
+    const L=W.lamps||[];
+    for(const p of PIERS) for(const sd of [-1,1]){ const l=L.filter(l=>l[2]>A.BW_Z1+100 && Math.abs(l[0]-p.x)<p.w/2+40 && (l[0]-p.x)*sd>0).sort((a,b)=>a[2]-b[2]); if(l.length) row(l[0][0], l[0][2], l[0][1], l.length, 0xffd098, 1.25, 0, 240, 26, 900, 560); }
+    const both=(p,hw,z0,z1,y,c,k)=>{ const st=72, cnt=Math.floor((z1-z0)/st); for(const sd of [-1,1]) row(p.x+sd*hw, z0+(z1-z0-(cnt-1)*st)/2, y, cnt, c, k, sd, st, 44, 800, 400); }, one=(x,z,y,c,k)=>row(x,z,y,1,c,k,0,1,20,260,700);
+    const G=PIER('grand'), H=PIER('hipp'), O=PIER('wheel'), warm=0xffd890;
+    both(H,110,700,1600,Y+70,warm,0.7);
+    if(TODAY()){ both(G,120,560,1560,Y+70,0xbfeaff,0.6); one(O.x,1250,Y+250,0x60d8ff,0.8); one(O.x,1580,Y+262,0xff7ad0,1.0); }
+    else if(Y87()){ both(G,118,560,1640,Y+90,0xfff0cc,0.7); one(O.x,1580,Y+262,0xffb8a0,1.0); }
+    else { both(G,120,560,1240,Y+60,warm,0.7); one(O.x,1480,Y+262,0xffb8a0,1.0); }
+    { const l=L.filter(l=>l[2]>A.BW_Z1-60 && l[2]<A.BW_Z1+20).sort((a,b)=>a[0]-b[0]); if(l.length) SEAL.acwSeaB.value.set(l[0][2], l[0][0], l[0][1], Math.round((l[l.length-1][0]-l[0][0])/260)+1); else SEAL.acwSeaB.value.set(0,0,0,0); } }
   // ---------- THE PATCH: the kit's fixed light swapped for the sun's ----------
   function sunShader(sh, m){
     const re=/const vec3 BW_LV=vec3\([^)]*\);/, rf=/const vec3 BW_L=vec3\([^)]*\);/;
@@ -272,7 +287,7 @@
   // ---------- EACH FRAME ----------
   function sunReset(){ SUN.casts.length=0; SUN.twins.length=0; SUN.quad=null; SUN.built=false; SUN.castOn=false; _sunInst=null; SUNU.acwShT.value=null; SUNU.acwShK.value.set(0,0,0,0); SUN.ks=SUN.kc=0; }
   function sunBuild(){
-    lampGlow();
+    lampGlow(); seaLights();
     W.root.traverse(o=>{ sunPatchObj(o); colourGuard(o); });   // (what the kit built for this world directly: the birds, and anything not made through mat)
     for(const B of W.birds) sunBirdTwins(B);
     const gm=new T.ShaderMaterial({vertexShader:'void main(){ gl_Position=vec4(position.xy,0.0,1.0); }', fragmentShader:'uniform vec3 uC; void main(){ gl_FragColor=vec4(uC,1.0); }',
@@ -292,7 +307,7 @@
     // (and never quite none by day: under a grey sky or in rain a thing still has its soft shadow. The steward, 31 December 2026:
     //  "there seem to be times where there was an umbrella or person shadow": there were, and times without; until then cloud took 85% of it and fog all)
     const day=sm(0.5,7,el)*(1-W.night), k=out ? Math.max(day*(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain), 0.34*day*(1-0.7*WX.fog)) : 0, a=Math.min(1, dt*1.5);
-    { const n=out ? sm(0.3,0.8,W.night) : 0; SUNU.acwLampK.value.set(n, TODAY() ? 0.3 : 0.6, TODAY() ? 0.75 : 1, 1); if(SUN.glow){ SUN.glow.visible=n>0.02; SUN.glow.material.uniforms.uOp.value=0.85*n; SUN.glow.material.uniforms.uScale.value=renderer.domElement.height/2; } }
+    { const n=out ? sm(0.3,0.8,W.night) : 0; SUNU.acwLampK.value.set(n, TODAY() ? 0.3 : 0.6, TODAY() ? 0.75 : 1, 1); { const clear=(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain); SEAL.acwSeaK.value.set(PACE.lv>=2 ? 0 : n*(TODAY() ? 0.75 : 1), 1, out ? clear : 0, out ? sm(0.2,0.6,W.night)*clear : 0); } if(SUN.glow){ SUN.glow.visible=n>0.02; SUN.glow.material.uniforms.uOp.value=0.85*n; SUN.glow.material.uniforms.uScale.value=renderer.domElement.height/2; } }
     SUN.ks+=(k-SUN.ks)*a; SUN.kc+=(k-SUN.kc)*a; if(!out){ SUN.ks=SUN.kc=0; }
     // the light on the faces: the sun's way, never lower than 12 degrees; the moon's by night; the kit's own lamp indoors
     const hl=Math.hypot(d.x,d.z)||1, e=Math.max(el,12)*Math.PI/180;
