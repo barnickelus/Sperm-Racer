@@ -7,13 +7,13 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 1 January 2027 (UTC), later the same day,** at his word ("Update to main"): round thirty-nine (a year built a piece at a time, the two flying down the tunnel meanwhile, the crash on the way between years mended,
-the Don's hat before the trunk). Edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de` (the next version is picked from there on).
-Before: `check-all.mjs` on the copy that went up, its game files the same as `2a1e4de`; the ten browser tests with the body test on `0132bd4` (`2a1e4de` after it changes these notes only). After: 1,593 files on the site the same as the copy;
-all five years opened and played there, the voices, and the racing game, without an error; and a start on the site straight into 1927 and into 1929 with the Don's story under way (the start that failed before), without an error, the errand line and its arrow right.
-Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
+**Live since 1 January 2027 (UTC), in the morning,** at his word ("Yes", to putting it on the main site once the tests passed): round forty (light on the water: the lamps and lit windows by night,
+a road under the sun and the moon). Edition `74658d96`, main at `d5c22db`, the branch up to `573baa0` (the next version is picked from there on).
+Before: the ten browser tests with the body test on `573baa0`; `check-all.mjs` on the copy that went up, its game files the same as `573baa0`. After: 1,593 files on the site the same as the copy;
+all five years opened and played there, the voices, the racing game, and the two starts with the Don's story under way, without an error. The light on the water itself was not photographed on the site (the files are the same as the tested copy).
+Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027, later the same day (round thirty-nine; edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de`), live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
-## 2027-01-01, fortieth round: light on the water (lamps and lit windows by night, a road under the sun and the moon) (not live)
+## 2027-01-01, fortieth round: light on the water (lamps and lit windows by night, a road under the sun and the moon) (live)
 
 His words, with two pictures of the main site by night (the ship pier at 4:40 am, the domed hall's pier at 10:30 pm; lamps lit, the water plain dark):
 "Should be reflections of the pier lights off on to the water". And with two more (a crescent moon at dusk with almost nothing on the sea; a low
