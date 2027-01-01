@@ -43,6 +43,10 @@ shut; the avenues behind the boards had lamps without any glow or light under th
   "You didn't S.E.E. that!", "I've got another H.I.P.!", "out of the S.K.Y."; mostly what people shout when a bird hits them. They and the two new ones are recorded again, and `said` in `pack-scenes.py` now writes such words small (the birds were never affected).
   Two punchlines of one word, "Fifty." and "Poker.", were misheard, and are a little longer now.
 - The new conversations of the old years are recorded in the accents of those years too (136 takes).
+- **Found by the dive test before going live, and older than this round: who stumbles at a blow sometimes fell after all, and could go through a rail.** Two causes. The shoves that follow a blow
+  (`slamPre`) came though the person was already reeling at full pace, or had a bench before them; now they give way to both, and a stumbler is steadied sooner (`b.sure`, `g_body.js`). And the map of heights takes
+  all that is under a lamp's arms for the lamp, so whoever was struck beside one began on a closed square, and was held by nothing from there on (`open`, `g_knock.js`). 1927 alone has some fifteen such people.
+  Counted on the boardwalk with forced stumbles: before the last of the repairs 3 of 409 fell, after it none of 293; they stagger some four feet, not seven, and nobody runs off across the boards (217 units at worst, before).
 - **Invented, and said so** in `HISTORY.md`, "The town's hours".
 - **Open:** dogs walk in town only, not yet on the boards, though in winter they may today; steam is faint by day; the closing hours are guesses; an iPad not tried.
 

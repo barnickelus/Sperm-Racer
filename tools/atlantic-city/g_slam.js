@@ -75,7 +75,7 @@
     const fall={to:Math.atan2(-x,-z), how:gag, wide:slamSkirt(q) ? 0 : Math.random()<0.45 ? 0.6+0.4*Math.random() : 0, slip:Math.random()<0.3 ? 1 : 0, daze:SLAM_SIT[mi.e]*(0.85+0.4*k)*(lt[0]==='I' ? 1.12 : 1)*(lt[3]==='J' ? 0.92 : 1.06), sd:Math.random()<0.5 ? -1 : 1, ph:Math.random()*6.28, kick:0.7+0.7*k};
     if(gag==='timber') fall.hold=0.5+0.35*Math.random(); if(gag==='wobble' || gag==='stumble') pre={k:gag, tight:room<0.8, t:0, n:0, x, z, F:fall};
     if(!stuck){ if(stays){ const j=0.64*74*Math.pow(sc,2.4)*Math.sqrt(sc); knock(q,x*j,-j*0.06,z*j,Math.max(h,12*sc),off); }
-      else { const g={timber:0.22, wobble:0.4, stumble:0.4}[gag]||(top ? 0.75 : 1), g1=pal ? Math.max(g,0.7) : g; down=pre ? knock(q,x*J*g1,0,z*J*g1,Math.max(h,22*sc),off*0.4,null,true) : knock(q,x*J*room*g1,top ? -J*0.12 : J*0.22,z*J*room*g1,h,off,fall); if(!down) pre=null; } if(!down && !stays) mindAct(q,'jump',r.x,r.z); }
+      else { const g={timber:0.22, wobble:0.4, stumble:0.4}[gag]||(top ? 0.75 : 1), g1=pal ? Math.max(g,0.7) : g; down=pre ? knock(q,x*J*g1,0,z*J*g1,Math.max(h,22*sc),off*0.4,null,true) : knock(q,x*J*room*g1,top ? -J*0.12 : J*0.22,z*J*room*g1,h,off,fall); if(!down) pre=null; else if(gag==='stumble' && q.act && q.act.body) q.act.body.sure=true; } if(!down && !stays) mindAct(q,'jump',r.x,r.z); }
     // the bird: flat against them for a blink, and back off them, and as dazed as they are (slamRide)
     slamCling(B, q, x, z, top, k, stays || stuck || !down, down ? gag : 'seat');
     sfxSlam((0.75+0.35*k)*slapVol(B)); sfxBoing(0.55*slapVol(B), top); const at=[r.x-nx*4,r.y+7,r.z-nz*4]; burst(...at,B.gull ? 0xf6f2ea : 0x2c3a6b,12,96,1.2,3.4); if(own){ SL.slow=SLAM_HOLD; W.cam.jolt=1.15+0.25*k; }   // (a few feathers, flying wide of the place: nothing may stand before the blow itself)
@@ -90,7 +90,7 @@
   // the feet still under them. True when that is over: they have it (the stumble), or they go after all (the wobble)
   function slamPre(E, b, dt){ const p=E.pre, q=E.q, sc=q.sc||1, M=b.M, save=p.k==='stumble', v=slapVol(E.B); p.t+=dt;
     b.mill=p.t<(save ? 1.15 : 1.45) ? sm(0.05,0.25,p.t) : Math.max(0,(b.mill||0)-dt*4);   // back on their heels: what struck them throws them again, a little less each time. Then they have it. They really have it
-    if(p.n<3 && p.t>0.42+0.36*p.n){ const j=M*(save ? [0.4,0.28,0.15] : [0.42,0.36,0.26])[p.n]; BODY.hit(b,p.x*j,0,p.z*j,27*sc,p.n%2 ? 1.5 : -1.5); p.n++; }
+    if(p.n<3 && p.t>0.42+0.36*p.n){ const j=M*(save ? [0.4,0.28,0.15][p.n]*(b.P.y-b.gy(b.P.x,b.P.z)>0.92*b.y0 && [12,24].every(d=>b.open(b.P.x+p.x*d*BODY.U,b.P.z+p.z*d*BODY.U)) ? clamp((2.1-b.sp)/0.9,0,1) : 0) : [0.42,0.36,0.26][p.n]); BODY.hit(b,p.x*j,0,p.z*j,27*sc,p.n%2 ? 1.5 : -1.5); p.n++; }
     const n=b.steps||0; if(n!==p.s){ p.s=n; sfxBlock(n,v); }
     if(save){ if(p.t<1.9) return false; b.mill=0; E.stum=W.t+1.9; return true; }   // (and stand there, and see stars: slamTick)
     if(p.t>2.15){ b.mill=0; p.F.how=!p.tight && Math.random()<0.6 ? 'timber' : 'seat'; p.F.hold=0.3; const j=M*(p.F.how==='seat' ? 1.0 : 0.15); BODY.fall(b,p.F); BODY.hit(b,p.x*j,j*0.1,p.z*j,27*sc,0); return true; }
