@@ -38,6 +38,7 @@ His words: "Have them pick up the hip-hop version in 2027, then use it in key pl
   I cannot hear it: the picture of its sound shows the runs, the tapping, the pure chimes, the shake and the dive where written. Sent to him as the whole piece and as the solo alone.
 - **Tested** in a real browser on the real clock, sound on (scratch `beat39.js`): in 2027 before the car, asking for the version is refused; by the gate the car is heard, all seven lines are said, `beat` is saved; flown off, the hip-hop
   version begins (`picked`) and the theme comes back after it; asked again at once, `back` is refused and `sale` is granted; no error. At home in 1987 the four lines are said once (scratch `home39.js`). `check-all.mjs` passes.
+- **Browser tests on `29e01f7`, one at a time:** dive, foot, play, rest, overlap, ground, air, money, roof, glow and body all pass (foot at the first go again).
 - **Cost:** one car (a few boxes and two cones), one loop fetched only near it, one timer. Nothing new is drawn or computed in the other years.
 - **Open:** his ear on rock take 3; which key places; whether the car and the talk are right; whether the version should ever be heard in the old years once they have it; the loop is the hook with its 808, not the whole tune.
 
