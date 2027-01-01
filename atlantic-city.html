@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='6ff7b10c';window.ACW_CAST='18aed3c6';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='49bfe4ac';window.ACW_CAST='18aed3c6';</script>
 <style>
   @font-face{font-family:'Goudy Bookletter 1911';font-style:normal;font-weight:400;font-display:swap;src:url(ac-fonts/goudy-bookletter-1911-400.woff2) format('woff2');}
   @font-face{font-family:'Josefin Sans';font-style:normal;font-weight:600;font-display:swap;src:url(ac-fonts/josefin-sans-600.woff2) format('woff2');}
@@ -2443,7 +2443,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 1 January 2027 &middot; 6ff7b10c</small>
+    <small class="ed">Version of 1 January 2027 &middot; 49bfe4ac</small>
   </div>
 </div>
 <script>
@@ -134488,7 +134488,7 @@ ${PPL_87}
       return vec3(atan(t.x,t.z),-atan(u.y,-f.y),-asin(clamp(t.y,-1.0,1.0))); }
     vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,(acwTh+acwSh)*(acwTh+acwSh)-2.8), k=acos(clamp((D-acwTh*acwTh-acwSh*acwSh)/(2.0*acwTh*acwSh),-1.0,1.0)); return vec2(atan(-z,-y)-atan(acwSh*sin(k),acwTh+acwSh*cos(k)), k); }
   `;
-  const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; attribute vec4 aAct; attribute vec3 aAim;
+  const PPL_VDECL=SURF_GLSL+`vec2 acwPA; attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; attribute vec4 aAct; attribute vec3 aAim;
     varying vec4 vPC; varying vec3 vGd; varying vec4 vLn; varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform vec3 uWind; uniform float uWet; uniform float uDusk;
   `+PPL_FLESH+PPL_WHERE+PPL_GAIT+`
     // THE AIR. The sea breeze where one stands, now (uWind: the way it blows, x and z, and how hard). It comes in gusts
@@ -134638,7 +134638,7 @@ ${PPL_87}
   //  had squeezed gave a slope of its own, and the breast broke into teeth: the steward's marks, 2026-12-24)
   const PPL_TURN=`vec3 pplTurn(vec3 N, float h){ vec3 R=normalize(vRN), B=pplBump(R,vLn.xyz,h,1.0), d=acwTan(vLn.x), t0=normalize(d-R*dot(d,R)), t=normalize(vTg-N*dot(vTg,N)); return normalize(N*dot(B,R)+t*dot(B,t0)+cross(N,t)*dot(B,cross(R,t0))); }\n`;
   const PPL_VTX=(ink)=>pplCarry(`{
-    float hemL=0.0, gyL=0.0, hd; vec2 pos=pplWhere(hd); { float q=floor(aOff.w/131072.0); if(q>0.5 && acwBd<0) hd+=(q-32.0)/31.0*0.7*(1.0-acwOn); }
+    float hemL=0.0, gyL=0.0, hd; vec2 pos=pplWhere(hd); acwPA=pos; { float q=floor(aOff.w/131072.0); if(q>0.5 && acwBd<0) hd+=(q-32.0)/31.0*0.7*(1.0-acwOn); }
     if(aMove.x>0.5 && acwGo<0.5 && (acwJz<0.999 || abs(acwRz)>0.001)) hd=acwTurn(hd,atan(sin(hd)+0.0001,cos(hd)*acwJz+acwRz),1.0-acwOn);   // (one who walks past the little tram turns their steps the way they are going: out of its lane as it comes, back in behind it)
     // (one who goes over to the side as they walk is turned that way: pplOffPut)
     float pose=aMove.w, L=aMove.x, ph=aMove.z, part=floor(aPS.x+0.002), wA=clamp((aPS.x-part)*2.5,0.0,1.0); acwBody(aSk.w,fract(ph*1699.3)-0.5);   // (wA: how far a point of the trunk goes with the arm on its side; an arm goes wholly: fbTop, e3_body.js)
@@ -135234,9 +135234,11 @@ ${PPL_87}
     p.xz=acwR(p.xz,-hd); p.xz-=normalize(BW_LV.xz+vec2(1e-4))*2.4*aSk.w*(1.0-hide);
     // past the few near the lens (who cast their whole figure: g_sun.js; on a phone or tablet none do), the patch is drawn out along the sun into the
     // figure's shadow: as long as they are tall over the sun's height, from the feet away from the sun
-    { float far=${PPL_TOUCH?'1.0':'smoothstep(190.0,240.0,distance(wp0,cameraPosition))'}*acwShK.w*(1.0-hide); vec2 k=acwSL.xz/max(acwSL.y,0.18); float kl=length(k);
+    { float far=${PPL_TOUCH?'1.0':'smoothstep(190.0,240.0,distance(wp0,cameraPosition))'}*(1.0-hide), nk=(1.0-step(0.02,acwShK.w))*acwLampK.x; vec2 k=acwSL.xz/max(acwSL.y,0.18);
+      // (by night the same, away from the nearest lamp, as long as that lamp makes it: g_lamps.js)
+      if(nk>0.01){ vec4 L=acwLamp(wp0.xz, 17000.0, vec2(1.0,0.0), 0.0, 1.0); vec2 a=L.xz-wp0.xz; k=a/max(L.y-wp0.y-(28.0-10.0*gsit)*aSk.w,14.0); far*=nk*min(1.0,1.9*L.w)*smoothstep(4.0,14.0,length(a))*(1.0-lie); } else far*=acwShK.w; float kl=length(k);
       vec2 u=-k/max(kl,1e-4); float len=(28.0-10.0*gsit)*aSk.w*kl*far*(1.0-lie), r=5.0*aSk.w+0.01, a=dot(p.xz,u);
-      p.xz+=u*(a*0.5*len/r+0.5*len); vF=far; }
+      p.xz+=u*(a*0.5*len/r+(nk>0.01 ? 0.36 : 0.5)*len); vF=far; }
     p.y=0.3; bp=p+wp0; hn=vec3(0.0,1.0,0.0);
   }`;
   // (hair is one mass: near to, the pen draws strands within it and one line round it, not the edge of every lock. So the inner
@@ -135288,10 +135290,10 @@ ${PPL_87}
     // (and the ink takes the light too: near to, a warm brown on the sun's side, nearly black in the shade)
     for(const m of [PPL.mi,PPL.mn,PPL.mo,PPL.ml]){ const f=m.onBeforeCompile; m.onBeforeCompile=(sh,r)=>{ f(sh,r); const a='diffuseColor.rgb=mix(diffuseColor.rgb, mix('; sh.fragmentShader=sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGd;\n'+PPL_COVERAGE).replace('#include <color_fragment>', '#include <color_fragment>\n'+PPL_THIN); if(sh.fragmentShader.split(a).length===2) sh.fragmentShader=sh.fragmentShader.replace(a, `diffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x2c1a18)},0.85*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\ndiffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x7a4630)},(1.0-smoothstep(0.1,0.75,vInk.y))*0.8*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\n`+a); }; }
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
-      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.3*uNight)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
+      frag:`diffuseColor=vec4(mix(${bwG3(0x2a2040)}, vec3(0.022,0.012,0.018), uNight*min(1.0,vF*3.0)), ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.3*uNight*(1.0-vF))*(1.0+0.75*uNight*vF)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*min(1.0,acwShK.w*50.0)*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
     // the shadow each one casts: the same figure, walking, flattened onto the ground along the sun (g_sun.js)
-    PPL.mc=sunCastMat('ppl', {uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), castGround:'aPose.w'});
+    PPL.mc=sunCastMat('ppl', {uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), castGround:'aPose.w', castAt:'acwPA'});
   }
   const SKIN=[0xf2cca6,0xe8b890,0xd8a27c,0xb87e5a,0x8a5a3e,0x6a432e];
   // (today: the town as the census has it now, about a third Black, a third Hispanic, one in six Asian and one in five white; a
@@ -151751,6 +151753,67 @@ const acFocus=(()=>{
   }
   return {tick,reset,position(q,r,c,out){locate(q,r,c);return out.set(p.x,p.y,p.z)},get status(){ return live?{id:live.q.speakerId}:null; }};
 })();
+  // ---------- BY NIGHT: SHADOWS FROM THE LAMPS, AND THE LAMPS IN THE WET ----------
+  // The steward, 1 January 2027: "Keep working on shadows and reflections from lights at night time". Since 31 December a pool of light lies under
+  // each lamp (LAMP_GL, g_sun.js), but nothing that stood in it stopped the light: nobody had a shadow after dark, and everybody was lit by the
+  // moon, also right under a lamp. Three things here, all worked out from where the lamps stand (they stand in rows at even steps), with
+  // nothing added to draw at night that is not drawn by day:
+  //  1. what casts a shadow in the sun casts one by the lamp nearest to it (acwLampCast): away from the lamp's foot, longer the further off, gone where its light is;
+  //  2. whoever is in a lamp's light is lit from the lamp's side (acwLN, in LAMP_GL);
+  //  3. ground that is wet (rain, and a while after; the sand the sea has just left) mirrors the lamps and the lit shop fronts (acwWetOn).
+  // acwLmG: where the row along the rail hangs (z, height), and the piers' two rows (how far in from the edge, height): 1987's have arms. acwWet: how
+  // wet it is; how far into night, lamps and shops.
+  const LAMPU={ acwLmG:{value:new T.Vector4(0,0,0,0)}, acwWet:{value:new T.Vector4(0,0,0,0)} };
+  // the lamp nearest to a place q: where it hangs, and how much of its light comes there (r2: how far it reaches, squared). The one next to it is taken
+  // off, so that a shadow fades out and in where one lamp gives over to the next, and does not jump. u, sq: for a mirror, the way the picture is
+  // drawn out, and how much (1: a round pool)
+  const LAMP_AT=()=>{ const A=MAP, f=v=>v.toFixed(1), Y=A.DECK_Y, ax0=f(A.X0+1200);
+    const piers=PIERS.map(p=>`if(abs(q.x-(${f(p.x)}))<${f(p.w/2+120)} && q.y<${f(p.z1+60)}){ float ja=floor((q.y-${f(A.BW_Z1+160)})/240.0), jb=floor((q.y-${f(A.BW_Z1+280)})/240.0); for(int j=0;j<2;j++){ float a=clamp(ja+float(j),0.0,${f(Math.floor((p.z1-60-A.BW_Z1-160-0.01)/240))}), b=clamp(jb+float(j),0.0,${f(Math.floor((p.z1-40-A.BW_Z1-280-0.01)/240))});
+        ACWL(${f(p.x-p.w/2)}+acwLmG.z, acwLmG.w, ${f(A.BW_Z1+160)}+240.0*a) ACWL(${f(p.x+p.w/2)}-acwLmG.z, acwLmG.w, ${f(A.BW_Z1+280)}+240.0*b) } }`).join('\n      ');
+    return `uniform vec4 acwLmG;
+  #define ACWL(X,Y,Z) { vec2 d=q-vec2(X,Z); float al=dot(d,u); d-=u*al*sq; float g=exp(-dot(d,d)/r2); if(g>B.w){ S=B.w; B=vec4(X,Y,Z,g); } else S=max(S,g); }
+  vec4 acwLamp(vec2 q, float r2, vec2 u, float sq, float next){ vec4 B=vec4(0.0); float S=0.0;
+    if(q.y>-200.0){ if(q.x<${f(A.BW_X0-200)} || q.x>${f(A.BW_X1+200)} || q.y>3100.0) return B;
+      if(q.y<${f(A.BW_Z1+420)}){ float ka=floor((q.x-(${f(A.BW_X0+120)}))/260.0), kb=floor((q.x-(${f(A.BW_X0+250)}))/260.0); for(int j=0;j<2;j++){ float a=(ka+float(j))*260.0+(${f(A.BW_X0+120)}), b=(kb+float(j))*260.0+(${f(A.BW_X0+250)});
+        ACWL(a, acwLmG.y, acwLmG.x) ACWL(b, ${f(Y+76)}, ${f(A.BW_Z0+34)}) } }
+      if(q.y>${f(A.BW_Z1-120)}){
+      ${piers} } }
+    else if(q.y<-330.0 && q.y>-2110.0){ float i=q.y>-980.0 ? 0.0 : q.y>-1640.0 ? 1.0 : 2.0, zz=i<0.5 ? ${f(A.PACIFIC)} : i<1.5 ? ${f(A.ATLANTIC)} : ${f(A.ARCTIC)}, dz=q.y-zz;
+      if(abs(dz)<170.0){ if(acwLampA.x>0.5){ float k0=floor(q.x/${f(AVN.LAMP)}-0.5); for(int j=0;j<2;j++){ float k=k0+float(j), s=mod(k+i,2.0)<0.5 ? 1.0 : -1.0; if(acwLampA.w*step(mod(k+i*3.0,6.0),0.5)<0.5) ACWL((k+0.5)*${f(AVN.LAMP)}, ${f(A.TOWN_Y+182)}, zz+s*23.0) } }
+        else if(i>0.5 && i<1.5){ float k=floor((q.x-(${ax0}))/260.0+0.5); ACWL(${ax0}+k*260.0, ${f(A.TOWN_Y+80)}, zz+(dz<0.0 ? -54.0 : 54.0)) }
+        else { float k0=floor(q.x/${f(AVN.LAMP)}-0.5); for(int j=0;j<2;j++){ float k=k0+float(j), s=mod(k+i,2.0)<0.5 ? 1.0 : -1.0; ACWL((k+0.5)*${f(AVN.LAMP)}, ${f(A.TOWN_Y+87)}, zz+s*71.0) } } } }
+    B.w=max(B.w-S*next,0.0); return B; }
+`; };
+  // in a shadow (SUN_VCAST, g_sun.js), by night: flattened onto its ground away from the lamp. o: the place the whole thing stands at, so that all of it is
+  // thrown by one lamp. What no lamp reaches is folded up to nothing, and costs nothing to fill
+  const LAMP_VCAST=`varying vec4 vLm;
+  vec3 acwLampCast(vec3 p, float g, vec2 o){ float g0=g<-500.0 ? g+1000.0 : g; vec4 L=acwLamp(o, 17000.0, vec2(1.0,0.0), 0.0, 1.0); float H=L.y-g0, far=length(o-L.xz);
+    float w=L.w*acwLampK.x*(L.z>-200.0 ? acwLampK.z : acwLampA.z)*smoothstep(4.0,14.0,far); if(w<0.02 || H<20.0) return vec3(0.0,-9000.0,0.0);
+    vec2 q=L.xz+(p.xz-L.xz)*(H/max(H-max(p.y-g0,0.0), 0.24*H)); if(g<-500.0) g0=acwSandY(q); vLm=vec4(L.xz, L.y>${(MAP.TOWN_Y+150).toFixed(1)} ? 30000.0 : 24000.0, min(1.0,1.9*w)); return vec3(q.x, g0+0.6, q.y); }
+`;
+  // the wet: what it mirrors. The place on the lamps' own height that the eye sees in the ground here, and how near a lamp is to it, drawn out toward whoever
+  // looks as a light is on a wet street; and for the boards the row of lit shop fronts along them. Wet boards are darker by day too
+  const LAMP_WET=sand=>{ const A=MAP, f=v=>v.toFixed(1); return (sand ? COAST_GLSL : '')+`uniform vec4 acwWet;
+  float acwWN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.0,0.0),vec2(127.1,311.7)),dot(i+vec2(0.0,1.0),vec2(127.1,311.7)),dot(i+1.0,vec2(127.1,311.7))))*43758.5453); return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y); }
+  vec3 acwWetOn(vec3 c, vec3 N){ vec3 p=vSW; float w=acwWet.x;${sand ? ` { float sz=p.z-acwCoast(p.xz); w=max(w*0.45, smoothstep(sz-70.0, sz-30.0, p.z)); }` : ''} if(w<0.01 || N.y<0.8) return c;
+    float pud=smoothstep(0.38,0.66,0.65*acwWN(p.xz*0.021)+0.35*acwWN(p.xz*0.083+5.0)), k=w*${sand ? '0.8' : 'mix(0.42,1.0,pud)'}; c*=1.0-${sand ? '0.0' : '0.26'}*k; if(acwWet.y<0.01) return c;
+    vec3 C=acwCam; float hy=C.y-p.y; if(hy<2.0) return c; vec2 v=(p.xz-C.xz)/hy; float D=length(p-C), vl=length(v); vec2 u=v/max(vl,1e-3);
+    // (the ground is not a looking-glass: what it shows is pulled about a little, less in a puddle)
+    vec2 j=vec2(acwWN(p.xz*0.31)-0.5, acwWN(p.xz*0.27+7.0)-0.5)*mix(26.0,9.0,pud)*smoothstep(1500.0,300.0,D);
+    bool town=p.z<-200.0; float top=(town ? (acwLampA.x>0.5 ? ${f(A.TOWN_Y+182)} : ${f(A.TOWN_Y+85)}) : p.z>${f(A.BW_Z1)} ? acwLmG.w : p.z>${f((A.BW_Z0+A.BW_Z1)/2)} ? acwLmG.y : ${f(A.DECK_Y+76)})-p.y;
+    vec2 q=p.xz+v*top+j; vec4 L=acwLamp(q, 260.0, u, 0.9, 0.0); float fr=mix(0.34,1.0,smoothstep(0.5,4.0,vl))*k*(1.0-smoothstep(1400.0,2600.0,D));
+    vec3 add=vec3(0.0); if((L.z<-200.0)==town && (!town || abs(L.z-p.z)<170.0)) add+=vec3(1.5,1.02,0.46)*L.w*(town ? acwWet.w : acwWet.y);
+    if(!town && v.y<-0.02 && p.z<${f(A.BW_Z1)}){ float h=-(p.z+j.y*0.5)/v.y, x=p.x+v.x*h+j.x*0.5, on=smoothstep(3.0,9.0,h)*(1.0-smoothstep(52.0,66.0,h)), b=fract(x/35.0), gl=smoothstep(0.04,0.12,b)*(1.0-smoothstep(0.88,0.96,b)); add+=vec3(0.95,0.66,0.34)*on*(0.35+0.65*gl)*(0.55+0.45*sin(floor(x/70.0)*2.4))*acwWet.z; }
+    return c+add*fr; }
+`; };
+  const LAMP_GROUND=/(^|-)(sand|herring|herring27|planks|town|town27|town-now)$/;   // (the surfaces that are ground)
+  // what stands about all day casts by day only: a rail or a fence is hundreds of feet long and has no one lamp; a lamp post has its own over its head
+  const LAMP_NOCAST=new Set(['lamp','lpole','lamptall','rail','lattice','rampdeck','groin','dunefence','gate','stsign']);
+  function lampRows(){ const L=W.lamps||[], A=MAP, v=LAMPU.acwLmG.value; v.set(A.BW_Z1-26, A.DECK_Y+76, 22, A.DECK_Y+76);
+    const r=L.find(l=>l[2]>A.BW_Z1-100 && l[2]<A.BW_Z1+20); if(r){ v.x=r[2]; v.y=r[1]; } const P=PIERS[0], q=P && L.find(l=>l[2]>A.BW_Z1+100 && l[0]<P.x && Math.abs(l[0]-P.x)<P.w/2+60); if(q){ v.z=q[0]-(P.x-P.w/2); v.w=q[1]; } }
+  // how wet the ground is: within seconds of the rain, dry again some minutes after; at once when the hour or the year is changed
+  function lampTick(dt, n, out){ const r=out && !(TODAY() && WX.snow>0.5) ? sm(0.1,0.35,WX.rain) : 0, v=LAMPU.acwWet.value; v.x+=clamp(r-v.x, -dt/100, dt/6); if(!out) v.x=0;
+    const op=SUNU.acwLampK.value; v.y=n*op.z; v.z=n*op.y*1.3; v.w=n*SUNU.acwLampA.value.z; }
 
   // ---------- THE SUN AND ITS SHADOWS ----------
   // The sun goes over the town as it really does at this latitude (sunDir, b_world.js): up out of the sea in the north-east on
@@ -151768,9 +151831,9 @@ const acFocus=(()=>{
   // of its own ('acws-'), so the kit and the race game are untouched.
   const SUN={ on:false, built:false, ks:0, kc:0, castOn:false, casts:[], twins:[], quad:null, hfT:null, maxH:0, nx:0, nz:0, nb:12,
     rt:[null,null], front:0, band:-1, bd:new T.Vector3(), lastD:new T.Vector3(0,-1,0), age:0,
-    mScene:null, mCam:null, mMat:null, el:0, bad:false };
+    mScene:null, mCam:null, mMat:null, el:0, bad:false, nite:false, glz:new T.Vector3(0.11,0.07,0.24) };
   const SUNU={ acwL:{value:new T.Vector3(-0.42,0.62,0.66).normalize()}, acwSL:{value:new T.Vector3(0,1,0)}, acwCam:{value:new T.Vector3()}, acwShT:{value:null},
-    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)}, acwLampK:{value:new T.Vector4(0,0,0,0)}, acwLampA:{value:new T.Vector4(0,0,0,0)}, acwFlash:FW.flash };
+    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)}, acwLampK:{value:new T.Vector4(0,0,0,0)}, acwLampA:{value:new T.Vector4(0,0,0,0)}, acwFlash:FW.flash, acwLmG:LAMPU.acwLmG, acwWet:LAMPU.acwWet };
   const _sunL=new T.Vector3(), _sunM=new T.Vector3(), _sunV=new T.Vector3();
 
   // the sand's height (sandY, a_head.js) in a shader
@@ -151798,7 +151861,7 @@ const acFocus=(()=>{
 `;
   // in a shadow (the second drawing of a caster): flattened onto its ground along the sun. g: the ground's height, or for
   // something on the sand -1000 plus its own height (the shadow then lies on the sand where it falls, not level with its foot)
-  const SUN_VCAST=SUN_SAND+`vec3 acwCast(vec3 p, float g){ vec2 k=acwSL.xz/max(acwSL.y,0.18); float g0=g<-500.0 ? g+1000.0 : g;
+  const SUN_VCAST=()=>SUN_SAND+'uniform vec4 acwLampK, acwLampA;\n'+LAMP_AT()+LAMP_VCAST+`vec3 acwCast(vec3 p, float g, vec2 o){ vLm=vec4(0.0); if(acwShK.w<0.02) return acwLampCast(p,g,o); vec2 k=acwSL.xz/max(acwSL.y,0.18); float g0=g<-500.0 ? g+1000.0 : g;
     if(g<-500.0) g0=acwSandY(p.xz-k*max(p.y-g0,0.0));
     p.xz-=k*max(p.y-g0,0.0); p.y=g0+0.6; return p; }
 `;
@@ -151823,7 +151886,7 @@ const acFocus=(()=>{
     c=mix(c, mix(c,${bwG3(0xb8b8c4)},0.45), slush*k*0.7*smoothstep(0.5,0.75,acwSN(p*0.05+9.0)));
     return mix(c, s, on); }
 `; };
-  const SUN_FCAST=()=>`uniform float acwCastK;
+  const SUN_FCAST=()=>`uniform float acwCastK; varying vec4 vLm;
   `+SUN_SAND+`float acwBaseY(vec2 p){
     if(p.x>=${MAP.BW_X0.toFixed(1)} && p.x<=${MAP.BW_X1.toFixed(1)} && p.y>=${MAP.BW_Z0.toFixed(1)} && p.y<=${MAP.BW_Z1.toFixed(1)}) return ${MAP.DECK_Y.toFixed(1)};
     ${PIERS.map(q=>`if(abs(p.x-(${q.x.toFixed(1)}))<=${(q.w/2).toFixed(1)} && p.y>=${(MAP.BW_Z1-2).toFixed(1)} && p.y<=${q.z1.toFixed(1)}) return ${MAP.DECK_Y.toFixed(1)};`).join('\n    ')}
@@ -151831,7 +151894,8 @@ const acFocus=(()=>{
     return ${MAP.TOWN_Y.toFixed(1)}; }
 `;
   const SUN_CAST_FRAG=`{ float g=vSW.y-0.6, b=acwBaseY(vSW.xz);
-    float s=acwShK.y*acwCastK*(1.0-smoothstep(2.0,4.0,abs(b-g)))*step(0.5,b)*(1.0-acwShadeRaw(vSW+vec3(0.0,2.4,0.0)));
+    vec2 lq=vSW.xz-vLm.xy;
+    float s=(vLm.w>0.0 ? 0.8*vLm.w*exp(-dot(lq,lq)/vLm.z) : acwShK.y*(1.0-acwShadeRaw(vSW+vec3(0.0,2.4,0.0))))*acwCastK*(1.0-smoothstep(2.0,4.0,abs(b-g)))*step(0.5,b);
     diffuseColor=vec4(0.0,0.0,0.0,1.0-s); }`;
 
   // ---------- BY NIGHT: THE LAMPS' LIGHT ON THE BOARDS ----------
@@ -151841,16 +151905,18 @@ const acFocus=(()=>{
   // boardwalk and the piers lies a warm pool, and the shop fronts spill theirs across the near half of the boards. The lamps stand in
   // rows at even steps (b_world.js), so a pool is worked out from where a point is, at no cost in things to draw. What shines by itself
   // (a globe, a lit window, a sign of bulbs) is left as it is. acwLampK: how far into night; the shops; the lamps; how dark the rest.
-  const LAMP_GL=mild=>{ const A=MAP, f=v=>v.toFixed(1), Y=A.DECK_Y, R2='5600.0';
-    const piers=PIERS.map(p=>`{ float dx=p.x-(${f(p.x)}); if(abs(dx)<${f(p.w/2+100)} && p.z<${f(p.z1)}){ float za=mod(p.z-(${f(A.BW_Z1+40)}),240.0)-120.0, zb=mod(p.z-(${f(A.BW_Z1+160)}),240.0)-120.0, xa=dx+${f(p.w/2-22)}, xb=dx-(${f(p.w/2-22)}); P+=exp(-(xa*xa+za*za)/${R2})+exp(-(xb*xb+zb*zb)/${R2}); } }`).join('\n      ');
+  // (acwLN: the side the light comes from at this place: the lamps' together, each by how much of it comes here; out of their light the moon's. The ground keeps the moon's)
+  const LAMP_GL=(mild,grd)=>{ const A=MAP, f=v=>v.toFixed(1), Y=A.DECK_Y, R2='5600.0';
+    const piers=PIERS.map(p=>`{ float dx=p.x-(${f(p.x)}); if(abs(dx)<${f(p.w/2+100)} && p.z<${f(p.z1)}){ float za=mod(p.z-(${f(A.BW_Z1+40)}),240.0)-120.0, zb=mod(p.z-(${f(A.BW_Z1+160)}),240.0)-120.0, xa=dx+${f(p.w/2-22)}, xb=dx-(${f(p.w/2-22)}); float ea=exp(-(xa*xa+za*za)/${R2}), eb=exp(-(xb*xb+zb*zb)/${R2}); P+=ea+eb;${grd ? '' : ` G+=ea*normalize(vec3(-xa,${f(Y+84)}-p.y,-za))+eb*normalize(vec3(-xb,${f(Y+84)}-p.y,-zb));`} } }`).join('\n      ');
     const ax0=f(A.X0+1200);
     return `uniform vec4 acwLampK, acwLampA, acwFlash;
-  vec3 acwLampOn(vec3 c){ float n=acwLampK.x; if(n<0.004) return c;
+  float acwLl=0.0;${grd ? '' : ' vec3 acwLN=vec3(0.0,1.0,0.0);\n  #undef BW_L\n  #define BW_L acwLN'}
+  void acwLampAt(){ ${grd ? '' : 'acwLN=acwL; vec3 G=vec3(0.0);'} float n=acwLampK.x; if(n<0.004) return;
     vec3 p=vSW; float L=0.0, P=0.0, deck=smoothstep(${f(Y-14)},${f(Y-4)},p.y), yk=1.0-smoothstep(${f(Y+70)},${f(Y+170)},p.y);
     if(yk>0.0 && p.z>-160.0 && p.z<3100.0 && p.x>${f(A.BW_X0-300)} && p.x<${f(A.BW_X1+300)}){
       if(p.z<${f(A.BW_Z1+260)}){ float a=mod(p.x-(${f(A.BW_X0+120-130)}),260.0)-130.0, b=mod(p.x-(${f(A.BW_X0+250-130)}),260.0)-130.0, za=p.z-(${f(A.BW_Z1-40)}), zb=p.z-(${f(A.BW_Z0+34)});
-        L=acwLampK.z*(exp(-(a*a+za*za)/${R2})+exp(-(b*b+zb*zb)/${R2}))*(p.z>${f(A.BW_Z1)} ? 0.8 : deck);
-        L+=acwLampK.y*exp(-max(p.z-(${f(A.BW_Z0)}),0.0)/80.0)*step(-70.0,p.z)*(0.7+0.3*sin(p.x*0.0242)*sin(p.x*0.0071+1.3))*deck; }
+        float ea=exp(-(a*a+za*za)/${R2}), eb=exp(-(b*b+zb*zb)/${R2}), es=acwLampK.y*exp(-max(p.z-(${f(A.BW_Z0)}),0.0)/80.0)*step(-70.0,p.z)*(0.7+0.3*sin(p.x*0.0242)*sin(p.x*0.0071+1.3))*deck;
+        L=acwLampK.z*(ea+eb)*(p.z>${f(A.BW_Z1)} ? 0.8 : deck)+es;${grd ? '' : ` G+=ea*normalize(vec3(-a,${f(Y+84)}-p.y,-za))+eb*normalize(vec3(-b,${f(Y+84)}-p.y,-zb))+es*vec3(0.0,0.35,-0.94)*step(4.0,p.z);`} }
       if(p.z>${f(A.BW_Z1+30)}){
       ${piers}
         L+=acwLampK.z*P*deck; } }
@@ -151859,9 +151925,13 @@ const acFocus=(()=>{
     else if(p.z<-330.0 && p.z>-2110.0 && p.y<${f(A.TOWN_Y+230)}){ float i=p.z>-980.0 ? 0.0 : p.z>-1640.0 ? 1.0 : 2.0, zz=i<0.5 ? ${f(A.PACIFIC)} : i<1.5 ? ${f(A.ATLANTIC)} : ${f(A.ARCTIC)}, dz=p.z-zz, ad=abs(dz), h=p.y-${f(A.TOWN_Y)}; vec2 d; float R=3600.0, on=1.0;
       if(ad<150.0){ if(acwLampA.x>0.5){ float k=floor(p.x/${f(AVN.LAMP)}), s=mod(k+i,2.0)<0.5 ? 1.0 : -1.0; d=vec2(p.x-(k+0.5)*${f(AVN.LAMP)},dz-s*23.0); R=6400.0; on=1.0-acwLampA.w*step(mod(k+i*3.0,6.0),0.5); }
         else { float at=i>0.5 && i<1.5 ? 1.0 : 0.0, sp=mix(${f(AVN.LAMP)},260.0,at), k=floor((p.x-(${ax0})*at)/sp+0.5*at), s=at>0.5 ? sign(dz) : mod(k+i,2.0)<0.5 ? 1.0 : -1.0; d=vec2(p.x-(at>0.5 ? ${ax0}+k*sp : (k+0.5)*sp), dz-s*mix(71.0,54.0,at)); }
-        L=acwLampA.z*on*exp(-dot(d,d)/R)*(1.0-smoothstep(acwLampA.x>0.5 ? 165.0 : 80.0, acwLampA.x>0.5 ? 200.0 : 130.0, h));
+        float ea=acwLampA.z*on*exp(-dot(d,d)/R);${grd ? '' : ` G+=ea*normalize(vec3(-d.x,(acwLampA.x>0.5 ? 182.0 : 85.0)-h,-d.y))+acwLampA.y*exp(-max(101.0-ad,0.0)/24.0)*step(ad,98.0)*vec3(0.0,0.35,0.94*sign(dz));`}
+        L=ea*(1.0-smoothstep(acwLampA.x>0.5 ? 165.0 : 80.0, acwLampA.x>0.5 ? 200.0 : 130.0, h));
         L+=acwLampA.y*exp(-max(101.0-ad,0.0)/24.0)*step(ad,100.5)*(0.72+0.28*sin(p.x*0.0242)*sin(p.x*0.0071+1.3))*(1.0-smoothstep(55.0,95.0,h)); yk=1.0; } }
-    float em=smoothstep(2.0,3.0,max(c.r,max(c.g,c.b))), l=clamp(L*yk,0.0,1.0), tz=mix(0.9,1.0,smoothstep(-420.0,-160.0,p.z)); l=l*l*(3.0-2.0*l);
+    acwLl=clamp(L*yk,0.0,1.0); acwLl*=acwLl*(3.0-2.0*acwLl);${grd ? '' : `
+    { float gl=length(G); if(gl>1e-4) acwLN=normalize(mix(acwL, G/gl, 0.92*n*smoothstep(0.03,0.4,acwLl))); }`} }
+  vec3 acwLampOn(vec3 c){ float n=acwLampK.x; if(n<0.004) return c; vec3 p=vSW;
+    float em=smoothstep(2.0,3.0,max(c.r,max(c.g,c.b))), l=acwLl, tz=mix(0.9,1.0,smoothstep(-420.0,-160.0,p.z));
     vec3 dark=c*${mild ? 'vec3(0.74,0.78,0.92)' : 'mix(vec3(0.6,0.64,0.84),vec3(0.3,0.36,0.62),tz*acwLampK.w)'}, lit=c*${mild ? 'vec3(1.12,1.04,0.9)' : 'vec3(1.5,1.22,0.82)'};
     vec3 o=mix(c, mix(dark,lit,l), n*(1.0-em)); if(acwFlash.w>0.01){ float fd=length(p.xz-vec2(${f(PIER('grand').x)},${f(PIER('grand').z1+300)})); o+=c*acwFlash.rgb*(0.75*exp(-fd/1500.0)*(1.0-em)); }   // (a shell going off over the sea: g_hours.js)
     return o; }\n`; };
@@ -151898,8 +151968,8 @@ const acFocus=(()=>{
     if(!re.test(sh.vertexShader) || !rf.test(sh.fragmentShader)) return;
     Object.assign(sh.uniforms, SUNU);
     const cast=m.userData && m.userData.acwCast;
-    sh.vertexShader=sh.vertexShader.replace(re, 'uniform vec3 acwL, acwSL; uniform vec4 acwShK;\n#define BW_LV acwL\n'+(cast?SUN_VCAST:''));
-    if(cast) sh.vertexShader=sh.vertexShader.replace('vec4 hw=modelMatrix*hp;', 'vec4 hw=modelMatrix*hp; hw.xyz=acwCast(hw.xyz, '+cast+');');
+    sh.vertexShader=sh.vertexShader.replace(re, 'uniform vec3 acwL, acwSL; uniform vec4 acwShK;\n#define BW_LV acwL\n'+(cast?SUN_VCAST():/(^|-)pplsh$/.test(m.customProgramCacheKey()) ? 'uniform vec4 acwLampK, acwLampA;\n'+LAMP_AT() : ''));
+    if(cast) sh.vertexShader=sh.vertexShader.replace('vec4 hw=modelMatrix*hp;', 'vec4 hw=modelMatrix*hp; hw.xyz=acwCast(hw.xyz, '+cast+', '+(m.userData.acwAt||(m.userData.acwInst ? '(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xz' : 'modelMatrix[3].xz'))+');');
     // (the light's edge on a face is a little wider than the kit's, so a wall turning from the sun fades over some seconds
     //  instead of going over at once)
     sh.fragmentShader=sh.fragmentShader.replace(rf, SUN_FDECL+(cast?SUN_FCAST():'')+(m._acwSnow && !cast ? SUN_SNOW() : ''))
@@ -151913,7 +151983,9 @@ const acFocus=(()=>{
     farLine(sh);
     if(m._acwSnow && !cast) sh.fragmentShader=sh.fragmentShader.replace('if(uCelOn>0.5) diffuseColor.rgb=bwCel(', 'if(uCelOn>0.5) diffuseColor.rgb=acwSnowOn(diffuseColor.rgb, normalize(vSN)); $&');
     { const key=String(m.customProgramCacheKey ? m.customProgramCacheKey() : ''), at='if(uCelOn>0.5) diffuseColor.rgb=bwCel(';   // (the lamps' light by night: on the colour itself, before the light and shade of the form, and after the snow, which the lamps light as they do the boards)
-      if(!cast && !LAMP_NOT.test(key) && sh.fragmentShader.split(at).length===2) sh.fragmentShader=sh.fragmentShader.replace(SUN_FDECL, SUN_FDECL+LAMP_GL(/^(acwsn?-)?bw-/.test(key))).replace(at, 'diffuseColor.rgb=acwLampOn(diffuseColor.rgb); '+at); }
+      if(!cast && !LAMP_NOT.test(key) && sh.fragmentShader.split(at).length===2) { const grd=LAMP_GROUND.test(key), cl=at+'diffuseColor.rgb, normalize(vSN));';
+        sh.fragmentShader=sh.fragmentShader.replace(SUN_FDECL, SUN_FDECL+LAMP_GL(/^(acwsn?-)?bw-/.test(key), grd)+(grd ? LAMP_AT()+LAMP_WET(/sand$/.test(key)) : '')).replace('void main() {', 'void main() { acwLampAt();').replace(at, 'diffuseColor.rgb=acwLampOn(diffuseColor.rgb); '+at);
+        if(grd) sh.fragmentShader=sh.fragmentShader.replace(cl, cl+' diffuseColor.rgb=acwWetOn(diffuseColor.rgb, normalize(vSN));'); } }   // (and what is wet mirrors the lamps: g_lamps.js)
   }
   // THE LINE FAR OFF. The race game's kit breaks its line into dashes and then dots as it goes away, and draws the pieces bolder. Over a
   // town, against the sky, that came out as purple blocks down the edges of buildings and round every lamp ("some strange outlining
@@ -151949,7 +152021,7 @@ const acFocus=(()=>{
   function sunCastMat(kind, extra){
     const o=Object.assign({key:'cast-'+kind, cel:false, transparent:true, depthWrite:false, fog:false, frag:SUN_CAST_FRAG}, extra||{});
     const ck={value:1}; o.uniforms=Object.assign({}, o.uniforms||{}, {acwCastK:ck});
-    const m=mat(o); m.userData.acwCast=o.castGround; m.userData.k=ck;   // (mat has patched it: the shadow's own lines go in when it is compiled)
+    const m=mat(o); m.userData.acwCast=o.castGround; m.userData.acwAt=o.castAt; m.userData.acwInst=!!o.castInst; m.userData.k=ck;   // (mat has patched it: the shadow's own lines go in when it is compiled)
     m.blending=T.CustomBlending; m.blendEquation=T.AddEquation; m.blendSrc=T.ZeroFactor; m.blendDst=T.OneFactor;
     m.blendEquationAlpha=T.MinEquation; m.blendSrcAlpha=T.OneFactor; m.blendDstAlpha=T.OneFactor;
     m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-4;
@@ -151966,19 +152038,19 @@ const acFocus=(()=>{
   function sunCastBatch(b, o){
     if(!b || !o || !SUN_CASTERS.has(o.key) || o.hull) return;
     const dh=o.danceH||1; if(!_sunInst) _sunInst={};
-    const sm=_sunInst[dh] || (_sunInst[dh]=sunCastMat('inst'+(dh===1?'':'-h'+dh), {vdecl:'attribute float aGnd;\n', castGround:'aGnd', danceH:dh}));
+    const sm=_sunInst[dh] || (_sunInst[dh]=sunCastMat('inst'+(dh===1?'':'-h'+dh), {vdecl:'attribute float aGnd;\n', castGround:'aGnd', castInst:true, danceH:dh}));
     for(const m of b.all){ const L=m.userData.list||[], g=new Float32Array(m.count);
       for(let i=0;i<m.count;i++){ const v=L[i]; if(!v){ g[i]=MAP.TOWN_Y; continue; } if(v.gy!=null){ g[i]=v.gy; continue; } const B=baseAt(v.x, v.z); g[i]=B.k==='sand' ? -1000+B.y : B.y; }
       m.geometry.setAttribute('aGnd', new T.InstancedBufferAttribute(g,1));
       const c=new T.InstancedMesh(m.geometry, sm, m.count); c.instanceMatrix=m.instanceMatrix; c.frustumCulled=m.frustumCulled; c.name=m.name;
-      (m.parent||W.root).add(c); sunCastAdd(c); }
+      (m.parent||W.root).add(c); sunCastAdd(c); c.userData.day=LAMP_NOCAST.has(o.key); }
   }
   // one thing that is worked out again as it moves (a horse, a rider): what comes back holds the height of the ground under it (on sand: -1000 and the height)
   function sunLive(m){ const u={value:MAP.DECK_Y}, c=new T.Mesh(m.geometry, sunCastMat('live', {vdecl:'uniform float acwBG;\n', castGround:'acwBG', uniforms:{acwBG:u}})); c.frustumCulled=false; m.add(c); sunCastAdd(c); return u; }
   // the birds: each part drawn again, flat on the ground under the sun; the shadow fades as the bird climbs
   function sunBirdTwins(B){
     if(!B || !B.o) return;
-    const u={acwBG:{value:MAP.DECK_Y}, acwTop:{value:0}}, m=sunCastMat('bird', {vdecl:'uniform float acwBG;\n', fdecl:'uniform float acwTop;\n', castGround:'acwBG', uniforms:u, frag:SUN_CAST_FRAG.replace('b=acwBaseY(vSW.xz);','b=acwTop>0.5 ? acwTop : acwBaseY(vSW.xz);')});
+    const u={acwBG:{value:MAP.DECK_Y}, acwTop:{value:0}, acwAt:{value:new T.Vector2()}}, m=sunCastMat('bird', {vdecl:'uniform float acwBG; uniform vec2 acwAt;\n', castAt:'acwAt', fdecl:'uniform float acwTop;\n', castGround:'acwBG', uniforms:u, frag:SUN_CAST_FRAG.replace('b=acwBaseY(vSW.xz);','b=acwTop>0.5 ? acwTop : acwBaseY(vSW.xz);')});
     const tw={B, m, u, parts:[]};
     B.o.updateMatrixWorld(true);
     B.o.traverse(s=>{ if(!s.isMesh || !s.geometry || !s.material || Array.isArray(s.material)) return; if(s.material.side===T.BackSide || s.name==='ink' || s.material.transparent) return;
@@ -152049,11 +152121,11 @@ const acFocus=(()=>{
   // ---------- EACH FRAME ----------
   function sunReset(){ SUN.casts.length=0; SUN.twins.length=0; SUN.quad=null; SUN.built=false; SUN.castOn=false; _sunInst=null; SUNU.acwShT.value=null; SUNU.acwShK.value.set(0,0,0,0); SUN.ks=SUN.kc=0; }
   function sunBuild(){
-    lampGlow(); seaLights();
+    lampGlow(); seaLights(); lampRows();
     W.root.traverse(o=>{ sunPatchObj(o); colourGuard(o); });   // (what the kit built for this world directly: the birds, and anything not made through mat)
     for(const B of W.birds) sunBirdTwins(B);
     const gm=new T.ShaderMaterial({vertexShader:'void main(){ gl_Position=vec4(position.xy,0.0,1.0); }', fragmentShader:'uniform vec3 uC; void main(){ gl_FragColor=vec4(uC,1.0); }',
-      uniforms:{uC:{value:new T.Vector3(0.11,0.07,0.24)}}, transparent:true, depthTest:false, depthWrite:false,
+      uniforms:{uC:{value:SUN.glz}}, transparent:true, depthTest:false, depthWrite:false,
       blending:T.CustomBlending, blendEquation:T.AddEquation, blendSrc:T.OneMinusDstAlphaFactor, blendDst:T.DstAlphaFactor,
       blendEquationAlpha:T.AddEquation, blendSrcAlpha:T.OneFactor, blendDstAlpha:T.ZeroFactor});
     const q=new T.Mesh(new T.PlaneGeometry(2,2), gm); q.frustumCulled=false; q.renderOrder=-29; q.name='acw-sun-glaze'; q.visible=false; add(q); SUN.quad=q;
@@ -152079,15 +152151,17 @@ const acFocus=(()=>{
     SUNU.acwSL.value.copy(d);
     SUNU.acwShK.value.x=SUN.ks; SUNU.acwShK.value.y=SUN.kc*0.4; SUNU.acwShK.value.w=SUN.kc;
     // the shadows on, or off
-    const castOn=SUN.kc>0.01 && LUX.on && LUX.ok===true && !SUN.bad;
-    if(castOn!==SUN.castOn){ SUN.castOn=castOn; for(const c of SUN.casts) c.visible=castOn; if(SUN.quad) SUN.quad.visible=castOn; }
+    const ln=SUNU.acwLampK.value.x, nite=SUN.kc<0.02 && ln>0.02; lampTick(dt, ln, out);
+    const castOn=(nite || SUN.kc>=0.02) && LUX.on && LUX.ok===true && !SUN.bad && !(nite && PACE.lv>=3);   // (a tablet that has had to draw less three times over goes without them by night: g_pace.js)
+    if(castOn!==SUN.castOn || nite!==SUN.nite){ SUN.castOn=castOn; SUN.nite=nite; for(const c of SUN.casts) c.visible=castOn && !(nite && c.userData.day); if(SUN.quad) SUN.quad.visible=castOn; if(nite) SUN.glz.set(0.02,0.022,0.075); else SUN.glz.set(0.11,0.07,0.24); }
     // the birds' shadows follow them, on the ground under the sun from where they are
     if(castOn) for(const tw of SUN.twins){ const B=tw.B, r=B.r; B.o.updateMatrixWorld(true);
       const g0=baseAt(r.x,r.z).y, kx=d.x/Math.max(d.y,0.18), kz=d.z/Math.max(d.y,0.18), hh=Math.max(0,r.y-g0), b=baseAt(r.x-kx*hh, r.z-kz*hh);
       tw.u.acwBG.value=b.k==='sand' ? -1000+b.y : b.y;
       // (over a roof, on the roof, if that is where the sun lays it. acwTop: the roof it is on, which the ground's own heights do not know)
       const top=groundFor(r.x,r.z,r.y), h2=Math.max(0,r.y-top), roof=top>g0+6 && Math.abs(groundFor(r.x-kx*h2, r.z-kz*h2, r.y)-top)<2; tw.u.acwTop.value=roof ? top : 0; if(roof) tw.u.acwBG.value=top;
-      const fade=1-sm(250,900,r.y-(roof ? top : b.y)), vis=sunVisible(B.o) && fade>0.01; tw.m.userData.k.value=fade;
+      if(nite){ const n=baseAt(r.x,r.z); tw.u.acwTop.value=0; tw.u.acwBG.value=n.k==='sand' ? -1000+n.y : n.y; tw.u.acwAt.value.set(r.x,r.z); }   // (by night the lamp nearest to the bird throws it, and only while it is well under the lamp: g_lamps.js)
+      const fade=nite ? (top>g0+6 ? 0 : 1-sm(24,58,r.y-g0)) : 1-sm(250,900,r.y-(roof ? top : b.y)), vis=sunVisible(B.o) && fade>0.01; tw.m.userData.k.value=fade;
       for(const [s,c] of tw.parts){ c.visible=vis && sunVisible(s); c.matrixWorld.copy(s.matrixWorld); } }
     // the shade map: start a new one when the sun has moved on; go on with one begun
     if(SUN.bad || SUN.ks<0.002 && SUN.band<0) return;

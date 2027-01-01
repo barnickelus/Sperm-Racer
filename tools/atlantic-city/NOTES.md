@@ -7,13 +7,31 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 1 January 2027 (UTC), in the morning,** at his word ("Yes", to putting it on the main site once the tests passed): round forty (light on the water: the lamps and lit windows by night,
-a road under the sun and the moon). Edition `74658d96`, main at `d5c22db`, the branch up to `573baa0` (the next version is picked from there on).
-Before: the ten browser tests with the body test on `573baa0`; `check-all.mjs` on the copy that went up, its game files the same as `573baa0`. After: 1,593 files on the site the same as the copy;
-all five years opened and played there, the voices, the racing game, and the two starts with the Don's story under way, without an error. The light on the water itself was not photographed on the site (the files are the same as the tested copy).
-Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027, later the same day (round thirty-nine; edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de`), live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
+**Live since 1 January 2027 (UTC), 23:10,** at his word ("Put it live once the tests pass"): round forty-one (the town keeps hours, people who live by them, talk about it; and nobody who only
+stumbles falls or goes through the rail). Edition `6ff7b10c`, main at `8bfde3a`, the branch up to `442a764` (the next version is picked from there on).
+Before: the ten browser tests with the body test on `442a764`, all passed; `check-all.mjs` on the copy that went up, its game files the same as `442a764`. After: 1,639 files on the site the same as
+the copy; the five years played on the site without an error; the voices, the racing game and the Don's two jobs looked at.
+Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027, in the morning (round forty; edition `74658d96`, main at `d5c22db`, the branch up to `573baa0`), live since 1 January 2027, later the same day (round thirty-nine; edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de`), live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
-## 2027-01-01, forty-first round: the town keeps hours (windows, shops, signs, car lights, fireworks), people who live by them, and talk about it (not live)
+## 2027-01-01, forty-second round: by night, shadows from the lamps, people lit by them, and the lamps in the wet (not live)
+
+The steward, 1 January 2027: "Keep working on shadows and reflections from lights at night time". `g_lamps.js` (new), with its hooks in `g_sun.js` and `e_people.js`. All of it is worked out from where
+the lamps stand, which is in rows at even steps; nothing new is drawn.
+
+- **Shadows from the lamps.** What casts a shadow in the sun (people, birds, benches, rolling chairs, cars, umbrellas, stands) casts one by the nearest lamp: away from its foot, longer the further off,
+  gone where its light is gone. The whole thing is thrown by one lamp (`acwLamp` asks at the place it stands), and the next lamp's share is taken off, so that a shadow fades out between two lamps and in
+  again the other way, and never jumps. Rails, fences and lamp posts cast by day only (`LAMP_NOCAST`): a rail is hundreds of feet long and has no one lamp. On a tablet people have the drawn-out patch, as by day.
+- **Lit from the lamp's side.** Until now everybody was lit by the moon, also right under a lamp. `acwLN` is the side the light comes from at a place: the lamps' and the shop fronts' together, else the
+  moon's. One who stands with the lamp behind them is dark toward you.
+- **The lamps in the wet.** Rain wets the boards and streets within seconds and they dry in a minute and a half or so (`lampTick`): a little darker by day, and by night they mirror the lamps and the lit shop
+  fronts, in streaks drawn out toward you, clearer in the puddles. The sand the sea has just left does it on every night. Snow is not wet.
+- **Found on the way:** the lamps' reach first taken (that of the pool of light) left nearly everybody without a shadow: most people walk 90 to 130 units from a lamp. It is about half as far again now.
+- **Cost,** in software, ms a picture, live against this: boards at night 772/821, the avenue 669/708, from high up 651/684, in the rain 856/891, noon 900/911. 4 to 7% by night, and a night stays cheaper than noon. A
+  tablet that has had to draw less three times over goes without the cast shadows by night.
+- **Open:** an iPad not tried; shop windows light people but cast no shadows; car headlights cast none either; shop glass and car bodies mirror nothing yet; neon signs are not in the wet; the avenue's
+  lamps do not show in the bay.
+
+## 2027-01-01, forty-first round: the town keeps hours (windows, shops, signs, car lights, fireworks), people who live by them, and talk about it (live)
 
 His words: "Keep working on city details, npc behavioral patterns, and city lighting .  Keep working on dialogue between characters."
 
