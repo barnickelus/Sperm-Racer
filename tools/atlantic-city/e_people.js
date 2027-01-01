@@ -449,7 +449,7 @@
       return vec3(atan(t.x,t.z),-atan(u.y,-f.y),-asin(clamp(t.y,-1.0,1.0))); }
     vec2 acwLeg(float z, float y){ float D=clamp(z*z+y*y,30.0,(acwTh+acwSh)*(acwTh+acwSh)-2.8), k=acos(clamp((D-acwTh*acwTh-acwSh*acwSh)/(2.0*acwTh*acwSh),-1.0,1.0)); return vec2(atan(-z,-y)-atan(acwSh*sin(k),acwTh+acwSh*cos(k)), k); }
   `;
-  const PPL_VDECL=SURF_GLSL+`attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; attribute vec4 aAct; attribute vec3 aAim;
+  const PPL_VDECL=SURF_GLSL+`vec2 acwPA; attribute vec3 aPS; attribute vec4 aPose; attribute vec4 aMove; attribute vec3 aC1; attribute vec3 aC2; attribute vec3 aC3; attribute vec4 aSk; attribute vec4 aOff; attribute vec4 aHr; uniform vec3 uSpeaker; uniform float uTalk; attribute vec4 aAct; attribute vec3 aAim;
     varying vec4 vPC; varying vec3 vGd; varying vec4 vLn; varying vec3 vSkn; varying vec3 vTrm; varying vec4 vFc; varying vec4 vFd; uniform vec3 uWind; uniform float uWet; uniform float uDusk;
   `+PPL_FLESH+PPL_WHERE+PPL_GAIT+`
     // THE AIR. The sea breeze where one stands, now (uWind: the way it blows, x and z, and how hard). It comes in gusts
@@ -599,7 +599,7 @@
   //  had squeezed gave a slope of its own, and the breast broke into teeth: the steward's marks, 2026-12-24)
   const PPL_TURN=`vec3 pplTurn(vec3 N, float h){ vec3 R=normalize(vRN), B=pplBump(R,vLn.xyz,h,1.0), d=acwTan(vLn.x), t0=normalize(d-R*dot(d,R)), t=normalize(vTg-N*dot(vTg,N)); return normalize(N*dot(B,R)+t*dot(B,t0)+cross(N,t)*dot(B,cross(R,t0))); }\n`;
   const PPL_VTX=(ink)=>pplCarry(`{
-    float hemL=0.0, gyL=0.0, hd; vec2 pos=pplWhere(hd); { float q=floor(aOff.w/131072.0); if(q>0.5 && acwBd<0) hd+=(q-32.0)/31.0*0.7*(1.0-acwOn); }
+    float hemL=0.0, gyL=0.0, hd; vec2 pos=pplWhere(hd); acwPA=pos; { float q=floor(aOff.w/131072.0); if(q>0.5 && acwBd<0) hd+=(q-32.0)/31.0*0.7*(1.0-acwOn); }
     if(aMove.x>0.5 && acwGo<0.5 && (acwJz<0.999 || abs(acwRz)>0.001)) hd=acwTurn(hd,atan(sin(hd)+0.0001,cos(hd)*acwJz+acwRz),1.0-acwOn);   // (one who walks past the little tram turns their steps the way they are going: out of its lane as it comes, back in behind it)
     // (one who goes over to the side as they walk is turned that way: pplOffPut)
     float pose=aMove.w, L=aMove.x, ph=aMove.z, part=floor(aPS.x+0.002), wA=clamp((aPS.x-part)*2.5,0.0,1.0); acwBody(aSk.w,fract(ph*1699.3)-0.5);   // (wA: how far a point of the trunk goes with the arm on its side; an arm goes wholly: fbTop, e3_body.js)
@@ -1195,7 +1195,9 @@
     p.xz=acwR(p.xz,-hd); p.xz-=normalize(BW_LV.xz+vec2(1e-4))*2.4*aSk.w*(1.0-hide);
     // past the few near the lens (who cast their whole figure: g_sun.js; on a phone or tablet none do), the patch is drawn out along the sun into the
     // figure's shadow: as long as they are tall over the sun's height, from the feet away from the sun
-    { float far=${PPL_TOUCH?'1.0':'smoothstep(190.0,240.0,distance(wp0,cameraPosition))'}*acwShK.w*(1.0-hide); vec2 k=acwSL.xz/max(acwSL.y,0.18); float kl=length(k);
+    { float far=${PPL_TOUCH?'1.0':'smoothstep(190.0,240.0,distance(wp0,cameraPosition))'}*(1.0-hide), nk=(1.0-step(0.02,acwShK.w))*acwLampK.x; vec2 k=acwSL.xz/max(acwSL.y,0.18);
+      // (by night the same, away from the nearest lamp, as long as that lamp makes it: g_lamps.js)
+      if(nk>0.01){ vec4 L=acwLamp(wp0.xz, 7000.0, vec2(1.0,0.0), 0.0, 1.0); vec2 a=L.xz-wp0.xz; k=a/max(L.y-wp0.y-(28.0-10.0*gsit)*aSk.w,14.0); far*=nk*min(1.0,1.7*L.w)*smoothstep(4.0,14.0,length(a))*(1.0-lie); } else far*=acwShK.w; float kl=length(k);
       vec2 u=-k/max(kl,1e-4); float len=(28.0-10.0*gsit)*aSk.w*kl*far*(1.0-lie), r=5.0*aSk.w+0.01, a=dot(p.xz,u);
       p.xz+=u*(a*0.5*len/r+0.5*len); vF=far; }
     p.y=0.3; bp=p+wp0; hn=vec3(0.0,1.0,0.0);
@@ -1249,10 +1251,10 @@
     // (and the ink takes the light too: near to, a warm brown on the sun's side, nearly black in the shade)
     for(const m of [PPL.mi,PPL.mn,PPL.mo,PPL.ml]){ const f=m.onBeforeCompile; m.onBeforeCompile=(sh,r)=>{ f(sh,r); const a='diffuseColor.rgb=mix(diffuseColor.rgb, mix('; sh.fragmentShader=sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGd;\n'+PPL_COVERAGE).replace('#include <color_fragment>', '#include <color_fragment>\n'+PPL_THIN); if(sh.fragmentShader.split(a).length===2) sh.fragmentShader=sh.fragmentShader.replace(a, `diffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x2c1a18)},0.85*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\ndiffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x7a4630)},(1.0-smoothstep(0.1,0.75,vInk.y))*0.8*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\n`+a); }; }
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
-      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.3*uNight)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
+      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.3*uNight*(1.0-vF))*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*min(1.0,acwShK.w*50.0)*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
     // the shadow each one casts: the same figure, walking, flattened onto the ground along the sun (g_sun.js)
-    PPL.mc=sunCastMat('ppl', {uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), castGround:'aPose.w'});
+    PPL.mc=sunCastMat('ppl', {uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), castGround:'aPose.w', castAt:'acwPA'});
   }
   const SKIN=[0xf2cca6,0xe8b890,0xd8a27c,0xb87e5a,0x8a5a3e,0x6a432e];
   // (today: the town as the census has it now, about a third Black, a third Hispanic, one in six Asian and one in five white; a
