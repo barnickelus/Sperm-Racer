@@ -39,7 +39,8 @@ humans she still seems like a crazy bird lady".
   `check-all.mjs` passes.
 - **Open:** his eye and ear on all of it: whether the flights are too long or too short (about 45 s and 70 s at cruising speed), the egret as the helper, the Lady's lines. The egret is hard to see when the bird you fly lands straight in front of
   him (the camera is behind your bird). Schemes that need the town, the boards, the sand or the sea are no longer pitched out past the back of town (`schemePick`: the place `out`); other town talk
-  can still come up over the meadows. The browser tests on the last commit.
+  can still come up over the meadows.
+- **Browser tests on `56ed162`, one at a time:** dive, foot, play, rest, overlap, ground, air, money, roof, glow and body all pass (foot at the first go this time: slid 3.6%; the rare walker-and-tram fault of the round before is still not found).
 
 ## 2026-12-31, thirty-sixth round: the waltz's other dresses come round now and then (not live)
 
