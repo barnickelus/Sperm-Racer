@@ -90,7 +90,7 @@
   // the feet still under them. True when that is over: they have it (the stumble), or they go after all (the wobble)
   function slamPre(E, b, dt){ const p=E.pre, q=E.q, sc=q.sc||1, M=b.M, save=p.k==='stumble', v=slapVol(E.B); p.t+=dt;
     b.mill=p.t<(save ? 1.15 : 1.45) ? sm(0.05,0.25,p.t) : Math.max(0,(b.mill||0)-dt*4);   // back on their heels: what struck them throws them again, a little less each time. Then they have it. They really have it
-    if(p.n<3 && p.t>0.42+0.36*p.n){ const j=M*(save ? [0.4,0.28,0.15][p.n]*(b.P.y-b.gy(b.P.x,b.P.z)>0.92*b.y0 && [12,24].every(d=>b.open(b.P.x+p.x*d*BODY.U,b.P.z+p.z*d*BODY.U)) ? clamp((2.1-b.sp)/0.9,0,1) : 0) : [0.42,0.36,0.26][p.n]); BODY.hit(b,p.x*j,0,p.z*j,27*sc,p.n%2 ? 1.5 : -1.5); p.n++; }
+    if(p.n<3 && p.t>BODY.STAG_T(p.n)){ const j=M*[0.42,0.36,0.26][p.n], o=p.n%2 ? 1.5 : -1.5; if(save) BODY.stagger(b,p.n,p.x,p.z,27*sc,o); else BODY.hit(b,p.x*j,0,p.z*j,27*sc,o); p.n++; }
     const n=b.steps||0; if(n!==p.s){ p.s=n; sfxBlock(n,v); }
     if(save){ if(p.t<1.9) return false; b.mill=0; E.stum=W.t+1.9; return true; }   // (and stand there, and see stars: slamTick)
     if(p.t>2.15){ b.mill=0; p.F.how=!p.tight && Math.random()<0.6 ? 'timber' : 'seat'; p.F.hold=0.3; const j=M*(p.F.how==='seat' ? 1.0 : 0.15); BODY.fall(b,p.F); BODY.hit(b,p.x*j,j*0.1,p.z*j,27*sc,0); return true; }

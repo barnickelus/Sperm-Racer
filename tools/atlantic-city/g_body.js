@@ -103,7 +103,7 @@
       // the legs: they push the hips up and away from where the feet bear on the ground, never pull
       const on=F.filter(q=>q.on); let reach=9; for(const q of on){ const hx=P.x+r[0]*q.s*b.hw, hz=P.z+r[2]*q.s*b.hw, a=roll(cl(q.pit,-0.2,0.9),k), d2=(hx-q.ax)**2+(hz-q.az)**2; reach=Math.min(reach,Math.sqrt(Math.max(0.05,b.lmax*b.lmax-d2))+a[1]+b.gy(q.x,q.z)-gy); }
       const give=(0.055*b.wob+(b.go && b.go.kind==='catch' ? 0.015 : 0))*b.y0, want=Math.min(b.y0-give,reach-0.004);
-      if(on.length){ const n=14/b.ts, Fy=cl(mt*(G+n*n*(want+gy-P.y)-2*0.75*n*P.vy),0,2.3*M*G*b.str), rx=b.ref ? b.ref[0] : (F[0].x+F[1].x)/2+f[0]*REST*k, rz=b.ref ? b.ref[1] : (F[0].z+F[1].z)/2+f[2]*REST*k, g=b.go ? b.go.kind==='catch' ? 0.35 : b.go.wait ? 1.7 : 0.8 : 0.8, ux=(xi[0]-rx)*g, uz=(xi[1]-rz)*g, ul=Math.hypot(ux,uz), um=b.go && b.go.kind==='tidy' ? Math.min(1,0.17*b.y0/(ul||1)) : 1, c=hold(b,xi[0]+ux*um,xi[1]+uz*um,0);
+      if(on.length){ const n=14/b.ts, Fy=cl(mt*(G+n*n*(want+gy-P.y)-2*0.75*n*P.vy),0,(b.sure ? 3.4 : 2.3*b.str)*M*G), rx=b.ref ? b.ref[0] : (F[0].x+F[1].x)/2+f[0]*REST*k, rz=b.ref ? b.ref[1] : (F[0].z+F[1].z)/2+f[2]*REST*k, g=b.go ? b.go.kind==='catch' ? 0.35 : b.go.wait ? 1.7 : 0.8 : 0.8, ux=(xi[0]-rx)*g, uz=(xi[1]-rz)*g, ul=Math.hypot(ux,uz), um=b.go && b.go.kind==='tidy' ? Math.min(1,0.17*b.y0/(ul||1)) : 1, c=hold(b,xi[0]+ux*um,xi[1]+uz*um,0);
         const a=1-Math.exp(-h*26/b.ts); b.share+=(c.a-b.share)*a; b.qx=b.qx==null ? c.x : b.qx+(c.x-b.qx)*a; b.qz=b.qz==null ? c.z : b.qz+(c.z-b.qz)*a; const at=hold(b,b.qx,b.qz,-0.05); b.qx=at.x; b.qz=at.z;
         const hh=Math.max(0.3*b.y0,P.y-gy); b.Fy=Fy; b.lx=Fy*(P.x-b.qx)/hh; b.lz=Fy*(P.z-b.qz)/hh; P.fy+=Fy; } else { b.Fy=0; b.lx=b.lz=0; b.qx=b.qz=null; }
       // the back: the muscles about the hips hold the trunk up; it tips into a fall to throw the hips the other way. What turns the trunk turns the legs the other way, and the ground takes it
@@ -112,7 +112,7 @@
         if(on.length){ const c=[P.x-b.qx,P.y-gy,P.z-b.qz], l2=dot(c,c), R=cross([-t[0],-t[1],-t[2]],c); b.lx+=R[0]/l2; b.lz+=R[2]/l2; } }
       { const l=Math.hypot(b.lx,b.lz), mx=0.75*b.Fy; b.stat.mu=Math.max(b.stat.mu,b.Fy>1 ? l/b.Fy : 0); if(l>mx && l>0){ b.lx*=mx/l; b.lz*=mx/l; } P.fx+=b.lx; P.fz+=b.lz;
         // (the hand at the collar: the one force here that is not theirs, nor the ground's)
-        const h0=(b.sure ? 0.1 : 0.3)*b.y0; if(b.sure && b.sp>1.3){ const e=Math.min(1.6,(b.sp-1.3)*2.2)/b.sp; for(const p of all){ p.fx-=vx*e*p.m; p.fz-=vz*e*p.m; } }   // (sure: whoever is to stagger and keep their feet, g_slam.js, is steadied sooner, and does not run away with it across the boards)
+        const h0=(b.sure ? 0.1 : 0.3)*b.y0; if(b.sure && b.sp>1.3){ const e=Math.min(1.6,(b.sp-1.3)*2.2)/b.sp; for(const p of all){ p.fx-=vx*e*p.m; p.fz-=vz*e*p.m; } }   // (sure: whoever is to stagger and keep their feet, g_slam.js, is steadied sooner, and does not run away with it across the boards; and the leg they come down on holds, old as it may be)
         if(need && out>h0){ const e=(out-h0)*mt*10, x=xi[0]-need.x, z=xi[1]-need.z, q=Math.hypot(x,z)||1; b.stat.hand=Math.max(b.stat.hand||0,e/M/G); for(const p of all){ p.fx-=x/q*e*p.m/mt; p.fz-=z/q*e*p.m/mt; } } }   // (a sole holds three quarters of what presses on it, no more)
       // the head on its neck: it is left behind, and then held level
       neck(b,m,td,tw,late,0,0);
@@ -242,4 +242,7 @@
       o.foot=F.map(q=>{ const dy=wr(q.yaw-b.yaw), v=loc([q.ax-X,0,q.az-Z]), ex=Math.cos(dy)*q.s*b.hw, ez=-Math.sin(dy)*q.s*b.hw; return [(v[0]-ex)/k,(q.ay-gy)/k,(v[2]-ez)/k,q.pit,dy,q.on ? Math.max(q.pit,0) : Math.max(q.pit,0)*0.25]; });
       o.w=b.aw; if(b.end){ const e=1-ss(0,0.3,b.end), T=b.tid; o.w*=e; o.x=T.x/U+(o.x-T.x/U)*e; o.z=T.z/U+(o.z-T.z/U)*e; o.hd=T.y+wr(o.hd-T.y)*e; o.dip*=e; o.lean*=e; o.roll*=e; o.twist*=e; o.nod*=e; o.tip*=e; for(const f of o.foot){ f[0]*=e; f[1]=1.7+(f[1]-1.7)*e; for(const j of [2,3,4,5]) f[j]*=e; } }
       return o; }
-    return {make, hit, fall, step, pose, U}; })();
+    // who stumbles and keeps their feet: the shoves that follow the blow, a little less each time. Not when they are already reeling as fast as their feet go, nor toward a bench or a rail
+    const STAG=[0.4,0.28,0.15], STAG_T=n=>0.42+0.36*n;
+    function stagger(b, n, x, z, h, off){ const o=b.P.y-b.gy(b.P.x,b.P.z)>0.92*b.y0 && (!b.open || [12,24].every(d=>b.open(b.P.x/U+x*d,b.P.z/U+z*d))) ? cl((2.1-b.sp)/0.9,0,1) : 0, j=b.M*STAG[n]*o; if(j) hit(b,x*j,0,z*j,h,off); }
+    return {make, hit, fall, step, pose, stagger, STAG_T, U}; })();
