@@ -76,9 +76,9 @@
     for(let i=0;i<NEARS.N;i++){ const cv=document.createElement('canvas'); cv.width=512*NEARS.K; cv.height=64*NEARS.K; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
       try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}
       (W.d5tex=W.d5tex||[]).push(t);
-      const U={uOp:{value:0}, uBulb:{value:0}, uSl:{value:0}};
-      const m=mat({key:TODAY() ? 'nearsign27' : 'nearsign', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:'uniform float uOp, uBulb, uSl;\n',
-        frag:`{ vec3 c=mapTexelToLinear(texture2D(map, vUv)).rgb; float n=smoothstep(0.3,0.8,uNight), sl=uSl; c*=mix(1.0, 1.35, n);`+(TODAY() ? WORN_SIGN() : '')+`
+      const U={uOp:{value:0}, uBulb:{value:0}, uSl:{value:0}, acwHrs:HRS.acwHrs};
+      const m=mat({key:TODAY() ? 'nearsign27' : 'nearsign', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:'uniform vec4 acwHrs; uniform float uOp, uBulb, uSl;\n',
+        frag:`{ vec3 c=mapTexelToLinear(texture2D(map, vUv)).rgb; float n=smoothstep(0.3,0.8,uNight), sl=uSl, lon=max(step(0.5,uBulb), smoothstep(0.0,0.01,acwHrs.z-fract(sl*0.377+0.13)*0.985)); c*=mix(1.0, mix(0.3,1.35,lon), n);`+(TODAY() ? WORN_SIGN() : '')+`
           vec2 q=vUv; float e=min(min(q.x,1.0-q.x)*8.0, min(q.y,1.0-q.y)); if(uBulb>0.5 && e<0.075) discard;   // (the bulbs round it are the board's own, and go on chasing)
           diffuseColor.rgb=c; diffuseColor.a=uOp; }`});
       m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-2;

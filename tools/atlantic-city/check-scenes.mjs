@@ -15,6 +15,7 @@ const rule=(sentence,holds,why)=>{ rules.push(sentence); if(report){ if(!holds) 
 let seed=7; const rand=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
 const W={t:0, era:'1927', hour:15, night:0}, WX={tags:['clr','dry'], sea:['roll'], ft:2.5}, SURF={riders:[]}, CAL={day:['10-29']};
 const world={ W, WX, SURF, CAL, __rand:rand, clamp:(v,a,b)=>Math.max(a,Math.min(b,v)), R1:(a,b)=>a+(b-a)*rand(), FEM_KINDS:new Set(),
+  hoursNear:(x,z,out)=>out,   // (the town's hours: g_hours.js)
   townScene:()=>null,   // (news and the talk of the year are g_town.js: check-town.mjs)
   mindOf:r=>r.mi, acCasting:{look:r=>({age:r.age})}, pplPos:(r,o)=>{ o.x=r.x; o.y=0; o.z=r.z; return o; }, wlRM:()=>false,
   NOW:()=>W.era==='1987'||W.era==='now', Y87:()=>W.era==='1987', TODAY:()=>W.era==='now', Y29:()=>W.era==='1929', Y32:()=>W.era==='1932', CRASH:()=>W.era==='1929' && CAL.day[0]>='10-24', FALL:()=>W.era==='1929' && CAL.day[0]>='10-01', OFFS:()=>W.era==='now' || (W.era==='1929' && CAL.day[0]>='10-01'),
@@ -102,6 +103,9 @@ rule('More than three hundred different openings are heard across the boardwalk.
       for(let k=0;k<6&&n<100;k++){ W.t+=25; const t=S.scCompose(G,null); if(!t || !t.length) continue; n++; const w=t.map(x=>x.s).join('/'); if(first.has(t[0].s)) again++; if(piece.has(w)) same++; first.add(t[0].s); piece.add(w); for(const x of t){ S.FRESH.said(x.s); G.said.push(x.s); } } }
     if(again>20 || same>6) bad.push(e+': '+again+' openings and '+same+' whole pieces heard before'); }
   rule('Of a hundred pieces of talk heard in one year, at most one in five opens as another did, and at most six are another over again.', !bad.length, bad.join('; ')); }
+{ const made=new Set([...readFileSync(new URL('g_scene.js',import.meta.url),'utf8').matchAll(/'(\w+)'/g), ...readFileSync(new URL('g_hours.js',import.meta.url),'utf8').matchAll(/out\.push\('(\w+)'\)/g)].map(m=>m[1]));
+  const asked=[...readFileSync(new URL('g_threads_lines.js',import.meta.url),'utf8').matchAll(/^[^|\n]*\bn:(\w+)/gm)].map(m=>m[1]), none=[...new Set(asked.filter(t=>!made.has(t)))];
+  rule('A conversation that waits for something near waits for something the town can say is near.', asked.length>20 && !none.length, none.join(' ')); }
 rule('Some companies fall out and make it up again, but not many.', tiffs>3 && mends>3 && tiffs<pieces*.05, tiffs+' fallings-out, '+mends+' makings-up');
 // (a company's 'live' holds the scene it is in, or nothing: a bird can interrupt any company, and stopping it sets .stop on what
 //  'live' holds. Once a company spoken across to held 'true', and the live page threw: 'Attempted to assign to readonly property')

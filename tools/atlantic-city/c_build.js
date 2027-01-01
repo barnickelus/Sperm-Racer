@@ -13,7 +13,7 @@
   // the windows, drawn on any upright face by its world position: a storey every 70 units over the town's ground; lit at night
   // (styles 5 to 7 are today's: 5 a curtain wall of glass, its panes lit at random by night; 6 a parking garage's open decks;
   //  7 a band of coloured lights, its own colour by day and lit and chasing by night, on every face)
-  const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; float acwWall=1.0; vec3 acwGC=vec3(0.0);\n',
+  const WIN={ key:'win', uniforms:HRS, vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:HRS_GLSL+'varying float vWin; float acwGlow=0.0; float acwH=0.0; float acwWall=1.0; vec3 acwGC=vec3(0.0);\n',
     frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb, c0=c;
       if(vWin>6.5 && vWin<7.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
       else if(vWin>7.5 && abs(N.y)<0.35){   // dead glass, on a casino that shut: dull panes, a few gone, nothing lit at night
@@ -36,10 +36,11 @@
           vec3 gl=mix(mix(g,spc,0.26), mix(g,spc,sp), near);
           float mu=bwLine(min(gx,1.0-gx)*CW,0.6)*near*(1.0-sp);
           c=mix(gl, gl*0.5, mu); acwWall=0.0;
-          float bay=bwH(vec2(floor(u/(CW*3.0)), floor(v/FL))+floor(vSW.xz/900.0)*1.7), lit=step(bay,0.34)*(0.7+0.3*step(0.25,pane));
+          float bay=bwH(vec2(floor(u/(CW*3.0)), floor(v/FL))+floor(vSW.xz/900.0)*1.7), lit=step(bay,0.06+0.5*acwHrs.x)*(0.7+0.3*step(0.25,pane));   // (g_hours.js: fewer as the night goes on)
+         
           acwH=pane; vec3 wc=mix(vec3(1.0,0.86,0.62), vec3(0.84,0.92,1.0), step(0.62, bwH(vec2(floor(v/FL), floor(u/(CW*3.0))*0.37+floor(vSW.x/900.0)))));
           acwGC=mix(vec3(1.0,0.9,0.72)*1.5, wc*mix(1.3,1.9,pane), near);
-          acwGlow=mix(0.24, lit*(1.0-sp)*(1.0-mu), near)*smoothstep(0.25,0.8,uNight); }
+          acwGlow=mix(0.05+0.33*acwHrs.x, lit*(1.0-sp)*(1.0-mu), near)*smoothstep(0.25,0.8,uNight); }
         else { float fy=fract(v/46.0), op=step(0.38,fy)*step(fy,0.86);
           c=mix(c, vec3(0.045,0.042,0.05), op); acwWall=1.0-op; c=mix(c, BW_INK, max(bwLine((fy-0.38)*46.0,0.5),bwLine((fy-0.86)*46.0,0.5))*0.6*bwRange(u+v));
           acwGC=vec3(1.5,1.25,0.7); acwGlow=op*smoothstep(0.3,0.8,uNight)*0.3; }
@@ -57,7 +58,8 @@
         vec3 glass=mix(mix(${bwG3(0x3a4a78)}, ${bwG3(0x6a8ab8)}, step(0.6,acwH)), ${bwG3(0x1a1838)}, uNight);
         float shade=step(fy, y1-(y1-y0)*mix(0.15,0.6,bwH(vec2(cx+3.0,sto))))*step(0.25,bwH(vec2(cx,sto+9.0)));
         glass=mix(glass, mix(${bwG3(0xe8d8b0)}, ${bwG3(0x584a68)}, uNight), (1.0-shade)*0.85*inW*step(st,2.5));
-        float lit=step(acwH,0.58)*smoothstep(0.25,0.8,uNight);
+        float shop=step(2.5,st)*step(st,3.5)*step(sto,0.5), bay=acwBay(u), wq=bwH(vec2(cx+11.0,sto+5.0)+floor(vSW.xz/900.0)*3.7);   // (who has light, and what light, by the hour: g_hours.js)
+        float lit=mix(acwLitWin(acwH,vec2(cx,sto)), smoothstep(0.2,0.7,uNight), shop);
         c=mix(c, glass, inW); acwWall=1.0-inW;
         `+NEAR_WINDOW+`
         // the frame round each window, the sill under it, the storey's line
@@ -66,8 +68,11 @@
         c=mix(c, c*1.18+0.05, bwLine((fy-y0+0.035)*70.0,1.5)*step(abs(fx-0.5),wx+0.06)*step(st,2.5));
         c=mix(c, BW_INK, fr*0.75*bwRange(u+v));
         if(st<2.5 && sto>0.5) c*=1.0-0.18*bwLine(fy*70.0-1.0,1.0);
-        acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
+        acwGlow=inW*lit; acwGC=mix(acwWinCol(acwH,wq), vec3(1.0,0.68,0.32)*mix(1.25,1.9,fract(bay*3.3)), shop);
+        if(shop<0.5){ float fyl=(fy-y0)/(y1-y0); acwGC*=mix(0.72,1.14,smoothstep(0.1,0.9,fyl)); acwGC=mix(acwGC, acwGC*vec3(0.62,0.5,0.4), (1.0-shade)*step(st,2.5));   // (brighter toward the ceiling; through a drawn blind, dimmer and browner)
+          if(lit>0.0 && wq>0.36 && wq<0.44 && st<2.5){ vec2 b=vec2((fx-0.5)*CW-sin(uT*0.21+acwH*40.0)*9.0, (fy-y0)*70.0-17.0); float fg=max(step(length(b*vec2(1.0,0.86)),3.1), step(length((b-vec2(0.0,-10.5))*vec2(1.0,0.62)),5.6)); acwGC*=1.0-0.72*fg*(1.0-smoothstep(0.35,0.9,fwidth(u))); } }   // (somebody going about in there)
         `+NEAR_SHOP+`
+        if(shop>0.5){ float sy=(fy-y0)*70.0, dn=acwShut(bay,sy,49.0)*inW; if(dn>0.5){ c=acwShutCol(bay,(fx-0.5)*70.0,sy); acwGlow*=0.0; } }
       }
       if(N.y>0.9 && vWin<8.5){ float fw=max(fwidth(vSW.x),fwidth(vSW.z)), rh=fract(sin(floor(vSW.y+0.5)*12.9898)*43758.5453);   // (its roof, where it has no slab of its own: g_near.js)
         `+ROOF_FIELD('vSW.xz','rh','9.0')+` c=mix(q, c, 0.3); }
@@ -206,11 +211,12 @@
     // (two batches: the boards that read across, and the blade signs that read down, their plane turned a quarter)
     for(const [g,L] of [[new T.PlaneGeometry(1,1), L0.filter(v=>!v.vert)], [new T.PlaneGeometry(1,1).rotateZ(-Math.PI/2), L0.filter(v=>v.vert)]]) if(L.length)
     batch(g, L, {key:TODAY() ? 'sign27' : 'sign', map:atlas, ink:false, cel:false, side:T.DoubleSide, attr:{aSlot:v=>v.slot, aBulb:v=>v.bulbs},
-      vdecl:'attribute float aSlot; attribute float aBulb; varying float vSlot; varying float vBulb;\n', vtx:'vSlot=aSlot; vBulb=aBulb;', fdecl:'varying float vSlot; varying float vBulb;\n',
+      vdecl:'attribute float aSlot; attribute float aBulb; varying float vSlot; varying float vBulb;\n', vtx:'vSlot=aSlot; vBulb=aBulb;', uniforms:HRS, fdecl:'uniform vec4 acwHrs; varying float vSlot; varying float vBulb;\n',
       frag:`{ float sl=floor(vSlot+0.5), col=mod(sl,2.0), row=floor(sl/2.0);   // (rounded: a varying arrives as 35.99999 as often as 36)
         vec2 uv=vec2((col+vUv.x)*0.5, 1.0-(row+1.0-vUv.y)/${NR});
         uv.y=clamp(uv.y, 1.0-(row+0.96)/${NR}, 1.0-(row+0.04)/${NR}); vec3 c=mapTexelToLinear(texture2D(map, uv, -0.5)).rgb; float n=smoothstep(0.3,0.8,uNight);
-        c*=mix(1.0, 1.35, n);`+(TODAY() ? WORN_SIGN() : '')+`
+        float lon=max(step(0.5,vBulb), smoothstep(0.0,0.01,acwHrs.z-fract(sl*0.377+0.13)*0.985)); c*=mix(1.0, mix(0.3,1.35,lon), n);   // (most go off some time after the shops shut; what has bulbs round it stays on)
+        `+(TODAY() ? WORN_SIGN() : '')+`
         // a border of bulbs that chase at night
         vec2 q=vUv; float e=min(min(q.x,1.0-q.x)*8.0, min(q.y,1.0-q.y)); float per=(q.y<0.08||q.y>0.92) ? q.x*40.0 : q.y*5.0+40.0;
         float bulb=vBulb*step(e,0.06)*(1.0-smoothstep(0.2,0.45,length(vec2(fract(per)-0.5, 0.0))));

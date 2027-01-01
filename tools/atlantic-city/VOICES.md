@@ -265,6 +265,7 @@ every line.
   When the words of such a line change in the tables, its key here must change with them.
 - **All the other lines he blows up over** (`tony-shouts.json`; `SHOUTS` in `make-voices.py`; `shouted` in `cadence.py`): the same by one rule, from the words in capitals. About a third of the lines that
   could have it, chosen by hand: bragging, offended, in a panic. A new line of his is said calmly unless it is put on that list.
+- **Short words in capitals** (SEE, OFF, BIG, DOG): the speller reads many of them out as letters ("You didn't S.E.E. that!"). `said` in `pack-scenes.py` writes every one of two or three letters small for the voice, unless it is on its list of real letters (`LETTERS`: TV, PA, VCR). A new abbreviation goes on that list. The birds' own accents were never touched by this.
 - **Spell a line as it is said.** The voice maker reads "d'you" as "dee you"; write "do ya".
 - Vinny's lines reach the model spelled as they always did (`spaced` in `make-voices.py`: a space after each mark of punctuation), and his takes are stored at 48 kbit/s (`KBPS`), like the rest of his bank.
 - **To record a bird again:** `node bird-lines.mjs > want.json`; `pack-scenes.py jobs --want want.json --again vinny --out jobs.json` (or `tony`); `make-voices.py --jobs ... --trim`; the

@@ -17,7 +17,7 @@
     rt:[null,null], front:0, band:-1, bd:new T.Vector3(), lastD:new T.Vector3(0,-1,0), age:0,
     mScene:null, mCam:null, mMat:null, el:0, bad:false };
   const SUNU={ acwL:{value:new T.Vector3(-0.42,0.62,0.66).normalize()}, acwSL:{value:new T.Vector3(0,1,0)}, acwCam:{value:new T.Vector3()}, acwShT:{value:null},
-    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)}, acwLampK:{value:new T.Vector4(0,0,0,0)} };
+    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)}, acwLampK:{value:new T.Vector4(0,0,0,0)}, acwLampA:{value:new T.Vector4(0,0,0,0)}, acwFlash:FW.flash };
   const _sunL=new T.Vector3(), _sunM=new T.Vector3(), _sunV=new T.Vector3();
 
   // the sand's height (sandY, a_head.js) in a shader
@@ -90,7 +90,8 @@
   // (a globe, a lit window, a sign of bulbs) is left as it is. acwLampK: how far into night; the shops; the lamps; how dark the rest.
   const LAMP_GL=mild=>{ const A=MAP, f=v=>v.toFixed(1), Y=A.DECK_Y, R2='5600.0';
     const piers=PIERS.map(p=>`{ float dx=p.x-(${f(p.x)}); if(abs(dx)<${f(p.w/2+100)} && p.z<${f(p.z1)}){ float za=mod(p.z-(${f(A.BW_Z1+40)}),240.0)-120.0, zb=mod(p.z-(${f(A.BW_Z1+160)}),240.0)-120.0, xa=dx+${f(p.w/2-22)}, xb=dx-(${f(p.w/2-22)}); P+=exp(-(xa*xa+za*za)/${R2})+exp(-(xb*xb+zb*zb)/${R2}); } }`).join('\n      ');
-    return `uniform vec4 acwLampK;
+    const ax0=f(A.X0+1200);
+    return `uniform vec4 acwLampK, acwLampA, acwFlash;
   vec3 acwLampOn(vec3 c){ float n=acwLampK.x; if(n<0.004) return c;
     vec3 p=vSW; float L=0.0, P=0.0, deck=smoothstep(${f(Y-14)},${f(Y-4)},p.y), yk=1.0-smoothstep(${f(Y+70)},${f(Y+170)},p.y);
     if(yk>0.0 && p.z>-160.0 && p.z<3100.0 && p.x>${f(A.BW_X0-300)} && p.x<${f(A.BW_X1+300)}){
@@ -100,16 +101,24 @@
       if(p.z>${f(A.BW_Z1+30)}){
       ${piers}
         L+=acwLampK.z*P*deck; } }
-    float em=smoothstep(2.0,3.0,max(c.r,max(c.g,c.b))), l=clamp(L*yk,0.0,1.0), tz=smoothstep(-420.0,-160.0,p.z); l=l*l*(3.0-2.0*l);
+    // (behind the boards: the lamps of the three avenues, where d10_avenues.js stands them, and what the shop windows and lit doors throw on the
+    //  pavement and on whoever goes by. acwLampA: the later years' tall lamps or not; the windows; the lamps; one in six of them dead)
+    else if(p.z<-330.0 && p.z>-2110.0 && p.y<${f(A.TOWN_Y+230)}){ float i=p.z>-980.0 ? 0.0 : p.z>-1640.0 ? 1.0 : 2.0, zz=i<0.5 ? ${f(A.PACIFIC)} : i<1.5 ? ${f(A.ATLANTIC)} : ${f(A.ARCTIC)}, dz=p.z-zz, ad=abs(dz), h=p.y-${f(A.TOWN_Y)}; vec2 d; float R=3600.0, on=1.0;
+      if(ad<150.0){ if(acwLampA.x>0.5){ float k=floor(p.x/${f(AVN.LAMP)}), s=mod(k+i,2.0)<0.5 ? 1.0 : -1.0; d=vec2(p.x-(k+0.5)*${f(AVN.LAMP)},dz-s*23.0); R=6400.0; on=1.0-acwLampA.w*step(mod(k+i*3.0,6.0),0.5); }
+        else { float at=i>0.5 && i<1.5 ? 1.0 : 0.0, sp=mix(${f(AVN.LAMP)},260.0,at), k=floor((p.x-(${ax0})*at)/sp+0.5*at), s=at>0.5 ? sign(dz) : mod(k+i,2.0)<0.5 ? 1.0 : -1.0; d=vec2(p.x-(at>0.5 ? ${ax0}+k*sp : (k+0.5)*sp), dz-s*mix(71.0,54.0,at)); }
+        L=acwLampA.z*on*exp(-dot(d,d)/R)*(1.0-smoothstep(acwLampA.x>0.5 ? 165.0 : 80.0, acwLampA.x>0.5 ? 200.0 : 130.0, h));
+        L+=acwLampA.y*exp(-max(101.0-ad,0.0)/24.0)*step(ad,100.5)*(0.72+0.28*sin(p.x*0.0242)*sin(p.x*0.0071+1.3))*(1.0-smoothstep(55.0,95.0,h)); yk=1.0; } }
+    float em=smoothstep(2.0,3.0,max(c.r,max(c.g,c.b))), l=clamp(L*yk,0.0,1.0), tz=mix(0.9,1.0,smoothstep(-420.0,-160.0,p.z)); l=l*l*(3.0-2.0*l);
     vec3 dark=c*${mild ? 'vec3(0.74,0.78,0.92)' : 'mix(vec3(0.6,0.64,0.84),vec3(0.3,0.36,0.62),tz*acwLampK.w)'}, lit=c*${mild ? 'vec3(1.12,1.04,0.9)' : 'vec3(1.5,1.22,0.82)'};
-    return mix(c, mix(dark,lit,l), n*(1.0-em)); }\n`; };
+    vec3 o=mix(c, mix(dark,lit,l), n*(1.0-em)); if(acwFlash.w>0.01){ float fd=length(p.xz-vec2(${f(PIER('grand').x)},${f(PIER('grand').z1+300)})); o+=c*acwFlash.rgb*(0.75*exp(-fd/1500.0)*(1.0-em)); }   // (a shell going off over the sea: g_hours.js)
+    return o; }\n`; };
   // (mild: what the kit made itself, the two birds first of all, stays readable in the dark)
   // (the sea and the sky have their own night; and what is drawn over the picture is not a thing the lamps light)
   const LAMP_NOT=/(^|-)(sea$|surf|swirl|dumpswirl|sky|cloud|star|moon|wx|rain$|fog$|heat|pplsh|bub|cast|glow|globe|siglamp|ark-lit|ark-scr|screen|ledball|neon|bulb|sign$|nearsign|sframe)/;
   // the glow round each lamp's head: one soft point each, all of them in one go
-  function lampGlow(){ SUN.glow=null; if(!W.lamps || !W.lamps.length) return; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32);
+  function lampGlow(){ SUN.glow=null; if(!W.lamps || !W.lamps.length) return; const avn=W.lampsAv||[]; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32);
     r.addColorStop(0,'rgba(255,240,204,1)'); r.addColorStop(0.14,'rgba(255,222,160,0.6)'); r.addColorStop(0.4,'rgba(255,204,128,0.2)'); r.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=r; g.fillRect(0,0,64,64);
-    const geo=new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(W.lamps.flat(),3));
+    const geo=new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(W.lamps.concat(avn).flat(),3));
     // (its own small program: a halo neither swells past a size close by nor piles into a streak far down the boards; and it is drawn after the sky, which would paint over it)
     const P=new T.Points(geo, new T.ShaderMaterial({uniforms:{map:{value:new T.CanvasTexture(c)}, uOp:{value:0}, uScale:{value:400}}, transparent:true, blending:T.AdditiveBlending, depthWrite:false, fog:false,
       vertexShader:'uniform float uScale; varying float vA; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; float d=max(-mv.z,1.0); gl_PointSize=clamp(150.0*uScale/d, 3.0, 0.6*uScale); vA=1.0-0.8*smoothstep(500.0,2400.0,d); }',
@@ -307,7 +316,7 @@
     // (and never quite none by day: under a grey sky or in rain a thing still has its soft shadow. The steward, 31 December 2026:
     //  "there seem to be times where there was an umbrella or person shadow": there were, and times without; until then cloud took 85% of it and fog all)
     const day=sm(0.5,7,el)*(1-W.night), k=out ? Math.max(day*(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain), 0.34*day*(1-0.7*WX.fog)) : 0, a=Math.min(1, dt*1.5);
-    { const n=out ? sm(0.3,0.8,W.night) : 0; SUNU.acwLampK.value.set(n, TODAY() ? 0.3 : 0.6, TODAY() ? 0.75 : 1, 1); { const clear=(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain); SEAL.acwSeaK.value.set(PACE.lv>=2 ? 0 : n*(TODAY() ? 0.75 : 1), 1, out ? clear : 0, out ? sm(0.2,0.6,W.night)*clear : 0); } if(SUN.glow){ SUN.glow.visible=n>0.02; SUN.glow.material.uniforms.uOp.value=0.85*n; SUN.glow.material.uniforms.uScale.value=renderer.domElement.height/2; } }
+    { const n=out ? sm(0.3,0.8,W.night) : 0; const op=HRS.acwHrs.value.y; SUNU.acwLampK.value.set(n, (TODAY() ? 0.3 : 0.6)*(0.12+0.88*op), TODAY() ? 0.75 : 1, 1); SUNU.acwLampA.value.set(NOW() ? 1 : 0, (TODAY() ? 0.5 : 0.8)*(0.12+0.88*op), TODAY() ? 0.85 : 1, TODAY() ? 1 : 0); { const clear=(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain); SEAL.acwSeaK.value.set(PACE.lv>=2 ? 0 : n*(TODAY() ? 0.75 : 1), 1, out ? clear : 0, out ? sm(0.2,0.6,W.night)*clear : 0); } if(SUN.glow){ SUN.glow.visible=n>0.02; SUN.glow.material.uniforms.uOp.value=0.85*n; SUN.glow.material.uniforms.uScale.value=renderer.domElement.height/2; } }
     SUN.ks+=(k-SUN.ks)*a; SUN.kc+=(k-SUN.kc)*a; if(!out){ SUN.ks=SUN.kc=0; }
     // the light on the faces: the sun's way, never lower than 12 degrees; the moon's by night; the kit's own lamp indoors
     const hl=Math.hypot(d.x,d.z)||1, e=Math.max(el,12)*Math.PI/180;

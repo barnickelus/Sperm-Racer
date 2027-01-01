@@ -81,6 +81,8 @@ ONES = ' one two three four five six seven eight nine ten eleven twelve thirteen
 TENS = {2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety'}
 NAMES = {'Sousa': 'Sooza', 'Gehrig': 'Gairig', 'LeMond': 'le mahnd', 'Popeye': 'Pop-eye', 'Isham': 'Eyeshum', 'Batdance': 'Bat dance', 'BUFFET': 'buh FAY'}
 
+LETTERS = set('TV PA AC NY OK CD DVD DJ ID VCR USA MTV VHS ATM FBI GPS LED NBA NFL VIP TNT UFO IRS'.split())
+
 
 def said(text, names=True):
     """The line as it is given to the voice: years as people say them, and names it would get wrong spelled as they sound
@@ -90,7 +92,8 @@ def said(text, names=True):
     text = re.sub(r'\b(18|19)0([1-9])\b', lambda m: two(int(m.group(1))) + ' oh ' + ONES[int(m.group(2))], text)
     text = re.sub(r'’([1-9]\d)(s?)\b', lambda m: (two(int(m.group(1)))[:-1] + 'ies') if m.group(2) else two(int(m.group(1))), text)  # (’27, the ’30s)
     text = re.sub(r'\bSt\. (?=[A-Z])', 'Saint ', text)  # (or the voice stops at the full stop)
-    text = re.sub(r"\bIT\b(?!['’])", 'it', text).replace('MMF!', 'Umff!')  # (in capitals it is read as two letters, I.T.)
+    # (a word of two or three letters in capitals may be read out letter by letter, "You didn't S.E.E. that!": it goes small, unless it is letters)
+    text = re.sub(r"(?<![\w’'.])[A-Z]{2,3}(?![\w’']|\.[A-Z])", lambda m: m.group(0) if m.group(0) in LETTERS else m.group(0).lower(), text).replace('mmf!', 'Umff!').replace('MMF!', 'Umff!')
     return (re.sub('|'.join(NAMES), lambda m: NAMES[m.group(0)], text) if names else text).replace('’', "'")
 
 

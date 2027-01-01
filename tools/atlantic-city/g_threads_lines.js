@@ -1121,4 +1121,245 @@ A-|There’s a window right there! It’s free!
 B|He says the phone’s right and the window’s wrong.
 C|Does it say where to eat?
 >|He missed a wedding over a good swell. It was his wedding.
+
+C,n:fire|Oh! Oh, that one! Did you see that one?
+A|I saw it. I felt it in my teeth.
+B+|It hung there so long. I forgot to breathe.
+C+|There’s another! Look! LOOK!
+>|I’ll be ninety and I’ll still say ooh.
+
+A,old,n:fire|That’s somebody’s whole pay envelope, going up in one bang.
+A|Two of them. I’ve been counting.
+B-|Couldn’t you just look at it?
+C|Best money anybody ever burned!
+>|All right. That red one was worth it.
+
+B,n:fire|Look at the faces, not the sky. Everybody turns into a child.
+A|Somebody has to watch the bags.
+B+|You’re missing the whole show for the people.
+C+|You’re right! Look at HIM! His mouth’s wide open!
+>|That’s the part I came for.
+
+A,87,n:fire|I can hear every car alarm in the garage.
+A|One of those is mine. I know that sound.
+B|It almost goes with it.
+C|It’s part of the show!
+>|Every dog in Ventnor is under a bed right now.
+
+B,cp,n:fire|You took my hand at the first bang.
+A|I was checking you were there.
+B+|I wasn’t going to mention it.
+C+|And I’m not giving it back!
+>|Good. There’s a big one coming.
+
+C,n:aft|That’s all? Nobody move. Maybe there’s one more.
+A|That was the finish. They always end it like that.
+B|I like this bit. When the smoke goes by.
+C|One more! ONE MORE!
+>|My ears are still clapping.
+
+B,n:aft|Now it’s so dark. I never notice how dark, until it’s over.
+A+|Mind your step. Give me your arm.
+B+|And you can hear the water again. It was there the whole time.
+C|So let’s find some light! Who’s hungry?
+>|Give me a minute. I’m still seeing green.
+
+A,n:shut,boards|They’re shutting. I said we should have gone in first.
+A|You did say it. You said it at dinner, too.
+B|It’ll be there tomorrow. So will we.
+C|Run! There’s still a light on!
+>|They saw me coming, and they locked it.
+
+B,n:shut,boards|I like it when the shops go dark, one after another. Like somebody turning down a bed.
+A|I like it when they’re open. I needed thread.
+B+|Then it’s just the lamps, and us, and the sea.
+C|You’re making me sleepy! The night’s young!
+>|Let it be young. I’m going to walk slowly.
+
+C,old,n:shut,boards|Quick, before he pulls the shade! I promised my sister taffy!
+A-|You’ve had all day to buy your sister taffy.
+B|She’ll forgive you. She always has.
+C+|I’ll hold the door! You do the talking!
+>|If he shuts, I’m telling her you ate it.
+
+A,87,n:shut,boards|Hear that? That’s the gates coming down. That’s what this town sounds like at night.
+A|My father never had a gate. He had a broom and a temper.
+B|It always makes me walk a little faster.
+C|The casino doesn’t have a gate! It never shuts!
+>|No, and it doesn’t have a clock, either.
+
+B,nw,n:shut,boards|She’s counting the drawer. It didn’t take her long.
+A|Two customers since lunch. I was one of them.
+B|Did you see? She waved at us.
+C|So we come back tomorrow, and we buy the big one.
+>|Tomorrow, then. I’ll bring my sister-in-law. She buys things.
+
+C,32,n:shut|They give away what’s left of the rolls when they close. If you’re nice about it.
+A|Nobody should have to be nice for a roll. He’s just a decent man.
+B|He puts them in a bag, so it looks like you bought them.
+C+|I’m always nice! Watch me be nice!
+>|Take two. There’s a family on our landing.
+
+B,n:lamps|There. The lamps just came on. I always try to catch it.
+A|There’s a man with a switch somewhere. That’s all it is.
+B+|I saw the last one. It thinks about it first.
+C+|I missed it! Make them do it again!
+>|Tomorrow, then. I’ll keep my eye on that one by the steps.
+
+C,n:lamps,boards|Now it’s starting! Look at it! The whole place lights up!
+A|I hope somebody else pays the bill.
+B|It’s like a ship that never leaves.
+C+|Left or right? Don’t think! Left!
+>|Nobody ever went home early from this.
+
+A,old,n:lamps|When I was small there was a fellow with a ladder who lit every one on our street by hand.
+A|And knew every front door, I expect.
+B+|I used to follow ours. He’d let me carry the rag.
+C|And now it’s just, click! I like click!
+>|He’d tip his hat to the last one. Every night.
+
+A,nw,n:lamps|One in every six of those lights is dead. I counted.
+A|I called the city about it. I was number thirty-one.
+B|The ones that are left are pretty, though.
+C|So it’s mostly romantic! We can work with that!
+>|I’ll call, too. I’ll be thirty-two.
+
+B,n:late|One window still lit, all the way up there. I wonder who it is.
+A|Somebody with a bill to pay.
+B+|Somebody like us, looking down at somebody like us.
+C|Wave! Everybody wave!
+>|It went out. ...I think they saw us.
+
+C,n:late|What time is it? No, don’t tell me. Don’t tell me!
+A-|It’s so late that it’s early.
+B|I can hear the clock in my head. It’s tutting.
+C+|It’s still yesterday! I decided!
+>|I’ll pay for this at nine. I know it, and I don’t care.
+
+A,wk,n:late|I start at six. I don’t know why I’m still standing here.
+A|Because if you lie down now you’ll never get up.
+B|Because it’s quiet. It’s the one hour nobody wants anything.
+C|Because I’m good company!
+>|All right. Five more minutes. Then I’m a wreck.
+
+B,n:dawn|This is the best of it. Before anybody’s used it.
+A|It’s clean, too. You can see they swept.
+B+|It’s like being let in early.
+C|I’ve never been up this early! Is it always here?
+>|By noon you’d never know it had been like this.
+
+A,old,n:dawn|There’s the milk, and there’s the paper, and I’m still in last night’s shoes.
+A-|Your mother would have something to say.
+B|You look like the end of a very good story.
+C+|Then it still counts as last night!
+>|Walk on the outside of me. The milkman knows my mother.
+
+C,md,n:runs|They’re running! On purpose! At this hour!
+A|Doctor’s orders, I’d bet. I got the same orders.
+B|I like the sound of it. The feet on the boards.
+C+|Let’s run! Just to the lamp! Okay. Okay, that’s enough.
+>|I ran for a bus in March. I’m still tired.
+
+B,n:dawn,dry,boards|Here it comes. Don’t talk. Here it comes.
+A|Right on time.
+B+|...I always think it won’t, and then it does.
+C|It’s so BIG! Why is it so big?
+>|It does that every day, and we sleep through it.
+
+C,n:dog|Hello! Hello, you! Who’s that? Who’s a good dog?
+A|It isn’t even looking at you. It’s working.
+B+|It knows. Look at that tail.
+C+|Ask if we can pet it! You ask!
+>|Best conversation I’ve had all day.
+
+A,n:dog|That dog has better manners than my brother-in-law.
+A|It walks better, too.
+B|Dogs just listen. That’s the whole secret.
+C+|Does your brother-in-law sit?
+>|He sits. He sits in my chair.
+
+B,old,n:dog|We had one like that. He used to wait for the streetcar with me.
+A|Mine bit the iceman. Twice. Same iceman.
+B+|What was his name?
+C|A dog that took the trolley! Did he pay?
+>B|Biscuit. He’d see me off, and walk home by himself.
+>|He’d see me off, and walk home by himself.
+
+A,nw,n:dog|That dog’s coat cost more than mine. I can tell from here.
+A|Mine came from a bin by the register.
+B|He looks warm. Somebody thought about him.
+C+|What if it had pockets? What would a dog keep in pockets?
+>|I’d wear it. If it came in large, I’d wear it.
+
+C,nw,n:dog,boards|They can’t come up here in the summer, you know. So in the winter it’s all theirs.
+A|It’s in the rules. I read the sign.
+B+|No wonder they look so pleased.
+C|So January is DOG month!
+>|Everybody ought to get one month.
+
+A,old,town,dark|Those headlamps! Coming at you like two moons.
+A|They ought to dim them. Some do.
+B|I rather like it. The whole wall lights up, and then it’s gone.
+C+|Wave him down! Maybe he’ll give us a ride!
+>|I can’t see a thing now. Hold on to me.
+
+B,town,dark|I can’t help it. I look in every lit window.
+A|Everybody does. Nobody says so.
+B+|That one’s got a piano. And that one’s only got a chair.
+C|They’re having cake! In there! Look!
+>|I don’t want what they have. I just like that they have it.
+
+A,87,town,dark|Every one of those blue windows is watching the same show.
+A|I know how it ends, too. My sister told me.
+B|All those people, laughing at the same second. And nobody knows it.
+C+|What’s on? Can you see what’s on?
+>|And we’re out here watching them watch it.
+
+C,nw,town,dark|All those blue windows. I’m three shows behind! Don’t tell me anything!
+A|They’re all watching something different now. Nobody can tell you anything.
+B|We used to all laugh at the same time.
+C|I never even finished the last one!
+>|Remember when we had to wait a whole week?
+
+B,nw,town,cold|I love it when the street steams. It looks like it’s breathing.
+A|That’s a leak. Somebody’s paying for that.
+B|I stood over one for a whole red light once. Heaven.
+C|Walk through it! Like a movie star! Do the collar!
+>|I’m standing in it till the light changes.
+
+A,wk,noon,boards|Ten minutes left on my lunch, and I’ve spent five of them on that bird.
+A-|And you haven’t eaten a thing.
+B|That’s what lunch is for.
+C+|What’s it doing? What did it do?
+>|Nothing. It’s just better at it than I am.
+
+B,am,boards|They just hosed it down. It smells like wet wood and coffee.
+A|Watch your shoes. That side’s still wet.
+B+|If they bottled that, I’d wear it.
+C|Coffee! Where? Which way?
+>|Every place has one hour when it’s itself. This is that one.
+
+C,eve,boards,cp|Let’s pick which window’s ours. If we lived here. Go on, pick!
+A|Third floor. You don’t carry groceries past three.
+B+|That one, on the end. You’d hear the water all night.
+C|The top! The very top! With the flag!
+>|Fine. But I get the side with the sea.
+
+A,eve,kn|Mother would have had us home by now.
+A|She’d have had us home an hour ago.
+B|She’d say it, and then she’d stay.
+C+|She’s not here! We’re grown! Who wants ice cream?
+>|I still look over my shoulder when the lamps come on.
+
+B,nt,pl|Tell me something you’d only say this late.
+A|I don’t like half the people I eat lunch with.
+B+|I think I’m happy. I didn’t want to jinx it.
+C|I’ve never once finished a crossword!
+>|It’s safe with me. Nobody’d believe it in the morning anyway.
+
+A,87,n:late,boards|There’s no clocks in there. I walked out, and it was tomorrow.
+A|That’s no accident. Somebody thought about that.
+B|I always look for a window. There aren’t any of those, either.
+C+|So did you win? Tomorrow, did you win?
+>|I’m up one free breakfast, and I’m missing a Tuesday.
 `;

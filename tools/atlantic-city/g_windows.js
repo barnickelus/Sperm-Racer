@@ -190,16 +190,18 @@
       for(let k=Math.floor(l.x0/70);k*70<l.x1;k++){ let P=[[Math.max(k*70+4.9,l.x0+3), Math.min(k*70+65.1,l.x1-3)]]; for(const d of D) P=P.flatMap(q=>d.x+16<q[0] || d.x-16>q[1] ? [q] : [[q[0],d.x-16],[d.x+16,q[1]]]);
         for(const [x0,x1] of P) if(x1-x0>=12) WDW.rows.push({x0, x1, x:(x0+x1)/2, y:Y+5.6, t:l.own ? 'SOUVENIRS' : l.t}); } }
     const g=new T.PlaneGeometry(1,1); for(let i=0;i<(lite?5:9);i++){ const cv=document.createElement('canvas'); cv.width=60*WDW.S; cv.height=2*49*WDW.S; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.wrapS=t.wrapT=T.ClampToEdgeWrapping; try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){} (W.d5tex=W.d5tex||[]).push(t);
-      const U={uOp:{value:0}, uWd:{value:new T.Vector4(0,0,60,0)}}, m=mat({key:'shopwin', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:'uniform float uOp; uniform vec4 uWd;\n',
+      const U={uOp:{value:0}, uWd:{value:new T.Vector4(0,0,60,0)}, acwHrs:HRS.acwHrs}, m=mat({key:'shopwin', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:HRS_GLSL+'uniform float uOp; uniform vec4 uWd;\n',
         // (uWd: the left edge and the bottom of the glass, its width. The back of the window is 11 units in, what is in front 2: each is
         //  looked up where the line of sight meets it, so they pass each other as the bird goes by; past the back's edge is the side wall)
         frag:`{ vec2 q=vec2(vSW.x-uWd.x, vSW.y-uWd.y); vec3 d=vSW-cameraPosition; vec2 v=clamp(d.xy/max(0.05,-d.z),vec2(-2.6),vec2(2.6)); float wd=uWd.z;
           vec2 b=q+v*11.0, f=q+v*1.6; vec2 bc=clamp(b,vec2(0.25),vec2(wd-0.25,48.75)); vec3 c=mapTexelToLinear(texture2D(map, vec2(bc.x/60.0, 0.5+bc.y/98.0))).rgb;
           float side=max(max(-b.x,b.x-wd),max(-b.y,b.y-49.0)); if(side>0.0){ vec3 sw=mapTexelToLinear(texture2D(map, vec2(clamp(b.x,0.6,wd-0.6)/60.0, 0.5+0.97*0.5), 5.0)).rgb; c=sw*(b.y<0.0 ? 1.05 : 0.62); c=mix(c, vec3(0.06,0.04,0.06), 1.0-smoothstep(0.0,0.5,side)); }
           c*=0.74; vec2 fc=clamp(f,vec2(0.1),vec2(wd-0.1,48.9)); vec4 t=texture2D(map, vec2(fc.x/60.0, fc.y/98.0)); vec3 fr=mapTexelToLinear(vec4(t.rgb/max(t.a,0.02),1.0)).rgb; c=mix(c, fr, t.a);
-          float u=vSW.x, hv=vSW.y-(${MAP.TOWN_Y.toFixed(1)}), sl=fract((u*0.6+hv)/88.0), H1=bwH(vec2(floor(u/70.0),0.0)+floor(vSW.xz/900.0)*7.31), nt=smoothstep(0.25,0.8,uNight), lit=step(H1,0.58);
+          float u=vSW.x, hv=vSW.y-(${MAP.TOWN_Y.toFixed(1)}), sl=fract((u*0.6+hv)/88.0), H1=acwBay(u), nt=smoothstep(0.2,0.7,uNight), lit=1.0;
           vec3 day=c*0.97+vec3(0.1,0.12,0.15)*smoothstep(0.52,0.6,sl)*(1.0-smoothstep(0.7,0.78,sl));
-          diffuseColor.rgb=mix(day, mix(c*0.24, c*vec3(1.75,1.42,1.0)+vec3(0.05,0.035,0.015), lit), nt); diffuseColor.a=uOp; }`});
+          diffuseColor.rgb=mix(day, mix(c*0.24, c*vec3(1.75,1.42,1.0)+vec3(0.05,0.035,0.015), lit), nt);
+          if(acwShut(H1, hv-5.6, 49.0)>0.5) diffuseColor.rgb=acwShutCol(H1, (fract(u/70.0)-0.5)*70.0, hv-5.6);   // (shut: the blind, or the gate)
+          diffuseColor.a=uOp; }`});
       m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-2; const q=new T.Mesh(g,m); q.name='acw-shopwin'; q.visible=false; q.renderOrder=2; q.frustumCulled=false; add(q); WDW.pool.push({cv,t,U,q,r:null}); }
     W.anim.push(wdTick); }
   function wdTick(dt){ const D=WDW, P=D.pool, cp=camera.position; if(!P.length) return; const far=r=>Math.hypot(Math.max(0,Math.abs(cp.x-r.x)-20), cp.y-r.y-24, cp.z+14);

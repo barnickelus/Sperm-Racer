@@ -201,6 +201,7 @@
     buildInside(); yield;   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(FALL() && Y29()) build29(); else if(TODAY()){ buildWinter(); yield; buildWorn(); } yield;
     buildWalks(); yield;   // (shop doors, and what people hold: g_walks.js)
+    yield; buildHours();   // (the cars' lamps, the fireworks, the dogs, what stands on the steps: g_hours.js)
     buildNumbers();   // (and a number over each door: d9_records.js)
     }],['Showing everybody round', function*(){
     roomBuild(); yield; roomFit(); yield; streetEnds(); yield; attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
