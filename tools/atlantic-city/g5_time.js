@@ -27,7 +27,7 @@
     for(const e of raw){ if(!e || typeof e!=='object' || e.n!==REC.lines.length+1 || e.p!==prev || e.h!==recHash(recBody(e))){ REC.set=raw.length-REC.lines.length; break; } REC.lines.push(e); prev=e.h; } }
   function recSave(){ try{ localStorage.setItem(REC.key, JSON.stringify(REC.lines)); }catch(_){} }
   function recAdd(k, d, B){ const L=REC.lines, e={ n:L.length+1, p:L.length?L[L.length-1].h:'start', y:eraYear(W.era), who:B?(B.gull?'tony':'vinny'):'both', k, d:d||{} };
-    e.h=recHash(recBody(e)); L.push(e); REC.set=0; REC.fold=null; recSave(); return e; }
+    e.h=recHash(recBody(e)); L.push(e); REC.set=0; REC.fold=null; recSave(); if(k==='ls' && e.d.w && Y87()) acScore.cue('sale'); return e; }   // (a whole block sold to the casino men: g_score.js)
 
   // ---------- the rules, and everything that follows from the record ----------
   const GROW=()=>Math.pow(1.045, NOW_YEAR-1927), LOT_PRICE=n=>200+100*n;   // (LOT_PRICE, LOT_CRASH, LOT_BOOM: what a lot went for in games saved before 23 December 2026, in cents; kept only so that those records still add up. What it goes for now: LANDPX, g9f_market)

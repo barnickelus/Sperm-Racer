@@ -298,10 +298,21 @@
       P_.box(L,x-hw,x+hw,Y,Y+1.5,z0,z1,0x7a7880,0);                                          // (the old floor slab and its gravel, at the back)
       P_.box(L,x-hw+10,x+hw-10,Y+1.5,Y+2.2,z0+150,z1-10,0x4e4c56,0);                          // (asphalt, laid where the tower stood)
       for(let r=0;r<2;r++){ const zr=z0+250+r*150; for(let xx=x-hw+40; xx<=x+hw-40; xx+=30) P_.box(L,xx-0.9,xx+0.9,Y+2.2,Y+2.6,zr-48,zr+48,0xe8e6de,0); }
+      const bx=o.gate ? (o.gate[0]+o.gate[1])/2 : 1e9;   // (the bay just inside the gate is kept for one car: below)
       const car=(cx,cz,c,ry)=>{ const ox=-3*Math.sin(ry), oz=-3*Math.cos(ry), y=Y+2.2;   // (parked: today's car, as on the avenues)
         L.push({g:new T.BoxGeometry(21,9,46), m:bwM(cx,y+9.5,cz,1,1,1,0,ry,0), c}, {g:new T.BoxGeometry(19,8,25), m:bwM(cx+ox,y+18,cz+oz,1,1,1,0,ry,0), c:0x485060},
           {g:new T.BoxGeometry(19.4,1.4,21), m:bwM(cx+ox,y+22.4,cz+oz,1,1,1,0,ry,0), c}); hfBox(cx-12,cx+12,cz-24,cz+24,y+23,1); };
-      for(let r=0;r<2;r++){ const zr=z0+250+r*150; for(let xx=x-hw+55; xx<=x+hw-55; xx+=30) if(lr()<0.3) car(xx, zr+(lr()<0.5?-24:24), Pk([0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a]), Math.PI*(lr()<0.5?0:1)); }
+      for(let r=0;r<2;r++){ const zr=z0+250+r*150; for(let xx=x-hw+55; xx<=x+hw-55; xx+=30) if(lr()<0.3){ const a=[xx, zr+(lr()<0.5?-24:24), Pk([0xf4f4f2,0xc8ccd2,0x9aa0a8,0x1a1a20,0x1a1a20,0xc8202a,0x2a5ab8,0x3a4a5a]), Math.PI*(lr()<0.5?0:1)]; if(!(r===1 && Math.abs(xx-bx)<40)) car(...a); } }
+      if(o.gate){   // (one car just inside the gate, its boot up to the boards and the bass on: a sub in the boot, two cones that jump, a glow under the sills. What it plays: g_music.js. It is placed without the lot's dice)
+        const cz=z1-46, y=Y+2.2, c=0x6a2aa0;
+        L.push({g:new T.BoxGeometry(21,9,46), m:bwM(bx,y+9.5,cz,1), c}, {g:new T.BoxGeometry(19,8,25), m:bwM(bx,y+18,cz-5,1), c:0x20202a}, {g:new T.BoxGeometry(19.4,1.4,21), m:bwM(bx,y+22.4,cz-5,1), c},
+          {g:new T.BoxGeometry(19,1.2,11), m:bwM(bx,y+18.6,cz+14.5,1,1,1,-1.0,0,0), c}, {g:new T.BoxGeometry(18,7,8), m:bwM(bx,y+16.5,cz+18,1), c:0x141218},
+          {g:new T.BoxGeometry(26,0.5,50), m:bwM(bx,y+0.3,cz,1), c:0xb050ff, w:6});
+        hfBox(bx-12,bx+12,cz-24,cz+24,y+23,1);
+        const sp=[]; for(const s of [-1,1]) sp.push({g:new T.CylinderGeometry(3,3,0.8,12), m:bwM(s*4.5,0,0,1,1,1,Math.PI/2,0,0), c:0x3c3c48}, {g:new T.CylinderGeometry(1.1,1.1,1.2,8), m:bwM(s*4.5,0,0,1,1,1,Math.PI/2,0,0), c:0xa8a8b8});
+        const cone=solid(bwMerge(sp), 0xffffff, {key:'beatcone'}); cone.position.set(bx, y+16.5, cz+22.3); add(cone);
+        W.beatCar=[bx, y+16, cz+22];
+        W.anim.push(()=>{ if(Math.abs(camera.position.x-bx)>1200){ return; } const q=(W.t*140/120)%1, k=1+0.22*Math.exp(-q*7); cone.scale.set(k,k,1); }); }
       P_.box(L,x+hw-70,x+hw-30,Y,Y+40,z1-40,z1-14,0xe8e2d4,0); P_.box(L,x+hw-74,x+hw-26,Y+40,Y+44,z1-44,z1-10,0x3a3440,0);   // (the attendant's booth by the gate)
       // (the two light standards: drawn as things that cast their own shadow along the sun, onto the asphalt (gy), as the boardwalk's
       //  lamps do; a bird can perch on the lamp head)
@@ -315,7 +326,7 @@
       for(let i=0;i<5;i++){ const tx=x+Rr(-hw+40,hw-40), tz=Rr(z0+60,z1-120), h=Rr(50,90); P_.box(L,tx-1.6,tx+1.6,Y,Y+h*0.6,tz-1.6,tz+1.6,0x5a4038,0); P_.sph(L,tx,Y+h*0.72,tz,h*0.28,0x5a8a42); }   // (and the trees of a vacant lot)
       P_.box(L,x-hw*0.3,x+hw*0.2,Y,Y+12,z0+90,z0+160,0x9a8a6a,0);   // (the old heap of fill, grown over)
     }
-    fenceNow(L, x-hw, x+hw, z1+16, Y);
+    if(o.gate){ fenceNow(L, x-hw, o.gate[0], z1+16, Y); fenceNow(L, o.gate[1], x+hw, z1+16, Y); } else fenceNow(L, x-hw, x+hw, z1+16, Y);   // (the way in, where there is one)
     for(const zz of [z0, (z0+z1)/2]) for(const s of [-1,1]) P_.box(L,x+s*hw-1.2,x+s*hw+1.2,Y,Y+34,zz-1.2,zz+1.2,0x9a9a9c,0);
     P_.box(L,x-hw-0.8,x-hw+0.8,Y+33,Y+34.6,z0,z1+16,0xa8a8aa,0); P_.box(L,x+hw-0.8,x+hw+0.8,Y+33,Y+34.6,z0,z1+16,0xa8a8aa,0); P_.box(L,x-hw,x+hw,Y+33,Y+34.6,z0-0.8,z0+0.8,0xa8a8aa,0);
     let bw=0;
@@ -326,8 +337,8 @@
     winMesh(L,{name:'acw-lotnow'});
     if(o.board){ SIGN_ROWS.push({x, y:Y+172, z:z1-57, w:bw, h:56, ry:0, slot:signSlot(o.board[0],{bg:'#e4ded4',fg:'#a898b8',font:'Anton'}), bulbs:0});
       SIGN_ROWS.push({x, y:Y+136, z:z1-57, w:bw*0.8, h:22, ry:0, slot:signSlot(o.board[1],{bg:'#b0a8b8',fg:'#f6f2e8',font:'Anton'}), bulbs:0}); }
-    if(o.banner) SIGN_ROWS.push({x:x-hw*0.25, y:Y+18, z:z1+17, w:Math.min(w*0.55,260), h:24, ry:0, slot:signSlot(o.banner[0],{bg:'#f6f2e8',fg:'#1d5f63',font:'Anton'}), bulbs:0});
-    if(o.banner && o.banner[1]) SIGN_ROWS.push({x:x+hw*0.42, y:Y+18, z:z1+17, w:Math.min(w*0.3,140), h:24, ry:0, slot:signSlot(o.banner[1],{bg:'#e8303c',fg:'#ffffff',font:'Anton'}), bulbs:0});
+    if(o.banner) SIGN_ROWS.push({x:x-hw*(o.gate ? 0.42 : 0.25), y:Y+18, z:z1+17, w:Math.min(w*0.55,260), h:24, ry:0, slot:signSlot(o.banner[0],{bg:'#f6f2e8',fg:'#1d5f63',font:'Anton'}), bulbs:0});
+    if(o.banner && o.banner[1]) SIGN_ROWS.push({x:x+hw*(o.gate ? 0.70 : 0.42), y:Y+18, z:z1+17, w:Math.min(w*0.3,140), h:24, ry:0, slot:signSlot(o.banner[1],{bg:'#e8303c',fg:'#ffffff',font:'Anton'}), bulbs:0});
     HOTELS.push({x0:x-hw-40, x1:x+hw+40, id:o.id, name:null, top:Y+(o.board?204:150), cx:x, cz:(z0+z1)/2});
     (W.lotsNow=W.lotsNow||[]).push([x, hw, o.id]); }
   function buildHotelsNow(){
@@ -342,7 +353,7 @@
     towerNow(-1900, {id:'heron', name:'THE HERON', signText:'THE HE ON', dead:true, w:320, pod:2, stone:0x9a968e, glass:0x6a7480, led:0x5a5a62, frame:0xb8b4ac, sign:{bg:'#2a2830', fg:'#8a8690'}, towers:[{w:240,d:200,n:16,crown:'slant'}]});
     SIGN_ROWS.push({x:-1900+60, y:MAP.TOWN_Y+18, z:-15, w:150, h:24, ry:0, slot:signSlot('FOR SALE',{bg:'#e8303c',fg:'#ffffff',font:'Anton'}), bulbs:0});
     // the Golden Gull came down (as the real boards' biggest name did, in 2021: blown up, the rubble carted off, the lot paved and fenced)
-    lotNow(-900, 460, {id:'gullLot', seed:0xAC2021, park:true, banner:['PRIME OCEANFRONT • AVAILABLE','PARK $20']});
+    lotNow(-900, 460, {id:'gullLot', seed:0xAC2021, park:true, gate:[-866,-810], banner:['PRIME OCEANFRONT • AVAILABLE','PARK $20']});
     // the Sultana Palace was sold and renamed for music: the onion domes and the minarets came down, the palace painted black (as the real
     // domed palace on the boards was, in 2018); the old rotunda stays under a low dome, and the 1927 lobby inside it
     towerNow(300, {id:'sultana', name:'THE BACKBEAT', w:660, pod:4, stone:0x2c2a32, glass:0x3a3448, led:0xff3a5a, frame:0xd8b060, sign:{fg:'#ff3a5a', font:'Monoton'}, topSign:true,
@@ -680,7 +691,7 @@
     W.me=keep<W.birds.length?keep:0; W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0;
     hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); }
   function travel(to){
-    mkLeave(to); eraBuild(to, CAL_FRESH.has(to));   // (1929, 1932 and 1987 begin again at their first day)
+    mkLeave(to); eraBuild(to, CAL_FRESH.has(to)); if(to==='1987' || to==='now') acScore.cue(to==='now' ? 'back' : 'home');   // (coming home, or back to where they first heard it: g_score.js)   // (1929, 1932 and 1987 begin again at their first day)
     if(CAL_FRESH.has(to)) W.hour=CAL_COME[to]||W.hour;
     const B=me(), O=mate(); if(GATE.via==='dump' && DUMP.at) dumpIn(B, O); else { GATE.H=holeOf(GATE.via, true); gateIn(GATE.H, B, O); if(GATE.via==='pipe' && W.portal){ W.portal.flash=W.t+4.2; W.portal.k=1; pipeLook(0); } }
     if(W.portal) W.portal.hintT=W.t+9;

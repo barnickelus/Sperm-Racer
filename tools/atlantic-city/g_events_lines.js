@@ -461,6 +461,9 @@
   const ROAD_SAY={
     pipeIn:[['t','It’s dark. I’m not scared. YOU’RE scared.'],['v','I’m always scared. I just don’t advertise.']],
     // (1987, out to the Lady and back: g7b_road roadFarTick)
+    // (2027, by the car with the bass on: the waltz, as somebody has it now. Then home, with it in his head)
+    beat1:[['t','You hear that? It’s comin’ outta the car. The whole car is a speaker!'],['v','It’s a waltz. Somebody put a waltz on top of an earthquake.'],['t','It’s three beats, Vin. No, four. ...It’s both. How’s it both?'],['v','I don’t know. My feet like it. I didn’t ask ’em.'],['t','I’m takin’ it with me. Boom, boom-boom. That’s mine now.'],['v','You can’t steal a song, Tony.'],['t','I’m not stealin’ it. I’m rememberin’ it. Loud.']],
+    beatHome:[['t','Boom, boom-boom. ...Boom.'],['v','You’re still doin’ it.'],['t','Nobody around here’s got this, Vin. Just us. That’s a gold mine!'],['v','You can’t even hum it right. How you gonna sell it?']],
     lady1:[['t','A lady who talks bird. You know what that is, Vin? That’s inside information.'],['v','It’s a lady. With bread.'],['t','Inside. Information.']],
     lady2:[['v','No neon. No nothin’. Just grass.'],['t','It’s too quiet. Where’s the yellin’?'],['v','I kinda like it.'],['t','Don’t get comfortable. We’re city birds.']],
     lady3:[['t','Trees. Real ones. Who’s runnin’ this place?'],['v','Nobody. I think that’s the point.']],

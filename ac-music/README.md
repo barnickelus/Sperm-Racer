@@ -1,6 +1,6 @@
 # Atlantic City's music
 
-Twenty-two short loops that play from places in the game, and in `pd/` twenty-four old records, (see "Music from places" in `tools/atlantic-city/VOICES.md`).
+Twenty-three short loops that play from places in the game, and in `pd/` twenty-four old records, (see "Music from places" in `tools/atlantic-city/VOICES.md`).
 Every piece was written for this game by `tools/atlantic-city/music/compose.py` (the eleven of 1987 added on 28 December 2026: `eighties.py`): the notes are chosen by rules from a
 seed, over the ordinary chord changes of each style. No melody, arrangement or recording is taken from anywhere.
 
@@ -33,12 +33,15 @@ file's bytes, so a changed piece is a new name and browsers never keep an old on
 | sax87 | an upstairs window at night (a saxophone alone) | 1987 |
 | venue | the club on the boards (a rock band) | today |
 | popnow | the karaoke bar, and the casinos still open | today |
+| beatnow | a car with its boot up in the car park on the boards (sixteen bars of the hip-hop waltz: `LOOP=hook2,beatnow` in `music/variations.py`) | today |
 
 ### The game's own theme (`score…`, added 2026-12-27)
 
 One waltz, set five ways: `score27` (1927), `score29` (1929 after the crash), `score32`, `score87`, `scorenow`. Each comes as two files of the same length that run together:
 `…bed`, soft chords with a dip left where voices are, and `…tune`, the melody. `g_score.js` brings the tune out when the birds fly far, and takes it away and lowers the bed whenever
 somebody talks or a place has music of its own. The tune is also what Tony sings (`cadence.py`). Written and played by `tools/atlantic-city/music/score.py`; mono, 32 and 40 kbps.
+
+The same waltz as hip-hop (`scorehipbed`, `scorehiptune`; `music/variations.py`) is played once through in the theme's place at a few moments of the story, and only after the two birds have heard it from the car in 2027 (`acScore.cue`, `g_score.js`; NOTES, thirty-eighth round).
 
 ## Old records (`pd/`)
 
