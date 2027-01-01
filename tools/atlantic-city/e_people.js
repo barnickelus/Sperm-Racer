@@ -1197,9 +1197,9 @@
     // figure's shadow: as long as they are tall over the sun's height, from the feet away from the sun
     { float far=${PPL_TOUCH?'1.0':'smoothstep(190.0,240.0,distance(wp0,cameraPosition))'}*(1.0-hide), nk=(1.0-step(0.02,acwShK.w))*acwLampK.x; vec2 k=acwSL.xz/max(acwSL.y,0.18);
       // (by night the same, away from the nearest lamp, as long as that lamp makes it: g_lamps.js)
-      if(nk>0.01){ vec4 L=acwLamp(wp0.xz, 7000.0, vec2(1.0,0.0), 0.0, 1.0); vec2 a=L.xz-wp0.xz; k=a/max(L.y-wp0.y-(28.0-10.0*gsit)*aSk.w,14.0); far*=nk*min(1.0,1.7*L.w)*smoothstep(4.0,14.0,length(a))*(1.0-lie); } else far*=acwShK.w; float kl=length(k);
+      if(nk>0.01){ vec4 L=acwLamp(wp0.xz, 17000.0, vec2(1.0,0.0), 0.0, 1.0); vec2 a=L.xz-wp0.xz; k=a/max(L.y-wp0.y-(28.0-10.0*gsit)*aSk.w,14.0); far*=nk*min(1.0,1.9*L.w)*smoothstep(4.0,14.0,length(a))*(1.0-lie); } else far*=acwShK.w; float kl=length(k);
       vec2 u=-k/max(kl,1e-4); float len=(28.0-10.0*gsit)*aSk.w*kl*far*(1.0-lie), r=5.0*aSk.w+0.01, a=dot(p.xz,u);
-      p.xz+=u*(a*0.5*len/r+0.5*len); vF=far; }
+      p.xz+=u*(a*0.5*len/r+(nk>0.01 ? 0.36 : 0.5)*len); vF=far; }
     p.y=0.3; bp=p+wp0; hn=vec3(0.0,1.0,0.0);
   }`;
   // (hair is one mass: near to, the pen draws strands within it and one line round it, not the edge of every lock. So the inner
@@ -1251,7 +1251,7 @@
     // (and the ink takes the light too: near to, a warm brown on the sun's side, nearly black in the shade)
     for(const m of [PPL.mi,PPL.mn,PPL.mo,PPL.ml]){ const f=m.onBeforeCompile; m.onBeforeCompile=(sh,r)=>{ f(sh,r); const a='diffuseColor.rgb=mix(diffuseColor.rgb, mix('; sh.fragmentShader=sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vGd;\n'+PPL_COVERAGE).replace('#include <color_fragment>', '#include <color_fragment>\n'+PPL_THIN); if(sh.fragmentShader.split(a).length===2) sh.fragmentShader=sh.fragmentShader.replace(a, `diffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x2c1a18)},0.85*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\ndiffuseColor.rgb=mix(diffuseColor.rgb,${bwG3(0x7a4630)},(1.0-smoothstep(0.1,0.75,vInk.y))*0.8*(1.0-uNight)*(1.0-smoothstep(130.0,330.0,vInk.x)));\n`+a); }; }
     PPL.ms=mat({key:'pplsh', uniforms:PPL.u, vdecl:PPL_SDECL, vtx:PPL_SVTX, cel:false, transparent:true, depthWrite:false, fdecl:'varying float vR; varying float vF;\n',
-      frag:`diffuseColor=vec4(${bwG3(0x2a2040)}, ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.3*uNight*(1.0-vF))*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*min(1.0,acwShK.w*50.0)*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
+      frag:`diffuseColor=vec4(mix(${bwG3(0x2a2040)}, vec3(0.022,0.012,0.018), uNight*min(1.0,vF*3.0)), ((1.0-smoothstep(0.3,1.0,vR))*0.4+(1.0-smoothstep(0.1,0.62,vR))*0.24*(1.0-vF))*(1.0-0.3*uNight*(1.0-vF))*(1.0+0.75*uNight*vF)*(1.0-0.45*acwShK.w*(1.0-vF))*(1.0-vF*min(1.0,acwShK.w*50.0)*acwShadeRaw(vSW+vec3(0.0,2.0,0.0))));`});   // (a long shadow is not laid in a building's shade)
     PPL.ms.polygonOffset=true; PPL.ms.polygonOffsetFactor=-2; PPL.ms.polygonOffsetUnits=-2;
     // the shadow each one casts: the same figure, walking, flattened onto the ground along the sun (g_sun.js)
     PPL.mc=sunCastMat('ppl', {uniforms:PPL.u, vdecl:PPL_VDECL, vtx:PPL_VTX(), castGround:'aPose.w', castAt:'acwPA'});

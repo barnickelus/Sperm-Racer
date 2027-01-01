@@ -117,6 +117,8 @@ sounds to judge, not code.
 - **What a shop's sign says is what is in its window** (`g_windows.js`): a new shop sign needs its row in `WD_OF`.
 - **The town keeps hours** (`g_hours.js`). What is lit, open or shut at an hour comes from `HRS` and nothing else, near and far alike: a new window, sign or shop front asks it (`acwLitWin`, `acwShut`, `shopOpenNow`). What is going
   on this minute (fireworks, lamps coming on, shops shutting, dawn, a dog) is named once, in `hoursNear`, for the people's talk (`n:` tags) and the birds' (`BANTER_HOURS`).
+- **The lamps' rows are written down in two places** (`LAMP_GL` in `g_sun.js`, the light; `LAMP_AT` in `g_lamps.js`, shadows and the wet): a row of lamps moved must be moved in both. A new kind of ground
+  (a new material key) that should be wet goes in `LAMP_GROUND`; something very long that casts a shadow goes in `LAMP_NOCAST`.
 - **A light by the sea shows in the sea** (`seaLights` in `g_sun.js`): a lit building or a ride put on a pier, or a row of lamps moved, needs its row there. Twelve rows at most, and the sea is the biggest thing in the picture: measure before adding.
 - **Signs and speech cards are lettered by their year** (`a2_letters.js`, `g_frame.js`; dates in `HISTORY.md`, "Lettering"). A new face needs its year there. The
   birds' own cards stay 1980s, except when one of them puts on the old posh voice.

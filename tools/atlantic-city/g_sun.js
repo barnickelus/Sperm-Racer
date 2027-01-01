@@ -79,7 +79,7 @@
 `;
   const SUN_CAST_FRAG=`{ float g=vSW.y-0.6, b=acwBaseY(vSW.xz);
     vec2 lq=vSW.xz-vLm.xy;
-    float s=(vLm.w>0.0 ? 0.62*vLm.w*exp(-dot(lq,lq)/vLm.z) : acwShK.y*(1.0-acwShadeRaw(vSW+vec3(0.0,2.4,0.0))))*acwCastK*(1.0-smoothstep(2.0,4.0,abs(b-g)))*step(0.5,b);
+    float s=(vLm.w>0.0 ? 0.8*vLm.w*exp(-dot(lq,lq)/vLm.z) : acwShK.y*(1.0-acwShadeRaw(vSW+vec3(0.0,2.4,0.0))))*acwCastK*(1.0-smoothstep(2.0,4.0,abs(b-g)))*step(0.5,b);
     diffuseColor=vec4(0.0,0.0,0.0,1.0-s); }`;
 
   // ---------- BY NIGHT: THE LAMPS' LIGHT ON THE BOARDS ----------
@@ -336,7 +336,7 @@
     SUNU.acwShK.value.x=SUN.ks; SUNU.acwShK.value.y=SUN.kc*0.4; SUNU.acwShK.value.w=SUN.kc;
     // the shadows on, or off
     const ln=SUNU.acwLampK.value.x, nite=SUN.kc<0.02 && ln>0.02; lampTick(dt, ln, out);
-    const castOn=(nite || SUN.kc>=0.02) && LUX.on && LUX.ok===true && !SUN.bad;
+    const castOn=(nite || SUN.kc>=0.02) && LUX.on && LUX.ok===true && !SUN.bad && !(nite && PACE.lv>=3);   // (a tablet that has had to draw less three times over goes without them by night: g_pace.js)
     if(castOn!==SUN.castOn || nite!==SUN.nite){ SUN.castOn=castOn; SUN.nite=nite; for(const c of SUN.casts) c.visible=castOn && !(nite && c.userData.day); if(SUN.quad) SUN.quad.visible=castOn; if(nite) SUN.glz.set(0.02,0.022,0.075); else SUN.glz.set(0.11,0.07,0.24); }
     // the birds' shadows follow them, on the ground under the sun from where they are
     if(castOn) for(const tw of SUN.twins){ const B=tw.B, r=B.r; B.o.updateMatrixWorld(true);
