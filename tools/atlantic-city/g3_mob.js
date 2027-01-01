@@ -270,9 +270,13 @@
   const _jf=new T.Vector3(), JOB_WAY=['straight ahead','ahead, to the right','to your right','behind you, to the right','behind you','behind you, to the left','to your left','ahead, to the left'], JW={a:0, k:0, t:0};
   // (the road's own errand first: g_road; then Mr. Finch's, while one is under way: g5_time; then what their land is waiting for: g9g_land; then the Don's; then the trade's: g9e_trade)
   // (in 1932 the money and the land come before the way home: it is what they are there for, and the lit pipe will wait)
-  const jobMoney=()=>timeJob() || landJob(), jobNow=()=>(Y32() ? jobMoney() || roadJob() : roadJob() || jobMoney()) || (W.don && DON_JOB[W.don.stage] ? null : tradeJob() || roadJob(true));
+  // (but a favor taken on comes before them all: from the Don's "go" until the hat is in his hand the line is his, and the arrow
+  //  is on the man in gray, then on the Don. The trunk's knocking had the line, and the arrow never left the roof: 1 January 2027.
+  //  The ways between the years wait as long, too: g9c_ways)
+  const donHot=()=>{ const D=W.don, s=D && D.stage; return s==='talk2' || s==='hat' || s==='carry' || s==='talk3'; };
+  const jobMoney=()=>timeJob() || landJob(), jobNow=()=>donHot() ? null : (Y32() ? jobMoney() || roadJob() : roadJob() || jobMoney()) || (W.don && DON_JOB[W.don.stage] ? null : tradeJob() || roadJob(true));
   function hudJob(force){
-    if(!W.hud) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;
+    if(!W.hud || !W.birds.length) return; const D=W.don, el=W.hud.querySelector('.job'); if(!el) return;   // (no birds yet: a year is being built, and whoever builds it calls again at the end. The Don's story, taken up again while his roof was built, asked where the bird was before there was one: 1 January 2027)
     const F=jobNow();
     const key=F ? 'f:'+F.key : D ? D.stage : '', text=F ? F.text : D ? (DON_JOB[D.stage]||'') : '';
     if(force || el.dataset.s!==key){ el.dataset.s=key; el.querySelector('span').textContent=text; el.classList.toggle('on', !!text); }

@@ -123,6 +123,7 @@
   function hudClock(){ if(!W.hud) return; const h=Math.floor(W.hour), m=Math.floor((W.hour-h)*60/5)*5, pm=h>=12, h12=((h+11)%12)+1; const s=h12+':'+String(m).padStart(2,'0')+(pm?' pm':' am')+(W.on && CAL.era ? '<i>'+calName(true)+' · '+Math.round(WX.F)+'°'+(WX.name ? ' · '+WX.name : '')+' · surf '+surfFt(WX.ft)+'</i>' : '');
     if(s!==W.clockS){ W.clockS=s; W.hud.querySelector('.clock').innerHTML=s.replace('<i>', (W.timeStop?' ⏸':'')+'<i>'); } }
   function act(a){
+    if(GATE.job && a!=='sound' && a!=='help' && a!=='voices') return;   // (between two years there is no bird to swap to, and no town for the map)
     if(a==='swap'){ W.me=1-W.me; hudWho(); toast('Now flying: '+me().full); W.cam.dyaw=0; }
     else if(a==='time') dayNext();
     else if(a==='journal'){ if(AM.on) mapShow(false); W.hud.querySelector('.journal').classList.toggle('on'); }
@@ -149,6 +150,7 @@
       if(e.repeat) return;
       if(KEYMAP[k]) act(KEYMAP[k]);
       else if(k==='escape'){ const j=W.hud&&W.hud.querySelector('.journal.on'); if(AM.on) mapShow(false); else if(j) j.classList.remove('on'); else if(W.solo) coverShow(); else exit(); }
+      else if(GATE.job){}
       else if(k>='1' && k<='6'){ if(MKP.panel && k<='3') mkDeal(['s1','sm','sa'][k-1]); else if(!macAct(+k) && !pawnAct(+k) && !tpAct(+k)) bankAct(+k); }   // (Mac's or Dee's talk, the pawn shop's offers, the trade's panels, or the bank's book, whichever is open: g7_tales, g9b_pawn, g9e_trade, g5_time)
       else if(k==='c'){ W.cam.mode=(W.cam.mode+1)%3; toast(['Chase camera','Wide camera','Close camera'][W.cam.mode]); }
       else if(k==='t'){ W.timeStop=!W.timeStop; toast(W.timeStop?'The clock stands still':'The clock runs again'); W.clockS=''; } }
@@ -177,37 +179,50 @@
   // ---------- BUILD: everything, in order; then the birds on the boards in front of the Sultana ----------
   function reset(){ crowdView.clear(); acFocus.reset(); attention.reset(); acSpeech.stop(); HOTELS.length=0; SIGNS.list.length=0; SIGN_ROWS.length=0; PPL.rec.length=0; PPL.meshes.length=0; castReset(); PPL.mf=null; PPL.mi=null; PPL.ms=null; PPL.mc=null; sunReset(); acMusic.reset(); acRadio.reset(); BUB.pool.length=0; mindReset();
     W.tex={}; W.mats=[]; W.anim=[]; W.signFrames=[]; W.specials=[]; W.steeples=[]; W.theatres=[]; W.stats={}; W.birds=[]; W.horse=W.horseRig=W.carousel=null; W.plane=null; W.brightL=[]; W.trainAt=W.buoyAt=W.fire=W.yards=W.brighton=W.fountain=W.steel29=W.therm=W.riders=W.roofBoard=W.dunes=W.coaches=W.crane=W.spectacular=W.trams=W.tramB=W.ledBall=W.net=W.nickel=null; W.steamers=0; W.finds=null; W.don=null; W.camFocus=null; W.padAir=null; for(const k of WORLD_KEYS) W[k]=null; rnd=bwRnd(0x1927AC); LAND.on=false; inReset(); }
-  // (in parts, each with its name: at the start the card's bar moves on between them, h_tail.js `go`; a change of year runs them in one go)
-  function buildParts(){ let t0; return [['Laying the boards', ()=>{
+  // (in parts, each with its name: at the start the card's bar moves on between them, h_tail.js `go`. Each part can stop between
+  //  its pieces (`yield`): a change of year through one of the ways takes a slice to a picture, behind the travel screen, and
+  //  the page never stands still for long (buildRun; g4_now.js `travelStep`). Run straight through, it is what it always was:
+  //  the same calls in the same order, and the same dice)
+  function buildParts(){ let t0; return [['Laying the boards', function*(){
     t0=performance.now(); reset(); recLoad(); calEnter(W.fresh); W.fall=calFall(); eraLists(); MAP.CEIL=NOW()?3400:2600; W.quality=isTouch?0.55:1; paceInit();
     W.root=new T.Group(); W.root.name='acw-root'; hfInit(); if(LATER()) hall29Slot();
-    buildSky(); wxBuild(); buildSea(); buildSand(); surfBuild(); buildTown(); buildBoardwalk();
-    }],['Raising the hotels', ()=>{
-    if(NOW()){ if(Y87()) buildHotels87(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); hotelGull(-900); hotelSultana(300); hotelPelican(2600); hotelTide(4600);
+    yield; buildSky(); wxBuild(); yield; buildSea(); yield; buildSand(); surfBuild(); yield; buildTown(); yield; buildBoardwalk();
+    }],['Raising the hotels', function*(){
+    if(NOW()){ if(Y87()) buildHotels87(); else buildHotelsNow(); } else { hotelCormorant(-5200); hotelMarigold(-3600); yield; hotelGull(-900); hotelSultana(300); yield; hotelPelican(2600); hotelTide(4600); yield;
     hotelVictorian(-6300, 360, 4, 0xf0dcc0, 'THE SANDPIPER'); hotelVictorian(5600, 400, 4, 0xe8d0a8, 'THE OSPREY'); hotelVictorian(6250, 300, 3, 0xd8e0c8, null); hotelVictorian(-1900, 300, 5, 0xf0d0c0, 'THE HERON'); }
-    }],['Opening the piers', ()=>{
-    buildPiers(); buildLighthouse(); buildLucy(); buildBeach(); buildTownBlocks(); if(Y32()) toLet32(); buildBrighton(); buildSteamerDecks(); buildSpectacular(); buildTrams(); W.hall29=W.site27=null; if(LATER()) buildHall29(); else if(W.era==='1927') buildSite27(); buildSpecials(); buildShore5(); buildNetHaul(); buildNickel(); buildSigns(); buildTowers(); buildTraffic(); buildSignals(); buildBuoy(); buildKerbs(); buildAvenues(); buildGroins();
-    }],['Bringing out the people', ()=>{
-    buildPeople(); attention.build(); buildChairs();
-    }],['Dropping the loose change', ()=>{
-    bubInit(); W.haul=haulLoad(); buildFinds(); buildMob(); buildTrade(); buildFlocks(); buildPortal(); buildTime(); buildMap(); buildTales(); buildRoad(); buildWays(); buildMarket(); buildLots();
-    }],['The town behind the boards', ()=>{
-    buildLand(); roadFar();   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
-    buildInside();   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
-    if(FALL() && Y29()) build29(); else if(TODAY()){ buildWinter(); buildWorn(); }
-    buildWalks();   // (shop doors, and what people hold: g_walks.js)
+    }],['Opening the piers', function*(){
+    buildPiers(); yield; buildLighthouse(); buildLucy(); yield; buildBeach(); yield; buildTownBlocks(); yield; if(Y32()) toLet32(); buildBrighton(); yield; buildSteamerDecks(); buildSpectacular(); yield; buildTrams(); W.hall29=W.site27=null; yield; if(LATER()) buildHall29(); else if(W.era==='1927') buildSite27(); yield; buildSpecials(); yield; buildShore5(); yield; buildNetHaul(); buildNickel(); yield; buildSigns(); yield; buildTowers(); yield; buildTraffic(); yield; buildSignals(); buildBuoy(); yield; buildKerbs(); yield; buildAvenues(); yield; buildGroins();
+    }],['Bringing out the people', function*(){
+    yield* buildPeopleSteps(); attention.build(); yield; buildChairs();
+    }],['Dropping the loose change', function*(){
+    bubInit(); W.haul=haulLoad(); buildFinds(); yield; buildMob(); yield; buildTrade(); yield; buildFlocks(); yield; buildPortal(); buildTime(); yield; buildMap(); yield; buildTales(); yield; buildRoad(); yield; buildWays(); yield; buildMarket(); buildLots();
+    }],['The town behind the boards', function*(){
+    buildLand(); yield; roadFar(); yield;   // (last: the town is laid out first, exactly as it always was; then the land around, and the ground knows it)
+    buildInside(); yield;   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
+    if(FALL() && Y29()) build29(); else if(TODAY()){ buildWinter(); yield; buildWorn(); } yield;
+    buildWalks(); yield;   // (shop doors, and what people hold: g_walks.js)
     buildNumbers();   // (and a number over each door: d9_records.js)
-    }],['Showing everybody round', ()=>{
-    roomBuild(); roomFit(); streetEnds(); attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
-    }],['Waking Tony and Vinny', ()=>{
-    W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset();
+    }],['Showing everybody round', function*(){
+    roomBuild(); yield; roomFit(); yield; streetEnds(); yield; attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)
+    }],['Waking Tony and Vinny', function*(){
+    W.birds=[makeBird('tonyGull'), makeBird('vinnyCorvo')].filter(Boolean); eventsReset(); yield;
     sunBuild();   // (last of all: the sun's light on everything, the shade map, the birds' shadows)
     const sx=196, sz=232; birdPlace(W.birds[0], sx-14, sz, 0.55); if(W.birds[1]) birdPlace(W.birds[1], sx+22, sz-14, 0.2);   // (on the boards by the rail, looking out to sea and the Grand Pier)
     W.me=chosenType && chosenType.id==='vinnyCorvo' ? 1 : 0;
     try{ const s=JSON.parse(localStorage.getItem('acw_sights')||'[]'); for(const k of s) W.sights[k]=0; }catch(_){}
     W.stats.buildMs=Math.round(performance.now()-t0); W.built=true; W.cam.init=false;
     }]]; }
-  function build(){ for(const p of buildParts()) p[1](); }
+  const partRun=f=>{ const r=f(); if(r && typeof r.next==='function') while(!r.next().done); };   // (one part, straight through)
+  function build(){ for(const p of buildParts()) partRun(p[1]); }
+  // The same, a slice at a time: `step(ms)` goes on for about that long and says whether all of it stands. `at` is how far, 0 to 1
+  // (by the parts' weights, as on the card's bar; a part may say how far it is itself: the people do).
+  const PART_WT=[1,1,1.2,7,.8,1.2,.8,.6];
+  function buildRun(){ const P=buildParts(), sum=PART_WT.reduce((a,b)=>a+b,0); let i=0, it=null, acc=0, frac=0, n=0;
+    return { get at(){ return Math.min(1,(acc+(PART_WT[i]||0)*frac)/sum); }, get part(){ return i; }, get steps(){ return n; },
+      step(ms){ const t0=performance.now(); n++;
+        while(i<P.length){ if(!it) it=P[i][1]() || {}; const q=it.next ? it.next() : {done:true}; if(q.done){ it=null; acc+=PART_WT[i]||1; frac=0; i++; } else if(typeof q.value==='number') frac=q.value;
+          if(performance.now()-t0>=ms) break; }
+        return i>=P.length; } }; }
   // The bar on the cover card (build.py). `next`: once the picture has been shown again (or a quarter second, where a page in the
   // background shows none).
   const loadBar=(f,word)=>{ try{ window.acwLoadOn=1; if(window.acwLoad) window.acwLoad(f,word); }catch(_){} };
@@ -215,8 +230,7 @@
   // The first picture has every drawing program in sight made ready at once (156 of them where the birds start, a good third of
   // the whole start on the machine it was measured on), and the page stands still for it. So the town is shown a tenth of its
   // materials at a time, and the bar moves on with each.
-  function loadWarm(done){ const by=new Map(); try{ scene.traverse(o=>{ if(!(o.isMesh||o.isLine||o.isPoints||o.isSprite) || !o.layers.mask) return; const m=Array.isArray(o.material) ? o.material[0] : o.material, k=m ? m.uuid : ''; let a=by.get(k); if(!a){ a=[]; by.set(k,a); } a.push(o,o.layers.mask); o.layers.mask=0; }); }catch(_){}
-    const G=[...by.values()], per=Math.max(1,Math.ceil(G.length/10)); let i=0;
+  function loadWarm(done){ const G=warmHide(), per=Math.max(1,Math.ceil(G.length/10)); let i=0;
     const step=()=>{ for(let k=0;k<per && i<G.length;k++,i++){ const a=G[i]; for(let j=0;j<a.length;j+=2) a[j].layers.mask=a[j+1]; } loadBar(.62+.38*i/Math.max(1,G.length),'Lighting the lamps\u2026'); loadNext(i<G.length ? step : done); };
     step(); }
 
@@ -237,10 +251,10 @@
     renderer.domElement.addEventListener('wheel', onWheel, {passive:false});
     initAudio();
     const bad=e=>{ console.error('acw build', e); fault && fault('world', e); exit(); };
-    const go=()=>{ if(!W.on) return; const P=buildParts(), wt=[1,1,1.2,7,.8,1.2,.8,.6], sum=wt.reduce((a,b)=>a+b,0); let i=0, acc=0;
-      const step=()=>{ if(!W.on) return; if(i>=P.length){ fin(); return; } loadBar(.32+.3*acc/sum, P[i][0]+'\u2026'); loadNext(()=>{ if(!W.on) return; try{ P[i][1](); }catch(e){ bad(e); return; } acc+=wt[i]||1; i++; step(); }); };
+    const go=()=>{ if(!W.on) return; const P=buildParts(), wt=PART_WT, sum=wt.reduce((a,b)=>a+b,0); let i=0, acc=0;
+      const step=()=>{ if(!W.on) return; if(i>=P.length){ fin(); return; } loadBar(.32+.3*acc/sum, P[i][0]+'\u2026'); loadNext(()=>{ if(!W.on) return; try{ partRun(P[i][1]); }catch(e){ bad(e); return; } acc+=wt[i]||1; i++; step(); }); };
       step(); };
-    const fin=()=>{ if(!W.on) return; try{ scene.add(W.root); audInit(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo){ W.warm=1; loadWarm(()=>{ W.warm=0; W.last=performance.now()/1000; loadBar(1); coverReady(); }); } else { toast(eraToast()[0], eraToast()[1]); setTimeout(findsWord, 6500); } }
+    const fin=()=>{ if(!W.on) return; try{ scene.add(W.root); audInit(); flyWarm(); const L=W.hud&&W.hud.querySelector('.load'); if(L) L.remove(); hudEra(); hudWho(); hudSights(); hudHaul(); hudJob(true); donJournal(); timeHud(); if(W.solo){ W.warm=1; loadWarm(()=>{ W.warm=0; W.last=performance.now()/1000; loadBar(1); coverReady(); }); } else { toast(eraToast()[0], eraToast()[1]); setTimeout(findsWord, 6500); } }
       catch(e){ console.error('acw build', e); fault && fault('world', e); exit(); } };
     const fonts=['400 40px Monoton','700 40px "Bodoni Moda"','italic 600 34px "Bodoni Moda"','400 40px Anton','400 34px "Goudy Bookletter 1911"','600 31px "Josefin Sans"','600 31px "Jost"','600 31px Fredoka','400 31px Righteous'].map(f=>document.fonts ? document.fonts.load(f).catch(()=>null) : null);
     let started=false; const once=()=>{ if(started) return; started=true; requestAnimationFrame(()=>setTimeout(go, 30)); };
@@ -277,6 +291,7 @@
   function frame(now){
     W.frames=(W.frames||0)+1; const ts=now/1000; let dt=ts-W.last; W.last=ts; if(!(dt>0)) dt=1/60; dt=Math.min(dt,0.05); dt=slamTime(dt); paceTick(ts);
     { const vs=viewSize(); if(_vw!==vs.w||_vh!==vs.h) resize(); if(camera.aspect!==_vw/_vh){ camera.aspect=_vw/_vh; camera.updateProjectionMatrix(); } }
+    if(GATE.job && travelStep()) return;   // (between two years: a slice of the new one, or a tenth of its materials: g4_now.js)
     if(!W.built){ renderer.setClearColor(0x2c3a6b,1); renderer.clear(); return; }
     // (while the first pictures are warmed behind the card the town holds still: one picture to set it all up, and then nobody
     //  walks, talks or draws a lot until the card is ready. It is also what keeps a test's run the same run every time)

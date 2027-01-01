@@ -84,6 +84,11 @@ sounds to judge, not code.
   only at moments of the story (`acScore.cue`), never on a timer and never in the old years. The rock version is not in the game until the steward approves it.
 - Do not overload the game: prefer details that read at a flying bird's distance, and check the
   cost on a phone.
+- A year is built in steps (`buildParts` in `h_tail.js`): on the way between years a slice to a picture, with no birds and no town until the
+  last step. Nothing that runs while a year is built, or after a delay, may take the birds or the people for granted (`hudJob` looks first).
+  A step added to the building keeps the order of the calls, and so the dice. The two birds on the travel screen are pictures of their own
+  figures (`ac-people/fly-*.webp`): if the birds' looks change, make the sheets again (NOTES, thirty-ninth round).
+- A favor taken on from the Don comes before every other errand, and before the ways between the years (`donHot`).
 - The built page carries no test hooks (no `__acw`), keeps the OpenStreetMap credit (three
   times), and names none of the steward's other projects.
 - The game is kept apart from the steward's other projects: do not use their code, run their

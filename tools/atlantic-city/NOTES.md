@@ -13,6 +13,58 @@ Before: `check-all.mjs` on the copy that went up, its game files the same as `ac
 all five years opened and played there, the voices, and the racing game, without an error.
 Where an entry below says "not live", it was so when written. Before that: live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
+## 2027-01-01, thirty-ninth round: a year built a piece at a time, the two flying down the tunnel meanwhile, a crash on the way mended, the Don's hat before the trunk (not live)
+
+His words, with a picture of the travel screen on the main site and the red bar on it (`TypeError: undefined is not an object (evaluating 'me().r')`):
+"Got one of these going from 1927 to 1929.  I think the load is too heavy all at once in each initial time/world level, maybe find a clever way
+to load more incrementally or some other elegant solution.  Also, maybe have an animation of them going through the tunnels of time, so that you
+can kill some time(pun) while it loads". And a little later: "It let me go in the box before completing the hat swipe.  The arrow actually, never
+pointed to the man in the hat."
+
+- **The crash.** When a year with the Don in it is built, his story is taken up where it was left (`buildMob` ends in `donStage`), and `donStage`
+  always ends by setting the errand line and its arrow (`hudJob`). The arrow wants to know where the player's bird is, and while a year is being
+  built there are no birds yet (they are made in the last part). So with the Don's story at any stage that has a place to point at (his first word,
+  his errand, the hat, the feast) every trip into 1927, 1929 or 1932 failed there, and so did a start straight into one of those years (the page
+  never came up). Seen again on the live code before it was changed (a start into 1927 with the story at "meet": "NOT BUILT ... at hudJob ... at
+  donStage ... at buildMob"). `hudJob` now does nothing while there are no birds; whoever builds the year calls it again at the end, as before.
+  The same trips with the story at "meet" and at "hat": 1927, 1929, 1932, no error. The turning of the season (which builds the year again in one
+  go) with the story at "meet": no error. One delayed remark (`g9_inside.js`, after a look from a tower) asked for the bird without looking whether
+  there was one; it looks now.
+- **A year is built a piece at a time** (`h_tail.js` `buildParts`, `buildRun`; `g4_now.js` `travelStart`, `travelStep`). The eight parts of the
+  building are now lists of steps (the same calls in the same order, so the same dice and the same town: people, kinds of figure, meshes and
+  instances counted the same as the live code in all five years). On the way between years about 28 thousandths of a second of it are done to a
+  picture, behind the travel screen, and nothing else in the town moves meanwhile; keys and buttons other than sound, help and voices wait.
+  A thin line at the foot of the travel screen shows how far it is. Then the new year's materials are shown a tenth to a picture, each of those
+  pictures drawn, as at the start-up (`warmHide`, shared with `loadWarm`), and then they come out. Start-up still does a whole part to a step.
+  Should a piece fail, the year is built once more in one go; should that fail too, it is reported as a failed start is and the card comes up,
+  not the rings for ever (both tried, by making a piece fail once and twice).
+- **The figures of each kind are made once and kept** (`e5_slim.js` `pplThreeKept`): a kind's figures at its three distances depend on the kind
+  and the quality only, never on the year or the dice, and making them was nearly all of "the people", which was a third to two thirds of a
+  year's building. Measured here (a machine that draws by program, so only the page's own work counts; an iPad will differ): building 1929 out
+  of 1927 took about 3.2 s in one stall, and now about 1.6 to 2.2 s in pieces, the longest about a quarter of a second; 1987 for the first time
+  about 4.2 s in pieces of a third of a second at most (its twelve new kinds of figure), and the second time far less.
+- **The two of them fly down the tunnel** while it is built (`g4_now.js` `FLY`, `.gate .fly`). They are their own figures: each bird alone, flying
+  level with the wing beat held, photographed from behind and a little above (camera 54 behind and 17 up, field 33, clear ground, a strong light
+  from behind and above and a teal one from ahead, heads kept straight), one whole beat each: Tony twelve pictures to .6 s, Vinny sixteen to .85 s,
+  320 by 260 each, in two sheets (`ac-people/fly-tony-126b5c67.webp`, 81 KB; `ac-people/fly-vinny-4c594301.webp`, 90 KB). The page itself moves
+  the sheet a picture at a time and bobs the two about (its own animation of position only), so they go on beating while the building works, as
+  the rings go on turning. They come up from below as the screen comes on; a soft light stands behind them (Vinny is dark on a dark ground); the
+  way hums for as long as it lasts. The sheets are fetched once the town stands. The turning of the season uses the same screen without them.
+  **If the birds' looks change, the sheets must be made again.** Nothing on the screen tells a year they have not found (the number still runs
+  to "? ? ?").
+- **The Don's favor comes first** (`g3_mob.js` `donHot`, `jobNow`; `g9c_ways.js`). The errand line put the road's own errand before the Don's, so
+  in 1927, once the trunk knocks, the line read "Something's knocking in Augie's big trunk" and the arrow stayed on the roof all through the hat
+  job. From the Don's "go" until the hat is in his hand the line and the arrow are now his (the man in gray, then the Don), and the trunk, the
+  safe and the organ pipe do not take them: near the mouth a hint says "First the Don's favor: the hat off the man in gray" (or "the hat goes up
+  to him"). Tried in 1927: the line reads "Snatch the hat off the revenue man in gray", the arrow's place is the man's, the trunk refuses with
+  the hint, and takes them as soon as the favor is done. In 1929 the hint comes at the safe. (A game saved with the hat in the beak still begins
+  again at the snatching, as before.)
+- Checks: `check-all.mjs` passes (all 15). The ten browser tests and the body test: see the end of this entry.
+- Files for him: `Travel-1932-to-1987.mp4` (the travel screen at its real pace, the town's own drawing switched off for the film) and a still.
+- Open: the first picture of a new year still costs about half a second here in one stall, at the very end, behind the travel screen (all the
+  town's first movements at once); the longest single pieces left are the people's materials, the trade, the land and the rooms (a fifth to a
+  third of a second each here). A phone has not been tried; the numbers above are this machine's. The film is not a recording of an iPad.
+
 ## 2027-01-01, thirty-eighth round: the two pick up the hip-hop waltz in 2027; rock take 3 (live; the rock version is not in the game)
 
 His words: "Have them pick up the hip-hop version in 2027, then use it in key places. Have the 87 rock version hit some double-paced solos, finger tapping and harmonics. Then when approves we'll figure out where to use it".

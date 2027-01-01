@@ -551,7 +551,7 @@
       if(IN.grp) IN.grp.visible=false; W.root.visible=true; if(IN.bg) scene.background.copy(IN.bg); for(const b of W.birds) b.o.visible=true;
       IN.room=null; IN.vk=1; IN.tk=1; IN.talk=null; IN.who=null; pawnShow(false);
       const [x,z,hd]=X.to(); birdPlace(B, x, z, hd); if(O) birdPlace(O, x-Math.sin(hd)*18+Math.cos(hd)*16, z-Math.cos(hd)*18-Math.sin(hd)*16, hd);
-      IN.coolT=W.t+2.5; if(R && X.top) setTimeout(()=>{ if(W.on && !IN.room) say(me(), birdOne(me(),'view'), 3); }, 700); }
+      IN.coolT=W.t+2.5; if(R && X.top) setTimeout(()=>{ if(W.on && !IN.room && me()) say(me(), birdOne(me(),'view'), 3); }, 700); }
     W.cam.init=false; W.cam.dyaw=0; W.cam.dpitch=0; W.cam.lift=0; W.cam.fk=0; W.camFocus=null; }   // (and whatever the lens was watching in there, a counter or a face, it lets go of at once)
   // the companion, indoors: no formation flying in here. He keeps to the way the leader came, twenty-odd steps of it behind
   // him (so up the same stair, through the same door, and out of the lens's way); just in, he waits where he stood
