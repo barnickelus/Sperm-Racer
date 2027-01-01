@@ -1179,6 +1179,18 @@ The steward, 2026-12-27: "With the hierarchy of accents, i would try defer to hi
 - **1987:** long square sedans with chrome bumpers, wagons with wood on their sides, small hatchbacks. **2027:** rounder sedans, tall family cars, pickups. The jitney of both years is a small bus.
 - No car is a maker's: no name, no badge, no grille that belongs to one. The sizes are the game's: every car is drawn a little narrow, so that two fit side by side in the lanes.
 
+## The town's hours: lights, shops, fireworks, the morning's deliveries (invented, but for the dogs)
+
+No record was looked up for these hours, and the game does not claim one: when the shops shut and open in each year, how many windows are lit at an hour,
+which signs are put out, and when people run. They are guesses made to look right (the summer resort late, the winter of 2027 early).
+
+- **The fireworks** off the pier at half past nine are the game's own show. A search found no record of a nightly one in the 1920s.
+- **Milk bottles on the step, papers tied in a bundle, a rolled paper, parcels, steam from the road:** common things of their times, not recorded for this town.
+- **Blinds in the old years, roll-down gates later** are drawn by the same guess; the shut gates of 2027 are in the research records (`research/`).
+- **Dogs:** the town keeps them off the boards in summer; today they may walk there out of season, 15 September to 1 May [WHYY]. The game has them in town only, for now.
+
+Source: [WHYY] whyy.org/articles/take-your-dog-to-the-shore-beaches-are-slowly-getting-more-canine-friendly.
+
 ## Noises of the place (invented)
 
 The steward asked for environmental noises. All of these are made by the game as it runs; none is a recording, and none

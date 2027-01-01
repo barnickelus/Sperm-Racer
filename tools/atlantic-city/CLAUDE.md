@@ -115,6 +115,8 @@ sounds to judge, not code.
 - **Women's figures vary from one to the next** ("They should vary amongst characters", 2026-12-27; `e_people.js`), never a child's.
 - **Accents follow the record** ("i would try defer to historical accuracy", 2026-12-27): the posh voice only for the few who had it, and only in the old years; everyone else as their place and year spoke (`tongue` in `g_casting.js`; `HISTORY.md`, "Who spoke how").
 - **What a shop's sign says is what is in its window** (`g_windows.js`): a new shop sign needs its row in `WD_OF`.
+- **The town keeps hours** (`g_hours.js`). What is lit, open or shut at an hour comes from `HRS` and nothing else, near and far alike: a new window, sign or shop front asks it (`acwLitWin`, `acwShut`, `shopOpenNow`). What is going
+  on this minute (fireworks, lamps coming on, shops shutting, dawn, a dog) is named once, in `hoursNear`, for the people's talk (`n:` tags) and the birds' (`BANTER_HOURS`).
 - **A light by the sea shows in the sea** (`seaLights` in `g_sun.js`): a lit building or a ride put on a pier, or a row of lamps moved, needs its row there. Twelve rows at most, and the sea is the biggest thing in the picture: measure before adding.
 - **Signs and speech cards are lettered by their year** (`a2_letters.js`, `g_frame.js`; dates in `HISTORY.md`, "Lettering"). A new face needs its year there. The
   birds' own cards stay 1980s, except when one of them puts on the old posh voice.

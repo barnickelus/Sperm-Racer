@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='74658d96';window.ACW_CAST='7e19b531';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='7df87013';window.ACW_CAST='18aed3c6';</script>
 <style>
   @font-face{font-family:'Goudy Bookletter 1911';font-style:normal;font-weight:400;font-display:swap;src:url(ac-fonts/goudy-bookletter-1911-400.woff2) format('woff2');}
   @font-face{font-family:'Josefin Sans';font-style:normal;font-weight:600;font-display:swap;src:url(ac-fonts/josefin-sans-600.woff2) format('woff2');}
@@ -2443,7 +2443,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 1 January 2027 &middot; 74658d96</small>
+    <small class="ed">Version of 1 January 2027 &middot; 7df87013</small>
   </div>
 </div>
 <script>
@@ -128385,9 +128385,9 @@ const ACW=(function(){
     for(let i=0;i<NEARS.N;i++){ const cv=document.createElement('canvas'); cv.width=512*NEARS.K; cv.height=64*NEARS.K; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
       try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){}
       (W.d5tex=W.d5tex||[]).push(t);
-      const U={uOp:{value:0}, uBulb:{value:0}, uSl:{value:0}};
-      const m=mat({key:TODAY() ? 'nearsign27' : 'nearsign', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:'uniform float uOp, uBulb, uSl;\n',
-        frag:`{ vec3 c=mapTexelToLinear(texture2D(map, vUv)).rgb; float n=smoothstep(0.3,0.8,uNight), sl=uSl; c*=mix(1.0, 1.35, n);`+(TODAY() ? WORN_SIGN() : '')+`
+      const U={uOp:{value:0}, uBulb:{value:0}, uSl:{value:0}, acwHrs:HRS.acwHrs};
+      const m=mat({key:TODAY() ? 'nearsign27' : 'nearsign', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:'uniform vec4 acwHrs; uniform float uOp, uBulb, uSl;\n',
+        frag:`{ vec3 c=mapTexelToLinear(texture2D(map, vUv)).rgb; float n=smoothstep(0.3,0.8,uNight), sl=uSl, lon=max(step(0.5,uBulb), smoothstep(0.0,0.01,acwHrs.z-fract(sl*0.377+0.13)*0.985)); c*=mix(1.0, mix(0.3,1.35,lon), n);`+(TODAY() ? WORN_SIGN() : '')+`
           vec2 q=vUv; float e=min(min(q.x,1.0-q.x)*8.0, min(q.y,1.0-q.y)); if(uBulb>0.5 && e<0.075) discard;   // (the bulbs round it are the board's own, and go on chasing)
           diffuseColor.rgb=c; diffuseColor.a=uOp; }`});
       m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-2;
@@ -128580,6 +128580,40 @@ const ACW=(function(){
     {id:'wStorm', at:['storm'], L:[['t','That was thunder. I’m fine. That scream was you.'],['v','That scream was you, Tony.'],['t','It was a team scream.']]},
     {id:'wNice',  at:['nice'], L:[['v','Nice day.'],['t','What’s wrong?'],['v','Nothin’. That’s what worries me.']]},
     {id:'wNice2', at:['nice'], L:[['t','Sun, breeze, free food everywhere. We got it made, Vin.'],['v','Give it an hour.']]} ];
+
+  // ---------- the town's hours: what is happening this minute (g_hours.js), said as it happens ----------
+  // at: what has to be going on: fire (the fireworks), aft (they are just over), lamps (the lights coming on), shut (the shops closing), late (the small
+  // hours), dawn, dog (somebody near has one), runs (somebody near is out for a run), dark (on the avenues by night), parcel, steam; y: only in these years
+  const BANTER_HOURS=[
+    {id:'hFire1', at:'fire', L:[['t','HOLY! What was THAT?'],['v','Fireworks, Tony.'],['t','I knew that. I was checkin’ if YOU knew that.']]},
+    {id:'hFire2', at:'fire', L:[['v','They blow up money, and everybody looks up.'],['t','That’s the whole town, Vin. That’s the business plan.']]},
+    {id:'hFire3', at:'fire', L:[['t','That one looked like my hair.'],['v','That one was on fire.'],['t','So’s my hair.']]},
+    {id:'hFire4', at:'fire', L:[['v','I like the gold ones. They come down slow.'],['t','You like anything that’s givin’ up.'],['v','I relate.']]},
+    {id:'hFire5', at:'fire', L:[['t','That’s our ROAD up there, Vin! They’re shootin’ at our road!'],['v','So we stay low. I’ve stayed low my whole life.']]},
+    {id:'hFire6', at:'fire', y:'27 29', L:[['t','Sixty years, and it’s the same fireworks. Nothin’ new.'],['v','Same crowd, too. Same mouths hangin’ open.']]},
+    {id:'hAft1', at:'aft', L:[['t','That’s IT? I was just gettin’ comfortable!'],['v','Every good thing I ever had went like that. Boom, and then nobody can find the car.']]},
+    {id:'hAft2', at:'aft', L:[['v','You hear that? How quiet it got?'],['t','My ears are ringin’. I think it’s money.']]},
+    {id:'hLamp1', at:'lamps', L:[['v','Here come the lights. One at a time. Somebody’s home.'],['t','That’s nice, Vin. That’s actually nice.'],['v','Nobody we know.']]},
+    {id:'hLamp2', at:'lamps', L:[['t','This is my hour. In this light I look EXPENSIVE.'],['v','In this light everybody looks expensive. That’s what it’s for.']]},
+    {id:'hLamp3', at:'lamps', L:[['t','Every window’s a guy with a light bulb, Vin. So who’s sellin’ the bulbs?'],['v','Don’t.'],['t','I’m just askin’ who sells the bulbs!']]},
+    {id:'hCars', at:'dark', y:'27 29 32', L:[['v','Every car’s got two little candles on the front.'],['t','Back home one guy’s high beams could wake up Delaware.'],['v','I miss Delaware bein’ mad at us.']]},
+    {id:'hShut1', at:'shut', L:[['v','They’re closin’ up. Look at that. Checkin’ the lock.'],['t','That’s somebody who’s got somethin’.'],['v','I never had a thing worth lockin’.']]},
+    {id:'hShut2', at:'shut', L:[['t','Closin’ time’s when they throw out the GOOD stuff. That’s not garbage. That’s dessert.'],['v','It’s both. That’s my whole diet.']]},
+    {id:'hShut3', at:'shut', y:'nw', L:[['t','It’s not even nine o’clock! Who closes before nine?'],['v','Somebody with nobody comin’ in.'],['t','...Yeah. Okay. That one got me.']]},
+    {id:'hShut4', at:'shut', y:'27 29 32', L:[['v','They just pull a shade down. Like the store’s takin’ a nap.'],['t','Back home it’s a steel gate.'],['v','Back home it needs one.']]},
+    {id:'hLate1', at:'late', L:[['v','Middle of the night, and there’s one window on.'],['t','That’s a poker game.'],['v','Or a baby.'],['t','So somebody’s losin’ either way.']]},
+    {id:'hLate2', at:'late', L:[['t','City that never sleeps, my tail feathers. It’s out COLD.'],['v','Let it sleep. It’s had a day.']]},
+    {id:'hDawn1', at:'dawn', L:[['t','What is this? What TIME is this? The sun’s not even dressed!'],['v','It’s mornin’. Some of us never went to bed.'],['t','What were you doin’?'],['v','Worryin’. I had a full schedule.']]},
+    {id:'hDawn2', at:'dawn', y:'27 29 32', L:[['t','They leave MILK outside. In glass! And nobody takes it!'],['v','It’s a different world.'],['t','It’s BREAKFAST, Vin!']]},
+    {id:'hDawn3', at:'dawn', y:'87', L:[['v','Somebody throws the paper, somebody picks it up. Every single day.'],['t','And?'],['v','And nothin’. I like when a thing works.']]},
+    {id:'hBox', at:'parcel', y:'nw', L:[['t','There’s boxes just SITTIN’ on the steps. All over town! What’s in ’em?'],['v','Somethin’ they forgot they wanted.']]},
+    {id:'hSteam', at:'steam', y:'nw', L:[['t','The street’s smokin’, Vin. The STREET.'],['v','It’s steam. The pipes are warm, and we’re not.'],['t','So we sit on the pipe. See that? Ideas.']]},
+    {id:'hDog1', at:'dog', L:[['v','That dog’s takin’ somebody for a walk.'],['t','One of ’em’s in charge, and it’s not the one in shoes.']]},
+    {id:'hDog2', at:'dog', L:[['t','Don’t look at the dog. Don’t look at the dog. It LOOKED at me, Vin!'],['v','You looked at the dog.']]},
+    {id:'hDog3', at:'dog', L:[['v','Free food, a warm bed, and somebody picks up after you.'],['t','Yeah, but you gotta wear a rope.'],['v','I’ve said yes to worse.']]},
+    {id:'hDog4', at:'dog', y:'nw', L:[['t','That dog’s wearin’ a COAT. I don’t got a coat!'],['v','Somebody loves that dog, Tony.'],['t','...You didn’t have to say it like that.']]},
+    {id:'hRun1', at:'runs', y:'87', L:[['t','What are they runnin’ from?'],['v','Turnin’ fifty.'],['t','Did they make it?']]},
+    {id:'hRun2', at:'runs', y:'nw', L:[['t','Forty years, and they’re STILL runnin’! Did nobody tell ’em?'],['v','That’s a different person, Tony.'],['t','Same face! Look at the face!']]} ];
 
   // ---------- banter: a short exchange, now and then ----------
   // each: an id, a weight from the moment (0: not now), and the lines ('t' Tony, 'v' Vinny). BANTER_ANY goes anywhere.
@@ -130629,6 +130663,193 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       // (which way he points: along the wave and down it, sat facing out to sea, or paddling out)
       const hd=r.st==='ride' ? (r.dir>0 ? 2.15 : -2.15) : 0; r.hd=r.hd==null ? hd : r.hd+wrapA(hd-r.hd)*Math.min(1,3*dt);
       o.rotation.set(0,0,0); o.rotateY(r.hd); o.rotateX(-Math.atan(dy*Math.cos(r.hd))*0.8); o.rotateZ(r.st==='ride' ? r.dir*(0.22+0.1*Math.sin(r.t*2.6)) : Math.atan(dy*Math.sin(r.hd))*0.6); } }
+  // ---------- THE TOWN KEEPS HOURS ("city details, npc behavioral patterns, and city lighting": the steward, 1 January 2027) ----------
+  // Until now the night was one picture from dusk to dawn: the same windows lit at ten and at four, every shop bright, every sign on, and
+  // the cars going about with their lamps out. Now the windows come on one by one as it gets dark, in lights of their own, and go out one
+  // by one as people go to bed; the shops shut, each at its moment, with a blind in the old years and a roll-down gate later, and open
+  // again in the morning; most of the signs go off after them; the cars have lamps, before and behind; the avenues have light from their
+  // lamps and their windows; and the fireworks are a show at an hour, with people who stop for it, where they used to go off all night.
+  // All of it is a few numbers by the clock that the walls' own paint reads: nothing more is drawn for it, but for the cars' lights (one
+  // thing for all of them).
+  //   acwHrs: how many of the windows are lit, of the shops open, of the signs on; and the sort of year (0 old, 1 1987, 2 the winter of 2027)
+  const HRS={ acwHrs:{value:new T.Vector4(0.6,1,1,0)} };
+  const HRS_LINE=(S,h)=>{ let i=0; while(i<S.length-2 && h>=S[i+1][0]) i++; return lerp(S[i][1], S[i+1][1], clamp((h-S[i][0])/(S[i+1][0]-S[i][0]),0,1)); };
+  const HRS_WIN=[[0,0.3],[1,0.2],[2,0.13],[3.4,0.07],[4.8,0.09],[5.8,0.2],[7,0.34],[9,0.2],[15.5,0.24],[17.5,0.44],[19.5,0.66],[21.6,0.62],[22.8,0.46],[24,0.3]];
+  // when the last shops shut: late on a summer's night, earlier in the fall, early in the winter of 2027 (the errands use the same hours: g_walks.js)
+  const shopShuts=()=>TODAY() ? 20.5 : Y87() ? 23 : FALL() ? 22 : 22.6, shopOpens=()=>TODAY() ? 9.4 : 8;
+  function shopShare(h){ const C=shopShuts(), O=shopOpens(), lo=Y87() ? 0.2 : TODAY() ? 0.1 : 0.12; return h>=O+0.9 && h<C-0.3 ? 1 : h>=C-0.3 && h<C+0.6 ? lerp(1,lo,(h-C+0.3)/0.9) : h>=O-0.3 && h<O+0.9 ? lerp(lo,1,(h-O+0.3)/1.2) : lo; }
+  const shopOpenNow=()=>shopShare(W.hour)>0.55;
+  // (is this one shut? by the same number its window goes by, c_build.js: the bay it stands in)
+  const bayNo=x=>{ const k=((Math.floor(x/70)+194)%97+97)%97, v=k*k*0.1731+k*0.377; return v-Math.floor(v); };
+  // a window of a house or a hotel: is there light in it, and what light. h: its own number, 0 to 1; cell: where it is
+  const HRS_GLSL=`uniform vec4 acwHrs;
+  float acwBay(float u){ float k=mod(floor(u/70.0)+194.0,97.0); return fract(k*k*0.1731+k*0.377); }
+  float acwLitWin(float h, vec2 cell){ float k=h*0.86+0.14*bwH(cell+floor(uT/31.0+h*9.0)*1.7); return smoothstep(-0.004,0.004,acwHrs.x-k)*smoothstep(0.16,0.5,uNight); }
+  vec3 acwWinCol(float h, float q){ vec3 w=q<0.52 ? vec3(1.0,0.5,0.15) : q<0.8 ? vec3(1.0,0.66,0.28) : q<0.9 ? vec3(1.0,0.38,0.17) : mix(vec3(1.0,0.76,0.44),vec3(0.72,0.86,1.05),min(acwHrs.w,1.0)*0.9);
+    if(acwHrs.w>0.5 && q>0.43 && q<0.52){ float t=floor(uT*2.6+h*31.0); w=vec3(0.36,0.52,1.0)*(0.62+0.5*fract(sin(t*12.9898+h*78.2)*43758.5453)); }   // (a television)
+    return w*mix(0.7,1.5,fract(h*7.7+q*3.1)); }
+  // a shop's blind (the old years) or its roll-down gate: how far down it is over this bay, and its paint. x, y: from the corner of the glass, in units; hh: the glass's height
+  float acwShut(float h, float y, float hh){ return step(hh*(1.0-clamp((h-acwHrs.y)/0.05+1.0,0.0,1.0)), hh-y)*step(0.001,(h-acwHrs.y)/0.05+1.0); }
+  vec3 acwShutCol(float h, float x, float y){ float n=smoothstep(0.25,0.8,uNight); vec3 c;
+    if(acwHrs.w<0.5){ c=mix(vec3(0.16,0.27,0.2), vec3(0.52,0.44,0.29), step(0.55,fract(h*5.3))); c*=0.94+0.06*sin(x*0.9+h*20.0); return mix(c, c*0.34+vec3(0.1,0.06,0.02)*step(0.5,fract(h*23.0)), n); }   // (here and there a lamp is left on behind it)
+    float r=fract(y/3.1), fw=fwidth(y)/3.1; c=mix(vec3(0.36,0.38,0.4), vec3(0.5,0.5,0.49), step(0.5,fract(h*9.1))); c*=mix(mix(0.72,1.12,smoothstep(0.0,0.75,r)*(1.0-smoothstep(0.88,1.0,r))), 0.95, smoothstep(0.25,0.7,fw)); return mix(c, c*0.3, n); }\n`;
+  function hoursTick(dt){ const h=W.hour, v=HRS.acwHrs.value, old=!NOW(), C=shopShuts();
+    v.set(HRS_LINE(HRS_WIN,h)*(TODAY() ? 0.82 : 1), shopShare(h)*1.06, h>=6 && h<C ? 1 : h>=C && h<C+1.3 ? lerp(1,Y87()?0.42:0.26,(h-C)/1.3) : h<5.4 || h>=C ? (Y87()?0.42:0.26) : 1, old ? 0 : Y87() ? 1 : 2);
+    carLightTick(); fireTick(dt); shutLook(dt); dogsTick(dt); stepsTick(); }
+
+  // ---------- THE CARS' LAMPS ----------
+  // One thing drawn for everything on wheels: for each, the light its lamps throw on the road before it, a soft glow at each lamp, which
+  // is bright for whoever is before the car and gone from behind, and the red ones at the back the other way round. In the old years a pair
+  // of yellow lamps and one small red one; in 1987 and after, whiter ones and two red ones, wide apart.
+  const CARL={ m:null, L:null };
+  function carLights(){ CARL.m=null; const L=[], add_=(a,f)=>{ for(const c of a||[]) L.push([c,f]); }; const old=!NOW();
+    add_(W.cars, old ? {x:10.8,y:25,z:38,t:38,s:1,one:1} : {x:14,y:16,z:49,t:50,s:1,one:0}); add_(W.trolleys, {x:0,y:29,z:118,t:0,s:1.1,one:1}); add_(W.jitneys, {x:13,y:17,z:61,t:61,s:1,one:0});
+    if(!L.length) return; CARL.L=L; const P=[], K=[], I=[], quad=(k,s)=>{ const n=P.length/3; for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ P.push(a,0,b); K.push(k,s); } I.push(n,n+1,n+2,n,n+2,n+3); };
+    quad(0,0); quad(1,-1); quad(1,1); quad(2,-1); quad(2,1);
+    const g=new T.InstancedBufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aK',new T.Float32BufferAttribute(K,2)); g.setIndex(I); g.instanceCount=L.length;
+    const at=new T.InstancedBufferAttribute(new Float32Array(L.length*4),4), sz=new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([c,f])=>[f.x,f.y,f.z,f.t])),4), ex=new T.InstancedBufferAttribute(new Float32Array(L.flatMap(([c,f])=>[f.one,f.s])),2); at.setUsage(T.DynamicDrawUsage); g.setAttribute('aAt',at); g.setAttribute('aSz',sz); g.setAttribute('aEx',ex); CARL.at=at;
+    const warm=old ? [1,0.72,0.34] : Y87() ? [1,0.86,0.6] : [0.86,0.94,1];
+    const m=new T.Mesh(g, new T.ShaderMaterial({ uniforms:{uOp:{value:0}, uC:{value:new T.Vector3(...warm)}, uR:{value:old ? 190 : 260}, uY:{value:MAP.TOWN_Y+1.3}}, transparent:true, blending:T.AdditiveBlending, depthWrite:false, fog:false, side:T.DoubleSide,
+      vertexShader:`attribute vec2 aK, aEx; attribute vec4 aAt, aSz; uniform float uR, uY; varying vec3 vK; varying vec2 vQ;
+        void main(){ float s=sin(aAt.z), c=cos(aAt.z); vec3 f=vec3(s,0.0,c), r=vec3(c,0.0,-s), o=vec3(aAt.x,uY,aAt.y); vQ=position.xz; vec4 mv; float v=aEx.y;
+          if(aK.x<0.5){ float u=position.z*0.5+0.5; mv=viewMatrix*vec4(o+f*(aSz.z+u*uR)+r*position.x*mix(aSz.x+9.0,58.0,u),1.0); v*=aAt.w>0.0 ? 1.0 : 0.72; }
+          else { bool b=aK.x>1.5; vec3 p=o+f*(b ? -aSz.w : aSz.z)+r*aK.y*(b && aEx.x>0.5 ? 9.4 : aSz.x)+vec3(0.0,b ? aSz.y*0.74 : aSz.y,0.0), e=cameraPosition-p; float d=length(e), a=dot(e/max(d,1.0),f)*(b ? -1.0 : 1.0);
+            v*=smoothstep(-0.05,0.75,a)*(b ? 0.8+0.7*step(aAt.w,0.0) : 1.0); if(b && aEx.x>0.5 && aK.y<0.0 || b && aSz.w<1.0) v=0.0;
+            mv=viewMatrix*vec4(p,1.0); mv.xyz*=1.0-min(9.0/max(d,10.0),0.5); mv.xy+=position.xz*max(b ? 5.5 : 13.0, d*(b ? 0.0042 : 0.0062))*(v>0.0 ? 1.0 : 0.0); v*=1.0-smoothstep(3200.0,6400.0,d); }
+          vK=vec3(aK.x,v,0.0); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader:`uniform vec3 uC; uniform float uOp; varying vec3 vK; varying vec2 vQ;
+        void main(){ float a; vec3 c=uC; if(vK.x<0.5){ float u=vQ.y*0.5+0.5, x=vQ.x; a=(exp(-pow((x-0.34)*2.9,2.0))+exp(-pow((x+0.34)*2.9,2.0)))*smoothstep(0.0,0.1,u)*pow(1.0-u,1.5)*(1.0-smoothstep(0.75,1.0,abs(x)))*0.62; }
+          else { float d=length(vQ); a=(exp(-d*d*7.0)*0.8+exp(-d*d*60.0)*1.7)*(1.0-smoothstep(0.8,1.0,d)); if(vK.x>1.5) c=vec3(1.0,0.07,0.035); else c=mix(c, vec3(1.0), exp(-d*d*50.0)*0.6); }
+          gl_FragColor=vec4(c*a*vK.y*uOp,1.0); }`})); m.name='acw-carglow'; m.frustumCulled=false; m.renderOrder=39; m.visible=false; W.root.add(m); CARL.m=m; }
+  // (in a room, between the years and by day there is nothing to light)
+  function carLightTick(){ const m=CARL.m; if(!m) return; const n=M_OUT() ? sm(0.22,0.6,Math.max(W.night, 0.8*WX.fog, 0.55*WX.rain)) : 0; m.visible=n>0.02; if(!m.visible) return; m.material.uniforms.uOp.value=n; const a=CARL.at.array, L=CARL.L; let k=0;
+    for(const [c] of L){ a[k++]=c.px==null ? 0 : c.px; a[k++]=c.px==null ? 1e5 : c.pz; a[k++]=c.ry||0; const v=c.v||0; a[k++]=v<(c.v0==null ? v : c.v0)-0.25 || v<2 ? 0 : 1; c.v0=v; } CARL.at.needsUpdate=true; }   // (slowing, or standing: the red ones burn brighter)
+
+  // ---------- THE FIREWORKS: a show at its hour, off the end of the Grand Pier ----------
+  // On a summer's night, and in the fall of 1987; on Saturdays in the fall of 1929; not in the winter of 2027. The clock goes slower while it
+  // lasts. Shells of several sorts, one after another, and a good many at once at the end; each lights the boards and everybody on them.
+  const FW={ on:false, t:0, n:0, rk:[], fl:0, c:new T.Color(), last:-999, seen:null, oohT:0, crowd:0, flash:{value:new T.Vector4(0,0,0,0)} }, FW_H=[21.55,22.4];
+  const fireYear=()=>!TODAY() && !(Y29() && !fireSat()), fireSat=()=>{ const d=CAL.day; if(!d) return false; const [m,q]=d[0].split('-').map(Number); return new Date(Date.UTC(1929,m-1,q)).getUTCDay()===6; };
+  const fireTime=()=>W.hour>=FW_H[0] && W.hour<FW_H[1] && fireYear() && W.night>0.6 && WX.rain<0.2 && WX.fog<0.5 && WX.kind!=='storm' && !wlRM();
+  const fireAfter=()=>W.t-FW.last<70;
+  const FW_COL=()=>NOW() ? [0xff5a4a,0xffc040,0x58b8ff,0xa8ff70,0xff70d8,0xffffff,0xb080ff] : [0xff6a4a,0xffc850,0xffe8b0,0x8ad8ff,0xa8f080,0xffffff];
+  // the sparks: a ring of points that fly by themselves once let go (where each is, is worked out from when it left), and the same points
+  // once more where the sea would show them to this eye
+  const FWP={ n:0, N:0 };
+  function fireBuild(){ const N=FWP.N=W.quality<0.8 ? 1300 : 2400, g=new T.BufferGeometry(), A=(k,n)=>{ const a=new T.BufferAttribute(new Float32Array(N*n),n); a.setUsage(T.DynamicDrawUsage); g.setAttribute(k,a); return a; }; FWP.n=0; FWP.o=A('position',3); FWP.v=A('aV',4); FWP.c=A('aC',4); FWP.t=A('aT',3); for(let i=0;i<N;i++) FWP.t.setXYZ(i,-99,1,0);
+    const mk=ref=>{ const m=new T.Points(g, new T.ShaderMaterial({uniforms:{uNow:{value:0}, uS:{value:400}}, transparent:true, blending:T.AdditiveBlending, depthWrite:false, fog:false,
+      vertexShader:`attribute vec4 aV, aC; attribute vec3 aT; uniform float uNow, uS; varying vec4 vC;
+        void main(){ float a=uNow-aT.x, u=a/aT.y; vC=vec4(0.0); gl_Position=vec4(2.0,2.0,2.0,1.0); gl_PointSize=1.0; if(u<0.0 || u>1.0) return; float k=aT.z; vec3 p=position+aV.xyz*(k>0.0 ? (1.0-exp(-k*a))/k : a); p.y-=0.5*aV.w*a*a;
+          float fl=u>0.55 ? 0.55+0.45*sin(uNow*31.0+position.x+aV.x*7.0) : 1.0, br=(1.0-smoothstep(0.45,1.0,u))*fl*(1.0+1.6*exp(-a*9.0)); ${ref ? `if(p.y<20.0) return; float q=cameraPosition.y/(cameraPosition.y+p.y); vec3 w=vec3(cameraPosition.x+(p.x-cameraPosition.x)*q, 1.6, cameraPosition.z+(p.z-cameraPosition.z)*q); w.xz+=vec2(sin(uNow*3.1+p.x*0.21),cos(uNow*2.3+p.x*0.17))*(3.0+0.012*distance(w,cameraPosition)); br*=0.34*smoothstep(980.0,1250.0,w.z); p=w;` : ''}
+          vec4 mv=viewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(aC.w*uS/max(-mv.z,1.0)*${ref ? '2.0' : '1.0'}, 2.0, 0.12*uS); vC=vec4(aC.rgb*br,1.0); }`,
+      fragmentShader:`varying vec4 vC; void main(){ vec2 q=gl_PointCoord-0.5; ${ref ? 'q.x*=2.2;' : ''} float d=length(q)*2.0, a=exp(-d*d*5.0)*(1.0-smoothstep(0.8,1.0,d)); gl_FragColor=vec4(vC.rgb*a*${ref ? '1.3' : '2.4'}+vec3(${ref ? '0.0' : '0.5'})*vC.rgb*exp(-d*d*40.0),1.0); }`})); m.name='acw-fire'+(ref?'sea':''); m.frustumCulled=false; m.renderOrder=ref ? 38 : 41; m.visible=false; W.root.add(m); return m; }; FWP.m=[mk(0),mk(1)]; FW.rk.length=0; FW.on=false; FW.end=0; }
+  function fireSpark(x,y,z,col,life,vx,vy,vz,sz,g,k){ const P=FWP, i=P.n=(P.n+1)%P.N; _fc.set(col).convertSRGBToLinear(); P.o.setXYZ(i,x,y,z); P.v.setXYZW(i,vx,vy,vz,g); P.c.setXYZW(i,_fc.r,_fc.g,_fc.b,sz); P.t.setXYZ(i,W.t,life,k); P.up=true; }
+  const _fc=new T.Color();
+  function fireShell(x, y, z, c, k, fin){ const R=Math.random, Q=W.quality<0.8 || PACE.lv>1 ? 0.6 : 1, n=Math.round((k===2||k===4 ? 130 : 124)*Q*(fin ? 0.75 : 1)), C=FW_COL(), c2=C[Math.floor(R()*C.length)], tx=R()*6.28, ty=0.5+R(), big=0.8+0.45*R();
+    for(let i=0;i<n;i++){ let a=R()*6.2832, u=2*(i+0.5)/n-1, q=Math.sqrt(1-u*u), vx=q*Math.cos(a), vy=u, vz=q*Math.sin(a), sp=1050, life=1.9+0.6*R(), sz=34, g=60, col=c, dr=1.9;
+      if(k===1){ a=i/n*6.2832*1.5; vx=Math.cos(a); vy=Math.sin(a)*Math.cos(ty); vz=Math.sin(a)*Math.sin(ty); sp=1150; if(i%3===0){ vx=q*Math.cos(a); vy=u; vz=q*Math.sin(a); sp=460; col=c2; } }   // (a ring, with a heart)
+      else if(k===2){ sp=820*(0.55+0.45*R()); life=3.2+0.9*R(); g=120; col=0xffb040; sz=28; }                                                                                    // (a willow: gold, falling slowly)
+      else if(k===3){ sp=i%2 ? 1180 : 580; col=i%2 ? c : c2; }                                                                                                                     // (two colours, one inside the other)
+      else if(k===4){ const m=i%9, w=0.35+0.65*i/n; a=m/9*6.2832+tx; vx=Math.cos(a)*0.85; vz=Math.sin(a)*0.85; vy=0.55; sp=1250*w; g=190; life=1.7+w; col=0xffc860; sz=22+18*w; }   // (a palm)
+      const j=(k===0 ? 0.95+0.08*R() : 1)*sp*big; fireSpark(x,y,z,col,life,vx*j,vy*j,vz*j,sz*(0.8+0.4*R()),g,dr); }
+    FW.c.set(c); FW.fl=Math.min(1.5,FW.fl*0.5+1); FW.at=[x,y,z]; FW.n++; if(W.au) sfxShell(k, fin); }
+  // (a thump from out there, a moment behind the light, as it would be; and for some a crackle after it)
+  function sfxShell(k, fin){ if(!sfxOK() || fin && FW.n%2) return; const d=Math.hypot(camera.position.x-FW.at[0], camera.position.z-FW.at[2]), t=actx.currentTime+Math.min(0.9,d/2600), v=(fin ? 0.15 : 0.2)*clamp(1.25-d/5200,0.2,1); hit(W.au.out,t,0.75,v,130,'lowpass'); hit(W.au.out,t,0.09,v*0.5,900,'bandpass'); if(k===2||k===4||k===3) for(let i=0;i<9;i++) hit(W.au.out,t+0.35+Math.random()*0.8,0.05,v*0.16,3600+1500*Math.random(),'bandpass'); }
+  function fireOoh(n, up){ if(!sfxOK()) return; const t=actx.currentTime+0.35, o=W.au.out; for(let i=0;i<n;i++){ const f=170+230*Math.random(), a=t+0.3*Math.random(), d=0.7+0.5*Math.random(); note(o,'triangle',f,a,d,0.022,{slide:f*(up?1.3:0.82),vib:true,att:0.12}); } }
+  function fireCheer(){ if(!sfxOK()) return; const t=actx.currentTime+0.3, o=W.au.out; for(let i=0;i<70;i++) hit(o,t+Math.pow(Math.random(),0.7)*3.2,0.03,0.016+0.014*Math.random(),1500+1400*Math.random(),'bandpass'); fireOoh(7,true); }
+  function fireTick(dt){ const F=FW, was=F.on; F.on=M_OUT() && fireTime() && !W.cover; W.fwT=F.on ? 1 : null; F.fl*=Math.exp(-dt*2.6); const v=F.flash.value; v.set(F.c.r*F.fl,F.c.g*F.fl,F.c.b*F.fl, F.fl);
+    if(was && !F.on && F.n>6){ F.last=W.t; F.end=W.t+1.6; } if(F.end && W.t>F.end){ F.end=0; fireCheer(); } if(!was && F.on){ F.n=0; F.t=0.6; F.crowd=0; }
+    for(let i=F.rk.length-1;i>=0;i--){ const r=F.rk[i]; r.t+=dt; const u=r.t/r.d; if(u>=1){ F.rk.splice(i,1); fireShell(r.x,r.y,r.z,r.c,r.k,r.fin); continue; } const e=1-(1-u)*(1-u), y=lerp(40,r.y,e), x=lerp(r.x0,r.x,e); if((r.s=(r.s||0)-dt)<=0){ r.s=0.03; fireSpark(x,y,r.z,0xffc070,0.55,(Math.random()-0.5)*14,-30,(Math.random()-0.5)*14,22,30,0); } }
+    { const live=F.on || F.rk.length || W.t-(F.lastS||-99)<5; if(F.on) F.lastS=W.t; for(const m of FWP.m||[]){ m.visible=live && M_OUT(); m.material.uniforms.uNow.value=W.t; m.material.uniforms.uS.value=renderer.domElement.height; } if(live && FWP.up){ FWP.up=false; for(const k of ['o','v','c','t']) FWP[k].needsUpdate=true; } if(live && FWP.m && PACE.lv>=2) FWP.m[1].visible=false; }
+    if(!F.on) return; const left=(FW_H[1]-W.hour)/(FW_H[1]-FW_H[0]), fin=left<0.2; fireCrowd(dt);
+    if((F.t-=dt)<=0 && left>0.045){ const p=PIER('grand'), C=FW_COL(), m=fin ? 2 : Math.random()<0.3 ? 2 : 1, k=Math.floor(Math.random()*5), y=900+560*Math.random(); F.t=fin ? 0.26+0.2*Math.random() : 0.7+0.9*Math.random(); if(F.rk.length<7) for(let i=0;i<m;i++){ const x=p.x+(Math.random()-0.5)*(fin ? 1700 : 1200); F.rk.push({x, x0:p.x+(x-p.x)*0.5, y:y+60*i, z:p.z1+140+300*Math.random(), t:0, d:0.85+0.3*Math.random(), c:C[Math.floor(Math.random()*C.length)], k:fin && i ? 2 : k, fin}); }
+      if((F.oohT-=1)<=0){ F.oohT=2+Math.floor(Math.random()*3); let n=0; const E=acEar; for(const q of attention.around(E.x,E.z)) if(!q.away && Math.hypot(q.x-E.x,q.z-E.z)<700 && ++n>9) break; if(n>2) fireOoh(Math.min(6,n), Math.random()<0.5); } } }
+  // ---- and the people stop for it: who is walking goes to the rail or stands where there is room, who stands or leans turns to it; every head goes back ----
+  const fireAt=()=>{ const p=PIER('grand'); return [p.x, p.z1+260]; };
+  function fireCrowd(dt){ if((FW.crowd-=dt)>0) return; FW.crowd=0.3; const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, [fx,fz]=fireAt(), max=W.quality<0.8 ? 14 : 26; let n=0, done=0; for(const p of WK.on) if(p.wk && p.wk.what==='fire') n++; if(n>=max) return;
+    const L=attention.around(cx,cz), k0=Math.floor(Math.random()*Math.max(1,L.length)); for(let c=0;c<L.length && c<160 && done<2;c++){ const q=L[(k0+c)%L.length]; if(!walkCan(q) || q.y<MAP.DECK_Y-2 && q.where!=='beach' || Math.hypot(q.x-cx,q.z-cz)>760 || mh(q,61)>0.86) continue;
+        const end={lock:true,do(q){ const h=q.wk.home; walkStand(q,h.x,h.z,h.hd,h.y,h.pose); q.do=h.do; roomPut(q); q.act={id:0,t0:W.t,t1:W.t,dl:0,ax:0,az:0,sp:0,free:0}; mindPut(q); walkDone(q); }}, look=(x,z)=>({do(q){ walkDwell(q,{n:17,ax:fx,az:fz,t:fireStay(q)}); }, re(q){ walkDwell(q,{n:17,ax:fx,az:fz,t:fireStay(q)}); }});
+        if((q.where==='rail' || q.where==='pier' || q.where==='bw') && !(q.L>0.5) && q.pose===0){ walkStart(q,[look(),end],'fire'); done++; continue; }
+        if(q.where!=='bw' || !(q.L>140)) continue; pplPos(q,_wp); const x=_wp.x, z=_wp.z, dir=Math.sign(Math.sin(_wp.hd)); if(Math.abs(Math.sin(_wp.hd))<0.98 || tramPart(x,z)!==z) continue;
+        for(let k=0;k<6;k++){ const tx=x+dir*(16+70*Math.random()), tz=k<4 ? Math.max(z,150)+(MAP.BW_Z1-22-Math.max(z,150))*Math.random() : z+(Math.random()-0.5)*30; if(nearStair(tx,STAIR_W+6)!=null && tz>MAP.BW_Z1-40 || onPier(tx,MAP.BW_Z1+5) && tz>MAP.BW_Z1-50 || tramPart(tx,tz)!==tz || !roomFor(tx,tz,4.6) || !walkFree(x,z,tx,tz) || WK.on.some(p=>p!==q && p.wk && p.wk.fx!=null && Math.hypot(p.wk.fx-tx,p.wk.fz-tz)<13)) continue;
+          walkStart(q,[wkTo(tx,tz,true), look(), wkHome()],'fire'); q.wk.fx=tx; q.wk.fz=tz; q.wk.dir=walkDir(q,dir); done++; break; } } }
+  const fireStay=q=>FW.on ? Math.max(2,(FW_H[1]-W.hour)*44+1.5+3*mh(q,62)) : 1+mh(q,62);
+  const fireOwn=()=>{ let n=0; for(const p of WK.on) if(p.wk && p.wk.what==='fire') n++; return n; };
+
+  // ---------- SHUTTING UP AND OPENING ----------
+  // At closing time, here and there near the lens, whoever keeps the shop comes out, turns to the door, tries the lock, and goes off along the
+  // boards like anybody else; in the morning somebody comes along, stands at the door a moment, and goes in. (They are people who were out of
+  // the picture at that hour anyhow: nobody is added.)
+  const SHUT={ t:0, d:new Map() };
+  const shutHid=q=>{ const e=camera.matrixWorld.elements; pplPos(q,_wp); const x=_wp.x-e[12], z=_wp.z-e[14], f=-(x*e[8]+z*e[10]); return f<-30 || Math.hypot(x,z)>560 || Math.abs(x*e[0]+z*e[2])>f*1.5+40; };   // (out of the picture: behind it, off to a side, or far)
+  function shutLook(dt){ if((SHUT.t-=dt)>0 || !W.doors || W.cover || IN.room) return; SHUT.t=0.8; const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, h=W.hour, C=shopShuts(), O=shopOpens(), shutting=h>C-0.3 && h<C+1.2, opening=h>O-0.5 && h<O+0.9; if(!shutting && !opening){ SHUT.d.clear(); return; } if(cz<-60 || WK.on.filter(p=>p.wk && p.wk.what==='shop-keeper').length>=3) return;
+    const sh=HRS.acwHrs.value.y; for(const d of W.doors){ if(d.shut || d.busy || d.noin || Math.abs(d.x-cx)>420 || SHUT.d.has(d)) continue; const b=bayNo(d.x); if(shutting ? b<sh-0.02 : b>sh+0.3) continue; if(!roomFor(d.x,12,4.6)) continue;
+      const q=PPL.rec.find(q=>q.where==='bw' && q.gA && !q.wk && q.L>140 && !q.say && !(q.grp && q.grp.m) && q.kind!=='kid' && q.kind!=='nkid' && (shutting ? Math.abs(q.x-d.x)<760 && (q.away || walkCan(q,true) && shutHid(q)) : walkCan(q,true) && Math.abs(q.x-d.x)<700) && Math.abs(Math.sin(q.hd))>0.98 && (Math.abs(d.x-q.x-Math.sin(q.hd)*q.L/2)<q.L/2+40) && (shutting || (pplPos(q,_wp), (d.x-_wp.x)*Math.sign(Math.sin(_wp.hd))>20 && (d.x-_wp.x)*Math.sign(Math.sin(_wp.hd))<330))); if(!q) continue;
+      SHUT.d.set(d,1); const key={do(q){ walkDwell(q,{n:16,ax:d.x,az:-20,t:1.8+1.4*Math.random()}); }, re(q){ walkDwell(q,{n:16,ax:d.x,az:-20,t:1}); }};
+      if(shutting){ d.busy=true; walkStart(q,[{lock:true,do(q){ const K=q.wk; K.hid=true; q.away=true; K.door=d; walkStand(q,d.x,-20,0,MAP.DECK_Y,0); K.at=true; d.want=1; walkDwell(q,{n:0,ax:d.x,az:10,t:0.5}); }}, wkTo(d.x,14,false,{lock:true,do(q,s){ q.wk.hid=false; q.away=false; townShade(q,true); walkLeg(q,s); }}), {do(q){ q.wk.at=false; q.wk.door=null; d.busy=false; walkNext(q); }}, key, wkHome()],'shop-keeper'); q.wk.over=()=>{ d.busy=false; }; return; }
+      pplPos(q,_wp); const x=_wp.x, z=_wp.z, dir=Math.sign(Math.sin(_wp.hd)); if(tramPart(x,z)!==z || !walkFree(x,z,d.x,12)){ SHUT.d.delete(d); continue; }
+      d.busy=true; walkStart(q,[wkTo(d.x,12,true), key, wkTo(d.x,-20,false,{lock:true,do(q,s){ q.wk.door=d; q.wk.at=true; d.want=1; walkLeg(q,s); }}), {lock:true,do(q){ const h=q.wk.home; q.wk.at=false; d.busy=false; Object.assign(q,{x:h.x,z:h.z,hd:h.hd,y:h.y,L:h.L,do:h.do,pose:h.pose}); q.act={id:0,t0:W.t,t1:W.t,dl:0,ax:0,az:0,sp:0,free:0}; q.away=true; townShade(q,false); roomPut(q); mindPut(q); walkDone(q); }}],'shop-keeper'); q.wk.over=()=>{ d.busy=false; }; return; } }
+  // ---------- DOGS ----------
+  // Here and there somebody has a dog with them, on a lead: along the avenues in every year. (Not on the boards: HISTORY.md, "Hours and lights".)
+  // The dog goes at their side and a little ahead, trots when they walk, and sits down when they stop. Two parts are drawn: the dogs, and their legs.
+  const DOGS={ L:[], t:0, near:[] }, DOG_N=8;
+  const dogCan=q=>q.where==='town' && q.L>120 && q.kind!=='kid' && q.kind!=='nkid' && !q.say && !(q.grp && q.grp.m) && mh(q,63)<0.17;
+  function dogsBuild(){ const D=DOGS, W0=0xffffff, sph=(x,y,z,a,b,c,col,fix)=>({g:new T.SphereGeometry(1,10,8), m:bwM(x,y,z,a,b,c), c:col, fix}), cyl=(a,b,h,x,y,z,rx,rz,col,fix)=>({g:new T.CylinderGeometry(a,b,h,8), m:bwM(x,y,z,1,1,1,rx||0,0,rz||0), c:col, fix}), far=n=>Array.from({length:n},()=>({x:0,y:-900,z:0,s:1,c:0xffffff}));
+    const body=[sph(0,9.1,-0.6,2.35,2.5,5.6,W0), sph(0,9.5,3.4,2.5,2.9,2.9,W0), cyl(1.5,2.1,4.6,0,12,5.3,0.62,0,W0), sph(0,14.3,7.1,2,1.95,2.3,W0), {g:new T.BoxGeometry(1.9,1.6,2.8), m:bwM(0,13.6,9.4,1), c:0xe4dcd0}, sph(0,14.2,10.8,0.62,0.52,0.5,0x141016,1), sph(-1.72,14.9,8.1,0.34,0.4,0.34,0x141016,1), sph(1.72,14.9,8.1,0.34,0.4,0.34,0x141016,1),
+      ...[-1,1].map(s=>({g:new T.BoxGeometry(0.7,2.9,1.7), m:bwM(s*1.95,14.4,6.5,1,1,1,0.1,0,s*0.32), c:0x9a8a80})), cyl(0.35,0.8,5.4,0,12.6,-6.6,-0.75,0,W0), {g:new T.TorusGeometry(1.95,0.34,6,12), m:bwM(0,11.6,5.0,1,1,1,0.62+Math.PI/2,0,0), c:0xb8302a, fix:1},
+      {g:new T.BoxGeometry(0.34,0.34,11.5), m:bwM(2.0,14.2,0.2,1,1,1,0.34,-0.42,0), c:0x2a2024, fix:1}];   // (the lead, up to the hand)
+    if(TODAY()) body.push({g:new T.CylinderGeometry(2.75,2.75,6.6,10,1,true), m:bwM(0,9.5,0.1,1,1,1,Math.PI/2,0,0), c:0x2a5ab8, fix:1});   // (the winter of 2027: in a coat)
+    D.B=batch(carGeo(body), far(DOG_N), Object.assign({key:'dog', inkW:0.7, noCull:true, noChunk:true, side:T.DoubleSide}, CAR_PAINT)); D.G=batch(new T.CylinderGeometry(1.15,0.52,7.4,7).translate(0,-3.7,0), far(DOG_N*4), {key:'dogleg', inkW:0.7, noCull:true, noChunk:true});
+    const col=[0xa87848,0x6a4a34,0xe8e0d0,0x3a3236,0xc8a070,0x8a8684,0xf0ece4,0x7a5a3a], c=new T.Color(); D.col=col.map(h=>c.clone().setHex(h).convertSRGBToLinear()); D.L=[]; D.rec=null; D.M=new T.Matrix4(); D.M2=new T.Matrix4(); D.M3=new T.Matrix4(); D.near=[]; D.n=-1; }
+  function dogsTick(dt){ const D=DOGS; if(!D.B) return; if(D.rec!==PPL.rec){ if(!PPL.rec.length || !PPL.rec[0].gA) return; D.rec=PPL.rec; D.L=PPL.rec.filter(dogCan); D.near=[]; }
+    const e=camera.matrixWorld.elements; if((D.t-=dt)<=0){ D.t=0.5; D.near=D.L.map(q=>[Math.hypot(q.x+(q.L||0)*0.5*Math.sin(q.hd)-e[12],q.z+(q.L||0)*0.5*Math.cos(q.hd)-e[14]),q]).filter(a=>a[0]<1500 && !a[1].away).sort((a,b)=>a[0]-b[0]).slice(0,DOG_N).map(a=>a[1]); }
+    let n=0; for(const q of D.near){ if(q.away || q.wk && q.wk.hid || q.act && q.act.body) continue; const p=q.wk ? walkAt(q) : (pplPos(q,_wp),_wp), G=q.dog||(q.dog={x:p.x,z:p.z,hd:p.hd,w:0,sit:0,ph:0,s:0.82+0.34*mh(q,64),c:Math.floor(mh(q,65)*8),b:0.86+0.3*mh(q,66)});
+      const s=Math.sin(p.hd), c=Math.cos(p.hd), ps=q.sc||1; if(G.sd==null || Math.abs(wrapA(p.hd-(G.sh||0)))>1){ const off=(x,z)=>Math.min(Math.abs(z-MAP.PACIFIC),Math.abs(z-MAP.ATLANTIC),Math.abs(z-MAP.ARCTIC)), cr=x=>Math.abs(x-Math.round(x/MAP.STREET)*MAP.STREET), m=k=>Math.abs(s)>0.7 ? off(p.x+c*k,p.z-s*k) : cr(p.x+c*k); G.sh=p.hd; G.sd=m(-10.5)>=m(10.5) ? -1 : 1; }   // (on the side away from the road)
+      const side=10.5*ps*G.sd, tx=p.x+c*side+s*7, tz=p.z-s*side+c*7; let dx=tx-G.x, dz=tz-G.z; if(Math.hypot(dx,dz)>60){ G.x=tx; G.z=tz; G.hd=p.hd; dx=dz=0; } const k=Math.min(1,dt*5), mx=dx*k, mz=dz*k, v=Math.hypot(mx,mz)/Math.max(dt,1e-3); G.x+=mx; G.z+=mz; G.w+=((v>4 ? 1 : 0)-G.w)*Math.min(1,dt*6); G.ph+=Math.hypot(mx,mz)*0.33/G.s;
+      const want=v>4 ? Math.atan2(mx,mz) : p.hd; G.hd=wrapA(G.hd+clamp(wrapA(want-G.hd),-1,1)*Math.min(1,dt*7)); G.still=v>4 ? 0 : (G.still||0)+dt; G.sit+=((G.still>2.2 ? 1 : 0)-G.sit)*Math.min(1,dt*3.2); const y=walkY(G.x,G.z), si=G.sit, S=G.s;
+      D.M.makeRotationY(G.hd); D.M2.makeRotationX(-0.5*si); D.M.multiply(D.M2); D.M2.makeScale(S*G.b*(G.sd>0 ? -1 : 1),S,S); D.M.multiply(D.M2); D.M.setPosition(G.x,y-1.6*si*S+0.5*Math.abs(Math.sin(G.ph))*G.w,G.z); dogPut(D.B,n,D.M); if(G.i!==n){ G.i=n; for(const B of [D.B]) if(B.m.setColorAt){ B.m.setColorAt(n,D.col[G.c]); B.m.instanceColor.needsUpdate=true; } for(let j=0;j<4;j++) D.G.m.setColorAt(n*4+j,D.col[G.c]); D.G.m.instanceColor.needsUpdate=true; }
+      for(let j=0;j<4;j++){ const f=j<2, sd=j%2 ? 1 : -1, sw=0.62*Math.sin(G.ph+(j===0||j===3 ? 0 : Math.PI))*G.w, lx=sd*1.45, ly=7.5, lz=f ? 3.9 : -4.3; D.M2.makeTranslation(lx,ly,lz); D.M3.copy(D.M).multiply(D.M2); D.M2.makeRotationX(sw+(f ? 0.5*si : -1.0*si)); D.M3.multiply(D.M2); if(!f){ D.M2.makeScale(1,1-0.36*si,1); D.M3.multiply(D.M2); } dogPut(D.G,n*4+j,D.M3); } n++; }
+    if(n!==D.n){ for(let i=n;i<Math.max(D.n,DOG_N);i++){ D.M.makeTranslation(0,-900,0); dogPut(D.B,i,D.M); for(let j=0;j<4;j++) dogPut(D.G,i*4+j,D.M); } for(const q of D.L) if(q.dog && !D.near.includes(q)) q.dog.i=-1; D.n=n; } D.B.m.instanceMatrix.needsUpdate=true; D.G.m.instanceMatrix.needsUpdate=true; }
+  const dogPut=(B,i,M)=>B.m.setMatrixAt(i,M);
+  // ---------- WHO RUNS: in 1987 and after, a few are out on the boards for a run as it gets light, and some again toward evening ----------
+  function runCast(){ W.stats.run=0; if(!NOW()) return; const ok=Y87() ? ['ntank','nteeh','ntrunks','ntee'] : ['nhood','nleg','nteeh'], max=Y87() ? 12 : 8; let n=0;
+    for(const q of PPL.rec) if(n<max && q.where==='bw' && q.L>260 && q.pose===1 && !q.say && !q.phone && !(q.grp && q.grp.m) && !q.do && ok.includes(q.kind) && mh(q,70)<0.4){ q.sp=52+13*mh(q,71); q.jog=1+Math.floor(3*mh(q,72)); n++; } W.stats.run=n; }
+  const runOut=q=>{ const h=W.hour; return WX.rain<0.25 && (h>=5.4+0.3*q.jog && h<8.2+0.3*q.jog || q.jog===2 && h>=17.6 && h<19.4) ? 1 : 0; };
+
+  // ---------- WHAT STANDS ON THE STEPS, BY THE HOUR ----------
+  // At first light in the old years two bottles of milk by the house doors, gone in as people get up, and the day's papers tied in bundles before
+  // the shops that are still shut; in 1987 the paper on the step in the morning; in the winter of 2027 parcels, left in the afternoon and some of them
+  // still there at night. And in that winter steam comes up from the grates in the road, as it does when the street is colder than what runs under it.
+  const STEPS={ g:[], n:-1 };
+  function stepsBuild(){ const S=STEPS; S.g=[]; const H=[], P=[], old=!NOW(), D=(W.avDoors||[]).filter(d=>!d.bad && !d.shut); D.forEach((d,i)=>{ const h=avH(d.x,d.z,31), sz=d.z+d.s*(d.D+(d.D ? -6 : 5)), y=d.y-1.6, side=avH(d.x,d.z,32)<0.5 ? -1 : 1, at={x:d.x+side*9.4, y:d.D ? MAP.TOWN_Y+d.up : y, z:d.D ? d.z+d.s*5 : sz, s:1, ry:avH(d.x,d.z,33)*6.28, h};
+        if(d.kind==='house' ? h<(old ? 0.7 : TODAY() ? 0.3 : 0.5) : old && h<0.5) (d.kind==='house' ? H : P).push(d.kind==='house' ? at : Object.assign(at,{x:d.x+side*13, y:MAP.TOWN_Y+2.2, z:d.z+d.s*13})); });
+    const C=MAP.DECK_Y; if(old) for(const d of W.doors||[]) if(avH(d.x,3,34)<0.6) P.push({x:d.x+12, y:C, z:9, s:1, ry:0.4*Math.sin(d.x), h:avH(d.x,3,35)});
+    const by=(a,b)=>a.h-b.h, put=(geo,L,key,f)=>{ if(!L.length) return; L.sort(by); const b=batch(geo,L,Object.assign({key, name:'acw-'+key, noChunk:true, noCull:true, inkW:0.6},CAR_PAINT)); S.g.push({b, n:L.length, f}); };
+    const bottle=x=>[{g:new T.CylinderGeometry(0.95,1.05,3.6,9), m:bwM(x,1.8,0,1), c:0xfaf6ea},{g:new T.CylinderGeometry(0.5,0.95,1.5,9), m:bwM(x,4.3,0,1), c:0xfaf6ea},{g:new T.CylinderGeometry(0.66,0.6,0.5,9), m:bwM(x,5.2,0,1), c:0xe8d8a8}];
+    const line=(h,a,b,c,d)=>h<a||h>d ? 0 : h<b ? (h-a)/(b-a) : h>c ? 1-(h-c)/(d-c) : 1;
+    if(old){ put(carGeo([...bottle(-1.3),...bottle(1.5)]), H, 'milk', h=>line(h,3.6,5.4,6.2,8.4)); put(carGeo([{g:new T.BoxGeometry(9,5.4,6.4), m:bwM(0,2.7,0,1), c:0xe8e2d0},{g:new T.BoxGeometry(9.2,0.5,6.6), m:bwM(0,3.6,0,1), c:0xc8c0ac},{g:new T.BoxGeometry(0.5,5.7,6.7), m:bwM(0,2.75,0,1), c:0x6a4a2a},{g:new T.BoxGeometry(5.2,0.3,1.4), m:bwM(0,5.5,1.6,1), c:0x2a2428}]), P, 'papers', h=>line(h,4.2,5.2,6.6,8.4)); }
+    else if(Y87()) put(carGeo([{g:new T.CylinderGeometry(1.15,1.15,7,9), m:bwM(0,1.15,0,1,1,1,0,0,Math.PI/2), c:0xe8e4d8},{g:new T.CylinderGeometry(1.24,1.24,0.7,9), m:bwM(0,1.15,0,1,1,1,0,0,Math.PI/2), c:0xc84a3a}]), H, 'daily', h=>line(h,4.6,6,7,9.6));
+    else put(carGeo([{g:new T.BoxGeometry(9,5.4,7), m:bwM(0,2.7,0,1), c:0xc09458},{g:new T.BoxGeometry(9.1,5.5,1.1), m:bwM(0,2.72,0,1), c:0xe0c890},{g:new T.BoxGeometry(5.4,3.4,4.4), m:bwM(1.4,7.2,0.3,1,1,1,0,0.3,0), c:0xe8e6e0}]), H, 'parcel', h=>h<1 ? 0.45 : line(h,11,15,18,24.2)*0.55+0.45*(h>=11 ? 1 : 0));
+    S.n=-1; if(TODAY()) steam(); }
+  function stepsTick(){ for(const s of STEPS.g){ const n=Math.round(s.n*s.f(W.hour)); if(n===s.k) continue; s.k=n; for(const m of [s.b.m,s.b.h]) if(m){ m.count=n; m.visible=n>0; } } if(STEPS.st) STEPS.st.visible=M_OUT() && WX.rain<0.5; }
+  // (one drawing for all of it: each grate has seven puffs, one above another, turning to the lens, that lean with the wind and thin out)
+  function steam(){ const A=MAP, at=[]; for(const [i,av] of [[0,A.PACIFIC],[1,A.ATLANTIC]]) for(let k=-14;k<15;k++){ const x=k*A.STREET+(avH(k,i,41)<0.5 ? -74 : 74); if(avH(k,i,42)<0.42 && x>A.BW_X0 && x<A.BW_X1) at.push([x,av+(avH(k,i,43)-0.5)*26]); } if(!at.length) return; const P=[],C=[],K=[],I=[]; let n=0; for(const [x,z] of at) for(let j=0;j<7;j++){ for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ P.push(a,b,0); C.push(x,A.TOWN_Y+2,z); K.push(j/7,avH(x,j,44)); } I.push(n,n+1,n+2,n,n+2,n+3); n+=4; }
+    const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(P,3)); g.setAttribute('aC',new T.Float32BufferAttribute(C,3)); g.setAttribute('aK',new T.Float32BufferAttribute(K,2)); g.setIndex(I);
+    const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{uT:BW_U.uT,uNight:BW_U.uNight},transparent:true,depthWrite:false,fog:false,vertexShader:`attribute vec3 aC; attribute vec2 aK; uniform float uT; varying vec2 vQ; varying float vA; varying float vH;
+      void main(){ float u=fract(uT*0.16+aK.x+aK.y*0.05), r=7.0+30.0*u; vQ=position.xy; vec3 c=aC+vec3(26.0*u*u+4.0*sin(uT*0.9+aK.y*40.0+u*5.0)*u, 92.0*pow(u,0.85), 10.0*u*u); vH=u; float a=aK.y*6.28+uT*0.3*(aK.y-0.5); vec4 mv=viewMatrix*vec4(c,1.0); float d=-mv.z; mv.xy+=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy*r; vA=smoothstep(0.0,0.08,u)*pow(1.0-u,1.3)*smoothstep(30.0,90.0,d)*(1.0-smoothstep(2200.0,3400.0,d)); gl_Position=projectionMatrix*mv; }`,
+      fragmentShader:`uniform float uNight; varying vec2 vQ; varying float vA; varying float vH; void main(){ float d=length(vQ), a=exp(-d*d*2.6)*(1.0-smoothstep(0.75,1.0,d))*vA*0.6; if(a<0.004) discard; gl_FragColor=vec4(mix(vec3(0.94,0.95,0.97), mix(vec3(0.5,0.47,0.46),vec3(0.34,0.36,0.48),vH), uNight), a); }`})); m.name='acw-steam'; m.frustumCulled=false; m.renderOrder=37; W.root.add(m); STEPS.st=m; }
+  function buildHours(){ STEPS.st=null; carLights(); fireBuild(); dogsBuild(); stepsBuild(); }
+  // ---------- WHAT IS HAPPENING THIS MINUTE, for the talk (the people's: g_scene.js; the birds': BANTER_HOURS) ----------
+  function hoursNear(x, z, out){ const h=W.hour, C=shopShuts(), near=(q,r)=>{ pplPos(q,_hp); return Math.hypot(_hp.x-x,_hp.z-z)<r; }; if(fireAfter()) out.push('aft');
+    if(h<20.6 && h>15.5 && W.night>0.12 && W.night<0.97) out.push('lamps'); if(h>=C-0.35 && h<C+1) out.push('shut'); if(h>=0.5 && h<4.6) out.push('late'); if(h>=4.9 && h<7.2) out.push('dawn');
+    if(DOGS.near.some(q=>!q.away && near(q,230))) out.push('dog'); if(NOW()) for(const q of PPL.rec) if(q.jog && !q.away && near(q,420)){ out.push('runs'); break; } return out; }
+  const _hp={};
+  // (the birds say it as it happens: when they have been quiet a moment, and not the same thing twice in a long while)
+  function hoursTalk(){ const B=me(), r=B.r, T=[], e=ERA(); hoursNear(r.x, r.z, T); if(W.fwT!=null) T.push('fire'); if(r.z<-420 && r.z>-2200 && W.night>0.6) T.push('dark'); if(r.z<-420 && TODAY() && W.hour>13 && W.hour<20) T.push('parcel'); if(STEPS.st && r.z<-380 && r.z>-1600) T.push('steam');
+    const fresh=HT.last, L=BANTER_HOURS.filter(b=>T.includes(b.at) && (b.at!=='shut' || r.z>-60 && r.z<330) && (!b.y || roadFound() && b.y.split(' ').includes(e)) && FRESH.age(b.L[b.L.length-1][1])>900 && !(W.t-(fresh[b.at]||-999)<(b.at==='fire' ? 20 : 240))); if(!L.length) return null;
+    const P={fire:9,aft:9,shut:4,lamps:3,runs:3,dog:3,steam:2,dawn:2,parcel:1.5,late:1,dark:1}; let sum=0; for(const b of L) sum+=P[b.at]; let v=Math.random()*sum, k=L[0]; for(const b of L){ v-=P[b.at]; if(v<=0){ k=b; break; } } fresh[k.at]=W.t; HT.n++; HT.said=k.id; return k; }
+  const HT={ last:{}, n:0, said:null };
+  const acHours={ get status(){ return {hour:+W.hour.toFixed(2), win:+HRS.acwHrs.value.x.toFixed(2), shops:+HRS.acwHrs.value.y.toFixed(2), signs:+HRS.acwHrs.value.z.toFixed(2), fire:FW.on, shells:FW.n, crowd:fireOwn(), lights:CARL.L ? CARL.L.length : 0, dogs:DOGS.L.length}; } };
 
   // ---------- BUILDINGS: one merge with colour and a window style per part (0 none, 1 sash, 2 arched, 3 shop front, 4 porthole) ----------
   function mergeW(parts){
@@ -130644,7 +130865,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // the windows, drawn on any upright face by its world position: a storey every 70 units over the town's ground; lit at night
   // (styles 5 to 7 are today's: 5 a curtain wall of glass, its panes lit at random by night; 6 a parking garage's open decks;
   //  7 a band of coloured lights, its own colour by day and lit and chasing by night, on every face)
-  const WIN={ key:'win', vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:'varying float vWin; float acwGlow=0.0; float acwH=0.0; float acwWall=1.0; vec3 acwGC=vec3(0.0);\n',
+  const WIN={ key:'win', uniforms:HRS, vdecl:'attribute float aWin; varying float vWin;\n', vtx:'vWin=aWin;', fdecl:HRS_GLSL+'varying float vWin; float acwGlow=0.0; float acwH=0.0; float acwWall=1.0; vec3 acwGC=vec3(0.0);\n',
     frag:`{ vec3 N=normalize(vSN); vec3 c=diffuseColor.rgb, c0=c;
       if(vWin>6.5 && vWin<7.5){ float ch=0.62+0.38*sin((vSW.x+vSW.z)*0.03-uT*2.5); acwGC=c*mix(2.2,3.4,ch); acwGlow=smoothstep(0.2,0.7,uNight); }
       else if(vWin>7.5 && abs(N.y)<0.35){   // dead glass, on a casino that shut: dull panes, a few gone, nothing lit at night
@@ -130667,10 +130888,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
           vec3 gl=mix(mix(g,spc,0.26), mix(g,spc,sp), near);
           float mu=bwLine(min(gx,1.0-gx)*CW,0.6)*near*(1.0-sp);
           c=mix(gl, gl*0.5, mu); acwWall=0.0;
-          float bay=bwH(vec2(floor(u/(CW*3.0)), floor(v/FL))+floor(vSW.xz/900.0)*1.7), lit=step(bay,0.34)*(0.7+0.3*step(0.25,pane));
+          float bay=bwH(vec2(floor(u/(CW*3.0)), floor(v/FL))+floor(vSW.xz/900.0)*1.7), lit=step(bay,0.06+0.5*acwHrs.x)*(0.7+0.3*step(0.25,pane));   // (g_hours.js: fewer as the night goes on)
+         
           acwH=pane; vec3 wc=mix(vec3(1.0,0.86,0.62), vec3(0.84,0.92,1.0), step(0.62, bwH(vec2(floor(v/FL), floor(u/(CW*3.0))*0.37+floor(vSW.x/900.0)))));
           acwGC=mix(vec3(1.0,0.9,0.72)*1.5, wc*mix(1.3,1.9,pane), near);
-          acwGlow=mix(0.24, lit*(1.0-sp)*(1.0-mu), near)*smoothstep(0.25,0.8,uNight); }
+          acwGlow=mix(0.05+0.33*acwHrs.x, lit*(1.0-sp)*(1.0-mu), near)*smoothstep(0.25,0.8,uNight); }
         else { float fy=fract(v/46.0), op=step(0.38,fy)*step(fy,0.86);
           c=mix(c, vec3(0.045,0.042,0.05), op); acwWall=1.0-op; c=mix(c, BW_INK, max(bwLine((fy-0.38)*46.0,0.5),bwLine((fy-0.86)*46.0,0.5))*0.6*bwRange(u+v));
           acwGC=vec3(1.5,1.25,0.7); acwGlow=op*smoothstep(0.3,0.8,uNight)*0.3; }
@@ -130688,7 +130910,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         vec3 glass=mix(mix(${bwG3(0x3a4a78)}, ${bwG3(0x6a8ab8)}, step(0.6,acwH)), ${bwG3(0x1a1838)}, uNight);
         float shade=step(fy, y1-(y1-y0)*mix(0.15,0.6,bwH(vec2(cx+3.0,sto))))*step(0.25,bwH(vec2(cx,sto+9.0)));
         glass=mix(glass, mix(${bwG3(0xe8d8b0)}, ${bwG3(0x584a68)}, uNight), (1.0-shade)*0.85*inW*step(st,2.5));
-        float lit=step(acwH,0.58)*smoothstep(0.25,0.8,uNight);
+        float shop=step(2.5,st)*step(st,3.5)*step(sto,0.5), bay=acwBay(u), wq=bwH(vec2(cx+11.0,sto+5.0)+floor(vSW.xz/900.0)*3.7);   // (who has light, and what light, by the hour: g_hours.js)
+        float lit=mix(acwLitWin(acwH,vec2(cx,sto)), smoothstep(0.2,0.7,uNight), shop);
         c=mix(c, glass, inW); acwWall=1.0-inW;
         `+NEAR_WINDOW+`
         // the frame round each window, the sill under it, the storey's line
@@ -130697,8 +130920,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         c=mix(c, c*1.18+0.05, bwLine((fy-y0+0.035)*70.0,1.5)*step(abs(fx-0.5),wx+0.06)*step(st,2.5));
         c=mix(c, BW_INK, fr*0.75*bwRange(u+v));
         if(st<2.5 && sto>0.5) c*=1.0-0.18*bwLine(fy*70.0-1.0,1.0);
-        acwGlow=inW*lit; acwGC=mix(${bwG3(0xffc870)}, ${bwG3(0xfff0c0)}, acwH)*mix(2.0,3.2,acwH);
+        acwGlow=inW*lit; acwGC=mix(acwWinCol(acwH,wq), vec3(1.0,0.68,0.32)*mix(1.25,1.9,fract(bay*3.3)), shop);
+        if(shop<0.5){ float fyl=(fy-y0)/(y1-y0); acwGC*=mix(0.72,1.14,smoothstep(0.1,0.9,fyl)); acwGC=mix(acwGC, acwGC*vec3(0.62,0.5,0.4), (1.0-shade)*step(st,2.5));   // (brighter toward the ceiling; through a drawn blind, dimmer and browner)
+          if(lit>0.0 && wq>0.36 && wq<0.44 && st<2.5){ vec2 b=vec2((fx-0.5)*CW-sin(uT*0.21+acwH*40.0)*9.0, (fy-y0)*70.0-17.0); float fg=max(step(length(b*vec2(1.0,0.86)),3.1), step(length((b-vec2(0.0,-10.5))*vec2(1.0,0.62)),5.6)); acwGC*=1.0-0.72*fg*(1.0-smoothstep(0.35,0.9,fwidth(u))); } }   // (somebody going about in there)
         `+NEAR_SHOP+`
+        if(shop>0.5){ float sy=(fy-y0)*70.0, dn=acwShut(bay,sy,49.0)*inW; if(dn>0.5){ c=acwShutCol(bay,(fx-0.5)*70.0,sy); acwGlow*=0.0; } }
       }
       if(N.y>0.9 && vWin<8.5){ float fw=max(fwidth(vSW.x),fwidth(vSW.z)), rh=fract(sin(floor(vSW.y+0.5)*12.9898)*43758.5453);   // (its roof, where it has no slab of its own: g_near.js)
         `+ROOF_FIELD('vSW.xz','rh','9.0')+` c=mix(q, c, 0.3); }
@@ -130837,11 +131063,12 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
     // (two batches: the boards that read across, and the blade signs that read down, their plane turned a quarter)
     for(const [g,L] of [[new T.PlaneGeometry(1,1), L0.filter(v=>!v.vert)], [new T.PlaneGeometry(1,1).rotateZ(-Math.PI/2), L0.filter(v=>v.vert)]]) if(L.length)
     batch(g, L, {key:TODAY() ? 'sign27' : 'sign', map:atlas, ink:false, cel:false, side:T.DoubleSide, attr:{aSlot:v=>v.slot, aBulb:v=>v.bulbs},
-      vdecl:'attribute float aSlot; attribute float aBulb; varying float vSlot; varying float vBulb;\n', vtx:'vSlot=aSlot; vBulb=aBulb;', fdecl:'varying float vSlot; varying float vBulb;\n',
+      vdecl:'attribute float aSlot; attribute float aBulb; varying float vSlot; varying float vBulb;\n', vtx:'vSlot=aSlot; vBulb=aBulb;', uniforms:HRS, fdecl:'uniform vec4 acwHrs; varying float vSlot; varying float vBulb;\n',
       frag:`{ float sl=floor(vSlot+0.5), col=mod(sl,2.0), row=floor(sl/2.0);   // (rounded: a varying arrives as 35.99999 as often as 36)
         vec2 uv=vec2((col+vUv.x)*0.5, 1.0-(row+1.0-vUv.y)/${NR});
         uv.y=clamp(uv.y, 1.0-(row+0.96)/${NR}, 1.0-(row+0.04)/${NR}); vec3 c=mapTexelToLinear(texture2D(map, uv, -0.5)).rgb; float n=smoothstep(0.3,0.8,uNight);
-        c*=mix(1.0, 1.35, n);`+(TODAY() ? WORN_SIGN() : '')+`
+        float lon=max(step(0.5,vBulb), smoothstep(0.0,0.01,acwHrs.z-fract(sl*0.377+0.13)*0.985)); c*=mix(1.0, mix(0.3,1.35,lon), n);   // (most go off some time after the shops shut; what has bulbs round it stays on)
+        `+(TODAY() ? WORN_SIGN() : '')+`
         // a border of bulbs that chase at night
         vec2 q=vUv; float e=min(min(q.x,1.0-q.x)*8.0, min(q.y,1.0-q.y)); float per=(q.y<0.08||q.y>0.92) ? q.x*40.0 : q.y*5.0+40.0;
         float bulb=vBulb*step(e,0.06)*(1.0-smoothstep(0.2,0.45,length(vec2(fract(per)-0.5, 0.0))));
@@ -132432,11 +132659,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         posts.push({x, y:Y, z, s:1, ry:s>0?0:Math.PI, c:0xffffff});
         if(now){ const dead=TODAY() && (((k+i*3)%6)+6)%6===0; glob.push({x, y:Y+186.5, z:z-s*48, s:9, sy:4, sz:15, c:dead ? 0x8a8678 : 0xffffff}); hfBox(x-3,x+3,z-3,z+3,Y+190,4); hfHang(x-6,x+6,z-s*54,z-s*34,Y+192,Y+184,3); }
         else { glob.push({x, y:Y+87, z, s:8.6, c:0xffffff}); hfBox(x-5,x+5,z-5,z+5,Y+99,3); } } });
-    const G=now ? 0x9a9ea2 : 0x24352e;
+    const G=now ? 0x9a9ea2 : 0x24352e; W.lampsAv=glob.filter(g=>g.c===0xffffff).map(g=>[g.x,g.y-(now?4:0),g.z]);   // (each has its halo by night: g_sun.js)
     const geo=now ? [avCyl(2.2,3.6,190,0,95,0,G,8), avCyl(4.6,5,3.8,0,1.9,0,0xa8a49c), avCyl(1.4,1.7,50,0,189,-24,G,6,Math.PI/2-0.05), cBox(6,3.4,17,0,190.4,-48,0x7a7e82,1)]
       : [avCyl(4.4,5.6,3.9,0,2,0,G,8), avCyl(2.6,3.8,9,0,8,0,G,8), avCyl(1.7,2.2,64,0,44,0,G,8), avCyl(3,3,2.4,0,26,0,G,8), avCyl(4.6,2.2,5,0,77,0,G,8), avCyl(0.6,3.6,5,0,97.4,0,0xb89048,8)];
     avBatch(carGeo(geo), posts, Object.assign({key:'avlamp', inkW:0.7}, CAR_PAINT), now?195:100);
-    if(!now){ for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]){ const z=A.ATLANTIC+s*71; arms.push({x, y:Y, z, s:1, ry:s>0?0:Math.PI, c:0xffffff}); glob.push({x, y:Y+80, z:z-s*17, s:5, sy:5.6, sz:5, c:0xffffff}); hfHang(x-2,x+2,Math.min(z,z-s*18),Math.max(z,z-s*18),Y+88,Y+79,3); }
+    if(!now){ for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]){ const z=A.ATLANTIC+s*71; W.lampsAv.push([x,Y+80,z-s*17]); arms.push({x, y:Y, z, s:1, ry:s>0?0:Math.PI, c:0xffffff}); glob.push({x, y:Y+80, z:z-s*17, s:5, sy:5.6, sz:5, c:0xffffff}); hfHang(x-2,x+2,Math.min(z,z-s*18),Math.max(z,z-s*18),Y+88,Y+79,3); }
       avBatch(carGeo([avCyl(0.9,0.9,18,0,87.4,-9,0x24352e,6,Math.PI/2), avCyl(0.6,0.6,14,0,80,-5,0x24352e,5,Math.PI/4), {g:new T.ConeGeometry(9,6,10,1,true), m:bwM(0,86,-17,1), c:0x2f5a48, fix:1}]), arms, Object.assign({key:'avarm', inkW:0.7, side:T.DoubleSide}, CAR_PAINT), 95); }
     avBatch(bwGeo('sph'), glob, glMat, 10); W.stats.avenue.lamps=glob.length; }
 
@@ -134599,6 +134826,8 @@ ${PPL_87}
       else if(kd<15.0){ float t=smoothstep(0.6,0.95,sin(uT*0.83+ph*17.0))*sin(uT*3.1); l=vec2(6.2,24.6); r=vec2(7.6-1.3*t,31.0-1.6*t); elZL=0.35; elZR=-0.2; gpL=0.6; gpR=0.8; lean-=0.07; dP=-0.42; dY=0.1; }
       // going over the sand with a finder of metal: the pole swings from side to side, the head is down
       else if(kd<16.0){ float q=sin(uT*1.35+ph*20.0); l=vec2(3.0,19.6); r=vec2(6.6,20.2); twist+=0.3*q*st; armZR=mix(armZR,0.2+0.24*q,st); elZR=0.1; gpR=0.95; ln=0.1; dP=0.4; dY=0.15; sway*=0.3; }
+      // looking up at the fireworks: the head back, and now and then an arm goes out to one of them, or both hands to the face (g_hours.js)
+      else if(kd>16.5){ float b=smoothstep(0.5,0.72,sin(uT*0.63+ph*37.0))*step(0.45,h1), m=smoothstep(0.55,0.75,sin(uT*0.47+ph*19.0+2.0))*step(h1,0.45); l=mix(mix(vec2(1.0,19.0),vec2(4.6,24.0),step(0.5,h2)),vec2(5.0,32.2),m); r=mix(l,vec2(7.2,37.0),b); elZL=0.3*max(step(0.5,h2),m); elZR=-0.3*max(step(0.5,h2),m)*(1.0-b); gpL=gpR=0.3; lean-=0.06*st; dP=-0.5+0.08*sin(uT*0.37+ph*23.0); dY=0.25; }
       // serving over a counter: the hands are busy at it, and now and then one of them goes out with what was asked for
       else { float b=smoothstep(0.45,0.7,sin(uT*0.7+ph*30.0)), w=sin(uT*5.2+ph*9.0)*(1.0-b); l=vec2(6.0+0.5*w,22.4+0.5*w); r=mix(vec2(6.0-0.5*w,22.4-0.4*w),vec2(11.4,26.2),b); elZL=0.35; elZR=-0.35; gpL=gpR=0.35; ln=0.1; dP=0.22*(1.0-b); dY=0.6; }
       if(kd>1.5 && (kd<3.5 || kd>4.5)){ lean+=ln*st; if(kd<2.5) bodyY-=0.5*st; if(pArm){ l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy); armL=mix(armL,l.x,st); elL=mix(elL,l.y,st); armR=mix(armR,r.x,st); elR=mix(elR,r.y,st); } } }
@@ -135222,6 +135451,7 @@ ${PPL_87}
     restBeach();   // (those who sit and lie: on their towels, on the seats, and clear of each other: g_rest.js)
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     walksCast();   // (what those who stand still are about: g_walks)
+    runCast();   // (who is out for a run, and when: g_hours.js)
     playCast();   // (who plays, and who stands in line: g_play)
     streetCast();   // (who waits at the stops, sits on a porch, carries the letters: g_street)
     netCast();   // (the net on the Ocean Pier, its men and who looks on: d9_records)
@@ -136133,7 +136363,7 @@ ${PPL_87}
     if(!TODAY()) return h; const S=SKY_WIN; let i=0; while(i<S.length-2 && h>=S[i+1][0]) i++; return lerp(S[i][1], S[i+1][1], (h-S[i][0])/(S[i+1][0]-S[i][0])); }
   function dayTick(dt){
     const eve=TODAY() ? 19.2 : Y29() || Y87() ? sunNoon()+sunHalf()+1.5 : 21.2, rate=(W.hour>=eve || W.hour<5.0) ? 1/11 : (W.hour>=(TODAY() ? 16.4 : eve-3.2) && W.hour<eve) ? 1/26 : 1/38;
-    W.hour=(W.hour+dt*rate*(W.timeStop?0:1))%24;
+    W.hour=(W.hour+dt*rate*(W.timeStop?0:FW.on?0.25:1))%24; hoursTick(dt);   // (slower while the fireworks last: g_hours.js)
     skyAt(skyHour(W.hour), _sky); if(OFFS()) sky29(_sky); wxSky(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
     sunDir(W.hour, _sd); SKYU.uSun.value.copy(_sd);
     SKYU.uZen.value.copy(_sky.zen).convertSRGBToLinear(); SKYU.uMid.value.copy(_sky.mid).convertSRGBToLinear(); SKYU.uHor.value.copy(_sky.hor).convertSRGBToLinear(); SKYU.uGlow.value.copy(_sky.glow).convertSRGBToLinear();
@@ -136156,9 +136386,6 @@ ${PPL_87}
     const bt=W.t*BAND.BPM/60, ph=bt%1, bar=Math.floor(bt/4)%4, still=wlRM();
     BW_U.uBeat.value.set(still?0:(0.05+0.025*(bar<1?1:0))*Math.exp(-ph*6.5)*Math.cos(ph*9.5), still?0:Math.cos(Math.PI*bt)*0.9, Math.floor(bt*2), bar);
     BW_U.uT.value=W.t;
-    // the night's fireworks off the Grand Pier's end
-    if(n>0.7 && !still && WX.rain<0.2 && WX.fog<0.5){ W.fwT=(W.fwT||0)-dt; if(W.fwT<=0){ W.fwT=R1(1.2,3.2); const p=PIER('grand'), c=PICK([0xff6a5a,0xffd060,0x80d0ff,0xb8ff9a,0xff9ad8,0xffffff]);
-      burst(p.x+R1(-300,300), R1(700,1100), p.z1+R1(100,500), c, 40, 160, 1.4, 14); if(W.au) sfxBoom(); } }
   }
   function dayNext(){ let i=HOURS.findIndex(h=>Math.abs(h-W.hour)<0.6); i=(i<0 ? HOURS.findIndex(h=>h>W.hour) : i+1)%HOURS.length; if(i<0) i=0; W.hour=HOURS[i]; toast(['Afternoon','Sunset','Night on the boards','Dawn'][i]); }
 
@@ -147837,6 +148064,247 @@ A-|There’s a window right there! It’s free!
 B|He says the phone’s right and the window’s wrong.
 C|Does it say where to eat?
 >|He missed a wedding over a good swell. It was his wedding.
+
+C,n:fire|Oh! Oh, that one! Did you see that one?
+A|I saw it. I felt it in my teeth.
+B+|It hung there so long. I forgot to breathe.
+C+|There’s another! Look! LOOK!
+>|I’ll be ninety and I’ll still say ooh.
+
+A,old,n:fire|That’s somebody’s whole pay envelope, going up in one bang.
+A|Two of them. I’ve been counting.
+B-|Couldn’t you just look at it?
+C|Best money anybody ever burned!
+>|All right. That red one was worth it.
+
+B,n:fire|Look at the faces, not the sky. Everybody turns into a child.
+A|Somebody has to watch the bags.
+B+|You’re missing the whole show for the people.
+C+|You’re right! Look at HIM! His mouth’s wide open!
+>|That’s the part I came for.
+
+A,87,n:fire|I can hear every car alarm in the garage.
+A|One of those is mine. I know that sound.
+B|It almost goes with it.
+C|It’s part of the show!
+>|Every dog in Ventnor is under a bed right now.
+
+B,cp,n:fire|You took my hand at the first bang.
+A|I was checking you were there.
+B+|I wasn’t going to mention it.
+C+|And I’m not giving it back!
+>|Good. There’s a big one coming.
+
+C,n:aft|That’s all? Nobody move. Maybe there’s one more.
+A|That was the finish. They always end it like that.
+B|I like this bit. When the smoke goes by.
+C|One more! ONE MORE!
+>|My ears are still clapping.
+
+B,n:aft|Now it’s so dark. I never notice how dark, until it’s over.
+A+|Mind your step. Give me your arm.
+B+|And you can hear the water again. It was there the whole time.
+C|So let’s find some light! Who’s hungry?
+>|Give me a minute. I’m still seeing green.
+
+A,n:shut,boards|They’re shutting. I said we should have gone in first.
+A|You did say it. You said it at dinner, too.
+B|It’ll be there tomorrow. So will we.
+C|Run! There’s still a light on!
+>|They saw me coming, and they locked it.
+
+B,n:shut,boards|I like it when the shops go dark, one after another. Like somebody turning down a bed.
+A|I like it when they’re open. I needed thread.
+B+|Then it’s just the lamps, and us, and the sea.
+C|You’re making me sleepy! The night’s young!
+>|Let it be young. I’m going to walk slowly.
+
+C,old,n:shut,boards|Quick, before he pulls the shade! I promised my sister taffy!
+A-|You’ve had all day to buy your sister taffy.
+B|She’ll forgive you. She always has.
+C+|I’ll hold the door! You do the talking!
+>|If he shuts, I’m telling her you ate it.
+
+A,87,n:shut,boards|Hear that? That’s the gates coming down. That’s what this town sounds like at night.
+A|My father never had a gate. He had a broom and a temper.
+B|It always makes me walk a little faster.
+C|The casino doesn’t have a gate! It never shuts!
+>|No, and it doesn’t have a clock, either.
+
+B,nw,n:shut,boards|She’s counting the drawer. It didn’t take her long.
+A|Two customers since lunch. I was one of them.
+B|Did you see? She waved at us.
+C|So we come back tomorrow, and we buy the big one.
+>|Tomorrow, then. I’ll bring my sister-in-law. She buys things.
+
+C,32,n:shut|They give away what’s left of the rolls when they close. If you’re nice about it.
+A|Nobody should have to be nice for a roll. He’s just a decent man.
+B|He puts them in a bag, so it looks like you bought them.
+C+|I’m always nice! Watch me be nice!
+>|Take two. There’s a family on our landing.
+
+B,n:lamps|There. The lamps just came on. I always try to catch it.
+A|There’s a man with a switch somewhere. That’s all it is.
+B+|I saw the last one. It thinks about it first.
+C+|I missed it! Make them do it again!
+>|Tomorrow, then. I’ll keep my eye on that one by the steps.
+
+C,n:lamps,boards|Now it’s starting! Look at it! The whole place lights up!
+A|I hope somebody else pays the bill.
+B|It’s like a ship that never leaves.
+C+|Left or right? Don’t think! Left!
+>|Nobody ever went home early from this.
+
+A,old,n:lamps|When I was small there was a fellow with a ladder who lit every one on our street by hand.
+A|And knew every front door, I expect.
+B+|I used to follow ours. He’d let me carry the rag.
+C|And now it’s just, click! I like click!
+>|He’d tip his hat to the last one. Every night.
+
+A,nw,n:lamps|One in every six of those lights is dead. I counted.
+A|I called the city about it. I was number thirty-one.
+B|The ones that are left are pretty, though.
+C|So it’s mostly romantic! We can work with that!
+>|I’ll call, too. I’ll be thirty-two.
+
+B,n:late|One window still lit, all the way up there. I wonder who it is.
+A|Somebody with a bill to pay.
+B+|Somebody like us, looking down at somebody like us.
+C|Wave! Everybody wave!
+>|It went out. ...I think they saw us.
+
+C,n:late|What time is it? No, don’t tell me. Don’t tell me!
+A-|It’s so late that it’s early.
+B|I can hear the clock in my head. It’s tutting.
+C+|It’s still yesterday! I decided!
+>|I’ll pay for this at nine. I know it, and I don’t care.
+
+A,wk,n:late|I start at six. I don’t know why I’m still standing here.
+A|Because if you lie down now you’ll never get up.
+B|Because it’s quiet. It’s the one hour nobody wants anything.
+C|Because I’m good company!
+>|All right. Five more minutes. Then I’m a wreck.
+
+B,n:dawn|This is the best of it. Before anybody’s used it.
+A|It’s clean, too. You can see they swept.
+B+|It’s like being let in early.
+C|I’ve never been up this early! Is it always here?
+>|By noon you’d never know it had been like this.
+
+A,old,n:dawn|There’s the milk, and there’s the paper, and I’m still in last night’s shoes.
+A-|Your mother would have something to say.
+B|You look like the end of a very good story.
+C+|Then it still counts as last night!
+>|Walk on the outside of me. The milkman knows my mother.
+
+C,md,n:runs|They’re running! On purpose! At this hour!
+A|Doctor’s orders, I’d bet. I got the same orders.
+B|I like the sound of it. The feet on the boards.
+C+|Let’s run! Just to the lamp! Okay. Okay, that’s enough.
+>|I ran for a bus in March. I’m still tired.
+
+B,n:dawn,dry,boards|Here it comes. Don’t talk. Here it comes.
+A|Right on time.
+B+|...I always think it won’t, and then it does.
+C|It’s so BIG! Why is it so big?
+>|It does that every day, and we sleep through it.
+
+C,n:dog|Hello! Hello, you! Who’s that? Who’s a good dog?
+A|It isn’t even looking at you. It’s working.
+B+|It knows. Look at that tail.
+C+|Ask if we can pet it! You ask!
+>|Best conversation I’ve had all day.
+
+A,n:dog|That dog has better manners than my brother-in-law.
+A|It walks better, too.
+B|Dogs just listen. That’s the whole secret.
+C+|Does your brother-in-law sit?
+>|He sits. He sits in my chair.
+
+B,old,n:dog|We had one like that. He used to wait for the streetcar with me.
+A|Mine bit the iceman. Twice. Same iceman.
+B+|What was his name?
+C|A dog that took the trolley! Did he pay?
+>B|Biscuit. He’d see me off, and walk home by himself.
+>|He’d see me off, and walk home by himself.
+
+A,nw,n:dog|That dog’s coat cost more than mine. I can tell from here.
+A|Mine came from a bin by the register.
+B|He looks warm. Somebody thought about him.
+C+|What if it had pockets? What would a dog keep in pockets?
+>|I’d wear it. If it came in large, I’d wear it.
+
+C,nw,n:dog,boards|They can’t come up here in the summer, you know. So in the winter it’s all theirs.
+A|It’s in the rules. I read the sign.
+B+|No wonder they look so pleased.
+C|So January is DOG month!
+>|Everybody ought to get one month.
+
+A,old,town,dark|Those headlamps! Coming at you like two moons.
+A|They ought to dim them. Some do.
+B|I rather like it. The whole wall lights up, and then it’s gone.
+C+|Wave him down! Maybe he’ll give us a ride!
+>|I can’t see a thing now. Hold on to me.
+
+B,town,dark|I can’t help it. I look in every lit window.
+A|Everybody does. Nobody says so.
+B+|That one’s got a piano. And that one’s only got a chair.
+C|They’re having cake! In there! Look!
+>|I don’t want what they have. I just like that they have it.
+
+A,87,town,dark|Every one of those blue windows is watching the same show.
+A|I know how it ends, too. My sister told me.
+B|All those people, laughing at the same second. And nobody knows it.
+C+|What’s on? Can you see what’s on?
+>|And we’re out here watching them watch it.
+
+C,nw,town,dark|All those blue windows. I’m three shows behind! Don’t tell me anything!
+A|They’re all watching something different now. Nobody can tell you anything.
+B|We used to all laugh at the same time.
+C|I never even finished the last one!
+>|Remember when we had to wait a whole week?
+
+B,nw,town,cold|I love it when the street steams. It looks like it’s breathing.
+A|That’s a leak. Somebody’s paying for that.
+B|I stood over one for a whole red light once. Heaven.
+C|Walk through it! Like a movie star! Do the collar!
+>|I’m standing in it till the light changes.
+
+A,wk,noon,boards|Ten minutes left on my lunch, and I’ve spent five of them on that bird.
+A-|And you haven’t eaten a thing.
+B|That’s what lunch is for.
+C+|What’s it doing? What did it do?
+>|Nothing. It’s just better at it than I am.
+
+B,am,boards|They just hosed it down. It smells like wet wood and coffee.
+A|Watch your shoes. That side’s still wet.
+B+|If they bottled that, I’d wear it.
+C|Coffee! Where? Which way?
+>|Every place has one hour when it’s itself. This is that one.
+
+C,eve,boards,cp|Let’s pick which window’s ours. If we lived here. Go on, pick!
+A|Third floor. You don’t carry groceries past three.
+B+|That one, on the end. You’d hear the water all night.
+C|The top! The very top! With the flag!
+>|Fine. But I get the side with the sea.
+
+A,eve,kn|Mother would have had us home by now.
+A|She’d have had us home an hour ago.
+B|She’d say it, and then she’d stay.
+C+|She’s not here! We’re grown! Who wants ice cream?
+>|I still look over my shoulder when the lamps come on.
+
+B,nt,pl|Tell me something you’d only say this late.
+A|I don’t like half the people I eat lunch with.
+B+|I think I’m happy. I didn’t want to jinx it.
+C|I’ve never once finished a crossword!
+>|It’s safe with me. Nobody’d believe it in the morning anyway.
+
+A,87,n:late,boards|There’s no clocks in there. I walked out, and it was tomorrow.
+A|That’s no accident. Somebody thought about that.
+B|I always look for a window. There aren’t any of those, either.
+C+|So did you win? Tomorrow, did you win?
+>|I’m up one free breakfast, and I’m missing a Tuesday.
 `;
   // ---------- WHAT THE OTHER BIRDS SAY: the pigeons of the boards, the Don's table, the crew and the skuas ----------
   // A piece is {y, w, l}: y the years it belongs to ('27' '29' '87' '26', none: any), w what the sky or the sea must be doing
@@ -148120,6 +148588,7 @@ C|Does it say where to eat?
     if(W.planeAt && Math.hypot(W.planeAt[0]-x,W.planeAt[2]-z)<1500) out.push('plane');
     if(W.liner && Math.abs(W.liner.x-x)<2600) out.push('liner');
     if(W.night>0.7 && !wlRM() && W.fwT!=null && WX.rain<0.2 && WX.fog<0.5) out.push('fire');
+    hoursNear(x, z, out);   // (the lamps coming on, the shops shutting, a dog, somebody out for a run: g_hours.js)
     if(W.news29 && CRASH()) out.push('news');
     if(W.hall29) at(W.hall29,1100,'hall'); if(W.site27) at(W.site27,900,'site');
     if(NOW() && z<300 && z>-80) out.push('casino');
@@ -149404,7 +149873,7 @@ C|Does it say where to eat?
     return p; }
   // (in the wet, those who brought an umbrella stay out under it, short of a storm; it is the others who go in)
   function townBoards(snap){ const T=TOWN, sh={}, wet=WX.rain>0.15, storm=WX.kind==='storm';
-    for(const r of T.boards){ if(r.wk){ r.tw=false; continue; } const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
+    for(const r of T.boards){ if(r.wk){ r.tw=false; continue; } if(r.jog){ const o=runOut(r)<0.5; if(o!==!!r.away){ if(snap){ r.away=o; r.tw=false; townShade(r,!o); } else r.tw=true; } else r.tw=false; continue; } const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
       if(want===r.away){ r.tw=false; continue; }
       if(snap){ r.away=want; r.tw=false; townShade(r, !want); } else r.tw=true; } }
   // (e_people.js, as it draws: this one is out of the picture and is due to come or go)
@@ -149641,13 +150110,13 @@ C|Does it say where to eat?
     for(let i=K.on.length-1;i>=0;i--){ const q=K.on[i], k=q.wk; if(!k) { K.on.splice(i,1); continue; }
       if(k.held){ if(q.act && W.t<q.act.free) continue; k.held=false; if(k.sat) continue; const s=k.steps[k.i]; if(!s) walkNext(q); else if(s.re) s.re(q,s); else s.do(q,s); continue; }   // (no step yet: they had only just been told to leave the line, and were called away. It stopped the town, 28 December 2026)
       if(W.t>=k.end) walkNext(q); }
-    for(const d of W.doors||[]){ if(d.want!==d.o || d.want){ let want=d.hook||0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
+    for(const d of W.doors||[]){ if(d.want!==d.o || d.want || d.hook){ let want=d.hook && bayNo(d.x)<HRS.acwHrs.value.y+0.02 ? 1 : 0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
     walkProps(dt);
-    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()-playOwn()-streetOwn()<WALK_MAX()) walkLook(); }
+    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()-playOwn()-streetOwn()-fireOwn()<WALK_MAX()) walkLook(); }
   // ---- who sets out, and on what ----
   function walkSeats(){ const S=WK.seat=[]; if(!W.benches) return; const z0=W.benchBack?-2:2; for(const [bx,bz] of W.benches) for(const dx of [-11,11]){ const x=bx+dx, z=bz+z0; if(PPL.rec.some(r=>r.where==='bench' && Math.abs(r.x-x)<6 && Math.abs(r.z-z)<8)) continue; S.push({x, z, hd:W.benchBack?Math.PI:0, q:null}); } }
-  const walkCan=q=>q.gA && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && !q.phone && mindFree(q) && !(q.act && W.t<actHome(q.act)) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
-  function walkLook(){ const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, wet=WX.rain>0.2, h=W.hour, open=h>8 && h<(TODAY()?20.5:22.5), list=attention.around(cx,cz), n=list.length; if(!n) return; const k0=Math.floor(Math.random()*n);
+  const walkCan=(q,ph)=>q.gA && !q.jog && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && (ph===true || !q.phone) && mindFree(q) && !(q.act && W.t<actHome(q.act)) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
+  function walkLook(){ const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, wet=WX.rain>0.2, h=W.hour, open=shopOpenNow(), list=attention.around(cx,cz), n=list.length; if(!n) return; const k0=Math.floor(Math.random()*n);
     for(let c=0;c<Math.min(n,90);c++){ const q=list[(k0+c)%n]; if(!walkCan(q)) continue; const kid=q.kind==='kid'||q.kind==='nkid';
       if(q.where==='bw' && q.L>140 && !kid){ pplPos(q,_wp); const x=_wp.x, z=_wp.z, dx=Math.sin(_wp.hd), d=Math.hypot(x-cx,z-cz); if(d>620 || Math.abs(dx)<0.98 || tramPart(x,z)!==z) continue;
         if(!wet && Math.random()<0.3 && walkMeet(q,x,z,Math.sign(dx))) return;
@@ -149761,7 +150230,7 @@ C|Does it say where to eat?
       frame.push({x, y:Y, z:-14, s:1, c}); hole.push({x, y:Y, z:-13.3, s:25, sy:47, sz:0.6, c:0x17131a}); step.push({x, y:MAP.TOWN_Y, z:-7, s:34, sy:4.05, sz:14, c:old?0xb8a88c:0xa8a49c}); leaf.push(Object.assign({s:1, c}, walkDoorAt(d))); }
     if(!leaf.length) return; const g=(L)=>bwMerge(L.map(q=>({g:new T.BoxGeometry(q[3],q[4],q[5]), m:bwM(q[0],q[1],q[2],1), c:q[6]}))), WHT=0xffffff, GL=old?0x56646e:0x6a8694, BR=old?0xd8a848:0xe8e8ec;
     batch(g([[-13.6,25,1.4,2.6,50,3.4,WHT],[13.6,25,1.4,2.6,50,3.4,WHT],[0,49.4,1.6,30.4,3.2,4,WHT]]), frame, {key:'shopdoorf'});
-    batch(bwGeo('box'), hole, {key:'shopdoorh', ink:false, frag:'{ diffuseColor.rgb=mix(diffuseColor.rgb*(1.0+0.9*smoothstep(36.0,80.0,vSW.y)), vec3(1.25,0.86,0.42)*(0.75+0.4*smoothstep(36.0,84.0,vSW.y)), smoothstep(0.25,0.7,uNight)); }'});
+    batch(bwGeo('box'), hole, {key:'shopdoorh', ink:false, uniforms:HRS, fdecl:HRS_GLSL, frag:'{ float op=step(acwBay(vSW.x),acwHrs.y); diffuseColor.rgb=mix(diffuseColor.rgb*(1.0+0.9*smoothstep(36.0,80.0,vSW.y)), vec3(1.25,0.86,0.42)*(0.75+0.4*smoothstep(36.0,84.0,vSW.y))*mix(0.07,1.0,op), smoothstep(0.25,0.7,uNight)); }'});
     batch(bwGeo('box'), step, {key:'shopdoors'});
     // (the leaf, from its hinge: stiles, rails, a panel below in the old ones, the glass, a handle and the plate behind it)
     const L=old ? [[1.6,23,0,3,46,1.6,WHT],[22.4,23,0,3,46,1.6,WHT],[12,44.4,0,18,3.2,1.6,WHT],[12,17.4,0,18,3,1.6,WHT],[12,8.6,0,18,15.4,1,0xd8d8d8],[12,2,0,18,4,1.6,WHT],[12,31,0,18,24.4,0.5,GL],[22.2,20.5,1.2,1.5,6,1,BR],[22.2,20.5,-1.2,1.5,6,1,BR]]
@@ -150337,16 +150806,18 @@ C|Does it say where to eat?
       for(let k=Math.floor(l.x0/70);k*70<l.x1;k++){ let P=[[Math.max(k*70+4.9,l.x0+3), Math.min(k*70+65.1,l.x1-3)]]; for(const d of D) P=P.flatMap(q=>d.x+16<q[0] || d.x-16>q[1] ? [q] : [[q[0],d.x-16],[d.x+16,q[1]]]);
         for(const [x0,x1] of P) if(x1-x0>=12) WDW.rows.push({x0, x1, x:(x0+x1)/2, y:Y+5.6, t:l.own ? 'SOUVENIRS' : l.t}); } }
     const g=new T.PlaneGeometry(1,1); for(let i=0;i<(lite?5:9);i++){ const cv=document.createElement('canvas'); cv.width=60*WDW.S; cv.height=2*49*WDW.S; const t=new T.CanvasTexture(cv); t.encoding=T.sRGBEncoding; t.wrapS=t.wrapT=T.ClampToEdgeWrapping; try{ t.anisotropy=Math.min(8, renderer.capabilities.getMaxAnisotropy()); }catch(_){} (W.d5tex=W.d5tex||[]).push(t);
-      const U={uOp:{value:0}, uWd:{value:new T.Vector4(0,0,60,0)}}, m=mat({key:'shopwin', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:'uniform float uOp; uniform vec4 uWd;\n',
+      const U={uOp:{value:0}, uWd:{value:new T.Vector4(0,0,60,0)}, acwHrs:HRS.acwHrs}, m=mat({key:'shopwin', map:t, cel:false, transparent:true, depthWrite:false, uniforms:U, fdecl:HRS_GLSL+'uniform float uOp; uniform vec4 uWd;\n',
         // (uWd: the left edge and the bottom of the glass, its width. The back of the window is 11 units in, what is in front 2: each is
         //  looked up where the line of sight meets it, so they pass each other as the bird goes by; past the back's edge is the side wall)
         frag:`{ vec2 q=vec2(vSW.x-uWd.x, vSW.y-uWd.y); vec3 d=vSW-cameraPosition; vec2 v=clamp(d.xy/max(0.05,-d.z),vec2(-2.6),vec2(2.6)); float wd=uWd.z;
           vec2 b=q+v*11.0, f=q+v*1.6; vec2 bc=clamp(b,vec2(0.25),vec2(wd-0.25,48.75)); vec3 c=mapTexelToLinear(texture2D(map, vec2(bc.x/60.0, 0.5+bc.y/98.0))).rgb;
           float side=max(max(-b.x,b.x-wd),max(-b.y,b.y-49.0)); if(side>0.0){ vec3 sw=mapTexelToLinear(texture2D(map, vec2(clamp(b.x,0.6,wd-0.6)/60.0, 0.5+0.97*0.5), 5.0)).rgb; c=sw*(b.y<0.0 ? 1.05 : 0.62); c=mix(c, vec3(0.06,0.04,0.06), 1.0-smoothstep(0.0,0.5,side)); }
           c*=0.74; vec2 fc=clamp(f,vec2(0.1),vec2(wd-0.1,48.9)); vec4 t=texture2D(map, vec2(fc.x/60.0, fc.y/98.0)); vec3 fr=mapTexelToLinear(vec4(t.rgb/max(t.a,0.02),1.0)).rgb; c=mix(c, fr, t.a);
-          float u=vSW.x, hv=vSW.y-(${MAP.TOWN_Y.toFixed(1)}), sl=fract((u*0.6+hv)/88.0), H1=bwH(vec2(floor(u/70.0),0.0)+floor(vSW.xz/900.0)*7.31), nt=smoothstep(0.25,0.8,uNight), lit=step(H1,0.58);
+          float u=vSW.x, hv=vSW.y-(${MAP.TOWN_Y.toFixed(1)}), sl=fract((u*0.6+hv)/88.0), H1=acwBay(u), nt=smoothstep(0.2,0.7,uNight), lit=1.0;
           vec3 day=c*0.97+vec3(0.1,0.12,0.15)*smoothstep(0.52,0.6,sl)*(1.0-smoothstep(0.7,0.78,sl));
-          diffuseColor.rgb=mix(day, mix(c*0.24, c*vec3(1.75,1.42,1.0)+vec3(0.05,0.035,0.015), lit), nt); diffuseColor.a=uOp; }`});
+          diffuseColor.rgb=mix(day, mix(c*0.24, c*vec3(1.75,1.42,1.0)+vec3(0.05,0.035,0.015), lit), nt);
+          if(acwShut(H1, hv-5.6, 49.0)>0.5) diffuseColor.rgb=acwShutCol(H1, (fract(u/70.0)-0.5)*70.0, hv-5.6);   // (shut: the blind, or the gate)
+          diffuseColor.a=uOp; }`});
       m.polygonOffset=true; m.polygonOffsetFactor=-2; m.polygonOffsetUnits=-2; const q=new T.Mesh(g,m); q.name='acw-shopwin'; q.visible=false; q.renderOrder=2; q.frustumCulled=false; add(q); WDW.pool.push({cv,t,U,q,r:null}); }
     W.anim.push(wdTick); }
   function wdTick(dt){ const D=WDW, P=D.pool, cp=camera.position; if(!P.length) return; const far=r=>Math.hypot(Math.max(0,Math.abs(cp.x-r.x)-20), cp.y-r.y-24, cp.z+14);
@@ -150711,6 +151182,7 @@ C|Does it say where to eat?
     // a place comes up ahead: said there and then, if it has been quiet for a moment and it is a while since the last
     BT.look-=dt; if(BT.look<=0){ BT.look=0.5; if(W.t-BT.place>24 && W.t-BT.end>3.5 && !EV.q.length && !roadGuess() && !acSpeech.busy && !mindTalking()){ const x=placePick();
       if(x){ BT.place=W.t; BT.been.add(x[0].id); BT.n.place++; BT.t=Math.max(BT.t,7+5*Math.random()); birdsSay(x[0].L, {at:x[1]}); return; } } }
+    if(BT.look===0.5 && W.t-(BT.hrs||-99)>(W.fwT!=null ? 22 : 38) && W.t-BT.end>3 && !EV.q.length && !roadGuess() && (!acSpeech.busy && !mindTalking() || (BT.hw=(BT.hw||0)+0.5)>(W.fwT!=null ? 1.5 : 4))){ BT.hw=0; const h=hoursTalk(); if(h){ BT.hrs=W.t; BT.t=Math.max(BT.t,7+5*Math.random()); birdsSay(h.L); return; } }   // (the lamps, the fireworks, a dog: g_hours.js)
     BT.t-=dt; if(BT.t>0) return;
     // (they let whoever is speaking finish, up to a point)
     if((acSpeech.busy || mindTalking()) && BT.wait<3.2){ BT.wait+=dt; return; } BT.wait=0; BT.t=9+9*Math.random();
@@ -151294,7 +151766,7 @@ const acFocus=(()=>{
     rt:[null,null], front:0, band:-1, bd:new T.Vector3(), lastD:new T.Vector3(0,-1,0), age:0,
     mScene:null, mCam:null, mMat:null, el:0, bad:false };
   const SUNU={ acwL:{value:new T.Vector3(-0.42,0.62,0.66).normalize()}, acwSL:{value:new T.Vector3(0,1,0)}, acwCam:{value:new T.Vector3()}, acwShT:{value:null},
-    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)}, acwLampK:{value:new T.Vector4(0,0,0,0)} };
+    acwShW:{value:new T.Vector4(0,0,1,1)}, acwShK:{value:new T.Vector4(0,0,0,0)}, acwSnow:{value:new T.Vector4(0,1,0,0)}, acwLampK:{value:new T.Vector4(0,0,0,0)}, acwLampA:{value:new T.Vector4(0,0,0,0)}, acwFlash:FW.flash };
   const _sunL=new T.Vector3(), _sunM=new T.Vector3(), _sunV=new T.Vector3();
 
   // the sand's height (sandY, a_head.js) in a shader
@@ -151367,7 +151839,8 @@ const acFocus=(()=>{
   // (a globe, a lit window, a sign of bulbs) is left as it is. acwLampK: how far into night; the shops; the lamps; how dark the rest.
   const LAMP_GL=mild=>{ const A=MAP, f=v=>v.toFixed(1), Y=A.DECK_Y, R2='5600.0';
     const piers=PIERS.map(p=>`{ float dx=p.x-(${f(p.x)}); if(abs(dx)<${f(p.w/2+100)} && p.z<${f(p.z1)}){ float za=mod(p.z-(${f(A.BW_Z1+40)}),240.0)-120.0, zb=mod(p.z-(${f(A.BW_Z1+160)}),240.0)-120.0, xa=dx+${f(p.w/2-22)}, xb=dx-(${f(p.w/2-22)}); P+=exp(-(xa*xa+za*za)/${R2})+exp(-(xb*xb+zb*zb)/${R2}); } }`).join('\n      ');
-    return `uniform vec4 acwLampK;
+    const ax0=f(A.X0+1200);
+    return `uniform vec4 acwLampK, acwLampA, acwFlash;
   vec3 acwLampOn(vec3 c){ float n=acwLampK.x; if(n<0.004) return c;
     vec3 p=vSW; float L=0.0, P=0.0, deck=smoothstep(${f(Y-14)},${f(Y-4)},p.y), yk=1.0-smoothstep(${f(Y+70)},${f(Y+170)},p.y);
     if(yk>0.0 && p.z>-160.0 && p.z<3100.0 && p.x>${f(A.BW_X0-300)} && p.x<${f(A.BW_X1+300)}){
@@ -151377,16 +151850,24 @@ const acFocus=(()=>{
       if(p.z>${f(A.BW_Z1+30)}){
       ${piers}
         L+=acwLampK.z*P*deck; } }
-    float em=smoothstep(2.0,3.0,max(c.r,max(c.g,c.b))), l=clamp(L*yk,0.0,1.0), tz=smoothstep(-420.0,-160.0,p.z); l=l*l*(3.0-2.0*l);
+    // (behind the boards: the lamps of the three avenues, where d10_avenues.js stands them, and what the shop windows and lit doors throw on the
+    //  pavement and on whoever goes by. acwLampA: the later years' tall lamps or not; the windows; the lamps; one in six of them dead)
+    else if(p.z<-330.0 && p.z>-2110.0 && p.y<${f(A.TOWN_Y+230)}){ float i=p.z>-980.0 ? 0.0 : p.z>-1640.0 ? 1.0 : 2.0, zz=i<0.5 ? ${f(A.PACIFIC)} : i<1.5 ? ${f(A.ATLANTIC)} : ${f(A.ARCTIC)}, dz=p.z-zz, ad=abs(dz), h=p.y-${f(A.TOWN_Y)}; vec2 d; float R=3600.0, on=1.0;
+      if(ad<150.0){ if(acwLampA.x>0.5){ float k=floor(p.x/${f(AVN.LAMP)}), s=mod(k+i,2.0)<0.5 ? 1.0 : -1.0; d=vec2(p.x-(k+0.5)*${f(AVN.LAMP)},dz-s*23.0); R=6400.0; on=1.0-acwLampA.w*step(mod(k+i*3.0,6.0),0.5); }
+        else { float at=i>0.5 && i<1.5 ? 1.0 : 0.0, sp=mix(${f(AVN.LAMP)},260.0,at), k=floor((p.x-(${ax0})*at)/sp+0.5*at), s=at>0.5 ? sign(dz) : mod(k+i,2.0)<0.5 ? 1.0 : -1.0; d=vec2(p.x-(at>0.5 ? ${ax0}+k*sp : (k+0.5)*sp), dz-s*mix(71.0,54.0,at)); }
+        L=acwLampA.z*on*exp(-dot(d,d)/R)*(1.0-smoothstep(acwLampA.x>0.5 ? 165.0 : 80.0, acwLampA.x>0.5 ? 200.0 : 130.0, h));
+        L+=acwLampA.y*exp(-max(101.0-ad,0.0)/24.0)*step(ad,100.5)*(0.72+0.28*sin(p.x*0.0242)*sin(p.x*0.0071+1.3))*(1.0-smoothstep(55.0,95.0,h)); yk=1.0; } }
+    float em=smoothstep(2.0,3.0,max(c.r,max(c.g,c.b))), l=clamp(L*yk,0.0,1.0), tz=mix(0.9,1.0,smoothstep(-420.0,-160.0,p.z)); l=l*l*(3.0-2.0*l);
     vec3 dark=c*${mild ? 'vec3(0.74,0.78,0.92)' : 'mix(vec3(0.6,0.64,0.84),vec3(0.3,0.36,0.62),tz*acwLampK.w)'}, lit=c*${mild ? 'vec3(1.12,1.04,0.9)' : 'vec3(1.5,1.22,0.82)'};
-    return mix(c, mix(dark,lit,l), n*(1.0-em)); }\n`; };
+    vec3 o=mix(c, mix(dark,lit,l), n*(1.0-em)); if(acwFlash.w>0.01){ float fd=length(p.xz-vec2(${f(PIER('grand').x)},${f(PIER('grand').z1+300)})); o+=c*acwFlash.rgb*(0.75*exp(-fd/1500.0)*(1.0-em)); }   // (a shell going off over the sea: g_hours.js)
+    return o; }\n`; };
   // (mild: what the kit made itself, the two birds first of all, stays readable in the dark)
   // (the sea and the sky have their own night; and what is drawn over the picture is not a thing the lamps light)
   const LAMP_NOT=/(^|-)(sea$|surf|swirl|dumpswirl|sky|cloud|star|moon|wx|rain$|fog$|heat|pplsh|bub|cast|glow|globe|siglamp|ark-lit|ark-scr|screen|ledball|neon|bulb|sign$|nearsign|sframe)/;
   // the glow round each lamp's head: one soft point each, all of them in one go
-  function lampGlow(){ SUN.glow=null; if(!W.lamps || !W.lamps.length) return; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32);
+  function lampGlow(){ SUN.glow=null; if(!W.lamps || !W.lamps.length) return; const avn=W.lampsAv||[]; const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32);
     r.addColorStop(0,'rgba(255,240,204,1)'); r.addColorStop(0.14,'rgba(255,222,160,0.6)'); r.addColorStop(0.4,'rgba(255,204,128,0.2)'); r.addColorStop(1,'rgba(255,200,120,0)'); g.fillStyle=r; g.fillRect(0,0,64,64);
-    const geo=new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(W.lamps.flat(),3));
+    const geo=new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(W.lamps.concat(avn).flat(),3));
     // (its own small program: a halo neither swells past a size close by nor piles into a streak far down the boards; and it is drawn after the sky, which would paint over it)
     const P=new T.Points(geo, new T.ShaderMaterial({uniforms:{map:{value:new T.CanvasTexture(c)}, uOp:{value:0}, uScale:{value:400}}, transparent:true, blending:T.AdditiveBlending, depthWrite:false, fog:false,
       vertexShader:'uniform float uScale; varying float vA; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; float d=max(-mv.z,1.0); gl_PointSize=clamp(150.0*uScale/d, 3.0, 0.6*uScale); vA=1.0-0.8*smoothstep(500.0,2400.0,d); }',
@@ -151584,7 +152065,7 @@ const acFocus=(()=>{
     // (and never quite none by day: under a grey sky or in rain a thing still has its soft shadow. The steward, 31 December 2026:
     //  "there seem to be times where there was an umbrella or person shadow": there were, and times without; until then cloud took 85% of it and fog all)
     const day=sm(0.5,7,el)*(1-W.night), k=out ? Math.max(day*(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain), 0.34*day*(1-0.7*WX.fog)) : 0, a=Math.min(1, dt*1.5);
-    { const n=out ? sm(0.3,0.8,W.night) : 0; SUNU.acwLampK.value.set(n, TODAY() ? 0.3 : 0.6, TODAY() ? 0.75 : 1, 1); { const clear=(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain); SEAL.acwSeaK.value.set(PACE.lv>=2 ? 0 : n*(TODAY() ? 0.75 : 1), 1, out ? clear : 0, out ? sm(0.2,0.6,W.night)*clear : 0); } if(SUN.glow){ SUN.glow.visible=n>0.02; SUN.glow.material.uniforms.uOp.value=0.85*n; SUN.glow.material.uniforms.uScale.value=renderer.domElement.height/2; } }
+    { const n=out ? sm(0.3,0.8,W.night) : 0; const op=HRS.acwHrs.value.y; SUNU.acwLampK.value.set(n, (TODAY() ? 0.3 : 0.6)*(0.12+0.88*op), TODAY() ? 0.75 : 1, 1); SUNU.acwLampA.value.set(NOW() ? 1 : 0, (TODAY() ? 0.5 : 0.8)*(0.12+0.88*op), TODAY() ? 0.85 : 1, TODAY() ? 1 : 0); { const clear=(1-0.85*WX.gray)*(1-WX.fog)*(1-0.7*WX.rain); SEAL.acwSeaK.value.set(PACE.lv>=2 ? 0 : n*(TODAY() ? 0.75 : 1), 1, out ? clear : 0, out ? sm(0.2,0.6,W.night)*clear : 0); } if(SUN.glow){ SUN.glow.visible=n>0.02; SUN.glow.material.uniforms.uOp.value=0.85*n; SUN.glow.material.uniforms.uScale.value=renderer.domElement.height/2; } }
     SUN.ks+=(k-SUN.ks)*a; SUN.kc+=(k-SUN.kc)*a; if(!out){ SUN.ks=SUN.kc=0; }
     // the light on the faces: the sun's way, never lower than 12 degrees; the moon's by night; the kit's own lamp indoors
     const hl=Math.hypot(d.x,d.z)||1, e=Math.max(el,12)*Math.PI/180;
@@ -152571,6 +153052,7 @@ const acNoise=(()=>{
     buildInside(); yield;   // (the doors of the buildings you can go into: the rooms themselves are made the first time a bird walks in)
     if(FALL() && Y29()) build29(); else if(TODAY()){ buildWinter(); yield; buildWorn(); } yield;
     buildWalks(); yield;   // (shop doors, and what people hold: g_walks.js)
+    yield; buildHours();   // (the cars' lamps, the fireworks, the dogs, what stands on the steps: g_hours.js)
     buildNumbers();   // (and a number over each door: d9_records.js)
     }],['Showing everybody round', function*(){
     roomBuild(); yield; roomFit(); yield; streetEnds(); yield; attention.build();   // (everything stands: now everybody finds their way round it, g_room.js)

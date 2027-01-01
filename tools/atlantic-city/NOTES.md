@@ -13,6 +13,39 @@ Before: the ten browser tests with the body test on `573baa0`; `check-all.mjs` o
 all five years opened and played there, the voices, the racing game, and the two starts with the Don's story under way, without an error. The light on the water itself was not photographed on the site (the files are the same as the tested copy).
 Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027, later the same day (round thirty-nine; edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de`), live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
+## 2027-01-01, forty-first round: the town keeps hours (windows, shops, signs, car lights, fireworks), people who live by them, and talk about it (not live)
+
+His words: "Keep working on city details, npc behavioral patterns, and city lighting .  Keep working on dialogue between characters."
+
+What was wrong, seen in pictures first: by night every window in the town was lit, all in one flat yellow, at ten as at three in the morning; the shops never
+shut; the avenues behind the boards had lamps without any glow or light under them; cars drove dark; the fireworks went up small and all night long.
+
+- **Hours** (new file `g_hours.js`; one uniform, `HRS.acwHrs`, filled each picture from the clock). Each window has its own bedtime: most are lit in the
+  evening, a few at three, more again before work; each a slightly different warmth, some with a blind half down, some with somebody standing there, and in 1987
+  and 2027 some with a television's blue flicker. Shops shut one after another about the closing hour (1927, 1929 and 1932 about half past ten, 1987 eleven, the fall of 1929
+  ten, 2027 half past eight) and open in the morning one after another: a drawn blind in the old years, a roll-down gate later. Most painted signs go dark late; the ones with bulbs stay.
+  The same rule drives the far windows (`c_build.js`), the near ones (`g_windows.js`), the letters (`a2_letters.js`) and the doors (`g_walks.js`), so a shop is open or shut alike near and far.
+- **Light in the streets** (`g_sun.js`, `d10_avenues.js`): the avenues' lamps have halos and pools on the pavement like the boardwalk's; the shops throw light on the walk in front as long as they are
+  open; walls between lamps are darker, so the light shows. Cars have head lamps with a beam on the road, and tail lights that brighten when they slow (one drawing for all of them).
+- **The fireworks are a show** (`FW`): at about half past nine for ten minutes or so, bigger and higher, five kinds of shell and a finish, their light on the town and the sea; people
+  stop, turn and look up, some gasp, some clap at the end. Not in 2027; in 1929 on Saturdays only. The clock runs slower meanwhile.
+- **People by the clock.** A shopkeeper comes out, tries the lock and walks off; in the morning one comes and goes in. Joggers at dawn, and some before supper, in 1987 and 2027. Dogs on leads with
+  people walking in town (and in winter 2027 a coat on the dog); the dog sits when its person stops, and keeps to the side away from the road.
+- **On the steps** (`STEPS`): milk bottles and a tied bundle of papers outside the shops at dawn in the old years, a rolled paper in 1987, parcels in 2027; steam from the road grates in the winter of 2027.
+- **Talk.** 42 new conversations for people (`g_threads_lines.js`), tied to what is happening: the fireworks and just after, lamps coming on, shops shutting, the small hours, dawn, a dog, runners,
+  headlights, lit windows. 29 new exchanges for Tony and Vinny (`BANTER_HOURS`, `g_birds_lines.js`): said when the thing happens (`hoursTalk`), by year, none twice within a quarter of an
+  hour. All recorded with the same free voice maker: 476 takes, none of the old ones touched; seven of Tony's new lines are on his list of lines he blows up over.
+- **Cost.** Old page against new, drawn in software here: 793 and 811 ms (avenue, night), 1,022 and 1,026 (boards, night), 825 and 806 (high, night), 996 and 999 (boards, noon), 702 and 714 (dawn): the same, within the
+  noise. Not tried on an iPad.
+- **Went wrong on the way:** shop gates half down at noon (the share of open shops never quite reached all); no shopkeepers in 2027 (everybody there has a phone, and nobody with a phone was asked); no papers by the
+  boardwalk's shops (a dice roll that needs a person was asked of a place); the birds never got a word in on a full boardwalk (somebody is always talking: they now wait four seconds and then speak, as people do).
+- **Shouted words read out as letters, in the live game too.** Listening back to the new takes (a recogniser on all 476) found "It's so B.I.G.!". The speller reads many words of two or three letters in capitals as letters. 42 old takes had it:
+  "You didn't S.E.E. that!", "I've got another H.I.P.!", "out of the S.K.Y."; mostly what people shout when a bird hits them. They and the two new ones are recorded again, and `said` in `pack-scenes.py` now writes such words small (the birds were never affected).
+  Two punchlines of one word, "Fifty." and "Poker.", were misheard, and are a little longer now.
+- The new conversations of the old years are recorded in the accents of those years too (136 takes).
+- **Invented, and said so** in `HISTORY.md`, "The town's hours".
+- **Open:** dogs walk in town only, not yet on the boards, though in winter they may today; steam is faint by day; the closing hours are guesses; an iPad not tried.
+
 ## 2027-01-01, fortieth round: light on the water (lamps and lit windows by night, a road under the sun and the moon) (live)
 
 His words, with two pictures of the main site by night (the ship pier at 4:40 am, the domed hall's pier at 10:30 pm; lamps lit, the water plain dark):

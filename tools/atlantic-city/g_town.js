@@ -65,7 +65,7 @@
     return p; }
   // (in the wet, those who brought an umbrella stay out under it, short of a storm; it is the others who go in)
   function townBoards(snap){ const T=TOWN, sh={}, wet=WX.rain>0.15, storm=WX.kind==='storm';
-    for(const r of T.boards){ if(r.wk){ r.tw=false; continue; } const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
+    for(const r of T.boards){ if(r.wk){ r.tw=false; continue; } if(r.jog){ const o=runOut(r)<0.5; if(o!==!!r.away){ if(snap){ r.away=o; r.tw=false; townShade(r,!o); } else r.tw=true; } else r.tw=false; continue; } const k=r.where+(wet ? (r.umb && !storm ? 'u' : 'n') : ''), p=sh[k]!=null ? sh[k] : (sh[k]=townShare(r.where, wet ? (r.umb && !storm ? true : false) : undefined)), want=r.tu>p+(r.away ? -0.03 : 0.03) ? true : r.tu<p-(r.away ? 0.03 : -0.03) ? false : r.away;
       if(want===r.away){ r.tw=false; continue; }
       if(snap){ r.away=want; r.tw=false; townShade(r, !want); } else r.tw=true; } }
   // (e_people.js, as it draws: this one is out of the picture and is due to come or go)

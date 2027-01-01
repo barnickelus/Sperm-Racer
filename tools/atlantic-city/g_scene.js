@@ -141,6 +141,7 @@
     if(W.planeAt && Math.hypot(W.planeAt[0]-x,W.planeAt[2]-z)<1500) out.push('plane');
     if(W.liner && Math.abs(W.liner.x-x)<2600) out.push('liner');
     if(W.night>0.7 && !wlRM() && W.fwT!=null && WX.rain<0.2 && WX.fog<0.5) out.push('fire');
+    hoursNear(x, z, out);   // (the lamps coming on, the shops shutting, a dog, somebody out for a run: g_hours.js)
     if(W.news29 && CRASH()) out.push('news');
     if(W.hall29) at(W.hall29,1100,'hall'); if(W.site27) at(W.site27,900,'site');
     if(NOW() && z<300 && z>-80) out.push('casino');

@@ -153,6 +153,40 @@
     {id:'wNice',  at:['nice'], L:[['v','Nice day.'],['t','What’s wrong?'],['v','Nothin’. That’s what worries me.']]},
     {id:'wNice2', at:['nice'], L:[['t','Sun, breeze, free food everywhere. We got it made, Vin.'],['v','Give it an hour.']]} ];
 
+  // ---------- the town's hours: what is happening this minute (g_hours.js), said as it happens ----------
+  // at: what has to be going on: fire (the fireworks), aft (they are just over), lamps (the lights coming on), shut (the shops closing), late (the small
+  // hours), dawn, dog (somebody near has one), runs (somebody near is out for a run), dark (on the avenues by night), parcel, steam; y: only in these years
+  const BANTER_HOURS=[
+    {id:'hFire1', at:'fire', L:[['t','HOLY! What was THAT?'],['v','Fireworks, Tony.'],['t','I knew that. I was checkin’ if YOU knew that.']]},
+    {id:'hFire2', at:'fire', L:[['v','They blow up money, and everybody looks up.'],['t','That’s the whole town, Vin. That’s the business plan.']]},
+    {id:'hFire3', at:'fire', L:[['t','That one looked like my hair.'],['v','That one was on fire.'],['t','So’s my hair.']]},
+    {id:'hFire4', at:'fire', L:[['v','I like the gold ones. They come down slow.'],['t','You like anything that’s givin’ up.'],['v','I relate.']]},
+    {id:'hFire5', at:'fire', L:[['t','That’s our ROAD up there, Vin! They’re shootin’ at our road!'],['v','So we stay low. I’ve stayed low my whole life.']]},
+    {id:'hFire6', at:'fire', y:'27 29', L:[['t','Sixty years, and it’s the same fireworks. Nothin’ new.'],['v','Same crowd, too. Same mouths hangin’ open.']]},
+    {id:'hAft1', at:'aft', L:[['t','That’s IT? I was just gettin’ comfortable!'],['v','Every good thing I ever had went like that. Boom, and then nobody can find the car.']]},
+    {id:'hAft2', at:'aft', L:[['v','You hear that? How quiet it got?'],['t','My ears are ringin’. I think it’s money.']]},
+    {id:'hLamp1', at:'lamps', L:[['v','Here come the lights. One at a time. Somebody’s home.'],['t','That’s nice, Vin. That’s actually nice.'],['v','Nobody we know.']]},
+    {id:'hLamp2', at:'lamps', L:[['t','This is my hour. In this light I look EXPENSIVE.'],['v','In this light everybody looks expensive. That’s what it’s for.']]},
+    {id:'hLamp3', at:'lamps', L:[['t','Every window’s a guy with a light bulb, Vin. So who’s sellin’ the bulbs?'],['v','Don’t.'],['t','I’m just askin’ who sells the bulbs!']]},
+    {id:'hCars', at:'dark', y:'27 29 32', L:[['v','Every car’s got two little candles on the front.'],['t','Back home one guy’s high beams could wake up Delaware.'],['v','I miss Delaware bein’ mad at us.']]},
+    {id:'hShut1', at:'shut', L:[['v','They’re closin’ up. Look at that. Checkin’ the lock.'],['t','That’s somebody who’s got somethin’.'],['v','I never had a thing worth lockin’.']]},
+    {id:'hShut2', at:'shut', L:[['t','Closin’ time’s when they throw out the GOOD stuff. That’s not garbage. That’s dessert.'],['v','It’s both. That’s my whole diet.']]},
+    {id:'hShut3', at:'shut', y:'nw', L:[['t','It’s not even nine o’clock! Who closes before nine?'],['v','Somebody with nobody comin’ in.'],['t','...Yeah. Okay. That one got me.']]},
+    {id:'hShut4', at:'shut', y:'27 29 32', L:[['v','They just pull a shade down. Like the store’s takin’ a nap.'],['t','Back home it’s a steel gate.'],['v','Back home it needs one.']]},
+    {id:'hLate1', at:'late', L:[['v','Middle of the night, and there’s one window on.'],['t','That’s a poker game.'],['v','Or a baby.'],['t','So somebody’s losin’ either way.']]},
+    {id:'hLate2', at:'late', L:[['t','City that never sleeps, my tail feathers. It’s out COLD.'],['v','Let it sleep. It’s had a day.']]},
+    {id:'hDawn1', at:'dawn', L:[['t','What is this? What TIME is this? The sun’s not even dressed!'],['v','It’s mornin’. Some of us never went to bed.'],['t','What were you doin’?'],['v','Worryin’. I had a full schedule.']]},
+    {id:'hDawn2', at:'dawn', y:'27 29 32', L:[['t','They leave MILK outside. In glass! And nobody takes it!'],['v','It’s a different world.'],['t','It’s BREAKFAST, Vin!']]},
+    {id:'hDawn3', at:'dawn', y:'87', L:[['v','Somebody throws the paper, somebody picks it up. Every single day.'],['t','And?'],['v','And nothin’. I like when a thing works.']]},
+    {id:'hBox', at:'parcel', y:'nw', L:[['t','There’s boxes just SITTIN’ on the steps. All over town! What’s in ’em?'],['v','Somethin’ they forgot they wanted.']]},
+    {id:'hSteam', at:'steam', y:'nw', L:[['t','The street’s smokin’, Vin. The STREET.'],['v','It’s steam. The pipes are warm, and we’re not.'],['t','So we sit on the pipe. See that? Ideas.']]},
+    {id:'hDog1', at:'dog', L:[['v','That dog’s takin’ somebody for a walk.'],['t','One of ’em’s in charge, and it’s not the one in shoes.']]},
+    {id:'hDog2', at:'dog', L:[['t','Don’t look at the dog. Don’t look at the dog. It LOOKED at me, Vin!'],['v','You looked at the dog.']]},
+    {id:'hDog3', at:'dog', L:[['v','Free food, a warm bed, and somebody picks up after you.'],['t','Yeah, but you gotta wear a rope.'],['v','I’ve said yes to worse.']]},
+    {id:'hDog4', at:'dog', y:'nw', L:[['t','That dog’s wearin’ a COAT. I don’t got a coat!'],['v','Somebody loves that dog, Tony.'],['t','...You didn’t have to say it like that.']]},
+    {id:'hRun1', at:'runs', y:'87', L:[['t','What are they runnin’ from?'],['v','Turnin’ fifty.'],['t','Did they make it?']]},
+    {id:'hRun2', at:'runs', y:'nw', L:[['t','Forty years, and they’re STILL runnin’! Did nobody tell ’em?'],['v','That’s a different person, Tony.'],['t','Same face! Look at the face!']]} ];
+
   // ---------- banter: a short exchange, now and then ----------
   // each: an id, a weight from the moment (0: not now), and the lines ('t' Tony, 'v' Vinny). BANTER_ANY goes anywhere.
   const BANTER_ANY=[

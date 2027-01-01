@@ -791,6 +791,8 @@
       else if(kd<15.0){ float t=smoothstep(0.6,0.95,sin(uT*0.83+ph*17.0))*sin(uT*3.1); l=vec2(6.2,24.6); r=vec2(7.6-1.3*t,31.0-1.6*t); elZL=0.35; elZR=-0.2; gpL=0.6; gpR=0.8; lean-=0.07; dP=-0.42; dY=0.1; }
       // going over the sand with a finder of metal: the pole swings from side to side, the head is down
       else if(kd<16.0){ float q=sin(uT*1.35+ph*20.0); l=vec2(3.0,19.6); r=vec2(6.6,20.2); twist+=0.3*q*st; armZR=mix(armZR,0.2+0.24*q,st); elZR=0.1; gpR=0.95; ln=0.1; dP=0.4; dY=0.15; sway*=0.3; }
+      // looking up at the fireworks: the head back, and now and then an arm goes out to one of them, or both hands to the face (g_hours.js)
+      else if(kd>16.5){ float b=smoothstep(0.5,0.72,sin(uT*0.63+ph*37.0))*step(0.45,h1), m=smoothstep(0.55,0.75,sin(uT*0.47+ph*19.0+2.0))*step(h1,0.45); l=mix(mix(vec2(1.0,19.0),vec2(4.6,24.0),step(0.5,h2)),vec2(5.0,32.2),m); r=mix(l,vec2(7.2,37.0),b); elZL=0.3*max(step(0.5,h2),m); elZR=-0.3*max(step(0.5,h2),m)*(1.0-b); gpL=gpR=0.3; lean-=0.06*st; dP=-0.5+0.08*sin(uT*0.37+ph*23.0); dY=0.25; }
       // serving over a counter: the hands are busy at it, and now and then one of them goes out with what was asked for
       else { float b=smoothstep(0.45,0.7,sin(uT*0.7+ph*30.0)), w=sin(uT*5.2+ph*9.0)*(1.0-b); l=vec2(6.0+0.5*w,22.4+0.5*w); r=mix(vec2(6.0-0.5*w,22.4-0.4*w),vec2(11.4,26.2),b); elZL=0.35; elZR=-0.35; gpL=gpR=0.35; ln=0.1; dP=0.22*(1.0-b); dY=0.6; }
       if(kd>1.5 && (kd<3.5 || kd>4.5)){ lean+=ln*st; if(kd<2.5) bodyY-=0.5*st; if(pArm){ l=acwReach(l.x,l.y,lean,hy); r=acwReach(r.x,r.y,lean,hy); armL=mix(armL,l.x,st); elL=mix(elL,l.y,st); armR=mix(armR,r.x,st); elR=mix(elR,r.y,st); } } }
@@ -1414,6 +1416,7 @@
     restBeach();   // (those who sit and lie: on their towels, on the seats, and clear of each other: g_rest.js)
     sceneCompany();   // (who is with whom: couples, friends and families fall in together: g_scene)
     walksCast();   // (what those who stand still are about: g_walks)
+    runCast();   // (who is out for a run, and when: g_hours.js)
     playCast();   // (who plays, and who stands in line: g_play)
     streetCast();   // (who waits at the stops, sits on a porch, carries the letters: g_street)
     netCast();   // (the net on the Ocean Pier, its men and who looks on: d9_records)

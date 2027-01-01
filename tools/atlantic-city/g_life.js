@@ -74,7 +74,7 @@
     if(!TODAY()) return h; const S=SKY_WIN; let i=0; while(i<S.length-2 && h>=S[i+1][0]) i++; return lerp(S[i][1], S[i+1][1], (h-S[i][0])/(S[i+1][0]-S[i][0])); }
   function dayTick(dt){
     const eve=TODAY() ? 19.2 : Y29() || Y87() ? sunNoon()+sunHalf()+1.5 : 21.2, rate=(W.hour>=eve || W.hour<5.0) ? 1/11 : (W.hour>=(TODAY() ? 16.4 : eve-3.2) && W.hour<eve) ? 1/26 : 1/38;
-    W.hour=(W.hour+dt*rate*(W.timeStop?0:1))%24;
+    W.hour=(W.hour+dt*rate*(W.timeStop?0:FW.on?0.25:1))%24; hoursTick(dt);   // (slower while the fireworks last: g_hours.js)
     skyAt(skyHour(W.hour), _sky); if(OFFS()) sky29(_sky); wxSky(_sky); const n=_sky.night; W.night=n; BW_U.uNight.value=n;
     sunDir(W.hour, _sd); SKYU.uSun.value.copy(_sd);
     SKYU.uZen.value.copy(_sky.zen).convertSRGBToLinear(); SKYU.uMid.value.copy(_sky.mid).convertSRGBToLinear(); SKYU.uHor.value.copy(_sky.hor).convertSRGBToLinear(); SKYU.uGlow.value.copy(_sky.glow).convertSRGBToLinear();
@@ -97,9 +97,6 @@
     const bt=W.t*BAND.BPM/60, ph=bt%1, bar=Math.floor(bt/4)%4, still=wlRM();
     BW_U.uBeat.value.set(still?0:(0.05+0.025*(bar<1?1:0))*Math.exp(-ph*6.5)*Math.cos(ph*9.5), still?0:Math.cos(Math.PI*bt)*0.9, Math.floor(bt*2), bar);
     BW_U.uT.value=W.t;
-    // the night's fireworks off the Grand Pier's end
-    if(n>0.7 && !still && WX.rain<0.2 && WX.fog<0.5){ W.fwT=(W.fwT||0)-dt; if(W.fwT<=0){ W.fwT=R1(1.2,3.2); const p=PIER('grand'), c=PICK([0xff6a5a,0xffd060,0x80d0ff,0xb8ff9a,0xff9ad8,0xffffff]);
-      burst(p.x+R1(-300,300), R1(700,1100), p.z1+R1(100,500), c, 40, 160, 1.4, 14); if(W.au) sfxBoom(); } }
   }
   function dayNext(){ let i=HOURS.findIndex(h=>Math.abs(h-W.hour)<0.6); i=(i<0 ? HOURS.findIndex(h=>h>W.hour) : i+1)%HOURS.length; if(i<0) i=0; W.hour=HOURS[i]; toast(['Afternoon','Sunset','Night on the boards','Dawn'][i]); }
 

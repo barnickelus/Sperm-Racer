@@ -47,13 +47,13 @@
     for(let i=K.on.length-1;i>=0;i--){ const q=K.on[i], k=q.wk; if(!k) { K.on.splice(i,1); continue; }
       if(k.held){ if(q.act && W.t<q.act.free) continue; k.held=false; if(k.sat) continue; const s=k.steps[k.i]; if(!s) walkNext(q); else if(s.re) s.re(q,s); else s.do(q,s); continue; }   // (no step yet: they had only just been told to leave the line, and were called away. It stopped the town, 28 December 2026)
       if(W.t>=k.end) walkNext(q); }
-    for(const d of W.doors||[]){ if(d.want!==d.o || d.want){ let want=d.hook||0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
+    for(const d of W.doors||[]){ if(d.want!==d.o || d.want || d.hook){ let want=d.hook && bayNo(d.x)<HRS.acwHrs.value.y+0.02 ? 1 : 0; for(const q of K.on) if(q.wk && q.wk.door===d && q.wk.at) want=1; d.want=want; if(d.o!==want){ d.o+=clamp(want-d.o,-dt*1.7,dt*2.6); walkDoorPut(d); } } }
     walkProps(dt);
-    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()-playOwn()-streetOwn()<WALK_MAX()) walkLook(); }
+    if((K.t-=dt)>0 || W.cover) return; K.t=0.45; if(K.on.length-walkHomers()-playOwn()-streetOwn()-fireOwn()<WALK_MAX()) walkLook(); }
   // ---- who sets out, and on what ----
   function walkSeats(){ const S=WK.seat=[]; if(!W.benches) return; const z0=W.benchBack?-2:2; for(const [bx,bz] of W.benches) for(const dx of [-11,11]){ const x=bx+dx, z=bz+z0; if(PPL.rec.some(r=>r.where==='bench' && Math.abs(r.x-x)<6 && Math.abs(r.z-z)<8)) continue; S.push({x, z, hd:W.benchBack?Math.PI:0, q:null}); } }
-  const walkCan=q=>q.gA && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && !q.phone && mindFree(q) && !(q.act && W.t<actHome(q.act)) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
-  function walkLook(){ const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, wet=WX.rain>0.2, h=W.hour, open=h>8 && h<(TODAY()?20.5:22.5), list=attention.around(cx,cz), n=list.length; if(!n) return; const k0=Math.floor(Math.random()*n);
+  const walkCan=(q,ph)=>q.gA && !q.jog && !q.wk && !q.away && !q.pl && !q.tw && !q.say && !(q.grp && q.grp.m) && (ph===true || !q.phone) && mindFree(q) && !(q.act && W.t<actHome(q.act)) && !(W.t-(q.wkT||-99)<40) && q.off[0]===0 && q.off[1]===0;
+  function walkLook(){ const E=camera.matrixWorld.elements, cx=E[12]-E[8]*150, cz=E[14]-E[10]*150, wet=WX.rain>0.2, h=W.hour, open=shopOpenNow(), list=attention.around(cx,cz), n=list.length; if(!n) return; const k0=Math.floor(Math.random()*n);
     for(let c=0;c<Math.min(n,90);c++){ const q=list[(k0+c)%n]; if(!walkCan(q)) continue; const kid=q.kind==='kid'||q.kind==='nkid';
       if(q.where==='bw' && q.L>140 && !kid){ pplPos(q,_wp); const x=_wp.x, z=_wp.z, dx=Math.sin(_wp.hd), d=Math.hypot(x-cx,z-cz); if(d>620 || Math.abs(dx)<0.98 || tramPart(x,z)!==z) continue;
         if(!wet && Math.random()<0.3 && walkMeet(q,x,z,Math.sign(dx))) return;
@@ -167,7 +167,7 @@
       frame.push({x, y:Y, z:-14, s:1, c}); hole.push({x, y:Y, z:-13.3, s:25, sy:47, sz:0.6, c:0x17131a}); step.push({x, y:MAP.TOWN_Y, z:-7, s:34, sy:4.05, sz:14, c:old?0xb8a88c:0xa8a49c}); leaf.push(Object.assign({s:1, c}, walkDoorAt(d))); }
     if(!leaf.length) return; const g=(L)=>bwMerge(L.map(q=>({g:new T.BoxGeometry(q[3],q[4],q[5]), m:bwM(q[0],q[1],q[2],1), c:q[6]}))), WHT=0xffffff, GL=old?0x56646e:0x6a8694, BR=old?0xd8a848:0xe8e8ec;
     batch(g([[-13.6,25,1.4,2.6,50,3.4,WHT],[13.6,25,1.4,2.6,50,3.4,WHT],[0,49.4,1.6,30.4,3.2,4,WHT]]), frame, {key:'shopdoorf'});
-    batch(bwGeo('box'), hole, {key:'shopdoorh', ink:false, frag:'{ diffuseColor.rgb=mix(diffuseColor.rgb*(1.0+0.9*smoothstep(36.0,80.0,vSW.y)), vec3(1.25,0.86,0.42)*(0.75+0.4*smoothstep(36.0,84.0,vSW.y)), smoothstep(0.25,0.7,uNight)); }'});
+    batch(bwGeo('box'), hole, {key:'shopdoorh', ink:false, uniforms:HRS, fdecl:HRS_GLSL, frag:'{ float op=step(acwBay(vSW.x),acwHrs.y); diffuseColor.rgb=mix(diffuseColor.rgb*(1.0+0.9*smoothstep(36.0,80.0,vSW.y)), vec3(1.25,0.86,0.42)*(0.75+0.4*smoothstep(36.0,84.0,vSW.y))*mix(0.07,1.0,op), smoothstep(0.25,0.7,uNight)); }'});
     batch(bwGeo('box'), step, {key:'shopdoors'});
     // (the leaf, from its hinge: stiles, rails, a panel below in the old ones, the glass, a handle and the plate behind it)
     const L=old ? [[1.6,23,0,3,46,1.6,WHT],[22.4,23,0,3,46,1.6,WHT],[12,44.4,0,18,3.2,1.6,WHT],[12,17.4,0,18,3,1.6,WHT],[12,8.6,0,18,15.4,1,0xd8d8d8],[12,2,0,18,4,1.6,WHT],[12,31,0,18,24.4,0.5,GL],[22.2,20.5,1.2,1.5,6,1,BR],[22.2,20.5,-1.2,1.5,6,1,BR]]

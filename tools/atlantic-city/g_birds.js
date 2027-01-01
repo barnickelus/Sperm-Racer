@@ -119,6 +119,7 @@
     // a place comes up ahead: said there and then, if it has been quiet for a moment and it is a while since the last
     BT.look-=dt; if(BT.look<=0){ BT.look=0.5; if(W.t-BT.place>24 && W.t-BT.end>3.5 && !EV.q.length && !roadGuess() && !acSpeech.busy && !mindTalking()){ const x=placePick();
       if(x){ BT.place=W.t; BT.been.add(x[0].id); BT.n.place++; BT.t=Math.max(BT.t,7+5*Math.random()); birdsSay(x[0].L, {at:x[1]}); return; } } }
+    if(BT.look===0.5 && W.t-(BT.hrs||-99)>(W.fwT!=null ? 22 : 38) && W.t-BT.end>3 && !EV.q.length && !roadGuess() && (!acSpeech.busy && !mindTalking() || (BT.hw=(BT.hw||0)+0.5)>(W.fwT!=null ? 1.5 : 4))){ BT.hw=0; const h=hoursTalk(); if(h){ BT.hrs=W.t; BT.t=Math.max(BT.t,7+5*Math.random()); birdsSay(h.L); return; } }   // (the lamps, the fireworks, a dog: g_hours.js)
     BT.t-=dt; if(BT.t>0) return;
     // (they let whoever is speaking finish, up to a point)
     if((acSpeech.busy || mindTalking()) && BT.wait<3.2){ BT.wait+=dt; return; } BT.wait=0; BT.t=9+9*Math.random();

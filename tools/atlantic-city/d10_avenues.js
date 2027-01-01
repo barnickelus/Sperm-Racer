@@ -102,11 +102,11 @@
         posts.push({x, y:Y, z, s:1, ry:s>0?0:Math.PI, c:0xffffff});
         if(now){ const dead=TODAY() && (((k+i*3)%6)+6)%6===0; glob.push({x, y:Y+186.5, z:z-s*48, s:9, sy:4, sz:15, c:dead ? 0x8a8678 : 0xffffff}); hfBox(x-3,x+3,z-3,z+3,Y+190,4); hfHang(x-6,x+6,z-s*54,z-s*34,Y+192,Y+184,3); }
         else { glob.push({x, y:Y+87, z, s:8.6, c:0xffffff}); hfBox(x-5,x+5,z-5,z+5,Y+99,3); } } });
-    const G=now ? 0x9a9ea2 : 0x24352e;
+    const G=now ? 0x9a9ea2 : 0x24352e; W.lampsAv=glob.filter(g=>g.c===0xffffff).map(g=>[g.x,g.y-(now?4:0),g.z]);   // (each has its halo by night: g_sun.js)
     const geo=now ? [avCyl(2.2,3.6,190,0,95,0,G,8), avCyl(4.6,5,3.8,0,1.9,0,0xa8a49c), avCyl(1.4,1.7,50,0,189,-24,G,6,Math.PI/2-0.05), cBox(6,3.4,17,0,190.4,-48,0x7a7e82,1)]
       : [avCyl(4.4,5.6,3.9,0,2,0,G,8), avCyl(2.6,3.8,9,0,8,0,G,8), avCyl(1.7,2.2,64,0,44,0,G,8), avCyl(3,3,2.4,0,26,0,G,8), avCyl(4.6,2.2,5,0,77,0,G,8), avCyl(0.6,3.6,5,0,97.4,0,0xb89048,8)];
     avBatch(carGeo(geo), posts, Object.assign({key:'avlamp', inkW:0.7}, CAR_PAINT), now?195:100);
-    if(!now){ for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]){ const z=A.ATLANTIC+s*71; arms.push({x, y:Y, z, s:1, ry:s>0?0:Math.PI, c:0xffffff}); glob.push({x, y:Y+80, z:z-s*17, s:5, sy:5.6, sz:5, c:0xffffff}); hfHang(x-2,x+2,Math.min(z,z-s*18),Math.max(z,z-s*18),Y+88,Y+79,3); }
+    if(!now){ for(let x=A.X0+1200; x<A.INLET_X-300; x+=260) for(const s of [-1,1]){ const z=A.ATLANTIC+s*71; W.lampsAv.push([x,Y+80,z-s*17]); arms.push({x, y:Y, z, s:1, ry:s>0?0:Math.PI, c:0xffffff}); glob.push({x, y:Y+80, z:z-s*17, s:5, sy:5.6, sz:5, c:0xffffff}); hfHang(x-2,x+2,Math.min(z,z-s*18),Math.max(z,z-s*18),Y+88,Y+79,3); }
       avBatch(carGeo([avCyl(0.9,0.9,18,0,87.4,-9,0x24352e,6,Math.PI/2), avCyl(0.6,0.6,14,0,80,-5,0x24352e,5,Math.PI/4), {g:new T.ConeGeometry(9,6,10,1,true), m:bwM(0,86,-17,1), c:0x2f5a48, fix:1}]), arms, Object.assign({key:'avarm', inkW:0.7, side:T.DoubleSide}, CAR_PAINT), 95); }
     avBatch(bwGeo('sph'), glob, glMat, 10); W.stats.avenue.lamps=glob.length; }
 
