@@ -30,7 +30,7 @@
     const nx=X.length, ns=S.length, pos=new Float32Array(nx*ns*3), nor=new Float32Array(nx*ns*3), idx=[];
     for(let j=0;j<ns;j++) for(let i=0;i<nx;i++){ const k=(j*nx+i)*3; pos[k]=X[i]; pos[k+2]=S[j]; nor[k+1]=1; if(i<nx-1 && j<ns-1){ const a=j*nx+i; idx.push(a,a+nx,a+1, a+1,a+nx,a+nx+1); } }
     const g=new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos,3)); g.setAttribute('normal', new T.BufferAttribute(nor,3)); g.setIndex(idx);
-    const m=new T.Mesh(g, mat({key:'surf', cel:false, side:T.DoubleSide, uniforms:Object.assign({}, SKYU, SURFU),
+    const m=new T.Mesh(g, mat({key:'surf', cel:false, side:T.DoubleSide, uniforms:Object.assign({}, SKYU, SURFU, SEAL),
       vdecl:'uniform vec2 uSg; varying vec4 vSf; varying vec4 vSh;\n'+SURF_GLSL+`
   float acwSand0(float x, float z){ float t=clamp((z-300.0)/(acwShoreZ(x)-300.0),0.0,1.0); return 16.0-14.0*pow(t,1.4)+1.2*sin(x*0.013+z*0.02)*(1.0-t); }\n`,
       vtx:`{ float s=bp.z, x=bp.x+uSg.x, zz=acwShoreZ(x)+s, edge=(1.0-smoothstep(5600.0,6900.0,abs(bp.x)))*(1.0-smoothstep(700.0,900.0,s))*(1.0-smoothstep(6250.0,6750.0,x));   // (the swell goes past the point: it does not turn in at the Inlet)
@@ -42,7 +42,7 @@
         if(s>0.0){ y-=c*pow(g,8.0)*v.w*0.12*edge; bp.z-=c*pow(g,2.5)*v.w*1.25*edge; y=max(y, s<18.0 ? 2.6-0.11*s : 0.7); }
         else y=acwSand0(x,zz)+0.5+0.9*clamp(1.0+s/max(run,1.0),0.0,1.0);
         bp.y=y; vSf=vec4(g*edge, v.y, v.z, v.w); vSh=vec4(x, s, run, c); }`,
-      fdecl:SKY_DECL+'varying vec4 vSf; varying vec4 vSh;\n'+SEA_GLSL,
+      fdecl:SKY_DECL+'varying vec4 vSf; varying vec4 vSh;\n'+SEA_GLSL+SEAL_GLSL,
       frag:`{ float x=vSh.x, s=vSh.y, E=1.0-smoothstep(6250.0,6750.0,x+60.0*(bwN(vSh.xy*0.02)-0.5)), g=vSf.x, e=vSf.y, b=vSf.z, D=length(vSW-cameraPosition), n=floor(x*0.0031);
         vec3 white=mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), ink=mix(${bwG3(0x1d3a5a)}, ${bwG3(0x0c1430)}, uNight);
         vec3 c;
@@ -50,7 +50,7 @@
           vec3 wet=mix(${bwG3(BW.SANDD)}, ${bwG3(0x3a4a6a)}, uNight*0.7), sh=mix(${bwG3(0x9adcca)}, ${bwG3(0x3a6a8c)}, uNight);
           c=mix(sh, wet, 0.62*smoothstep(0.0,0.9,-s/max(vSh.z,1.0))); float la=bwN(vec2(x*0.09, s*0.16)+vec2(0.0,uT*0.4)); c=mix(c, white, step(0.62,la)*0.75);
           c=mix(c, white, 1.0-smoothstep(2.2,3.6,edge)); }
-        else { vec3 sea=acwSea(vSW.xz, s, D); c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), sea, max(1.0-E,smoothstep(-6.0,46.0,s)));
+        else { vec3 sea=acwSeaLit(acwSea(vSW.xz, s, D), vSW, D); c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), sea, max(1.0-E,smoothstep(-6.0,46.0,s)));
           float q=1.0-smoothstep(1.0,1.7,b), br=1.0-smoothstep(0.6,0.96,b), up=smoothstep(0.1,0.5,g)*step(e,0.25);
           // the face: ribs of a second blue running up it and leaning over with the crest; the light comes through near the top
           vec3 f0=mix(${bwG3(0x2f8f9e)}, ${bwG3(0x1c3f6e)}, uNight), f1=mix(${bwG3(0x1f6c86)}, ${bwG3(0x142f58)}, uNight), f2=mix(${bwG3(0x9fe6cc)}, ${bwG3(0x4a86ae)}, uNight);
