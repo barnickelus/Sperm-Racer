@@ -112,7 +112,8 @@
         if(on.length){ const c=[P.x-b.qx,P.y-gy,P.z-b.qz], l2=dot(c,c), R=cross([-t[0],-t[1],-t[2]],c); b.lx+=R[0]/l2; b.lz+=R[2]/l2; } }
       { const l=Math.hypot(b.lx,b.lz), mx=0.75*b.Fy; b.stat.mu=Math.max(b.stat.mu,b.Fy>1 ? l/b.Fy : 0); if(l>mx && l>0){ b.lx*=mx/l; b.lz*=mx/l; } P.fx+=b.lx; P.fz+=b.lz;
         // (the hand at the collar: the one force here that is not theirs, nor the ground's)
-        if(need && out>0.3*b.y0){ const e=(out-0.3*b.y0)*mt*10, x=xi[0]-need.x, z=xi[1]-need.z, q=Math.hypot(x,z)||1; b.stat.hand=Math.max(b.stat.hand||0,e/M/G); for(const p of all){ p.fx-=x/q*e*p.m/mt; p.fz-=z/q*e*p.m/mt; } } }   // (a sole holds three quarters of what presses on it, no more)
+        const h0=(b.sure ? 0.1 : 0.3)*b.y0; if(b.sure && b.sp>1.3){ const e=Math.min(1.6,(b.sp-1.3)*2.2)/b.sp; for(const p of all){ p.fx-=vx*e*p.m; p.fz-=vz*e*p.m; } }   // (sure: whoever is to stagger and keep their feet, g_slam.js, is steadied sooner, and does not run away with it across the boards)
+        if(need && out>h0){ const e=(out-h0)*mt*10, x=xi[0]-need.x, z=xi[1]-need.z, q=Math.hypot(x,z)||1; b.stat.hand=Math.max(b.stat.hand||0,e/M/G); for(const p of all){ p.fx-=x/q*e*p.m/mt; p.fz-=z/q*e*p.m/mt; } } }   // (a sole holds three quarters of what presses on it, no more)
       // the head on its neck: it is left behind, and then held level
       neck(b,m,td,tw,late,0,0);
       // the arms hang, and are thrown about; then they go out, to the side and against the fall, to hold the balance
