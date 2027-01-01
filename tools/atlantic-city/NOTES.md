@@ -7,13 +7,13 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 1 January 2027 (UTC),** at his word ("Yes put live", and to the question whether the Lady round should go up too: "Yes, everything"): rounds thirty-five to thirty-eight (who is heard over whom, the loading bar, the lighter crowd,
-lamplight at night; the Lady far off; the hip-hop waltz picked up in 2027 and played at moments of the story). Edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04` (the next version is picked from there on).
-Before: `check-all.mjs` on the copy that went up, its game files the same as `ac56b04`; the ten browser tests with the body test on `29e01f7` (`ac56b04` after it changes these notes only). After: 1,591 files on the site the same as the copy;
-all five years opened and played there, the voices, and the racing game, without an error.
-Where an entry below says "not live", it was so when written. Before that: live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
+**Live since 1 January 2027 (UTC), later the same day,** at his word ("Update to main"): round thirty-nine (a year built a piece at a time, the two flying down the tunnel meanwhile, the crash on the way between years mended,
+the Don's hat before the trunk). Edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de` (the next version is picked from there on).
+Before: `check-all.mjs` on the copy that went up, its game files the same as `2a1e4de`; the ten browser tests with the body test on `0132bd4` (`2a1e4de` after it changes these notes only). After: 1,593 files on the site the same as the copy;
+all five years opened and played there, the voices, and the racing game, without an error; and a start on the site straight into 1927 and into 1929 with the Don's story under way (the start that failed before), without an error, the errand line and its arrow right.
+Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
-## 2027-01-01, thirty-ninth round: a year built a piece at a time, the two flying down the tunnel meanwhile, a crash on the way mended, the Don's hat before the trunk (not live)
+## 2027-01-01, thirty-ninth round: a year built a piece at a time, the two flying down the tunnel meanwhile, a crash on the way mended, the Don's hat before the trunk (live)
 
 His words, with a picture of the travel screen on the main site and the red bar on it (`TypeError: undefined is not an object (evaluating 'me().r')`):
 "Got one of these going from 1927 to 1929.  I think the load is too heavy all at once in each initial time/world level, maybe find a clever way
