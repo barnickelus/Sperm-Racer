@@ -1,4 +1,4 @@
-// The body with weight (g_body.js), alone, on a bench: no browser, about half a minute.
+// The body with weight (g_body.js), alone, on a bench: no browser, about three minutes.
 //   node tools/atlantic-city/body-test.mjs [-v]
 // First whether it is physics at all: a push gives the speed its own weight allows (momentum), who has nothing under them falls as
 // things fall, a heavier person is moved less, nobody moves whom nothing pushed, no bone changes its length.
@@ -64,5 +64,13 @@ for(const [how,g,lim] of [['timber',0.22,1.75],['spin',0.3,1.1],['sweep',0.62,1.
       for(let i=0;i<3;i++){ BODY.step(b,1/60); fast=Math.max(fast,Math.hypot(b.P.vx,b.P.vy,b.P.vz)); low=Math.min(low,b.P.y-b.gy(b.P.x,b.P.z)); if(kid && b.fl) kids.push(N); } }
     top=Math.max(top,fast); deep=Math.min(deep,low); if(!(fast<9) || low<0) W.push('no. '+N+': '+f2(fast)+' m/s, hips at '+f2(low)); else if(b.fl) W.push('no. '+N+': still down'); }
   say(!W.length && !kids.length,'shoved about on uneven ground '+N+' times: hips never faster than '+f2(top)+' m/s, never under the ground, all up again, no child down'+(W.length ? '; '+W.slice(0,4).join('; ') : '')+(kids.length ? '; children down: '+kids.length : '')); }
+// Who is to stumble and keep their feet keeps them (g_slam.js slamDo and slamPre): the blow, and the shoves after it, standing and walking, old and stout, in the open and beside a wall.
+// (1 January 2027: in the game one in a hundred went down all the same: shoved once too often, or with both feet off the ground in the middle of a step)
+{ let sd=11; const R=()=>{ sd=(sd*1664525+1013904223)%4294967296; return sd/4294967296; }, K=KINDS.filter(k=>!/child/.test(k[0])); let N=0, W=[], far=0, F=0, low=9, steps=0, leap=0; const fell={};
+  for(;N<1500;N++){ const [n,o0]=K[N%K.length], o={...o0,old:o0.old||R()*0.67}, sc=o.sc||1, wa=R()*6.283, wx=7+R()*40, open=R()<0.4 ? (x,z)=>x*Math.sin(wa)+z*Math.cos(wa)<wx : null, b=BODY.make({hd:0,...o,open}), a=R()*6.283, x=Math.sin(a), z=Math.cos(a), j=(105+135*R())*Math.pow(b.M/74,0.8)*0.4;
+    b.sure=true; BODY.hit(b,x*j,0,z*j,(22+12*R())*sc,(R()-0.5)*2.4*sc); let k=0, was=null; const x0=b.P.x, z0=b.P.z;
+    while(b.t<4.5 && !b.fl){ if(k<3 && b.t>BODY.STAG_T(k)){ BODY.stagger(b,k,x,z,27*sc,k%2 ? 1.5 : -1.5); k++; } b.mill=b.t<1.15 ? Math.min(1,b.t*5) : Math.max(0,b.mill-4/60); BODY.step(b,1/60); low=Math.min(low,(b.P.y-b.gy(b.P.x,b.P.z))/b.y0); const now=b.F.map(f=>[f.ax,f.ay,f.az]); if(was) now.forEach((f,i)=>{ leap=Math.max(leap,Math.hypot(f[0]-was[i][0],f[1]-was[i][1],f[2]-was[i][2])*60); }); was=now; }
+    const d=Math.hypot(b.P.x-x0,b.P.z-z0)*100; far=Math.max(far,d); F+=d; steps+=b.steps; if(b.fl){ W.push(n+' '+(a*57.3).toFixed(0)+' degrees, '+j.toFixed(0)+(open ? ', a wall '+wx.toFixed(0)+' off' : '')+', at '+f2(b.t)+' s'); fell[n]=(fell[n]||0)+1; } }
+  say(!W.length && leap<12,'a stumble, '+N+' times: '+W.length+' went down after all'+(W.length ? ' ('+JSON.stringify(fell)+')' : '')+'; '+f2(steps/N)+' steps, '+(F/N).toFixed(0)+' cm on average, '+far.toFixed(0)+' at most, hips never under '+f2(low)+' of their height, an ankle never faster than '+leap.toFixed(1)+' m/s'+(W.length ? '\n         '+W.slice(0,V ? 60 : 4).join('\n         ') : '')); }
 { const b=BODY.make({sc:1,hd:0}); BODY.hit(b,40,0,0,24,1); const t=process.hrtime.bigint(); let n=0; while(b.t<2.5){ BODY.step(b,1/60); n++; } const ms=Number(process.hrtime.bigint()-t)/1e6/n; say(ms<1.5,'one body costs '+f2(ms)+' ms a picture here; there are four at most'); }
 console.log(bad ? 'FAIL: '+bad : 'PASS: the body holds, in '+((Date.now()-t0)/1000).toFixed(0)+' s'); process.exit(bad ? 1 : 0);
