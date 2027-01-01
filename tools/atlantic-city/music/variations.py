@@ -2,7 +2,9 @@
 """The game's own waltz in other clothes, to listen to (nothing here is read by the game or copied into ac-music/).
 
   rock      a 1987 arena-rock band: the tune squared into four beats, a lead guitar, power chords, a big kit, a second
-            guitar in thirds, a solo, a key change for the last time round
+            guitar in thirds, a key change for the last time round; and a solo in four parts: runs at twice the pace over a
+            kit at twice the pace, finger tapping, harmonics (chimed, then squealed and dived with the bar), and the two
+            guitars running in thirds
   hiphop    in the manner of Darius King's record in the racing game (luxury orchestral hip-hop: minor, 140 at half time, an 808
             that slides, a clap on three, rolling hats, choir and string stabs, piano, brass): the tune's three beats land 3-3-2
   mirror    the tune back to front, and the tune upside down, each once round with the 1987 band
@@ -10,7 +12,8 @@
 The notes are THEME and WALTZ of score.py; everything else is made here by rule and seed. No melody, arrangement or
 recording is taken from anywhere: the racing game's record gives the hip-hop version its manner only, not a note.
 usage: python3 -B variations.py OUTDIR rock|hiphop|back|upside ...     (CHECK=1 looks through the written notes only;
-       GAME=1 writes the two files the game plays, the bed and the tune, to be copied into ac-music/ under names that carry a hash)"""
+       GAME=1 writes the two files the game plays, the bed and the tune, to be copied into ac-music/ under names that carry a hash;
+       LOOP=part,name writes one part of the piece as a place's music, as compose.py writes its loops: LOOP=hook2,beatnow is the car's)"""
 import sys, os, subprocess, wave, random
 sys.path.insert(0, os.environ.get('AC_MUSIC') or os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
@@ -130,7 +133,8 @@ def express(p, ch):
 def rock():
     P = (0, 1.5, 3)
     A, B = bars4(WALTZ[:16], P), bars4(WALTZ[16:], P)
-    form = [('intro', ['C', 'C', 'F', 'G']), ('A1', A), ('B1', B), ('A2', A), ('solo', ['Am', 'Am', 'Em', 'Em', 'F', 'F', 'G', 'A7']),
+    form = [('intro', ['C', 'C', 'F', 'G']), ('A1', A), ('B1', B), ('A2', A), ('solo', ['Am', 'Am', 'Em', 'Em']), ('tap', ['F', 'F', 'G', 'G']),
+            ('harm', ['Am', 'Am', 'Em', 'Em']), ('twin', ['F', 'F', 'G', 'A7']),
             ('A3', [up(c) for c in A]), ('coda', ['G', 'A', 'D', 'D', 'D'])]
     p = Piece('rock', 130, 4, form, C.MAJOR, 1987, 2)
     s, at = p.s, p.at
@@ -145,11 +149,13 @@ def rock():
     s.inst(7, 5, 90, 64, 0, jit=5)        # the bright electric piano of those years
     s.inst(8, 27, 90, 64, 0, jit=6)       # a clean guitar for the quiet part
     s.inst(9, 16, 100, 64, 0, jit=3)      # the big kit
+    s.inst(10, 27, 100, 64, 0, jit=2)     # the tapping hand: a clean guitar into a hot amplifier, so every tap, pull and hammer sounds alike
     D = lambda b, q, v: s.n(9, b, .2, q, v)
     H = (0, 1.5, 3)
     for bar in range(p.n):
         sec, b0, k0 = p.sec[bar], bar * 4, bar - at[p.sec[bar]]
-        op = sec in ('A2', 'solo', 'A3')
+        op = sec in ('A2', 'solo', 'twin', 'A3')
+        dbl = sec in ('solo', 'twin')                                 # the kit at twice the pace
         drive = op or sec == 'A1'
         fill = p.last(bar) and sec != 'coda'
         # ---- guitars, bass, keys
@@ -180,6 +186,19 @@ def rock():
                     ln = ((H + (4,))[i + 1] - h) * .95 if op else .5
                     for q in (r, r + 7, r + 12):
                         s.n(6, b0 + h, ln, q, 104 if op else 96)
+        elif sec == 'tap':                                            # the band stands back: a chord let ring, the bass keeps time
+            r = p.root(b0, 40)
+            for q in (r, r + 7, r + 12):
+                s.n(6, b0, 3.9, q, 92)
+            for k in range(8):
+                s.n(2, b0 + k * .5, .44, p.root(b0, 28, True), 88 if k % 2 == 0 else 70)
+        elif sec == 'harm':                                           # further back still; under the squeals the low string is chugged
+            s.n(2, b0, 3.9, p.root(b0, 28, True), 92)
+            if k0 >= 2:
+                for k in range(8):
+                    r = p.root(b0, 40)
+                    for q in (r, r + 7):
+                        s.n(0, b0 + k * .5, .3, q, 86 if k % 2 == 0 else 70)
         elif sec == 'B1':
             vv = p.tones(b0, 52, 72, 4)
             for k, i in enumerate((0, 1, 2, 3, 2, 1, 2, 1)):
@@ -195,7 +214,7 @@ def rock():
             s.n(2, b0, 3.8, p.root(b0, 28), 100)
         if not (sec == 'coda' and k0 >= 2):
             for q in p.tones(b0, 62, 78, 3):
-                s.n(3, b0, 3.95, q, {'intro': 40 + k0 * 6, 'B1': 60}.get(sec, 52))
+                s.n(3, b0, 3.95, q, {'intro': 40 + k0 * 6, 'B1': 60, 'harm': 66, 'tap': 58}.get(sec, 52))
         # ---- the kit
         if (p.first(bar) and sec != 'intro') or (op and k0 % 4 == 0) or (sec == 'A3' and k0 % 2 == 0):
             D(b0, 49, 106)
@@ -231,17 +250,31 @@ def rock():
             for k in range(8):
                 if fill and k >= 4:
                     break
-                if half:
+                if sec == 'harm':
+                    if k % 2 == 0:
+                        D(b0 + k * .5, 53, 74 if k % 4 == 0 else 60)   # the bell of the ride
+                elif half:
                     if k % 2 == 0:
                         D(b0 + k * .5, 51, 72 if k % 4 == 0 else 58)
                 else:
                     D(b0 + k * .5, 46 if (k == 7 and k0 % 2 and op) else 42, 78 if k % 2 == 0 else 58)
-            for b, v in ((0, 108), (1.5, 72)) if half else ((0, 112), (1.5, 98), (2.5, 84 if (op and k0 % 2) else 0)):
+            if dbl:                                                   # twice the pace: the bass drum on every beat, the snare between
+                kick = ((0, 112), (1, 100), (2, 106), (3, 100))
+                snare = (.5, 1.5, 2.5, 3.5)
+            elif sec == 'tap':
+                kick, snare = ((0, 108), (2.5, 86)), (2,)
+            elif sec == 'harm':
+                kick, snare = (((0, 106),) if k0 < 2 else ((0, 110), (1, 96), (2, 104), (3, 100))), ()
+            elif half:
+                kick, snare = ((0, 108), (1.5, 72)), (2,)
+            else:
+                kick, snare = ((0, 112), (1.5, 98), (2.5, 84 if (op and k0 % 2) else 0)), (1, 3)
+            for b, v in kick:
                 if v and not (fill and b >= 2):
                     D(b0 + b, 36, v)
-            for b in ((2,) if half else (1, 3)):
+            for b in snare:
                 if not (fill and b >= 2):
-                    D(b0 + b, 38, 116)
+                    D(b0 + b, 38, 110 if dbl else 116)
             if fill:
                 for k, q in enumerate((38, 38, 50, 50, 48, 47, 45, 43) if not half else (38, 38, 38, 38, 50, 48, 45, 43)):
                     D(b0 + 2 + k * .25, q, 86 + k * 4)
@@ -261,12 +294,61 @@ def rock():
         s.n(5, at['A2'] * 4 + b, d * .97, harm(at['A2'] * 4, b, d, q), 80)
     for i in range(4):                                                # the quiet part: the lead answers itself, lower, by the rules
         s.melody(1, at['B1'] + i * 4, pats[i % 2], 60, 77, vel=92, arch=(0, 5, 1), legato=.97, strong_beats=(0, 1.5, 3))
-    run = [(k * .5, .5) for k in range(6)] + [(3, 1)] + [(4 + k * .5, .5) for k in range(4)] + [(6, 2)]
-    for i in range(3):                                                # the solo: eighths that climb, by the rules
-        s.melody(1, at['solo'] + i * 2, run, 72 - p.tr + i * 2, 88 - p.tr + i * 2, vel=104, arch=(0, 7, 1), legato=.98)
-    c = at['solo'] * 4 + 24                                           # and up the dominant of the new key
-    for k, q in enumerate((69, 73, 76, 79, 81, 85, 88, 91)):
-        s.n(1, c + k * .5, .5 if k < 7 else 4.4, q - p.tr, 108)
+    # ---- the solo, in four parts of four bars. All of it is written by rule: a figure carried along the scale, a chord's own notes.
+    SC = [q for q in range(40, 100) if q % 12 in C.MAJOR]
+
+    def seq(start, step, shape, n):                                   # a figure (in steps of the scale) begun again and again, each time `step` further on
+        i0, out, g = SC.index(start), [], 0
+        while len(out) < n:
+            out += [SC[i0 + g * step + d] for d in shape]
+            g += 1
+        return out[:n]
+
+    def fast(c, notes, grp, both=False, lift=0):                      # sixteenths; the first of each figure leaned on
+        for k, q in enumerate(notes):
+            v = 106 if k % grp == 0 else 90
+            s.n(1, c + k * .25, .25, q, v)
+            if both:
+                s.n(5, c + k * .25, .25, third_above(q) + lift, v - 16)
+
+    # 1. runs at twice the pace: fours climbing over Am to a held note, then threes falling across the beat over Em
+    c = at['solo'] * 4
+    fast(c, seq(69, 1, (0, 1, 2, 3), 24), 4)
+    s.n(1, c + 6, 1.95, 84, 110)
+    fast(c + 8, seq(83, -1, (0, -1, -2), 24), 3)
+    s.n(1, c + 14, 1.95, 76, 110)
+    # 2. finger tapping: six to the beat, the right hand's note, the pull-off to the low one, the hammer to the middle one
+    c = at['tap'] * 4
+    for bar, (lo, mid, taps) in enumerate([(65, 69, (72, 72, 74, 72)), (69, 72, (77, 77, 79, 81)), (67, 71, (74, 74, 76, 74)), (71, 74, (79, 81, 83, 86))]):
+        for j, t in enumerate(taps):
+            for r in range(2):
+                b = c + bar * 4 + j + r * .5
+                s.n(10, b, .17, t, 102)
+                s.n(10, b + 1 / 6, .17, lo, 76)
+                s.n(10, b + 2 / 6, .17, mid, 84)
+    # 3. harmonics: two bars chimed over the open strings' own (as they sound: B3 D4 B4 D5 F#5 B5), then three squeals, the last dived with the bar
+    c = at['harm'] * 4
+    p.chime = [(c + k * .5, 3.0, q, .9 if k % 4 == 0 else .7) for k, q in enumerate((59, 62, 71, 74, 78, 74, 71, 62, 62, 71, 74, 78, 83, 78, 74, 83))]
+    p.squeal = [(c + 8, 1.9, 57, 4, 0), (c + 10, 1.9, 61, 4, 0), (c + 12, 3.9, 66, 4, 24)]
+    # 4. the two guitars in thirds at twice the pace: a note held on to while the other hand walks down, fours up, and a sweep up the dominant of the new key
+    c = at['twin'] * 4
+    for bar, (ped, top) in enumerate(((81, 77), (77, 74))):
+        walk = SC[SC.index(top)::-1][:8]
+        fast(c + bar * 4, [x for q in walk for x in (ped, q)], 2, both=True)
+    fast(c + 8, seq(62, 2, (0, 1, 2, 3), 16), 4, both=True)
+    for k, q in enumerate((52, 55, 57, 61, 64, 67, 69, 73, 76, 79, 81, 85)):
+        s.n(1, c + 12 + k / 6, .17, q, 100)
+    for k, q in enumerate((55, 57, 61, 64, 67, 69, 73, 76, 79, 81, 85, 88)[:9]):
+        s.n(5, c + 12 + k / 6, .17, q, 84)
+    s.n(1, c + 14, 1.95, 88, 112)
+    s.n(5, c + 13.5, 2.45, 85, 92)
+    # the chimes again where it is quiet: on the open strings at the start, and answering the end of each phrase of the quiet part
+    p.chime += [(k, 5.0, q, .8) for k, q in enumerate((62, 69, 74, 78, 78, 74, 69, 74))]
+    for i in range(4):
+        b = (at['B1'] + i * 4 + 3) * 4 + 2
+        pcs = {(x + p.tr) % 12 for x in s.at(b)[1][1]}
+        hs = [q for q in range(74, 90) if q % 12 in pcs][:2]
+        p.chime += [(b + k, 4.0, q, .7) for k, q in enumerate(hs)]
     s.key = C.pc('D')
     for b, d, q in th:
         s.n(1, at['A3'] * 4 + b, d * .97, q + 2, 108)
@@ -278,13 +360,22 @@ def rock():
             for q in p.tones(bar * 4 + h, 60, 76, 3):
                 s.n(4, bar * 4 + h, .3, q, 84)
     c = at['coda'] * 4
-    for b, d, q, v in [(0, 1.5, 71, 102), (1.5, 1.5, 74, 102), (3, 1, 79, 106), (4, 1.5, 73, 102), (5.5, 1.5, 76, 104), (7, 1, 81, 108), (8, 7.6, 86, 110), (16, 3, 86, 112)]:
+    for b, d, q, v in [(0, 1.5, 71, 102), (1.5, 1.5, 74, 102), (3, 1, 79, 106), (4, 1.5, 73, 102), (5.5, 1.5, 76, 104), (7, 1, 81, 108), (16, 3, 86, 112)]:
         s.n(1, c + b, d * .98, q, v)
+    for j, (lo, mid, t) in enumerate(((62, 66, 74), (62, 66, 74), (66, 69, 78), (66, 69, 78), (69, 74, 81), (69, 74, 86))):   # over the held chord: the tapping hand climbs it
+        for r in range(2):
+            b = c + 8 + j + r * .5
+            s.n(10, b, .17, t, 102)
+            s.n(10, b + 1 / 6, .17, lo, 76)
+            s.n(10, b + 2 / 6, .17, mid, 84)
+    p.squeal.append((c + 14, 1.95, 64, 4, 24))                        # and one last squeal, dived into the last chord
     for b, d, q in [(8, 7.6, 78), (8, 7.6, 81), (16, 3, 81)]:
         s.n(5, c + b, d, q, 86)
     p.ctl = {}
-    p.lead, p.others = [1, 5, 4], [3]
-    p.tunech = {1, 5, 4}
+    p.lead, p.others = [1, 5, 4, 10], [3]
+    p.tunech = {1, 5, 4, 10}
+    p.made = [('chime', chimes, .50, dict(lo=250, hi=9500, drive=1.0, echo=(.346, .22), rev=(2.2, .34))),
+              ('squeal', squeals, .80, dict(amp=(12, 6500), rev=(1.9, .24), echo=(.346, .16)))]
     p.air = 1.0
     hit = lambda ev: ev[2] in (38, 40, 41, 43, 45, 47, 48, 50)
     p.mix = [('kit', [9], 1.0, dict(lo=35, hi=14000, rev=(.6, .10), keep=lambda ev: not hit(ev))),
@@ -292,7 +383,8 @@ def rock():
              ('bass', [2], .66, dict(lo=35, hi=4500)),
              ('rhythm', [0, 6], .84, dict(amp=(11, 4600))), ('clean', [8], .40, dict(lo=120, hi=8000, rev=(1.6, .25))),
              ('pad', [3], .22, dict(lo=150, hi=9000, rev=(2.2, .35))), ('keys', [7], .34, dict(lo=150, hi=9000, rev=(1.6, .25))),
-             ('lead', [1, 5], .92, dict(amp=(3.2, 5200), rev=(1.9, .26), echo=(.346, .20))), ('brass', [4], .46, dict(lo=120, hi=9000, rev=(1.6, .28)))]
+             ('lead', [1, 5], .92, dict(amp=(3.2, 5200), rev=(1.9, .26), echo=(.346, .20))),
+             ('tap', [10], .84, dict(amp=(8, 5600), rev=(1.6, .20), echo=(.231, .14))), ('brass', [4], .46, dict(lo=120, hi=9000, rev=(1.6, .28)))]
     p.done()
     express(p, 1)
     express(p, 5)
@@ -641,6 +733,51 @@ def sub808(p, n):
     return np.tanh(1.8 * y) / 1.8
 
 
+def chimes(p, n):
+    """a natural harmonic: the string touched at a node and plucked, so only a few pure partials sound and ring on (two strings a hair apart, as a chorus pedal has it)"""
+    y = np.zeros(n)
+    r = np.random.default_rng(87)
+    for b, d, q, v in p.chime:
+        m = int(d * p.spb * SR)
+        tt = np.arange(m) / SR
+        w = np.zeros(m)
+        for cents in (-4, 4):
+            f = 440 * 2 ** ((q - 69 + cents / 100) / 12)
+            w += np.sin(2 * np.pi * f * tt) * np.exp(-tt / 1.5) + .34 * np.sin(2 * np.pi * 2 * f * tt) * np.exp(-tt / .8) + .12 * np.sin(2 * np.pi * 3 * f * tt) * np.exp(-tt / .4)
+        k = int(.012 * SR)
+        w[:k] += C.fft_filter(r.standard_normal(4 * k), SR, lo=1800, hi=6000)[k:2 * k] * np.exp(-np.arange(k) / (k / 4)) * 1.5      # the pick
+        w *= np.minimum(1, tt / .002) * np.clip((tt[-1] - tt) / .08, 0, 1)
+        i0 = int(b * p.spb * SR)
+        k = min(m, n - i0)
+        y[i0:i0 + k] += v * w[:k]
+    return y
+
+
+def squeals(p, n):
+    """a pinched harmonic, before the amplifier: the fretted note all but gone and its h-th partial screaming, shaken wider and wider by the
+    left hand; `dive` semitones down with the bar over the last two thirds of it. (The amplifier does the rest.)"""
+    y = np.zeros(n)
+    r = np.random.default_rng(88)
+    for b, d, q, h, dive in p.squeal:
+        m = int(d * p.spb * SR)
+        tt = np.arange(m) / SR
+        T = tt[-1]
+        vib = .45 * np.clip((tt - .22) / .5, 0, 1) * np.sin(2 * np.pi * 5.6 * tt) * (0 if dive else 1)
+        if dive:
+            x = np.clip((tt - T * .30) / (T * .70), 0, 1)
+            vib = .45 * np.clip((tt - .15) / .2, 0, 1) * np.sin(2 * np.pi * 5.6 * tt) * (1 - np.clip(x * 4, 0, 1)) - dive * x ** 1.6
+        f = 440 * 2 ** ((q - 69 + vib) / 12)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        w = .22 * np.sin(ph) + np.sin(h * ph) + .30 * np.sin(2 * h * ph + .7) + .10 * np.sin((h + 1) * ph) + .10 * np.sin((h - 1) * ph)
+        k = int(.010 * SR)
+        w[:k] += C.fft_filter(r.standard_normal(4 * k), SR, lo=2500, hi=8000)[k:2 * k] * 2
+        w *= np.minimum(1, tt / .004) * np.clip((T - tt) / .05, 0, 1)
+        i0 = int(b * p.spb * SR)
+        k = min(m, n - i0)
+        y[i0:i0 + k] += w[:k]
+    return y
+
+
 def crackle(p, n):
     b0, b1 = p.crackle
     i0, i1 = int(b0 * p.spb * SR), int(b1 * p.spb * SR)
@@ -719,13 +856,16 @@ def stem(p, x, o):
     return x
 
 
-def produce(p, title):
+def whole(p):
     n = int((p.secs + 9) * SR)
     y = np.zeros(n)
     for name, chans, wgt, o in p.mix:
         x = fluid(p, name, chans, o.get('keep'))
         assert np.max(np.abs(x)) < .999, (name, 'the synthesizer ran out of room')
         x = stem(p, x, o)
+        y += wgt * .1 / arms(x) * x
+    for name, fn, wgt, o in getattr(p, 'made', []):                    # what no sound bank has: worked out here
+        x = stem(p, fn(p, n), o)
         y += wgt * .1 / arms(x) * x
     if getattr(p, 'sub', None):
         x = sub808(p, n)
@@ -740,7 +880,11 @@ def produce(p, title):
     if getattr(p, 'air', 0):
         y = C.tilt(y, SR, 1800, p.air)
         y = y / (np.percentile(np.abs(y), 99.95) * 1.1)
-    y = np.tanh(y * 1.15) * .93                                       # the loudest moments pressed, not cut
+    return np.tanh(y * 1.15) * .93                                    # the loudest moments pressed, not cut
+
+
+def produce(p, title):
+    y = whole(p)
     base = os.path.join(OUT, title)
     with wave.open(base + '.wav', 'wb') as w:
         w.setnchannels(1)
@@ -749,6 +893,25 @@ def produce(p, title):
         w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes())
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', base + '.wav', '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '160k', base + '.mp3'], check=True)
     print(base + '.mp3', 'bars', p.n, 'seconds', round(len(y) / SR, 1), 'parts', p.at)
+
+
+def loop(p, title, sec):
+    """one part of the piece as a place's music (g_music.js): cut on its bar lines, half a second to spare before and after, at the places' loudness"""
+    y = whole(p)
+    bars = p.sec.count(sec)
+    t0, L = p.at[sec] * p.s.bpb * p.spb, bars * p.s.bpb * p.spb
+    y = y[int(round((t0 - .5) * SR)):int(round((t0 + L + .5) * SR))]
+    y = y * (.13 / float(np.sqrt(np.mean(y ** 2))))
+    if np.max(np.abs(y)) > .97:
+        y = np.tanh(y / .97) * .97
+    base = os.path.join(OUT, title)
+    with wave.open(base + '.wav', 'wb') as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((np.clip(y, -1, 1) * 32767).astype('<i2').tobytes())
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', base + '.wav', '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', '48k', '-write_xing', '0', base + '.mp3'], check=True)
+    print(base + '.mp3', dict(L=round(L, 4), bpm=p.s.bpm, beats=bars * p.s.bpb), 'bytes', os.path.getsize(base + '.mp3'))
 
 
 def game(p, title):
@@ -761,6 +924,9 @@ def game(p, title):
         for q, sel in (('bed', [c for c in chans if c not in p.tunech]), ('tune', [c for c in chans if c in p.tunech])):
             if sel and any(p.s.ch[c]['ev'] for c in sel if c in p.s.ch):
                 part[q] += k * stem(p, fluid(p, name + q, sel, o.get('keep')), o)
+    for name, fn, wgt, o in getattr(p, 'made', []):
+        x = stem(p, fn(p, n), o)
+        part['tune'] += wgt * .1 / arms(x) * x
     if getattr(p, 'sub', None):
         x = sub808(p, n)
         part['bed'] += p.subw * .1 / arms(x) * x
@@ -810,7 +976,9 @@ os.makedirs(OUT, exist_ok=True)
 for which in sys.argv[2:]:
     p = dict(rock=rock, hiphop=hiphop, back=back, upside=upside)[which]()
     check(p)
-    if os.environ.get('GAME'):
+    if os.environ.get('LOOP'):                                         # LOOP=part,name: that part alone, as a place's music
+        loop(p, os.environ['LOOP'].split(',')[1], os.environ['LOOP'].split(',')[0])
+    elif os.environ.get('GAME'):
         game(p, GAME[which])
     elif not os.environ.get('CHECK'):
         produce(p, TITLES[which])

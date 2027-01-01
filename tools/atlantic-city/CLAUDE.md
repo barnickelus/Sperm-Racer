@@ -80,6 +80,8 @@ sounds to judge, not code.
   minstrel stage; heard only in 1927 and 1929, from a radio or a phonograph. Each is credited in `ac-music/pd/records.json`
   and `HISTORY.md`; the page names no performer or label. `music/records.py` makes the files; `check-records.mjs` holds
   the limits. Do not recreate existing games or artworks.
+- The hip-hop version of the waltz is heard as the theme only after the two birds have picked it up from the car in 2027 (`ROAD.beat`), and then
+  only at moments of the story (`acScore.cue`), never on a timer and never in the old years. The rock version is not in the game until the steward approves it.
 - Do not overload the game: prefer details that read at a flying bird's distance, and check the
   cost on a phone.
 - The built page carries no test hooks (no `__acw`), keeps the OpenStreetMap credit (three

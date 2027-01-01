@@ -12,7 +12,7 @@
   // each from a place of its own, and together they reach every year; before that they all met in one chamber). See g9c_ways.
   // Kept in the browser: what has happened (told, ray, trunk, safe, organ; clue: what they have learned of the last two), and which
   // years they have worked out the date of (found). A year they have not worked out is not named anywhere on the screen.
-  const ROAD={ told:0, heard:0, guide:0, ray:0, rayMet:0, ry:0, dump:0, trunk:0, safe:0, organ:0, clue:{}, found:{}, met:{}, t27:0, t29:0, t32:0, at:'1987', old:0, seen:{} };
+  const ROAD={ told:0, heard:0, guide:0, beat:0, ray:0, rayMet:0, ry:0, dump:0, trunk:0, safe:0, organ:0, clue:{}, found:{}, met:{}, t27:0, t29:0, t32:0, at:'1987', old:0, seen:{} };
   const ROAD_KEYS=Object.keys(ROAD), ROAD_HOME='1987', ROAD_PALS=3;
   function roadSave(){ try{ const o={}; for(const k of ROAD_KEYS) o[k]=ROAD[k]; localStorage.setItem('acw_road', JSON.stringify(o)); }catch(_){} }
   function roadLoad(){ let o=null, g=0; try{ o=JSON.parse(localStorage.getItem('acw_road')||'null'); g=+localStorage.getItem('acw_gate')||0; }catch(_){}
@@ -67,15 +67,24 @@
     return {key:'pgn', text:'The pigeons by the rail are in a state about somebody · land by them', pin:[DOTP.x+6, MAP.DECK_Y+30, DOTP.z-34]}; }
   // each frame: the time spent in 1927, a word as friends are made, and the trunk that begins to knock; and the time lost in 1932
   function roadTick(dt){ if(W.cover || GATE.ph || IN.room) return;
-    if(Y87()){ roadFarTick(dt); return; }
+    if(Y87()){ roadFarTick(dt); const Q=ROAD.seen;   // (home again with the beat in his head: said once, when there is a quiet moment)
+      if(ROAD.beat && ROAD.told && !Q.beatHome){ Q.bh=(Q.bh||0)+dt; if(Q.bh>25 && !birdsBusy() && !storyTalk()){ Q.beatHome=1; roadSave(); birdsSay(ROAD_SAY.beatHome); } } return; }
     if(Y29() && roadFound() && !ROAD.safe){ const Q=ROAD.seen; if(CRASH() && !Q.home29 && !storyTalk()){ Q.home29=1; roadSave(); birdsWhen(ROAD_SAY.home29, 14); } return; }
     if(Y32() && roadFound() && !ROAD.organ){ const Q=ROAD.seen; ROAD.t32+=dt; if(ROAD.t32>50 && !Q.home1){ Q.home1=1; roadSave(); birdsWhen(ROAD_SAY.home1, 10); } else if(ROAD.t32>210 && !Q.home2 && !ROAD.clue.wind){ Q.home2=1; roadSave(); birdsWhen(ROAD.clue.dot ? ROAD_SAY.home3 : ROAD_SAY.home2, 10); } return; }
+    if(TODAY()){ beatTick(dt); return; }
     if(W.era!=='1927' || ROAD.trunk) return;
     ROAD.t27+=dt; const Q=ROAD.seen; Q.t=(Q.t||0)-dt; if(Q.t>0) return; Q.t=1; const n=roadPals().length;
     if(n!==(Q.n|0)){ const up=n>(Q.n|0); Q.n=n; roadSave(); if(up && n===1) birdsWhen(ROAD_SAY.pal1, 5); else if(up && n===2) birdsWhen(ROAD_SAY.pal2, 5); }
     if(!roadFound() || !(n>=ROAD_PALS || (n>=2 && ROAD.t27>300) || (n>=1 && ROAD.t27>480))) return; Q.lw=(Q.lw||0)+1;   // (time enough here, friends enough: it starts at the next quiet moment, or in a quarter of a minute anyhow)
     if((birdsBusy() && Q.lw<15) || storyTalk() || (W.finch && W.finch.panel)) return;
     { ROAD.trunk=1; roadSave(); toast('Somebody’s knocking','Up on the Hotel Pelican’s roof. It’s coming from inside Augie’s big trunk.'); if(W.ways && W.ways.trunk){ W.ways.trunk.shake=1; W.ways.trunk.knockT=5; } if(W.au) sfxKnock(1); setTimeout(()=>{ if(W.on && W.era==='1927') birdsWhen(ROAD_SAY.trunkLit, 6); }, 1600); hudJob(true); } }
+  // THE BEAT. In the winter of 2027 a car in the car park on the boards has its boot up and the bass on, and what it plays is the game's own
+  // waltz as somebody has it now: three beats landing in four, over a drum that shakes the fence (g_music.js, the piece `beatnow`). Until the two
+  // have stood within earshot of it they have never heard it, and the theme under everything never wears that dress (g_score.js). Once they
+  // have, Tony has it in his head, and it comes at the key places: the steward, 1 January 2027.
+  function beatTick(dt){ if(ROAD.beat || !W.beatCar) return; const B=me().r, Q=ROAD.seen, near=Math.hypot(B.x-W.beatCar[0], B.z-W.beatCar[2])<360 && B.y<MAP.TOWN_Y+260;
+    Q.bt=near ? (Q.bt||0)+dt : 0; if(Q.bt<1.5 || birdsBusy() || storyTalk()) return;
+    ROAD.beat=1; roadSave(); birdsSay(ROAD_SAY.beat1); acScore.cue('picked'); }
   // something for the two of them to say, once whatever is going on is over (or not at all, if it takes longer than wait seconds)
   const ROAD_Q=[];
   function birdsWhen(L, wait){ ROAD_Q.push({L, until:W.t+(wait||8)+20}); }

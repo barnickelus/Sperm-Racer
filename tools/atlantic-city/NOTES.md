@@ -12,6 +12,35 @@ Edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e` (the next vers
 (`8aa8c1e` after it changes these notes only). After: 1,576 files on the site the same as the copy; all five years opened and played there, the voices, and the racing game, without an error.
 Where an entry below says "not live", it was so when written. Before that: live since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
+## 2027-01-01, thirty-eighth round: the two pick up the hip-hop waltz in 2027; rock take 3 (not live)
+
+His words: "Have them pick up the hip-hop version in 2027, then use it in key places. Have the 87 rock version hit some double-paced solos, finger tapping and harmonics. Then when approves we'll figure out where to use it".
+
+- **Where they pick it up** (`g4_now.js`, `lotNow`): in the winter of 2027 a purple car stands just inside the car park on the boards at Indiana Avenue, its boot up and two loudspeakers in it, a purple glow under it; the fence has a gateway
+  there (`gate`) so that it is seen from the boards, and Ray walks them past it. It plays sixteen bars of the hip-hop waltz round and round (`beatnow`, a place's music like any other: `g_music.js`, reach 780). The speaker cones beat in time
+  only when the camera is near. The lot's own dice are drawn as before; the one bay by the gate is kept clear. My choices, all of them: the car, its colour, the corner.
+- **Picking it up** (`g_road.js`, `beatTick`; the story remembers it as `ROAD.beat`): when they have been within earshot of the car for a second and a half and nobody is talking, they talk about it (`ROAD_SAY.beat1`, seven lines: Vinny
+  "It’s a waltz. Somebody put a waltz on top of an earthquake."; Tony "I’m takin’ it with me. Boom, boom-boom. That’s mine now."). **Before that the hip-hop version is never heard as the theme, in any year.** Round thirty-six's rule (after
+  five times round, in 1987 and 2027) is gone, and with it `EVERY` and `acScore.due()`.
+- **The key places** (`acScore.cue(why)`; no timer any more). After they have it, the hip-hop version is played once through in the theme's place:
+  1. when they leave the car (`picked`; this one may begin while they are still on the ground);
+  2. when they come home to 1987 (`home`, from `travel`), where after 25 seconds Tony has it in his head, once (`ROAD_SAY.beatHome`: "Nobody around here’s got this, Vin. Just us. That’s a gold mine!" / "You can’t even hum it right. How you gonna sell it?");
+  3. when they come back to 2027 (`back`);
+  4. when a whole block is sold to the casino men at home (`sale`, from `recAdd`, the one place deeds are recorded).
+  It waits up to four minutes (`WAIT`) for them to be on the wing with nobody talking and no place's music near, and is not worn twice within four minutes (`GAP`) except for the sale and the picking up. The old years keep their own
+  instruments: nobody there could have heard it, and the two do not whistle it there. These four are my proposal; which places are "key" is his to say.
+- **The loop** (`LOOP=hook2,beatnow python3 -B music/variations.py OUT hiphop`): the second hook of the piece he liked, cut on its bar lines, 27.4 s, 140 to the minute, 171 KB. `variations.py` can now cut any part of a version as a place's loop.
+- **Eleven new lines recorded** (Tony 6, Vinny 5) the usual way and packed; the recogniser hears them with a mean word error of 0.05.
+- **Rock, take 3** (to hear; **not in the game until he approves**, and then "we'll figure out where to use it"): the solo is now four parts of four bars. (1) Double time: the drums twice as fast, the lead in sixteenths, fours climbing
+  the scale to a held note, then threes falling. (2) Finger tapping: six notes to the beat, a tapped note and two pulled off to, over F and G, on a guitar of its own (clean into a hot amplifier). (3) Harmonics: the chimes of the open
+  strings at the twelfth, seventh and fifth frets as they really sound (made in the script from pure partials: no sound bank has them), then three squealed notes with a widening shake, the last dived with the bar. (4) Two guitars in thirds,
+  double time again, a sweep up to the top note. Chimes also open the piece and answer the quiet part; tapping and one last dived squeal in the ending. 89 bars, 2:47; no line a semitone from another, no long note a semitone off its chord.
+  I cannot hear it: the picture of its sound shows the runs, the tapping, the pure chimes, the shake and the dive where written. Sent to him as the whole piece and as the solo alone.
+- **Tested** in a real browser on the real clock, sound on (scratch `beat39.js`): in 2027 before the car, asking for the version is refused; by the gate the car is heard, all seven lines are said, `beat` is saved; flown off, the hip-hop
+  version begins (`picked`) and the theme comes back after it; asked again at once, `back` is refused and `sale` is granted; no error. At home in 1987 the four lines are said once (scratch `home39.js`). `check-all.mjs` passes.
+- **Cost:** one car (a few boxes and two cones), one loop fetched only near it, one timer. Nothing new is drawn or computed in the other years.
+- **Open:** his ear on rock take 3; which key places; whether the car and the talk are right; whether the version should ever be heard in the old years once they have it; the loop is the hook with its 808, not the whole tune.
+
 ## 2026-12-31, thirty-seventh round: the Lady is far off, and has to be found (not live)
 
 **His words:** "I think the woman who tells about the tunnel is too close.  I think some how they hear about a woman who speaks bird and a bird or birds tell about her as someone who can help.  This could be one of the first objectives and they have
