@@ -7,7 +7,7 @@
 <meta name="description" content="Atlantic City, 1987: fly Tony the gull and Vinny the crow over the boardwalk, the beach and the piers, listen to them size everybody up, and find out where the old pipe goes.">
 <title>Atlantic City</title>
 <meta name="claude:search" content="A 3D flying game: play a seagull or a crow over a 1920s seaside resort, its boardwalk, beach, piers and hotels, drawn in a flat-colour cartoon style with ink outlines. Fly, land anywhere, watch thousands of people in period clothes walk, swim and talk, and collect 24 sights through day and night. A free-roam bird flight sandbox.">
-<script>window.ACW_SOLO=1;window.ACW_EDITION='49bfe4ac';window.ACW_CAST='18aed3c6';</script>
+<script>window.ACW_SOLO=1;window.ACW_EDITION='da7ac251';window.ACW_CAST='18aed3c6';</script>
 <style>
   @font-face{font-family:'Goudy Bookletter 1911';font-style:normal;font-weight:400;font-display:swap;src:url(ac-fonts/goudy-bookletter-1911-400.woff2) format('woff2');}
   @font-face{font-family:'Josefin Sans';font-style:normal;font-weight:600;font-display:swap;src:url(ac-fonts/josefin-sans-600.woff2) format('woff2');}
@@ -2443,7 +2443,7 @@
     <div class="yrs"><span>Set out from</span><button type="button" data-y="1987">1987</button><button type="button" data-y="now">2027</button><button type="button" data-y="1927">1927</button><button type="button" data-y="1929">1929</button><button type="button" data-y="1932">1932</button></div>
     <button type="button" class="newer">A newer version is up. Load it</button>
     <small class="keys">W A S D to fly &middot; Space to flap &middot; E to land &middot; G for the map &middot; Esc for this card</small>
-    <small class="ed">Version of 1 January 2027 &middot; 49bfe4ac</small>
+    <small class="ed">Version of 1 January 2027 &middot; da7ac251</small>
   </div>
 </div>
 <script>
@@ -130034,10 +130034,8 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       after:[ [['v','So this is the bottom.'],['t','How do you KNOW?'],['v','I been here. I recognize the carpet.']],
         [['t','Vin! They’re sellin’ whole STREETS! For NOTHIN’!'],['v','Nobody’s got nothin’.'],['t','WE got somethin’!']],
         [['v','Everybody who said buy is sellin’ apples.'],['t','So we do the OPPOSITE of everybody!'],['v','That’s how I got here.']] ] } };
-  // down a pipe they have not been down (what is chalked over it is all they have to go on), or one they know
-  const PIPE_SAY={ dark:{g:['This one hums louder. I like it. I’m scared of it, but I like it.','Smell that? That’s... I don’t know what that is. Let’s GO!'],v:['No sign on it. That’s how you know it’s for me.','Could be anything down there. Could be worse. Could be us.']},
-    '1927':{g:['Back to the hats! They love me there!'],v:['The nickel one. I can almost afford it.']}, '1929':{g:['The rich one! Everybody’s a millionaire till Halloween!'],v:['The top. It’s a long way down from there. I brought a scarf.']}, '1932':{g:['The bottom! Everything’s on SALE!'],v:['The bottom. I know the neighborhood.']},
-    '1987':{g:['HOME! Hair spray and shrimp cocktail! Let’s GO!'],v:['Home. The loud one. Bring earplugs.']}, now:{g:['The COLD one? Why would I go back to the COLD one?'],v:['The one that looks like me. Fine.']} };
+  // down a hole they have been down before. Nothing said in there tells where it goes, nor when (the steward, 1 January 2027): that is for when they come out
+  const PIPE_SAY={ dark:{g:['This one hums louder. I like it. I’m scared of it, but I like it.','Smell that? That’s... I don’t know what that is. Let’s GO!'],v:['No sign on it. That’s how you know it’s for me.','Could be anything down there. Could be worse. Could be us.']} };
 
   // ---------- WHAT PEOPLE SAY WHEN A BIRD HITS A WALL OR THE GROUND ----------   (by nature, as below; k: a child)
   const SAWIT={
@@ -130338,10 +130336,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
   // both), acwSeaE its step and its road (how short, how narrow, how far the light carries). acwSeaB: the boardwalk's row (z, first x,
   // height, how many). acwSeaK: the lamps (how far into night, by the year), the boardwalk's, the sun's road, the moon's.
   const SEAL={ acwSeaK:{value:new T.Vector4(0,0,0,0)}, acwSeaB:{value:new T.Vector4(0,0,0,0)}, acwSeaR:{value:Array.from({length:12},()=>new T.Vector4())}, acwSeaC:{value:Array.from({length:12},()=>new T.Vector4())}, acwSeaE:{value:Array.from({length:12},()=>new T.Vector4())} };
-  const SEAL_GLSL=`uniform vec4 acwSeaK, acwSeaB, acwSeaR[12], acwSeaC[12], acwSeaE[12]; float acwSeaQ;   // (acwSeaQ: how flat the water lies to the eye here. Where it is too flat for dashes to be told apart they run together: no shimmer of fine lines)
+  const SEAL_GLSL=`uniform vec4 acwSeaK, acwSeaB, acwSeaR[12], acwSeaC[12], acwSeaE[12]; float acwSeaQ, acwSeaY=0.0; vec2 acwSeaS=vec2(0.0);   // (acwSeaS, acwSeaY: how the swell leans here and how high it stands, where there is one: g_surf.js)
+    // (acwSeaQ: how flat the water lies to the eye here. Where it is too flat for dashes to be told apart they run together: no shimmer of fine lines)
     // (w: the ripples' lean at this place; k: how short the road is, how narrow, and how far the light carries)
-    float acwSeaG(vec3 p, vec3 C, vec3 L, vec2 w, vec3 k){ vec3 V=normalize(C-p), l=L-p; float dl=length(l.xz); l=normalize(l); vec3 H=V+l; vec2 h=H.xz/max(H.y,0.08)+w, u=(p.xz-L.xz)/max(dl,1.0);
-      float hr=dot(h,u), ht=dot(h,vec2(-u.y,u.x)), g=exp(-(hr*hr*k.x+ht*ht*k.y)), dash=sin(dl*0.42-uT*1.6+w.x*90.0+w.y*60.0+1.5*sin(dot(p.xz,vec2(0.071,0.053))));
+    float acwSeaG(vec3 p, vec3 C, vec3 L, vec2 w, vec3 k){ vec3 V=normalize(C-p), l=L-p; float dl=length(l.xz); l=normalize(l); vec3 H=V+l; vec2 h=H.xz/max(H.y,0.08)+w+acwSeaS, u=(p.xz-L.xz)/max(dl,1.0);
+      float hr=dot(h,u), ht=dot(h,vec2(-u.y,u.x)), g=exp(-(hr*hr*k.x+ht*ht*k.y)), dash=sin((dl+acwSeaY)*0.42-uT*1.6+w.x*90.0+w.y*60.0+1.5*sin(dot(p.xz,vec2(0.071,0.053))));
       return g*mix(mix(1.0, smoothstep(0.05,0.5,dash), 0.88*smoothstep(20.0,110.0,dl)), 0.42, acwSeaQ)/(1.0+dl*dl/(k.z*k.z)); }
     // (a row of lights along z: the two that lie the eye's way from here and, where they stand far apart, the two a still sea would show)
     float acwSeaRow(vec3 p, vec3 C, vec2 w, vec4 R, vec4 E, float face){ float reach=E.w*2.6; if(R.w<0.5 || abs(p.x-R.x)>reach || p.z>R.y+E.x*R.w+reach || p.z<R.y-reach) return 0.0;
@@ -130353,19 +130352,26 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         g=max(g, max(acwSeaG(p,C,vec3(R.x,R.z,R.y+E.x*clamp(zi,0.0,top)),w,k), acwSeaG(p,C,vec3(R.x,R.z,R.y+E.x*clamp(zi+1.0,0.0,top)),w,k))); }
       return g; }
     // (the road of a light too far off to have a place: the sun's, the moon's. k: how narrow across. Its dashes keep their size to the eye: two sizes, one fading into the next)
-    float acwSeaFar(vec3 p, vec3 C, vec3 S, vec2 w, float k, float D){ vec3 V=normalize(C-p), H=V+S; vec2 h=H.xz/max(H.y,0.06)+w*1.6, u=normalize(S.xz+vec2(1e-4));
-      float hr=dot(h,u), ht=dot(h,vec2(-u.y,u.x)), g=exp(-(hr*hr*3.2+ht*ht*k)), a=dot(p.xz,u), b=dot(p.xz,vec2(-u.y,u.x));
-      float lg=log2(max(D,40.0)/40.0), sc=exp2(floor(lg)), f=fract(lg), t=uT*1.2+w.x*40.0;
-      float d1=sin(a*0.8/sc+1.7*sin(b*0.09/sc+uT*0.5)+t), d2=sin(a*0.4/sc+1.7*sin(b*0.045/sc+uT*0.5)+t);
+    // (and its ripples keep their size to the eye as its dashes do. They were one size on the water, and from high up they bent every dash into arrowheads: the steward's picture of 1 January 2027)
+    vec2 acwSeaR2(vec2 p){ return vec2(sin(p.x*0.11+uT*1.1+2.0*sin(p.y*0.031+uT*0.3)), sin(p.y*0.13-uT*0.9+2.0*sin(p.x*0.027-uT*0.2)))*0.028; }
+    float acwSeaFar(vec3 p, vec3 C, vec3 S, float k, float D){ vec3 V=normalize(C-p), H=V+S; vec2 h0=H.xz/max(H.y,0.06)+acwSeaS*1.7, u=normalize(S.xz+vec2(1e-4)), n=vec2(-u.y,u.x); if(abs(dot(h0,n))>2.4/sqrt(k)+0.05) return 0.0;
+      float lg=log2(max(D,80.0)/80.0), sc=exp2(floor(lg)), f=fract(lg); vec2 w1=acwSeaR2(p.xz/sc), w2=acwSeaR2(p.xz*0.5/sc), h=h0+mix(w1,w2,f)*1.6;
+      float hr=dot(h,u), ht=dot(h,n), g=exp(-(hr*hr*3.2+ht*ht*k)), a=dot(p.xz,u)+acwSeaY*1.5, b=dot(p.xz,n), t=uT*1.2;
+      float d1=sin(a*0.8/sc+1.7*sin(b*0.09/sc+uT*0.5)+t+w1.x*40.0), d2=sin(a*0.4/sc+1.7*sin(b*0.045/sc+uT*0.5)+t+w2.x*40.0);
       return g*mix(smoothstep(0.0,0.45,mix(d1,d2,f)), 0.45, max(smoothstep(2600.0,6000.0,D), smoothstep(14.0,32.0,D/max(C.y,6.0)))); }
     vec3 acwSeaLit(vec3 c, vec3 p, float D){ vec3 C=cameraPosition; p.y=0.0; vec3 add=vec3(0.0); acwSeaQ=smoothstep(0.45,1.1,D*D/(max(C.y,6.0)*2800.0));
-      vec2 w=vec2(sin(p.x*0.11+uT*1.1+2.0*sin(p.z*0.031+uT*0.3)), sin(p.z*0.13-uT*0.9+2.0*sin(p.x*0.027-uT*0.2)))*0.028;
-      if(acwSeaK.z>0.004 && uSun.y>-0.06) add+=uGlow*vec3(2.0,1.5,0.95)*acwSeaFar(p,C,normalize(vec3(uSun.x,max(uSun.y,0.03),uSun.z)),w,90.0,D)*acwSeaK.z*smoothstep(-0.06,0.05,uSun.y)*mix(1.0,0.4,smoothstep(0.2,0.6,uSun.y));
-      if(acwSeaK.w>0.004) add+=vec3(0.95,1.1,1.5)*acwSeaFar(p,C,normalize(vec3(uMoon.x,min(uMoon.y,0.2),uMoon.z)),w,150.0,D)*acwSeaK.w;   // (the moon's road is drawn as from a low moon, so that it lies out toward the horizon where it can be seen)
+      // glints: where the sun, or the moon, stands in the water (past white: they glow). On the swell too, on the side of it that leans to the light: they used to stop at its edge
+      { vec3 Rf=reflect(normalize(p-C), normalize(vec3(-acwSeaS.x,1.0,-acwSeaS.y)));
+        float gs=pow(max(dot(Rf, uSun),0.0), 60.0)*smoothstep(-0.05,0.1,uSun.y), gm=pow(max(dot(Rf, uMoon),0.0), 90.0)*smoothstep(0.3,0.8,uNight);
+        if(gs+gm>0.004){ vec2 q=p.xz+vec2(0.0,acwSeaY), gc=floor(q/10.0), gf=fract(q/10.0)-0.5; float tw=step(0.5, fract(bwH(gc)*7.0+uT*(0.5+bwH(gc+3.0))))*step(0.45,bwH(gc+9.0))*(1.0-smoothstep(0.1,0.42,length(gf*vec2(0.5,1.0))));
+          add+=(uGlow*vec3(2.2,1.7,1.1)*gs+vec3(1.3,1.5,2.1)*gm)*tw; } }
+      vec2 w=acwSeaR2(p.xz);
+      if(acwSeaK.z>0.004 && uSun.y>-0.06) add+=uGlow*vec3(2.0,1.5,0.95)*acwSeaFar(p,C,normalize(vec3(uSun.x,max(uSun.y,0.03),uSun.z)),90.0,D)*acwSeaK.z*smoothstep(-0.06,0.05,uSun.y)*mix(1.0,0.4,smoothstep(0.2,0.6,uSun.y));
+      if(acwSeaK.w>0.004) add+=vec3(0.95,1.1,1.5)*acwSeaFar(p,C,normalize(vec3(uMoon.x,min(uMoon.y,0.2),uMoon.z)),150.0,D)*acwSeaK.w;   // (the moon's road is drawn as from a low moon, so that it lies out toward the horizon where it can be seen)
       if(acwSeaK.x>0.004 && D<5200.0){ vec3 lit=vec3(0.0);
         for(int i=0;i<12;i++){ vec4 K=acwSeaC[i]; lit+=K.rgb*acwSeaRow(p,C,w,acwSeaR[i],acwSeaE[i],K.w); }
         // (the lamps along the rail of the boardwalk, seen from out on the water: the same, with the row running the other way)
-        if(acwSeaK.y>0.004) lit+=vec3(1.2,0.78,0.3)*acwSeaK.y*acwSeaRow(p.zyx,C.zyx,w.yx,acwSeaB,vec4(260.0,26.0,900.0,900.0),1.0);
+        acwSeaS=acwSeaS.yx; if(acwSeaK.y>0.004) lit+=vec3(1.2,0.78,0.3)*acwSeaK.y*acwSeaRow(p.zyx,C.zyx,w.yx,acwSeaB,vec4(260.0,26.0,900.0,900.0),1.0);
         add+=lit*acwSeaK.x*(1.0-smoothstep(3600.0,5200.0,D)); }
       return c+add; }
 `;
@@ -130398,13 +130404,6 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
       float foam=bwLine(off-(sh-sz)-sc*0.4, 4.0);
       for(int i=0;i<3;i++){ float z=8.0+mod(uT*16.0+float(i)*30.0, 92.0); foam=max(foam, bwLine(off-(sh-sz)-z-sc, 1.8)*(1.0-smoothstep(20.0, 95.0, z))); }
       c=mix(c, mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), foam*step(-8.0,off)*(1.0-bay));
-      // glints: the sun's road by day, the moon's by night (past white: they glow)
-      { vec3 Rf=reflect(normalize(vSW-cameraPosition), vec3(0.0,1.0,0.0));
-        float gs=pow(max(dot(Rf, uSun),0.0), 60.0)*smoothstep(-0.05,0.1,uSun.y);
-        float gm=pow(max(dot(Rf, uMoon),0.0), 90.0)*smoothstep(0.3,0.8,uNight);
-        vec2 gc=floor(p/10.0); float tw=step(0.5, fract(bwH(gc)*7.0+uT*(0.5+bwH(gc+3.0))))*step(0.45,bwH(gc+9.0));
-        vec2 gf=fract(p/10.0)-0.5; tw*=1.0-smoothstep(0.1,0.42,length(gf*vec2(0.5,1.0)));
-        c+=(uGlow*vec3(2.2,1.7,1.1)*gs+vec3(1.3,1.5,2.1)*gm)*tw; }
       c=acwSeaLit(c, vSW, D);   // (the roads of light: the sun's, the moon's, the piers' lamps and lit walls)
       c=mix(c, uFogC, smoothstep(3000.0, 14000.0, D)*0.85);
       diffuseColor.rgb=c; }`}));
@@ -130583,7 +130582,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
         if(s>0.0){ y-=c*pow(g,8.0)*v.w*0.12*edge; bp.z-=c*pow(g,2.5)*v.w*1.25*edge; y=max(y, s<18.0 ? 2.6-0.11*s : 0.7); }
         else y=acwSand0(x,zz)+0.5+0.9*clamp(1.0+s/max(run,1.0),0.0,1.0);
         bp.y=y; vSf=vec4(g*edge, v.y, v.z, v.w); vSh=vec4(x, s, run, c); }`,
-      fdecl:SKY_DECL+'varying vec4 vSf; varying vec4 vSh;\n'+SEA_GLSL+SEAL_GLSL,
+      fdecl:SKY_DECL+'varying vec4 vSf; varying vec4 vSh;\n'+SURF_GLSL+SEA_GLSL+SEAL_GLSL,
       frag:`{ float x=vSh.x, s=vSh.y, E=1.0-smoothstep(6250.0,6750.0,x+60.0*(bwN(vSh.xy*0.02)-0.5)), g=vSf.x, e=vSf.y, b=vSf.z, D=length(vSW-cameraPosition), n=floor(x*0.0031);
         vec3 white=mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), ink=mix(${bwG3(0x1d3a5a)}, ${bwG3(0x0c1430)}, uNight);
         vec3 c;
@@ -130591,7 +130590,7 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
           vec3 wet=mix(${bwG3(BW.SANDD)}, ${bwG3(0x3a4a6a)}, uNight*0.7), sh=mix(${bwG3(0x9adcca)}, ${bwG3(0x3a6a8c)}, uNight);
           c=mix(sh, wet, 0.62*smoothstep(0.0,0.9,-s/max(vSh.z,1.0))); float la=bwN(vec2(x*0.09, s*0.16)+vec2(0.0,uT*0.4)); c=mix(c, white, step(0.62,la)*0.75);
           c=mix(c, white, 1.0-smoothstep(2.2,3.6,edge)); }
-        else { vec3 sea=acwSeaLit(acwSea(vSW.xz, s, D), vSW, D); c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), sea, max(1.0-E,smoothstep(-6.0,46.0,s)));
+        else { vec3 sea=acwSea(vSW.xz, s, D); c=mix(mix(${bwG3(0x8accba)}, ${bwG3(0x36648a)}, uNight), sea, max(1.0-E,smoothstep(-6.0,46.0,s)));
           float q=1.0-smoothstep(1.0,1.7,b), br=1.0-smoothstep(0.6,0.96,b), up=smoothstep(0.1,0.5,g)*step(e,0.25);
           // the face: ribs of a second blue running up it and leaning over with the crest; the light comes through near the top
           vec3 f0=mix(${bwG3(0x2f8f9e)}, ${bwG3(0x1c3f6e)}, uNight), f1=mix(${bwG3(0x1f6c86)}, ${bwG3(0x142f58)}, uNight), f2=mix(${bwG3(0x9fe6cc)}, ${bwG3(0x4a86ae)}, uNight);
@@ -130609,6 +130608,11 @@ dot1:['Bread! See, Vin? She knows quality when she sees it.','She saved me the e
           float back=step(0.0,e)*(1.0-cap)*smoothstep(0.02,0.4,br+0.5*step(b,0.7))*(1.0-smoothstep(1.0,9.0,e)), lace=bwN(vec2(x*0.045,s*0.075)+3.1);
           c=mix(c, white, back*step(0.52+0.05*e,lace)*0.9);
           float wash=(1.0-smoothstep(10.0,110.0,s))*step(0.6,bwN(vec2(x*0.06,s*0.1-uT*0.7))); c=mix(c, white, wash*0.7); c=mix(sea, c, E);
+          // the light on the water (b_world.js), last, for it lies on the swell itself: how this one leans, and how high it stands here. (It was laid on a flat sea and the swell painted over it: "It looks like
+          // the reflection is layered over the waves, rather than layered on the water which the waves roll through", the steward, 1 January 2027)
+          { float ed=E*(1.0-smoothstep(700.0,900.0,s)), y0=acwSurf(x,s-5.0).x, y1=acwSurf(x,s+5.0).x, sl=(y1-y0)*0.1*ed;
+            acwSeaS=vec2(sl*uSf.y*(0.000336*cos(x*0.0021+uSf.x*0.15)+0.000581*cos(x*0.0083-uSf.x*0.3)), sl); acwSeaY=0.5*(y0+y1)*ed;
+            c+=acwSeaLit(vec3(0.0), vSW, D)*(1.0-0.85*cap*E); }
           c+=uGlow*0.16*smoothstep(0.6,1.0,g)*step(e,0.0)*(1.0-uNight)*(1.0-cap);
           c=mix(c, uFogC, smoothstep(3000.0, 14000.0, D)*0.85); }
         diffuseColor.rgb=c; }`}));
@@ -133522,11 +133526,12 @@ ${PPL_87}
   // Far off, though, the head is the plain one of before: hair drawn in locks and sheets cannot be thinned to a cap, it tears and the skin shows through
   // (his bald spots again), and at that distance a head is four dots across.
   const SLIM_FAR=[[1500,1.7],[570,3.2],[230,6]];   // (and a fourth, for a figure a thumbnail high: the steward, 31 December 2026, "The game seems to be getting a little laggy": most of whoever is in the picture stands that far off)
-  // (a kind's figures are the same in every year, and making them was most of the wait between two years: a second and more
+  // (a kind's figures are the same in every year but the winter of 2027, which dresses 1987's kinds in coats: kept under one name, whoever came
+  //  there through the pipe found the whole town in its shorts and sundresses, the steward's picture of 1 January 2027. Making them was most of the wait between two years: a second and more
   //  for the 1927 crowd, three for 1987's wardrobe, on the machine it was measured on. So they are made once and kept. Nothing
   //  changes them afterwards: every stretch of the shore takes their points into a mesh of its own)
   const PPL3=new Map();
-  function pplThreeKept(kind){ const k=kind+'|'+W.quality; let g=PPL3.get(k); if(!g){ g=pplThree(kind); PPL3.set(k,g); } return g; }
+  function pplThreeKept(kind){ const k=kind+'|'+W.quality+(TODAY() ? '|winter' : ''); let g=PPL3.get(k); if(!g){ g=pplThree(kind); PPL3.set(k,g); } return g; }
   function pplThree(kind){ const near=personGeo(kind,false,true,true), mid=pplSlim(near,...SLIM_FAR[0]), far=pplSlim(pplCut(mid,false),...SLIM_FAR[1]);
     // (what goes round something, a belt, a cuff, lies a hair's breadth over it: with fewer corners it would dip under. So it keeps all its points in the middle distance, as the hair does, and stands off a little far away)
     { const P=far.getAttribute('position'), N=far.getAttribute('normal'); for(let i=0;i<P.count;i++) if(far.band[i]){ const x=N.getX(i), z=N.getZ(i), l=Math.hypot(x,z); if(l>.3) P.setXYZ(i,P.getX(i)+.24*x/l,P.getY(i),P.getZ(i)+.24*z/l); } }
@@ -138001,12 +138006,12 @@ ${PPL_87}
     animation:acwTun 1.5s linear infinite;}
   #acw .gate .tun i:nth-child(2){animation-delay:-.3s;} #acw .gate .tun i:nth-child(3){animation-delay:-.6s;} #acw .gate .tun i:nth-child(4){animation-delay:-.9s;} #acw .gate .tun i:nth-child(5){animation-delay:-1.2s;}
   @keyframes acwTun{0%{transform:scale(.04) rotate(0deg);opacity:0;}20%{opacity:1;}100%{transform:scale(1.7) rotate(200deg);opacity:.85;}}
-  #acw .gate .fly{position:relative;flex:none;width:84vmin;height:36vmin;margin:-5vmin 0 1vmin;display:none;pointer-events:none;}
+  #acw .gate .fly{position:relative;flex:none;width:100vmin;height:43vmin;margin:-4vmin 0 2vmin;display:none;pointer-events:none;}
   #acw .gate .fly::before{content:"";position:absolute;left:8%;right:8%;top:-22%;bottom:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(246,238,224,.30),rgba(47,208,192,.13) 52%,rgba(47,208,192,0) 78%);}
   #acw .gate.trip .fly{display:block;animation:acwFlyIn 1.7s cubic-bezier(.2,.7,.2,1) .8s both;}
   #acw .gate .fly i{position:absolute;overflow:hidden;}
-  #acw .gate .fly i.t{left:41vmin;top:4.4vmin;width:38vmin;height:30.9vmin;animation:acwBobT 2.3s ease-in-out infinite alternate;}
-  #acw .gate .fly i.v{left:7vmin;top:0;width:33vmin;height:26.8vmin;animation:acwBobV 1.7s ease-in-out -.6s infinite alternate;}
+  #acw .gate .fly i.t{left:49vmin;top:5.2vmin;width:45.6vmin;height:37.1vmin;animation:acwBobT 2.3s ease-in-out infinite alternate;}
+  #acw .gate .fly i.v{left:8vmin;top:0;width:39.6vmin;height:32.2vmin;animation:acwBobV 1.7s ease-in-out -.6s infinite alternate;}
   #acw .gate .fly em{position:absolute;left:0;top:0;width:400%;will-change:transform;background:0 0/100% 100% no-repeat;}
   #acw .gate .fly i.t em{height:300%;background-image:url(${FLY.t});animation:acwFlyT .6s step-end infinite;}
   #acw .gate .fly i.v em{height:400%;background-image:url(${FLY.v});animation:acwFlyV .85s step-end -.3s infinite;}
@@ -138015,22 +138020,21 @@ ${PPL_87}
   @keyframes acwBobV{0%{transform:translate(1.6vmin,-1.4vmin) rotate(3deg);}100%{transform:translate(-1.2vmin,2.2vmin) rotate(-2.5deg);}}
   @keyframes acwFlyT{${flyKeys(12,4,3)}}
   @keyframes acwFlyV{${flyKeys(16,4,4)}}
-  #acw .gate b{position:relative;font:400 clamp(46px,13vw,124px)/1 Monoton,"Bodoni Moda",serif;color:#f6eee0;text-shadow:0 0 18px #7a4ad8,0 0 42px #2fd0c0;}
   #acw .gate small{position:relative;margin-top:16px;font:italic 700 clamp(15px,2.6vw,20px)/1.3 "Bodoni Moda",serif;color:#f3e3c0;text-shadow:0 2px 0 #1a1438;}
   #acw.now .plate{background:#fdf7ee;} #acw.now .plate i{color:#c8306a;}
   `;
-  function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><div class="fly"><i class="v"><em></em></i><i class="t"><em></em></i></div><b></b><small></small><s><u></u></s>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
+  function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><div class="fly"><i class="v"><em></em></i><i class="t"><em></em></i></div><small></small><s><u></u></s>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
   function gateReset(){ GATE.ph=null; GATE.job=null; GATE.H=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
   // via: 'pipe' (on the sand, in 1987), 'dump' (a hop over the side, in 2027: g7b_road), 'trunk' (1927), 'safe' (1929) or 'organ' (1932: all three g9c_ways).
   // Every way goes to one year and comes out in one place (WAY, g9c_ways); the mouth they go into, or come out of, is G.H (holeOf)
-  const GATE_SAY={ pipe:'Crawling in... it goes the one way', dump:'Over the side... it smells, but it opens', trunk:'Into the trunk... mind the hangers', safe:'Into the safe... there’s room, it’s empty', organ:'Into the big pipe... it’s all wind in here' };
+  const GATE_SAY={ pipe:'Crawling in... it hums', dump:'Over the side... it smells, but it opens', trunk:'Into the trunk... mind the hangers', safe:'Into the safe... there’s room, it’s empty', organ:'Into the big pipe... it’s all wind in here' };
   function gateStart(via){
     const B=me(), O=mate(), g=gateEl(); g.classList.add('trip'); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.via=via||'pipe'; GATE.to=WAY[W.era].to; GATE.H=GATE.via==='dump' ? null : holeOf(GATE.via); birdsReset(3); acSpeech.stop();
-    B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const known=roadFound(GATE.to), first=!ROAD.seen['go'+GATE.via];
-    g.querySelector('b').textContent=eraKnown(GATE.from); g.querySelector('small').textContent=GATE_SAY[GATE.via];
+    B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const first=!ROAD.seen['go'+GATE.via];
+    g.querySelector('small').textContent=GATE_SAY[GATE.via];
     if(W.au) sfxGate(); if(GATE.via==='dump') ROAD.dump=1; if(GATE.via==='organ') sfxOrgan(1);
     if(first){ ROAD.seen['go'+GATE.via]=1; roadSave(); birdsSay(ROAD_SAY[GATE.via+'In']); return; }
-    say(B, FRESH.pick(PIPE_SAY[known ? GATE.to : 'dark'][B.gull?'g':'v']), 2);
+    say(B, FRESH.pick(PIPE_SAY.dark[B.gull?'g':'v']), 2);
   }
   // a bird, set down s out of the mouth M and u to its side: on its floor, crouched by k, walking or not
   function crawlSet(B, M, s, u, hd, k, moving){ const r=B.r, sn=Math.sin(M.hd), c=Math.cos(M.hd);
@@ -138050,8 +138054,7 @@ ${PPL_87}
       if(G.t>1.5){ G.ph='count'; G.t=0; }
     }
     else if(G.ph==='count'){
-      const k=sm(0,1,G.t/1.6), y0=eraYear(G.from), y1=eraYear(G.to), known=roadFound(G.to), say_=BT.play && BT.play.i>=0 && BT.play.lines[BT.play.i];   // (a year they have not been to is not told: the numbers run, and are lost)
-      g.querySelector('b').textContent=!known && k>0.45 ? '? ? ?' : String(Math.round(lerp(y0,y1,k)));
+      const say_=BT.play && BT.play.i>=0 && BT.play.lines[BT.play.i];   // (no year is shown in here, nor that there is one to show: "we shouldn't know they are traveling back in time and shouldnt know to when", the steward, 1 January 2027. They find out when they come out)
       if(say_) g.querySelector('small').textContent=say_[1];
       if(G.job){ if(G.via==='dump' && DUMP.at) dumpIn(B, O); else if(G.H) gateIn(G.H, B, O); G.camK=1; return false; }   // (the new year stands: one whole picture of it, from where they come out, before its materials are shown: travelStep)
       if(G.t>1.75 && !(BT.play && G.t<7)){ travelStart(G.to); return true; }

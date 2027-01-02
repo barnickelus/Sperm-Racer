@@ -626,12 +626,12 @@
     animation:acwTun 1.5s linear infinite;}
   #acw .gate .tun i:nth-child(2){animation-delay:-.3s;} #acw .gate .tun i:nth-child(3){animation-delay:-.6s;} #acw .gate .tun i:nth-child(4){animation-delay:-.9s;} #acw .gate .tun i:nth-child(5){animation-delay:-1.2s;}
   @keyframes acwTun{0%{transform:scale(.04) rotate(0deg);opacity:0;}20%{opacity:1;}100%{transform:scale(1.7) rotate(200deg);opacity:.85;}}
-  #acw .gate .fly{position:relative;flex:none;width:84vmin;height:36vmin;margin:-5vmin 0 1vmin;display:none;pointer-events:none;}
+  #acw .gate .fly{position:relative;flex:none;width:100vmin;height:43vmin;margin:-4vmin 0 2vmin;display:none;pointer-events:none;}
   #acw .gate .fly::before{content:"";position:absolute;left:8%;right:8%;top:-22%;bottom:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(246,238,224,.30),rgba(47,208,192,.13) 52%,rgba(47,208,192,0) 78%);}
   #acw .gate.trip .fly{display:block;animation:acwFlyIn 1.7s cubic-bezier(.2,.7,.2,1) .8s both;}
   #acw .gate .fly i{position:absolute;overflow:hidden;}
-  #acw .gate .fly i.t{left:41vmin;top:4.4vmin;width:38vmin;height:30.9vmin;animation:acwBobT 2.3s ease-in-out infinite alternate;}
-  #acw .gate .fly i.v{left:7vmin;top:0;width:33vmin;height:26.8vmin;animation:acwBobV 1.7s ease-in-out -.6s infinite alternate;}
+  #acw .gate .fly i.t{left:49vmin;top:5.2vmin;width:45.6vmin;height:37.1vmin;animation:acwBobT 2.3s ease-in-out infinite alternate;}
+  #acw .gate .fly i.v{left:8vmin;top:0;width:39.6vmin;height:32.2vmin;animation:acwBobV 1.7s ease-in-out -.6s infinite alternate;}
   #acw .gate .fly em{position:absolute;left:0;top:0;width:400%;will-change:transform;background:0 0/100% 100% no-repeat;}
   #acw .gate .fly i.t em{height:300%;background-image:url(${FLY.t});animation:acwFlyT .6s step-end infinite;}
   #acw .gate .fly i.v em{height:400%;background-image:url(${FLY.v});animation:acwFlyV .85s step-end -.3s infinite;}
@@ -640,22 +640,21 @@
   @keyframes acwBobV{0%{transform:translate(1.6vmin,-1.4vmin) rotate(3deg);}100%{transform:translate(-1.2vmin,2.2vmin) rotate(-2.5deg);}}
   @keyframes acwFlyT{${flyKeys(12,4,3)}}
   @keyframes acwFlyV{${flyKeys(16,4,4)}}
-  #acw .gate b{position:relative;font:400 clamp(46px,13vw,124px)/1 Monoton,"Bodoni Moda",serif;color:#f6eee0;text-shadow:0 0 18px #7a4ad8,0 0 42px #2fd0c0;}
   #acw .gate small{position:relative;margin-top:16px;font:italic 700 clamp(15px,2.6vw,20px)/1.3 "Bodoni Moda",serif;color:#f3e3c0;text-shadow:0 2px 0 #1a1438;}
   #acw.now .plate{background:#fdf7ee;} #acw.now .plate i{color:#c8306a;}
   `;
-  function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><div class="fly"><i class="v"><em></em></i><i class="t"><em></em></i></div><b></b><small></small><s><u></u></s>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
+  function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><div class="fly"><i class="v"><em></em></i><i class="t"><em></em></i></div><small></small><s><u></u></s>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
   function gateReset(){ GATE.ph=null; GATE.job=null; GATE.H=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
   // via: 'pipe' (on the sand, in 1987), 'dump' (a hop over the side, in 2027: g7b_road), 'trunk' (1927), 'safe' (1929) or 'organ' (1932: all three g9c_ways).
   // Every way goes to one year and comes out in one place (WAY, g9c_ways); the mouth they go into, or come out of, is G.H (holeOf)
-  const GATE_SAY={ pipe:'Crawling in... it goes the one way', dump:'Over the side... it smells, but it opens', trunk:'Into the trunk... mind the hangers', safe:'Into the safe... there’s room, it’s empty', organ:'Into the big pipe... it’s all wind in here' };
+  const GATE_SAY={ pipe:'Crawling in... it hums', dump:'Over the side... it smells, but it opens', trunk:'Into the trunk... mind the hangers', safe:'Into the safe... there’s room, it’s empty', organ:'Into the big pipe... it’s all wind in here' };
   function gateStart(via){
     const B=me(), O=mate(), g=gateEl(); g.classList.add('trip'); GATE.ph='in'; GATE.t=0; GATE.dim=false; GATE.from=W.era; GATE.via=via||'pipe'; GATE.to=WAY[W.era].to; GATE.H=GATE.via==='dump' ? null : holeOf(GATE.via); birdsReset(3); acSpeech.stop();
-    B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const known=roadFound(GATE.to), first=!ROAD.seen['go'+GATE.via];
-    g.querySelector('b').textContent=eraKnown(GATE.from); g.querySelector('small').textContent=GATE_SAY[GATE.via];
+    B.landing=false; W.camFocus=null; GATE.o0=O ? [O.r.x, O.r.y, O.r.z] : null; GATE.b0=[B.r.x, B.r.y, B.r.z]; const first=!ROAD.seen['go'+GATE.via];
+    g.querySelector('small').textContent=GATE_SAY[GATE.via];
     if(W.au) sfxGate(); if(GATE.via==='dump') ROAD.dump=1; if(GATE.via==='organ') sfxOrgan(1);
     if(first){ ROAD.seen['go'+GATE.via]=1; roadSave(); birdsSay(ROAD_SAY[GATE.via+'In']); return; }
-    say(B, FRESH.pick(PIPE_SAY[known ? GATE.to : 'dark'][B.gull?'g':'v']), 2);
+    say(B, FRESH.pick(PIPE_SAY.dark[B.gull?'g':'v']), 2);
   }
   // a bird, set down s out of the mouth M and u to its side: on its floor, crouched by k, walking or not
   function crawlSet(B, M, s, u, hd, k, moving){ const r=B.r, sn=Math.sin(M.hd), c=Math.cos(M.hd);
@@ -675,8 +674,7 @@
       if(G.t>1.5){ G.ph='count'; G.t=0; }
     }
     else if(G.ph==='count'){
-      const k=sm(0,1,G.t/1.6), y0=eraYear(G.from), y1=eraYear(G.to), known=roadFound(G.to), say_=BT.play && BT.play.i>=0 && BT.play.lines[BT.play.i];   // (a year they have not been to is not told: the numbers run, and are lost)
-      g.querySelector('b').textContent=!known && k>0.45 ? '? ? ?' : String(Math.round(lerp(y0,y1,k)));
+      const say_=BT.play && BT.play.i>=0 && BT.play.lines[BT.play.i];   // (no year is shown in here, nor that there is one to show: "we shouldn't know they are traveling back in time and shouldnt know to when", the steward, 1 January 2027. They find out when they come out)
       if(say_) g.querySelector('small').textContent=say_[1];
       if(G.job){ if(G.via==='dump' && DUMP.at) dumpIn(B, O); else if(G.H) gateIn(G.H, B, O); G.camK=1; return false; }   // (the new year stands: one whole picture of it, from where they come out, before its materials are shown: travelStep)
       if(G.t>1.75 && !(BT.play && G.t<7)){ travelStart(G.to); return true; }
