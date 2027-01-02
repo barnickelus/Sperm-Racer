@@ -640,10 +640,12 @@
   @keyframes acwBobV{0%{transform:translate(1.6vmin,-1.4vmin) rotate(3deg);}100%{transform:translate(-1.2vmin,2.2vmin) rotate(-2.5deg);}}
   @keyframes acwFlyT{${flyKeys(12,4,3)}}
   @keyframes acwFlyV{${flyKeys(16,4,4)}}
+  #acw .gate b{position:relative;font:400 clamp(46px,13vw,124px)/1 Monoton,"Bodoni Moda",serif;color:#f6eee0;text-shadow:0 0 18px #7a4ad8,0 0 42px #2fd0c0;}
+  #acw .gate.trip b{display:none;}   /* (the month, when the season turns: g_almanac.js. In the tunnel there is nothing to read but their talk) */
   #acw .gate small{position:relative;margin-top:16px;font:italic 700 clamp(15px,2.6vw,20px)/1.3 "Bodoni Moda",serif;color:#f3e3c0;text-shadow:0 2px 0 #1a1438;}
   #acw.now .plate{background:#fdf7ee;} #acw.now .plate i{color:#c8306a;}
   `;
-  function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><div class="fly"><i class="v"><em></em></i><i class="t"><em></em></i></div><small></small><s><u></u></s>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
+  function gateEl(){ let g=W.hud && W.hud.querySelector('.gate'); if(!g && W.hud){ g=document.createElement('div'); g.className='gate'; g.innerHTML='<div class="tun"><i></i><i></i><i></i><i></i><i></i></div><div class="fly"><i class="v"><em></em></i><i class="t"><em></em></i></div><b></b><small></small><s><u></u></s>'; W.hud.appendChild(g); } return g || {classList:{add(){},remove(){}}, querySelector:()=>({textContent:''})}; }
   function gateReset(){ GATE.ph=null; GATE.job=null; GATE.H=null; GATE.t=0; GATE.camK=0; GATE.coolT=0; const g=W.hud && W.hud.querySelector('.gate'); if(g) g.classList.remove('on'); }
   // via: 'pipe' (on the sand, in 1987), 'dump' (a hop over the side, in 2027: g7b_road), 'trunk' (1927), 'safe' (1929) or 'organ' (1932: all three g9c_ways).
   // Every way goes to one year and comes out in one place (WAY, g9c_ways); the mouth they go into, or come out of, is G.H (holeOf)

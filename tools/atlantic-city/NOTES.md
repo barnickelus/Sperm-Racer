@@ -25,6 +25,7 @@ layered over the waves, rather than layered on the water which the waves roll th
   that tells. On the version that is live (`0b07eff`) it fails at both of his findings, and nowhere else.
 - **The tunnel** shows the two birds, larger, and what they say: no year, no running numbers, no question marks (in that lettering they read as P P P). Down a way they know they no longer name what is at the
   other end (`PIPE_SAY` has only its `dark` lines left), and the pipe's caption does not say that it goes one way. The bird finds out when it comes out.
+  (The big lettering stays on that screen for the month when the season turns, `g_almanac.js`. It was taken out altogether at first, and `money-test.mjs` caught it: in 1929 the turn of the season threw an error.)
 - **Light on the swell.** The roads of light were laid on a flat sea and the swell was painted over that. `acwSeaLit` is now told how the swell leans and how high it stands at each place (`acwSeaS`,
   `acwSeaY`, set in `g_surf.js`) and is added last: the road gathers on the side of a wave that leans to the light, opens in the trough, bends over the crest and is left out on foam. The sea's small glints, which used to
   stop at the edge of the swell, run on over it. And the arrowheads near the lens are gone: the ripples kept one size on the water while the dashes kept theirs to the eye, so from high up one ripple bent a whole dash.
