@@ -7,13 +7,13 @@ entry at the end of each session that works on the game.
 Entries up to 2026-12-21 were first kept with the notes of another of the steward's projects and
 were moved here on that day, lightly edited to leave out that project's own checks.
 
-**Live since 1 January 2027 (UTC), 23:10,** at his word ("Put it live once the tests pass"): round forty-one (the town keeps hours, people who live by them, talk about it; and nobody who only
-stumbles falls or goes through the rail). Edition `6ff7b10c`, main at `8bfde3a`, the branch up to `442a764` (the next version is picked from there on).
-Before: the ten browser tests with the body test on `442a764`, all passed; `check-all.mjs` on the copy that went up, its game files the same as `442a764`. After: 1,639 files on the site the same as
+**Live since 2 January 2027 (UTC), 00:30,** at his word ("Yes, put it live once the tests pass"): round forty-two (by night: shadows from the lamps, people lit from the lamp's side, the lamps in the
+wet). Edition `49bfe4ac`, main at `cdebe9b`, the branch up to `0b07eff` (the next version is picked from there on).
+Before: the ten browser tests with the body test on `0b07eff`, all passed; `check-all.mjs` on the copy that went up, its game files the same as `0b07eff`. After: 1,639 files on the site the same as
 the copy; the five years played on the site without an error; the voices, the racing game and the Don's two jobs looked at.
-Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027, in the morning (round forty; edition `74658d96`, main at `d5c22db`, the branch up to `573baa0`), live since 1 January 2027, later the same day (round thirty-nine; edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de`), live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
+Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027, 23:10 (round forty-one; edition `6ff7b10c`, main at `8bfde3a`, the branch up to `442a764`), live since 1 January 2027, in the morning (round forty; edition `74658d96`, main at `d5c22db`, the branch up to `573baa0`), live since 1 January 2027, later the same day (round thirty-nine; edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de`), live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
-## 2027-01-01, forty-second round: by night, shadows from the lamps, people lit by them, and the lamps in the wet (not live)
+## 2027-01-01, forty-second round: by night, shadows from the lamps, people lit by them, and the lamps in the wet (live)
 
 The steward, 1 January 2027: "Keep working on shadows and reflections from lights at night time". `g_lamps.js` (new), with its hooks in `g_sun.js` and `e_people.js`. All of it is worked out from where
 the lamps stand, which is in rows at even steps; nothing new is drawn.
