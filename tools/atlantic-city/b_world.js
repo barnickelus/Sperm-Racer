@@ -94,10 +94,11 @@
   // both), acwSeaE its step and its road (how short, how narrow, how far the light carries). acwSeaB: the boardwalk's row (z, first x,
   // height, how many). acwSeaK: the lamps (how far into night, by the year), the boardwalk's, the sun's road, the moon's.
   const SEAL={ acwSeaK:{value:new T.Vector4(0,0,0,0)}, acwSeaB:{value:new T.Vector4(0,0,0,0)}, acwSeaR:{value:Array.from({length:12},()=>new T.Vector4())}, acwSeaC:{value:Array.from({length:12},()=>new T.Vector4())}, acwSeaE:{value:Array.from({length:12},()=>new T.Vector4())} };
-  const SEAL_GLSL=`uniform vec4 acwSeaK, acwSeaB, acwSeaR[12], acwSeaC[12], acwSeaE[12]; float acwSeaQ;   // (acwSeaQ: how flat the water lies to the eye here. Where it is too flat for dashes to be told apart they run together: no shimmer of fine lines)
+  const SEAL_GLSL=`uniform vec4 acwSeaK, acwSeaB, acwSeaR[12], acwSeaC[12], acwSeaE[12]; float acwSeaQ, acwSeaY=0.0; vec2 acwSeaS=vec2(0.0);   // (acwSeaS, acwSeaY: how the swell leans here and how high it stands, where there is one: g_surf.js)
+    // (acwSeaQ: how flat the water lies to the eye here. Where it is too flat for dashes to be told apart they run together: no shimmer of fine lines)
     // (w: the ripples' lean at this place; k: how short the road is, how narrow, and how far the light carries)
-    float acwSeaG(vec3 p, vec3 C, vec3 L, vec2 w, vec3 k){ vec3 V=normalize(C-p), l=L-p; float dl=length(l.xz); l=normalize(l); vec3 H=V+l; vec2 h=H.xz/max(H.y,0.08)+w, u=(p.xz-L.xz)/max(dl,1.0);
-      float hr=dot(h,u), ht=dot(h,vec2(-u.y,u.x)), g=exp(-(hr*hr*k.x+ht*ht*k.y)), dash=sin(dl*0.42-uT*1.6+w.x*90.0+w.y*60.0+1.5*sin(dot(p.xz,vec2(0.071,0.053))));
+    float acwSeaG(vec3 p, vec3 C, vec3 L, vec2 w, vec3 k){ vec3 V=normalize(C-p), l=L-p; float dl=length(l.xz); l=normalize(l); vec3 H=V+l; vec2 h=H.xz/max(H.y,0.08)+w+acwSeaS, u=(p.xz-L.xz)/max(dl,1.0);
+      float hr=dot(h,u), ht=dot(h,vec2(-u.y,u.x)), g=exp(-(hr*hr*k.x+ht*ht*k.y)), dash=sin((dl+acwSeaY)*0.42-uT*1.6+w.x*90.0+w.y*60.0+1.5*sin(dot(p.xz,vec2(0.071,0.053))));
       return g*mix(mix(1.0, smoothstep(0.05,0.5,dash), 0.88*smoothstep(20.0,110.0,dl)), 0.42, acwSeaQ)/(1.0+dl*dl/(k.z*k.z)); }
     // (a row of lights along z: the two that lie the eye's way from here and, where they stand far apart, the two a still sea would show)
     float acwSeaRow(vec3 p, vec3 C, vec2 w, vec4 R, vec4 E, float face){ float reach=E.w*2.6; if(R.w<0.5 || abs(p.x-R.x)>reach || p.z>R.y+E.x*R.w+reach || p.z<R.y-reach) return 0.0;
@@ -109,19 +110,26 @@
         g=max(g, max(acwSeaG(p,C,vec3(R.x,R.z,R.y+E.x*clamp(zi,0.0,top)),w,k), acwSeaG(p,C,vec3(R.x,R.z,R.y+E.x*clamp(zi+1.0,0.0,top)),w,k))); }
       return g; }
     // (the road of a light too far off to have a place: the sun's, the moon's. k: how narrow across. Its dashes keep their size to the eye: two sizes, one fading into the next)
-    float acwSeaFar(vec3 p, vec3 C, vec3 S, vec2 w, float k, float D){ vec3 V=normalize(C-p), H=V+S; vec2 h=H.xz/max(H.y,0.06)+w*1.6, u=normalize(S.xz+vec2(1e-4));
-      float hr=dot(h,u), ht=dot(h,vec2(-u.y,u.x)), g=exp(-(hr*hr*3.2+ht*ht*k)), a=dot(p.xz,u), b=dot(p.xz,vec2(-u.y,u.x));
-      float lg=log2(max(D,40.0)/40.0), sc=exp2(floor(lg)), f=fract(lg), t=uT*1.2+w.x*40.0;
-      float d1=sin(a*0.8/sc+1.7*sin(b*0.09/sc+uT*0.5)+t), d2=sin(a*0.4/sc+1.7*sin(b*0.045/sc+uT*0.5)+t);
+    // (and its ripples keep their size to the eye as its dashes do. They were one size on the water, and from high up they bent every dash into arrowheads: the steward's picture of 1 January 2027)
+    vec2 acwSeaR2(vec2 p){ return vec2(sin(p.x*0.11+uT*1.1+2.0*sin(p.y*0.031+uT*0.3)), sin(p.y*0.13-uT*0.9+2.0*sin(p.x*0.027-uT*0.2)))*0.028; }
+    float acwSeaFar(vec3 p, vec3 C, vec3 S, float k, float D){ vec3 V=normalize(C-p), H=V+S; vec2 h0=H.xz/max(H.y,0.06)+acwSeaS*1.7, u=normalize(S.xz+vec2(1e-4)), n=vec2(-u.y,u.x); if(abs(dot(h0,n))>2.4/sqrt(k)+0.05) return 0.0;
+      float lg=log2(max(D,80.0)/80.0), sc=exp2(floor(lg)), f=fract(lg); vec2 w1=acwSeaR2(p.xz/sc), w2=acwSeaR2(p.xz*0.5/sc), h=h0+mix(w1,w2,f)*1.6;
+      float hr=dot(h,u), ht=dot(h,n), g=exp(-(hr*hr*3.2+ht*ht*k)), a=dot(p.xz,u)+acwSeaY*1.5, b=dot(p.xz,n), t=uT*1.2;
+      float d1=sin(a*0.8/sc+1.7*sin(b*0.09/sc+uT*0.5)+t+w1.x*40.0), d2=sin(a*0.4/sc+1.7*sin(b*0.045/sc+uT*0.5)+t+w2.x*40.0);
       return g*mix(smoothstep(0.0,0.45,mix(d1,d2,f)), 0.45, max(smoothstep(2600.0,6000.0,D), smoothstep(14.0,32.0,D/max(C.y,6.0)))); }
     vec3 acwSeaLit(vec3 c, vec3 p, float D){ vec3 C=cameraPosition; p.y=0.0; vec3 add=vec3(0.0); acwSeaQ=smoothstep(0.45,1.1,D*D/(max(C.y,6.0)*2800.0));
-      vec2 w=vec2(sin(p.x*0.11+uT*1.1+2.0*sin(p.z*0.031+uT*0.3)), sin(p.z*0.13-uT*0.9+2.0*sin(p.x*0.027-uT*0.2)))*0.028;
-      if(acwSeaK.z>0.004 && uSun.y>-0.06) add+=uGlow*vec3(2.0,1.5,0.95)*acwSeaFar(p,C,normalize(vec3(uSun.x,max(uSun.y,0.03),uSun.z)),w,90.0,D)*acwSeaK.z*smoothstep(-0.06,0.05,uSun.y)*mix(1.0,0.4,smoothstep(0.2,0.6,uSun.y));
-      if(acwSeaK.w>0.004) add+=vec3(0.95,1.1,1.5)*acwSeaFar(p,C,normalize(vec3(uMoon.x,min(uMoon.y,0.2),uMoon.z)),w,150.0,D)*acwSeaK.w;   // (the moon's road is drawn as from a low moon, so that it lies out toward the horizon where it can be seen)
+      // glints: where the sun, or the moon, stands in the water (past white: they glow). On the swell too, on the side of it that leans to the light: they used to stop at its edge
+      { vec3 Rf=reflect(normalize(p-C), normalize(vec3(-acwSeaS.x,1.0,-acwSeaS.y)));
+        float gs=pow(max(dot(Rf, uSun),0.0), 60.0)*smoothstep(-0.05,0.1,uSun.y), gm=pow(max(dot(Rf, uMoon),0.0), 90.0)*smoothstep(0.3,0.8,uNight);
+        if(gs+gm>0.004){ vec2 q=p.xz+vec2(0.0,acwSeaY), gc=floor(q/10.0), gf=fract(q/10.0)-0.5; float tw=step(0.5, fract(bwH(gc)*7.0+uT*(0.5+bwH(gc+3.0))))*step(0.45,bwH(gc+9.0))*(1.0-smoothstep(0.1,0.42,length(gf*vec2(0.5,1.0))));
+          add+=(uGlow*vec3(2.2,1.7,1.1)*gs+vec3(1.3,1.5,2.1)*gm)*tw; } }
+      vec2 w=acwSeaR2(p.xz);
+      if(acwSeaK.z>0.004 && uSun.y>-0.06) add+=uGlow*vec3(2.0,1.5,0.95)*acwSeaFar(p,C,normalize(vec3(uSun.x,max(uSun.y,0.03),uSun.z)),90.0,D)*acwSeaK.z*smoothstep(-0.06,0.05,uSun.y)*mix(1.0,0.4,smoothstep(0.2,0.6,uSun.y));
+      if(acwSeaK.w>0.004) add+=vec3(0.95,1.1,1.5)*acwSeaFar(p,C,normalize(vec3(uMoon.x,min(uMoon.y,0.2),uMoon.z)),150.0,D)*acwSeaK.w;   // (the moon's road is drawn as from a low moon, so that it lies out toward the horizon where it can be seen)
       if(acwSeaK.x>0.004 && D<5200.0){ vec3 lit=vec3(0.0);
         for(int i=0;i<12;i++){ vec4 K=acwSeaC[i]; lit+=K.rgb*acwSeaRow(p,C,w,acwSeaR[i],acwSeaE[i],K.w); }
         // (the lamps along the rail of the boardwalk, seen from out on the water: the same, with the row running the other way)
-        if(acwSeaK.y>0.004) lit+=vec3(1.2,0.78,0.3)*acwSeaK.y*acwSeaRow(p.zyx,C.zyx,w.yx,acwSeaB,vec4(260.0,26.0,900.0,900.0),1.0);
+        acwSeaS=acwSeaS.yx; if(acwSeaK.y>0.004) lit+=vec3(1.2,0.78,0.3)*acwSeaK.y*acwSeaRow(p.zyx,C.zyx,w.yx,acwSeaB,vec4(260.0,26.0,900.0,900.0),1.0);
         add+=lit*acwSeaK.x*(1.0-smoothstep(3600.0,5200.0,D)); }
       return c+add; }
 `;
@@ -154,13 +162,6 @@
       float foam=bwLine(off-(sh-sz)-sc*0.4, 4.0);
       for(int i=0;i<3;i++){ float z=8.0+mod(uT*16.0+float(i)*30.0, 92.0); foam=max(foam, bwLine(off-(sh-sz)-z-sc, 1.8)*(1.0-smoothstep(20.0, 95.0, z))); }
       c=mix(c, mix(${bwG3(0xfbf3e2)}, ${bwG3(0xb8c4e0)}, uNight), foam*step(-8.0,off)*(1.0-bay));
-      // glints: the sun's road by day, the moon's by night (past white: they glow)
-      { vec3 Rf=reflect(normalize(vSW-cameraPosition), vec3(0.0,1.0,0.0));
-        float gs=pow(max(dot(Rf, uSun),0.0), 60.0)*smoothstep(-0.05,0.1,uSun.y);
-        float gm=pow(max(dot(Rf, uMoon),0.0), 90.0)*smoothstep(0.3,0.8,uNight);
-        vec2 gc=floor(p/10.0); float tw=step(0.5, fract(bwH(gc)*7.0+uT*(0.5+bwH(gc+3.0))))*step(0.45,bwH(gc+9.0));
-        vec2 gf=fract(p/10.0)-0.5; tw*=1.0-smoothstep(0.1,0.42,length(gf*vec2(0.5,1.0)));
-        c+=(uGlow*vec3(2.2,1.7,1.1)*gs+vec3(1.3,1.5,2.1)*gm)*tw; }
       c=acwSeaLit(c, vSW, D);   // (the roads of light: the sun's, the moon's, the piers' lamps and lit walls)
       c=mix(c, uFogC, smoothstep(3000.0, 14000.0, D)*0.85);
       diffuseColor.rgb=c; }`}));

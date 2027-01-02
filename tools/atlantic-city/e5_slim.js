@@ -62,11 +62,12 @@
   // Far off, though, the head is the plain one of before: hair drawn in locks and sheets cannot be thinned to a cap, it tears and the skin shows through
   // (his bald spots again), and at that distance a head is four dots across.
   const SLIM_FAR=[[1500,1.7],[570,3.2],[230,6]];   // (and a fourth, for a figure a thumbnail high: the steward, 31 December 2026, "The game seems to be getting a little laggy": most of whoever is in the picture stands that far off)
-  // (a kind's figures are the same in every year, and making them was most of the wait between two years: a second and more
+  // (a kind's figures are the same in every year but the winter of 2027, which dresses 1987's kinds in coats: kept under one name, whoever came
+  //  there through the pipe found the whole town in its shorts and sundresses, the steward's picture of 1 January 2027. Making them was most of the wait between two years: a second and more
   //  for the 1927 crowd, three for 1987's wardrobe, on the machine it was measured on. So they are made once and kept. Nothing
   //  changes them afterwards: every stretch of the shore takes their points into a mesh of its own)
   const PPL3=new Map();
-  function pplThreeKept(kind){ const k=kind+'|'+W.quality; let g=PPL3.get(k); if(!g){ g=pplThree(kind); PPL3.set(k,g); } return g; }
+  function pplThreeKept(kind){ const k=kind+'|'+W.quality+(TODAY() ? '|winter' : ''); let g=PPL3.get(k); if(!g){ g=pplThree(kind); PPL3.set(k,g); } return g; }
   function pplThree(kind){ const near=personGeo(kind,false,true,true), mid=pplSlim(near,...SLIM_FAR[0]), far=pplSlim(pplCut(mid,false),...SLIM_FAR[1]);
     // (what goes round something, a belt, a cuff, lies a hair's breadth over it: with fewer corners it would dip under. So it keeps all its points in the middle distance, as the hair does, and stands off a little far away)
     { const P=far.getAttribute('position'), N=far.getAttribute('normal'); for(let i=0;i<P.count;i++) if(far.band[i]){ const x=N.getX(i), z=N.getZ(i), l=Math.hypot(x,z); if(l>.3) P.setXYZ(i,P.getX(i)+.24*x/l,P.getY(i),P.getZ(i)+.24*z/l); } }

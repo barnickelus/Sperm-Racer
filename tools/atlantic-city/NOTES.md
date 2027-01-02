@@ -13,6 +13,24 @@ Before: the ten browser tests with the body test on `0b07eff`, all passed; `chec
 the copy; the five years played on the site without an error; the voices, the racing game and the Don's two jobs looked at.
 Where an entry below says "not live", it was so when written. Before that: live since 1 January 2027, 23:10 (round forty-one; edition `6ff7b10c`, main at `8bfde3a`, the branch up to `442a764`), live since 1 January 2027, in the morning (round forty; edition `74658d96`, main at `d5c22db`, the branch up to `573baa0`), live since 1 January 2027, later the same day (round thirty-nine; edition `493acd89`, main at `636fa91`, the branch up to `2a1e4de`), live since 1 January 2027 (rounds thirty-five to thirty-eight; edition `aa1e8837`, main at `2a3215c`, the branch up to `ac56b04`), live since 31 December 2026 (the thirty-fourth round; edition `c8dee80e`, main at `76d1143`, the branch up to `8aa8c1e`), and since 30 December (late evening, UTC), edition `4614b57f`, main at `a6f4ea9`, the branch up to `257fca1`.
 
+## 2027-01-01, forty-third round: winter clothes in 2027 whoever comes through the pipe, a tunnel that does not tell, light that lies on the swell (not live)
+
+The steward, 1 January 2027, with four pictures from his tablet: "People on 2027 should be dressed for winter.  In the time tunnel, we shouldn't know they are traveling back in time and shouldnt know
+to when." And: "The lights reflecting on the water with waves near the deacon is an example of it working well. -The moon's reflection on the swell rolling in looks off. It looks like the reflection is
+layered over the waves, rather than layered on the water which the waves roll through."
+
+- **Winter clothes.** 2027 was dressed for winter all along when opened straight, and in the shorts and sundresses of 1987 for whoever came through the pipe, which is everybody who plays. The figures near
+  the lens are kept from year to year by their kind (`pplThreeKept`, `e5_slim.js`), and 1987 and 2027 share their kinds. They are kept under two names now. All tests and pictures had opened 2027 straight.
+- **New test, `way-test.mjs`** (the eleventh in a browser; four minutes): once round through all five ways in one sitting, everybody's figure compared with the same year opened fresh, and nothing in the tunnel
+  that tells. On the version that is live (`0b07eff`) it fails at both of his findings, and nowhere else.
+- **The tunnel** shows the two birds, larger, and what they say: no year, no running numbers, no question marks (in that lettering they read as P P P). Down a way they know they no longer name what is at the
+  other end (`PIPE_SAY` has only its `dark` lines left), and the pipe's caption does not say that it goes one way. The bird finds out when it comes out.
+- **Light on the swell.** The roads of light were laid on a flat sea and the swell was painted over that. `acwSeaLit` is now told how the swell leans and how high it stands at each place (`acwSeaS`,
+  `acwSeaY`, set in `g_surf.js`) and is added last: the road gathers on the side of a wave that leans to the light, opens in the trough, bends over the crest and is left out on foam. The sea's small glints, which used to
+  stop at the edge of the swell, run on over it. And the arrowheads near the lens are gone: the ripples kept one size on the water while the dashes kept theirs to the eye, so from high up one ripple bent a whole dash.
+- The water by the Deacon is as it was (same dashes, looked at side by side). Cost over the swell by night, in software: 632 ms a picture before, 559 after; within the noise, so no dearer.
+- **Open:** an iPad not tried; lines from round forty-two stand (headlights and shop windows cast no shadows, neon is not in the wet).
+
 ## 2027-01-01, forty-second round: by night, shadows from the lamps, people lit by them, and the lamps in the wet (live)
 
 The steward, 1 January 2027: "Keep working on shadows and reflections from lights at night time". `g_lamps.js` (new), with its hooks in `g_sun.js` and `e_people.js`. All of it is worked out from where

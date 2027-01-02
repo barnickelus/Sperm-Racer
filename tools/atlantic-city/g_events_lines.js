@@ -697,10 +697,8 @@
       after:[ [['v','So this is the bottom.'],['t','How do you KNOW?'],['v','I been here. I recognize the carpet.']],
         [['t','Vin! They’re sellin’ whole STREETS! For NOTHIN’!'],['v','Nobody’s got nothin’.'],['t','WE got somethin’!']],
         [['v','Everybody who said buy is sellin’ apples.'],['t','So we do the OPPOSITE of everybody!'],['v','That’s how I got here.']] ] } };
-  // down a pipe they have not been down (what is chalked over it is all they have to go on), or one they know
-  const PIPE_SAY={ dark:{g:['This one hums louder. I like it. I’m scared of it, but I like it.','Smell that? That’s... I don’t know what that is. Let’s GO!'],v:['No sign on it. That’s how you know it’s for me.','Could be anything down there. Could be worse. Could be us.']},
-    '1927':{g:['Back to the hats! They love me there!'],v:['The nickel one. I can almost afford it.']}, '1929':{g:['The rich one! Everybody’s a millionaire till Halloween!'],v:['The top. It’s a long way down from there. I brought a scarf.']}, '1932':{g:['The bottom! Everything’s on SALE!'],v:['The bottom. I know the neighborhood.']},
-    '1987':{g:['HOME! Hair spray and shrimp cocktail! Let’s GO!'],v:['Home. The loud one. Bring earplugs.']}, now:{g:['The COLD one? Why would I go back to the COLD one?'],v:['The one that looks like me. Fine.']} };
+  // down a hole they have been down before. Nothing said in there tells where it goes, nor when (the steward, 1 January 2027): that is for when they come out
+  const PIPE_SAY={ dark:{g:['This one hums louder. I like it. I’m scared of it, but I like it.','Smell that? That’s... I don’t know what that is. Let’s GO!'],v:['No sign on it. That’s how you know it’s for me.','Could be anything down there. Could be worse. Could be us.']} };
 
   // ---------- WHAT PEOPLE SAY WHEN A BIRD HITS A WALL OR THE GROUND ----------   (by nature, as below; k: a child)
   const SAWIT={

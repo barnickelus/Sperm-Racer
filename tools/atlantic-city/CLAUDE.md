@@ -47,6 +47,7 @@ sounds to judge, not code.
   - `dive-test.mjs`: both birds are flown hard into walls and people in every year: the game goes on, whoever is struck stumbles or goes down clear of walls and gets up, the bird comes down a couple of feet back from them, no child is knocked over. After any change to `g_slap.js`, `g_slam.js` or `g_knock.js`.
   - `ground-test.mjs`: nothing unseen stops a bird on foot, and the two birds are never in one place.
   - `air-test.mjs`: no unseen walls: where a bird is kept out something is drawn, and where it is let through nothing is.
+  - `way-test.mjs` (takes no years, about four minutes): once round through the five ways in one sitting; each year must look as it does opened straight, and the tunnel must not tell where or when it goes. After anything kept from one year to the next, and after any change to the ways.
   - `roof-test.mjs`: a bird on a roof stands on what is drawn. `glow-test.mjs`: nothing glows from far away by day.
 - What comes from history and what is invented: `HISTORY.md`. Voices: `VOICES.md`. The research
   database: `research/` (start with `research/BUILDING.md`).
